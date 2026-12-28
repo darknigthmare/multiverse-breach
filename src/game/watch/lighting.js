@@ -109,6 +109,7 @@ export function watchShadow(map,x,y,z){
 export function watchGlow(buf,view,zone,light){
   const {rgba,w,h,depth}=buf;
   for(const [x,y,z,,cool,radius=.97] of zone.lamps){
+    if(!radius)continue;
     const p=projectWatchPoint(view,x,y,z);
     if(!p||p[2]>57)continue;
     const [a,b,d]=p;

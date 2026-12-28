@@ -4,7 +4,7 @@ import { roomHud } from './roomHud.js';
 import { watchInterface } from './markup.js';
 import { watchCrest,paintWatchMap } from './map.js';
 
-const panels=['walk','mechanism','gallery','floor','retryTour','map','pause','reset','complete'];
+const panels=['walk','mechanism','gallery','exhibit','floor','retryTour','map','pause','reset','complete'];
 const messages={
   furniture:['Allée fermée. Consulte le plan.','Blocked aisle. Check the map.'],
   galleryFull:['Carnet plein. Annule une action ou reprends la visite.','Notebook full. Undo a move or restart the tour.'],
@@ -120,6 +120,7 @@ export function watchHud(root,plan,lang){
   }
   function changePanel(panel){
     if(panel===lastPanel)return;
+    toast('');
     for(const key of panels)refs[key].hidden=key!==panel;
     refs.cover.hidden=panel==='walk'||panel==='gallery';
     root.dataset.panel=panel;
@@ -153,6 +154,8 @@ export function watchHud(root,plan,lang){
     gallery.paint(snap);
     if(revision===snap.revision)return;
     revision=snap.revision;
+    const ownedFocus=root.contains(doc.activeElement);
+    const signed=panel==='gallery'&&snap.station?.visit?.state.finish&&root.dataset.tourDone!=='true';
     changePanel(panel);
     Object.assign(root.dataset,{at:String(s.at),index:String(s.index),complete:String(s.finish),
       remaining:String(queue.length),actions:String(walk.length),ready:String(atTarget),
@@ -199,6 +202,9 @@ export function watchHud(root,plan,lang){
     }
     if(panel==='mechanism')needles(snap);
     gallery.sync(snap);
+    // Signing hides the action bar without changing panel. Keep keyboard
+    // and controller input here even if a focused button became disabled.
+    if(ownedFocus&&(signed||!root.contains(doc.activeElement)))root.focus({preventScroll:true});
     if(notice&&notice!=='ready')toast(notice);
   }
   return {refs,sync,toast,dispose(){clearTimeout(timer);root.replaceChildren();}};

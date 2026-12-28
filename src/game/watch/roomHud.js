@@ -50,9 +50,10 @@ export function roomHud(plan,k,root,refs,controls,set,label){
     set('tourTarget',text.names[target]);
     set('tourHelp',queue?t('Guidage en cours','Following route'):
       action!==-1?t('Appuie sur E','Press E'):route.length+t(' pas · M pour le plan',' steps · M for map'));
-    refs.caption.hidden=plaque<0;
     if(plaque>=0){
-      set('captionName',text.names[plaque]+' · '+text.titles[plaque]);
+      set('captionNumber',text.names[plaque]+' · '+lit+' / 3');
+      set('captionName',text.titles[plaque]);
+      set('zoom',Math.round(100*v.orbit.zoom)+' %');
       set('captionText',text.notes[plaque]);
     }
     refs.tourEnd.hidden=!completed;
@@ -61,11 +62,11 @@ export function roomHud(plan,k,root,refs,controls,set,label){
       set('tourBadge',perfect?t('★ Parcours parfait','★ Perfect tour'):t('★ Atelier visité','★ Tour complete'));
       set('tourScore',summary);
     }
-    const use=plaque>=0?t('Fermer','Close'):action===3?t('Signer','Sign in'):
+    const use=action===3?t('Signer','Sign in'):
       action>=0?t('Examiner','Study'):nearby>=0?t('Relire','Reread'):t('Orienter','Face route');
     label(pad.use,use);
     label(pad.guide,queue?t('Arrêter','Stop'):t('Guider','Guide'));
-    pad.use.dataset.ready=String(action!==-1||plaque!==-1);
+    pad.use.dataset.ready=String(action!==-1);
     pad.undo.disabled=!walk.length;
     pad.guide.disabled=action!==-1&&!queue;
     for(let i=0;i<4;i++){

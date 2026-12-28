@@ -296,6 +296,6 @@ export function watchKey(event,inside){
     w:'forward',z:'forward',arrowup:'forward',arrowdown:'back',s:'back',
     arrowleft:'turnLeft',arrowright:'turnRight',a:'left',q:'left',d:'right',
     g:'guide',e:'use',' ':'use',enter:'use',x:'undo',r:'reset',m:'map',
-    escape:'cancel',p:'pause',b:'exit',v:'aim',f:'photo'
+    escape:'cancel',p:'pause',b:'exit',v:'aim',f:'photo',c:'centre'
   })[key]||'';
 }

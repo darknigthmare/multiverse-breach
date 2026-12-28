@@ -47,7 +47,8 @@ export function mountWatch(root,plan,options){
       const canvas=paint(win.performance.now(),true);
       const room=session.snapshot().station?.room;
       const name=plan.id+(plan.lanterns?'-allumeurs':'')+(room?'-atelier-'+(room.post.index+1):'');
-      if(canvas)downloadWatch(canvas,name,ok=>{if(!dead)hud.toast(ok?'photo':'photoError');});
+      const part=session.snapshot().station?.visit?.plaque??-1;
+      if(canvas)downloadWatch(canvas,name+(part>=0?'-vitrine-'+(part+1):''),ok=>{if(!dead)hud.toast(ok?'photo':'photoError');});
     }else session.send(action);
     if(!dead)hud.sync(session.snapshot());
   }
@@ -83,6 +84,7 @@ export function mountWatch(root,plan,options){
   id=win.requestAnimationFrame(frame);
   return {
     session,run,scene:display.scene,get active(){return display.active;},
+    get frameView(){return display.frameView;},
     pause(value){paused=value;reconcile();},
     redraw:()=>display.refresh(),
     capture:()=>paint(win.performance.now(),true),

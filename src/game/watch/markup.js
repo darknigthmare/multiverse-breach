@@ -8,6 +8,9 @@ const marks={
   undo:'M9 3L3 9l6 6M4 9h11a6 6 0 0 1 0 12h-2',
   map:'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17',
   pause:'M7 4h3v16H7zM14 4h3v16h-3z',
+  near:'M16 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0M14 14l8 8M9 5v8M5 9h8',
+  far:'M16 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0M14 14l8 8M5 9h8',
+  centre:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
   guide:'M12 2l9 19-9-5-9 5zM12 16V9',
   resume:'M5 3l15 9-15 9z',use:'M3 12l6 6L21 5',
   photo:'M3 6h5l1-3h6l1 3h5v15H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
@@ -58,8 +61,6 @@ export function watchInterface(fr,lanterns=false){
       tip('aim',t('Pupitre','Console'),'V',false,'exit')+tip('pause','Pause','P',true)+'</div></header>'+
     '<button type="button" class="vig-radar vig-planlet" data-via="map" aria-label="'+t('Plan de la salle','Room map')+'">'+
       '<canvas width="336" height="336" data-watch-ref="planlet"></canvas></button>'+
-    '<div class="vig-caption" data-watch-ref="caption" role="status" hidden>'+
-      box('captionName','b')+box('captionText','span')+'</div>'+
     '<div class="vig-dock"><div class="vig-pad">'+dpad+'</div>'+
       '<div class="vig-step">'+box('tourTarget','b')+box('tourHelp')+'</div>'+
       '<div class="vig-direct">'+use+'<div>'+undo+guide+'</div></div></div>'+
@@ -67,6 +68,18 @@ export function watchInterface(fr,lanterns=false){
       box('tourBadge','small')+box('tourScore','b')+'<div>'+tip('reset',t('Rejouer','Retry'),'R')+
       tip('aim',t('Pupitre','Console'),'V',false,'exit')+'</div></div>'+
     '<button type="button" data-via="map" class="vig-icon vig-map-key" aria-label="'+t('Plan','Map')+'">'+svg('map')+'</button></div>';
+  const reading='<section class="vig-sheet vig-exhibit" data-watch-ref="exhibit" hidden>'+
+    '<div class="vig-head"><div>'+box('captionNumber','small')+box('captionName','h2')+'</div>'+
+      tip('photo',t('Photo de la pièce','Photograph the object'),'F',true)+'</div>'+
+    '<p role="status" data-watch-ref="captionText"></p><div class="vig-view-tools">'+
+      tip('turnLeft',t('Tourner à gauche','Rotate left'),'←',true,'ccw')+
+      tip('turnRight',t('Tourner à droite','Rotate right'),'→',true,'cw')+
+      tip('back',t('Éloigner','Zoom out'),'↓',true,'far')+
+      tip('forward',t('Rapprocher','Zoom in'),'↑',true,'near')+
+      tip('centre',t('Vue initiale','Reset view'),'C',true)+'</div>'+
+    '<div class="vig-art-tip">'+box('zoom','b')+t('Glisse sur la pièce pour la faire pivoter.','Drag over the object to rotate it.')+'</div>'+
+    '<div class="vig-options">'+tip('use',t('Ranger','Put back'),'E')+
+      tip('guide',t('Continuer','Continue'),'G')+'</div></section>';
   const chartRoom='<section class="vig-sheet vig-floor" data-watch-ref="floor" hidden>'+
     '<div class="vig-head"><div>'+box('floorTitle','small')+'<h2>'+t('Les trois vitrines','Three displays')+'</h2></div>'+close+'</div>'+
     '<div class="vig-floor-cols"><canvas data-watch-ref="floorMap" width="600" height="600" aria-label="'+
@@ -98,7 +111,7 @@ export function watchInterface(fr,lanterns=false){
       '<div class="vig-dock"><div class="vig-pad">'+dpad+'</div>'+
         '<div class="vig-step">'+box('location','b')+box('status')+'</div>'+
         '<div class="vig-direct">'+use+'<div>'+undo+guide+'</div></div></div></div>'+
-    gallery+'<div class="vig-cover" data-watch-ref="cover" hidden>'+chartRoom+
+    gallery+'<div class="vig-cover" data-watch-ref="cover" hidden>'+chartRoom+reading+
       '<section class="vig-sheet vig-machine" data-watch-ref="mechanism" hidden>'+
         '<div class="vig-head"><div>'+box('machine','small')+box('site','h2')+'</div>'+close+'</div>'+
         box('note','p')+'<div class="vig-gears">'+dials+'</div>'+

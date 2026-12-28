@@ -6,7 +6,7 @@ import { watchMapPick } from './map.js';
 const repeatable=new Set(['turnLeft','forward','turnRight','left','back','right']);
 const sticks=v=>Math.abs(v)>.19?Math.sign(v)*(Math.abs(v)-.19)/.81:0;
 const menuKeys=new Set(['pause','map','reset','complete','floor','retryTour']);
-const walking=panel=>panel==='walk'||panel==='gallery';
+const walking=panel=>panel==='walk'||panel==='gallery'||panel==='exhibit';
 
 export function watchControls(root,refs,plan,session,run){
   const doc=root.ownerDocument,win=doc.defaultView;
@@ -32,7 +32,7 @@ export function watchControls(root,refs,plan,session,run){
     const snap=session.snapshot();
     if(snap.frozen)return;
     const action=watchKey(event,snap.s.inside);
-    if(!action)return;
+    if(!action||(action==='centre'&&snap.panel!=='exhibit'))return;
     if(action==='use'&&event.key?.toLowerCase()!=='e'&&event.target.closest?.('button'))return;
     if(menuKeys.has(snap.panel)&&repeatable.has(action))return;
     event.preventDefault();event.stopPropagation();

@@ -16,6 +16,17 @@ export function roomStudy(room,notebook,notify=()=>{},cue=()=>{}){
   let queue='',pending='',move=null,yaw=0,pitch=rest;
   let plaque=-1,marker=null,path=null,goal=null,unsaved=false;
   const par=tourGuide(room).length;
+  let orbit;
+  function show(index){
+    plaque=index;
+    orbit={index,yaw:index===0?.391:0,pitch:index===0?-.318:-.073,zoom:1};
+    notify();
+  }
+  function pan(dx,dy,zoom=0){
+    orbit={...orbit,yaw:wrapAngle(orbit.yaw+dx),pitch:clamp(orbit.pitch+dy,-1.147,.121),
+      zoom:clamp(orbit.zoom+zoom,.82,1.421)};
+    notify();
+  }
   function flush(){
     if(!dirty)return;
     const updated=tourSave(room,record,walk);
@@ -94,7 +105,7 @@ export function roomStudy(room,notebook,notify=()=>{},cue=()=>{}){
     saveLater();
     if(key==='E'){
       if(!state.finish){
-        plaque=room.nearby[at];faceCase();
+        show(room.nearby[at]);faceCase();
       }else{yaw=0;pitch=.158;}
       cue(state.finish?'confirm':'click');
       notify();flush();
@@ -161,8 +172,15 @@ export function roomStudy(room,notebook,notify=()=>{},cue=()=>{}){
       stop();
       if(plaque!==-1){plaque=-1;notify();return;}
       if(action()!==-1)command('E');
-      else if(room.nearby[state.at]!==-1){plaque=room.nearby[state.at];faceCase();}
+      else if(room.nearby[state.at]!==-1){show(room.nearby[state.at]);faceCase();}
       else{pointToNext();notify('approachCase');}
+      return;
+    }
+    if(plaque!==-1){
+      if(key==='turnLeft'||key==='left')pan(-Math.PI/8,0);
+      if(key==='turnRight'||key==='right')pan(Math.PI/8,0);
+      if(key==='forward'||key==='back')pan(0,0,key==='forward'?.14:-.14);
+      if(key==='centre')show(plaque);
       return;
     }
     const turn=key==='turnLeft'||key==='turnRight';
@@ -198,17 +216,20 @@ export function roomStudy(room,notebook,notify=()=>{},cue=()=>{}){
   }
   function look(dx,dy){
     if(!open||page||state.finish)return;
+    if(plaque!==-1){pan(dx,dy);return;}
     stop();
     yaw=wrapAngle(yaw+dx);
     pitch=clamp(pitch+dy,-1.23,1.119);
     notify();
   }
   function camera(){
-    return {eye:roomEye(room,state.at,move?.from??state.at,move?ease(move.t):1),yaw,pitch};
+    return {eye:roomEye(room,state.at,move?.from??state.at,move?ease(move.t):1),yaw,pitch,
+      orbit:plaque>=0?orbit:null};
   }
   function snapshot(){
     const best=record?.best?.length||(state.finish?walk.length:0);
-    const visit=open?{state,walk,panel:page||'gallery',plaque,queue,marker,unsaved,
+    const visit=open?{state,walk,panel:page||(plaque===-1?'gallery':'exhibit'),plaque,queue,marker,unsaved,
+      orbit:plaque>=0?orbit:null,
       yaw,pitch,route:route(),goal,action:action(),nearby:room.nearby[state.at]}:null;
     return {visit,par,best,resume:state.finish?0:walk.length,seen:state.lit,solved:Boolean(best),walking:Boolean(move)};
   }

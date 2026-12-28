@@ -113,7 +113,7 @@
     max(var(--vg-pad),env(safe-area-inset-bottom)) max(var(--vg-pad),env(safe-area-inset-left));
   display:flex;align-items:safe center;justify-content:center;
 }
-.vigies[data-panel=mechanism] .vig-cover{justify-content:flex-end;background:linear-gradient(90deg,transparent 6%,#0311209c)}
+.vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-cover{justify-content:flex-end;background:linear-gradient(90deg,transparent 6%,#0311209c)}
 .vig-sheet{
   background:linear-gradient(139deg,#12314a 0,#081e30f7 42%,#08172afc 94%);border:1px solid #6993a7;
   border-top:3px solid var(--vg-gold);border-radius:4px 21px 5px 15px;padding:clamp(17px,2vw,29px);
@@ -188,7 +188,7 @@
   .vig-stations [data-watch-ref=stops]{grid-template-columns:repeat(2,minmax(0,1fr))}
   .vig-step{position:absolute;bottom:calc(max(var(--vg-pad),env(safe-area-inset-bottom)) + var(--vg-size)*2 + 18px);left:50%;transform:translateX(-50%);max-width:92%;width:max-content}
   .vig-toast:not(:empty){bottom:calc(max(var(--vg-pad),env(safe-area-inset-bottom)) + var(--vg-size)*2 + 91px)}
-  .vigies[data-panel=mechanism] .vig-cover{justify-content:center;align-items:safe flex-end}
+  .vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-cover{justify-content:center;align-items:safe flex-end}
   .vig-head{gap:6px}
 }
 @container(max-width:420px){
@@ -269,11 +269,11 @@
 /* Keep the physical dial bank unobstructed. On a portrait screen the
    controls move below the scene. The canvas sees its actual viewport,
    so the projected pick targets also follow safe areas and resizing. */
-.vigies[data-panel=mechanism] :is(.vig-scene,.vig-cover){
+.vigies:is([data-panel=mechanism],[data-panel=exhibit]) :is(.vig-scene,.vig-cover){
   --vg-rail:clamp(351px,39cqw,508px);
 }
-.vigies[data-panel=mechanism] .vig-scene{right:var(--vg-rail);cursor:crosshair}
-.vigies[data-panel=mechanism] .vig-cover{
+.vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-scene{right:var(--vg-rail);cursor:crosshair}
+.vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-cover{
   left:auto;width:var(--vg-rail);display:block;padding:0;overflow:hidden;
   background:linear-gradient(130deg,#103647,#091d2f 68%);
   border-left:1px solid #5e929a;box-shadow:-7px 0 29px #0005;
@@ -301,7 +301,7 @@
 .vig-machine .vig-tools{display:flex;gap:6px;align-items:center;margin-top:12px}
 .vig-machine .vig-tools>button:not(.vig-icon){flex:1}
 .vig-machine .vig-tools>small{flex:1;letter-spacing:normal;color:var(--vg-ash);text-transform:none;font-weight:510}
-.vigies[data-panel=mechanism] .vig-toast{top:12px;bottom:auto}
+.vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-toast{top:12px;bottom:auto}
 
 @container(max-height:631px){
   .vigies .vig-sheet.vig-machine{padding:12px 12px max(10px,env(safe-area-inset-bottom))}
@@ -322,11 +322,11 @@
   .vig-machine [data-watch-ref=hint]{margin:5px 0 1px;line-height:1.26;min-height:2.52em}
 }
 @container(max-width:700px) and (min-height:486px){
-  .vigies[data-panel=mechanism] :is(.vig-scene,.vig-cover){
+  .vigies:is([data-panel=mechanism],[data-panel=exhibit]) :is(.vig-scene,.vig-cover){
     --vg-strip:clamp(326px,55cqh,435px);
   }
-  .vigies[data-panel=mechanism] .vig-scene{right:0;bottom:var(--vg-strip)}
-  .vigies[data-panel=mechanism] .vig-cover{
+  .vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-scene{right:0;bottom:var(--vg-strip)}
+  .vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-cover{
     top:auto;left:0;width:100%;height:var(--vg-strip);border-left:none;border-top:1px solid #799ba9;
   }
   .vigies .vig-sheet.vig-machine{padding:10px 11px max(9px,env(safe-area-inset-bottom))}
@@ -346,13 +346,13 @@
   .vig-machine .vig-options button{padding-inline:6px}
 }
 @container(max-width:700px) and (max-height:485px){
-  .vigies[data-panel=mechanism] :is(.vig-scene,.vig-cover){--vg-rail:clamp(265px,49cqw,341px)}
+  .vigies:is([data-panel=mechanism],[data-panel=exhibit]) :is(.vig-scene,.vig-cover){--vg-rail:clamp(265px,49cqw,341px)}
   .vig-machine .vig-options button{padding-inline:5px}
   .vig-machine .vig-options>button:not(.vig-icon) svg{display:none}
 }
 @container(max-width:510px) and (max-height:485px){
-  .vigies[data-panel=mechanism] .vig-scene{right:0;bottom:57%}
-  .vigies[data-panel=mechanism] .vig-cover{top:43%;width:100%}
+  .vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-scene{right:0;bottom:57%}
+  .vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-cover{top:43%;width:100%}
 }
 @container(max-height:302px){
   .vigies .vig-sheet.vig-machine{padding:4px 8px 6px;position:relative}
@@ -373,26 +373,22 @@
 .vig-gallery .vig-actions [data-via=aim]{color:#ffdc94;border-color:#bc9659}
 .vig-gallery button.vig-planlet{width:clamp(124px,14cqw,208px)}
 .vig-gallery button.vig-map-key{position:absolute;display:none}
-.vig-gallery .vig-caption,.vig-gallery .vig-end{
+.vig-gallery .vig-end{
   position:absolute;display:grid;gap:7px;line-height:1.41;overflow-wrap:anywhere;overscroll-behavior:contain;
   max-width:min(431px,calc(100% - var(--vg-pad)*2));padding:16px 21px;color:#e3f1f5;
   background:linear-gradient(130deg,#0b2f3afa,#051625fa);border:1px solid #6b899b;
   box-shadow:0 10px 24px #0005;border-radius:4px 16px 5px 16px;
 }
-.vig-gallery .vig-caption{
-  left:var(--vg-pad);bottom:calc(var(--vg-pad) + var(--vg-size)*2 + 23px);
-  border-left:3px solid #ffd78c;max-height:calc(100% - 255px);overflow:auto;
-  pointer-events:none;max-width:min(370px,39cqw);
-}
-.vig-gallery .vig-caption b{color:#ffda8b;font-size:1.04em}
+
+
 .vig-gallery .vig-end{
   top:50%;left:50%;transform:translate(-50%,-50%);border-top:3px solid #ffdc8a;
   text-align:center;justify-items:center;width:366px;padding:24px;
 }
 .vig-end b{font-size:clamp(18px,2.1cqw,31px);color:#fff7e2}
 .vig-end small{font-weight:770;font-size:1.07em;color:#ffdd91}
-.vig-end div{display:flex;gap:9px;margin-top:8px;max-width:100%}
-.vig-end button{flex:1}
+.vig-end div{display:flex;gap:9px;margin-top:8px;width:100%;max-width:100%}
+.vig-end button{flex:1;overflow-wrap:normal}
 .vigies[data-tour-done=true] .vig-gallery :is(.vig-dock,.vig-planlet,.vig-map-key){display:none}
 .vig-sheet.vig-floor{width:min(100%,839px)}
 .vig-floor-cols{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(221px,1fr);align-items:center;margin-top:13px;gap:16px}
@@ -408,10 +404,7 @@
 .vig-bays .vig-options kbd{display:none}
 @container(max-width:700px){
   .vigies .vig-gallery .vig-hero{max-width:calc(100% - 178px)}
-  .vig-gallery .vig-caption{
-    max-width:calc(100% - 2*var(--vg-pad));padding:11px 15px;z-index:3;
-    bottom:calc(var(--vg-pad) + var(--vg-size)*2 + 21px);line-height:1.34;
-  }
+
   .vig-sheet.vig-floor{width:min(100%,481px);padding:11px}
   .vig-floor-cols{grid-template-columns:1fr;gap:10px;margin-top:8px}
   .vig-floor-cols canvas{max-width:min(365px,48cqh);justify-self:center}
@@ -419,7 +412,7 @@
   .vig-bays p,.vig-bays small,.vig-bays .vig-options{grid-column:span 2}
   .vig-bays button{padding:5px 7px;gap:4px;font-size:.94em}
   .vig-bays button b{flex:none;width:1.1em}
-  .vig-end button{padding:7px}
+  .vig-gallery .vig-end button{padding:7px;gap:5px}
 }
 @container(max-width:472px){
   .vig-gallery .vig-actions [data-via=aim] span{display:none}
@@ -430,14 +423,12 @@
   .vig-gallery .vig-step{bottom:calc(var(--vg-size)*2 + 28px)}
   .vig-gallery .vig-direct [data-via=use] svg{display:none}
   .vig-gallery .vig-end{padding:17px 9px}
+  .vig-gallery .vig-end button{gap:4px;padding:4px 6px}
 }
 @container(max-height:500px){
   .vigies .vig-gallery button.vig-planlet,.vig-gallery .vig-hero [data-watch-ref=visitCount]{display:none}
   .vig-gallery button.vig-map-key{display:flex;right:var(--vg-pad);top:65px}
-  .vig-gallery .vig-caption{
-    left:var(--vg-pad);max-width:calc(100% - 86px);bottom:auto;top:70px;
-    max-height:calc(100% - var(--vg-size)*2 - 107px);padding:7px 12px;font-size:.91em;line-height:1.26;gap:4px;
-  }
+
   .vig-gallery .vig-end{padding:14px;max-width:300px}
   .vig-gallery .vig-end kbd,.vig-bays p{display:none}
   .vig-floor-cols{grid-template-columns:1fr minmax(239px,1fr);gap:10px}
@@ -457,13 +448,51 @@
 }
 @container(max-width:426px) and (max-height:500px){
   .vig-floor-cols{grid-template-columns:1fr}
-  .vig-gallery .vig-caption{max-height:86px}
+
 }
 @container(max-width:700px) and (min-height:501px) and (max-height:673px){
   .vig-sheet.vig-floor{padding:9px}
   .vig-floor-cols canvas{max-width:max(179px,calc(100cqh - 349px))}
   .vig-floor-cols{gap:7px;margin-top:6px}
   .vig-bays p{margin-block:0;line-height:1.28}
+}
+
+/* Object inspection. The work light stays on the calibrated plinth and
+   the panel stays outside the projection when turning or taking a photo. */
+.vigies[data-panel=exhibit] .vig-scene{cursor:grab}
+.vigies[data-panel=exhibit] .vig-scene:active{cursor:grabbing}
+.vigies .vig-sheet.vig-exhibit{
+  display:flex;flex-direction:column;justify-content:safe center;
+  background:linear-gradient(154deg,#17415775,#061521e8);padding:clamp(16px,2.1cqw,38px);
+  width:100%;height:100%;box-shadow:none;border:0;border-radius:0;
+}
+.vig-exhibit>*{flex-shrink:0}
+.vig-exhibit .vig-head{align-items:flex-start}
+.vig-exhibit .vig-head h2{color:#fff3d4}
+.vig-exhibit .vig-head small{color:#7df7dc}
+.vig-exhibit p{font-size:clamp(15px,1.31cqw,20px);line-height:1.55;margin:22px 0}
+.vig-exhibit .vig-view-tools{display:flex;gap:6px;min-width:0}
+.vig-exhibit .vig-view-tools>button.vig-icon{flex:1;min-width:0}
+.vig-art-tip{display:flex;align-items:center;gap:14px;font-size:.94em;margin:19px 0 8px;color:#c1d9e3}
+.vig-art-tip b{white-space:nowrap;color:#ffc96b}
+.vig-exhibit .vig-options{gap:7px;flex-wrap:nowrap}
+.vig-exhibit .vig-options>button{padding-inline:7px}
+.vig-exhibit .vig-options>button[data-via=use]{color:#fff2cb;border-color:#deaf64}
+@container(max-width:700px) and (min-height:486px){
+  .vigies[data-panel=exhibit] :is(.vig-scene,.vig-cover){--vg-strip:clamp(286px,42cqh,367px)}
+}
+@container(max-height:500px) or (max-width:700px){
+  .vigies .vig-sheet.vig-exhibit{padding:10px 12px max(11px,env(safe-area-inset-bottom))}
+  .vig-exhibit .vig-head h2{font-size:18px}
+  .vig-exhibit p{font-size:14px;line-height:1.37;margin:9px 0 14px}
+  .vig-exhibit .vig-options{margin:8px 0 0}
+  .vig-exhibit .vig-art-tip{display:none}
+}
+@container(max-height:306px){
+  .vigies .vig-sheet.vig-exhibit{padding:6px 9px}
+  .vig-exhibit .vig-head h2{font-size:16px}
+  .vig-exhibit p{font-size:13px;margin:6px 0 9px}
+  .vig-exhibit .vig-options>button svg{display:none}
 }
 
 html,body{height:100%;margin:0;overscroll-behavior:none}
@@ -20406,6 +20435,7 @@ function watchShadow(map,x,y,z){
 function watchGlow(buf,view,zone,light){
   const {rgba,w,h,depth}=buf;
   for(const [x,y,z,,cool,radius=.97] of zone.lamps){
+    if(!radius)continue;
     const p=projectWatchPoint(view,x,y,z);
     if(!p||p[2]>57)continue;
     const [a,b,d]=p;
@@ -23762,6 +23792,17 @@ function roomStudy(room,notebook,notify=()=>{},cue=()=>{}){
   let queue='',pending='',move=null,yaw=0,pitch=rest;
   let plaque=-1,marker=null,path=null,goal=null,unsaved=false;
   const par=tourGuide(room).length;
+  let orbit;
+  function show(index){
+    plaque=index;
+    orbit={index,yaw:index===0?.391:0,pitch:index===0?-.318:-.073,zoom:1};
+    notify();
+  }
+  function pan(dx,dy,zoom=0){
+    orbit={...orbit,yaw:wrapAngle(orbit.yaw+dx),pitch:clamp(orbit.pitch+dy,-1.147,.121),
+      zoom:clamp(orbit.zoom+zoom,.82,1.421)};
+    notify();
+  }
   function flush(){
     if(!dirty)return;
     const updated=tourSave(room,record,walk);
@@ -23840,7 +23881,7 @@ function roomStudy(room,notebook,notify=()=>{},cue=()=>{}){
     saveLater();
     if(key==='E'){
       if(!state.finish){
-        plaque=room.nearby[at];faceCase();
+        show(room.nearby[at]);faceCase();
       }else{yaw=0;pitch=.158;}
       cue(state.finish?'confirm':'click');
       notify();flush();
@@ -23907,8 +23948,15 @@ function roomStudy(room,notebook,notify=()=>{},cue=()=>{}){
       stop();
       if(plaque!==-1){plaque=-1;notify();return;}
       if(action()!==-1)command('E');
-      else if(room.nearby[state.at]!==-1){plaque=room.nearby[state.at];faceCase();}
+      else if(room.nearby[state.at]!==-1){show(room.nearby[state.at]);faceCase();}
       else{pointToNext();notify('approachCase');}
+      return;
+    }
+    if(plaque!==-1){
+      if(key==='turnLeft'||key==='left')pan(-Math.PI/8,0);
+      if(key==='turnRight'||key==='right')pan(Math.PI/8,0);
+      if(key==='forward'||key==='back')pan(0,0,key==='forward'?.14:-.14);
+      if(key==='centre')show(plaque);
       return;
     }
     const turn=key==='turnLeft'||key==='turnRight';
@@ -23944,17 +23992,20 @@ function roomStudy(room,notebook,notify=()=>{},cue=()=>{}){
   }
   function look(dx,dy){
     if(!open||page||state.finish)return;
+    if(plaque!==-1){pan(dx,dy);return;}
     stop();
     yaw=wrapAngle(yaw+dx);
     pitch=clamp(pitch+dy,-1.23,1.119);
     notify();
   }
   function camera(){
-    return {eye:roomEye(room,state.at,move?.from??state.at,move?ease(move.t):1),yaw,pitch};
+    return {eye:roomEye(room,state.at,move?.from??state.at,move?ease(move.t):1),yaw,pitch,
+      orbit:plaque>=0?orbit:null};
   }
   function snapshot(){
     const best=record?.best?.length||(state.finish?walk.length:0);
-    const visit=open?{state,walk,panel:page||'gallery',plaque,queue,marker,unsaved,
+    const visit=open?{state,walk,panel:page||(plaque===-1?'gallery':'exhibit'),plaque,queue,marker,unsaved,
+      orbit:plaque>=0?orbit:null,
       yaw,pitch,route:route(),goal,action:action(),nearby:room.nearby[state.at]}:null;
     return {visit,par,best,resume:state.finish?0:walk.length,seen:state.lit,solved:Boolean(best),walking:Boolean(move)};
   }
@@ -24302,7 +24353,7 @@ function watchKey(event,inside){
     w:'forward',z:'forward',arrowup:'forward',arrowdown:'back',s:'back',
     arrowleft:'turnLeft',arrowright:'turnRight',a:'left',q:'left',d:'right',
     g:'guide',e:'use',' ':'use',enter:'use',x:'undo',r:'reset',m:'map',
-    escape:'cancel',p:'pause',b:'exit',v:'aim',f:'photo'
+    escape:'cancel',p:'pause',b:'exit',v:'aim',f:'photo',c:'centre'
   })[key]||'';
 }
 
@@ -24437,7 +24488,7 @@ const {watchMapPick}=street110;
 const repeatable=new Set(['turnLeft','forward','turnRight','left','back','right']);
 const sticks=v=>Math.abs(v)>.19?Math.sign(v)*(Math.abs(v)-.19)/.81:0;
 const menuKeys=new Set(['pause','map','reset','complete','floor','retryTour']);
-const walking=panel=>panel==='walk'||panel==='gallery';
+const walking=panel=>panel==='walk'||panel==='gallery'||panel==='exhibit';
 
 function watchControls(root,refs,plan,session,run){
   const doc=root.ownerDocument,win=doc.defaultView;
@@ -24463,7 +24514,7 @@ function watchControls(root,refs,plan,session,run){
     const snap=session.snapshot();
     if(snap.frozen)return;
     const action=watchKey(event,snap.s.inside);
-    if(!action)return;
+    if(!action||(action==='centre'&&snap.panel!=='exhibit'))return;
     if(action==='use'&&event.key?.toLowerCase()!=='e'&&event.target.closest?.('button'))return;
     if(menuKeys.has(snap.panel)&&repeatable.has(action))return;
     event.preventDefault();event.stopPropagation();
@@ -24589,9 +24640,219 @@ function watchControls(root,refs,plan,session,run){
 
 return {watchControls};
 })();
-// src/game/watch/roomLabels.js
+// src/game/watch/roomStories.js
 const street130=(()=>{
+// Notes left by the resident craft crews, in street order. Each object
+// has one small observation about the work needed before that round ends.
+const artisanNotes={
+  nexus:[
+    ['Les deux fils de la Route X se touchent dans la lentille. Un éclat bleu marque leur point de croisement.',
+      'The two threads of Route X touch inside the lens. A blue spark marks the crossing.'],
+    ['La bobine de gauche porte le poids du départ. Le fil de retour se range à droite, dans la gorge libre.',
+      'The left spool carries the outbound load. The return thread rides in the empty groove on the right.'],
+    ['Une étiquette gondole dans le tiroir immobile. Son encre garde la chaleur de la dernière Ancre.',
+      'A label curls in the motionless drawer. Its ink still holds the warmth of the last Anchor.'],
+    ['Chaque paire de boucles écoute une rive. Le fil central reste muet tant que l’Ancre est seule.',
+      'Each pair of loops listens to one shore. The middle wire stays quiet while the Anchor is alone.']
+  ],
+  tide:[
+    ['Les plongeurs nouent un fil aux branches neuves. Après la plongée, le corail restitue la voix qui a fait le nœud.',
+      'Divers tie a thread to each new branch. After the dive, the coral gives back the voice of whoever tied the knot.'],
+    ['La croûte blanche sur le verrou donne le niveau de la dernière marée. En dessous, les noms restent lisibles.',
+      'The white crust on the bolt marks the last high tide. Below it, the names are still legible.'],
+    ['Un grain de sel pris entre deux dents retarde le reflux. La dent bleue doit passer sous le balancier.',
+      'A grain of salt between two teeth delays the ebb. The blue tooth must pass beneath the pendulum.'],
+    ['Les lettres sont gravées à l’envers. Il faut regarder les marches à marée basse pour les lire dans le bon sens.',
+      'The letters are engraved backwards. Look down at the steps at low tide to read them in order.']
+  ],
+  bank:[
+    ['Entre midi et midi une, le cadran garde une fente. Les ouvriers de nuit y glissent leur jeton au petit matin.',
+      'There is a slot between noon and one minute past. The night shift drops its tokens there at dawn.'],
+    ['Le dernier reçu du guichet porte deux empreintes du même doigt, séparées d’une minute.',
+      'The last receipt at the counter bears two prints of the same finger, one minute apart.'],
+    ['La réserve s’écoule goutte à goutte. Soixante petites encoches indiquent la part de chaque ouvrier.',
+      'The reserve drains one drop at a time. Sixty little notches mark each worker’s share.']
+  ],
+  seeds:[
+    ['Une face de la racine nourrit les feuilles. L’autre garde assez de lumière pour le retour des semences.',
+      'One face of the root feeds the leaves. The other saves enough light for the seeds to return.'],
+    ['Chaque tour de roue présente une nouvelle écorce au pollen. Une poussière dorée suit déjà la rainure.',
+      'Each turn offers fresh bark to the pollen. A line of golden dust already follows the groove.'],
+    ['Au creux du germe, une côte minuscule se couvre de vert à chaque passage de la sève.',
+      'Inside the seed, a tiny coastline turns green whenever the sap runs through.'],
+    ['Les prismes séparent les courants de sève. La rigole claire conduit le pollen jusqu’à la verrière.',
+      'The prisms part the streams of sap. The clear channel carries pollen to the skylight.']
+  ],
+  rental:[
+    ['Sous la toile, les marchands tendent des coupelles numérotées. Une goutte sans prix roule entre les étals.',
+      'Merchants set out numbered cups under the awning. A drop with no price rolls between the stalls.'],
+    ['Le ticket de location marque un retour hier. Dans le tiroir, la pellicule déroule encore la scène de demain.',
+      'The rental stub says it came back yesterday. The film in the drawer is still playing tomorrow’s scene.'],
+    ['Le battant central vibre quand un souvenir change de mains. Ce soir, la pluie devance chaque coup.',
+      'The middle clapper trembles when a memory changes hands. Tonight the rain anticipates every stroke.']
+  ],
+  valves:[
+    ['Les porteurs serrent le frein du pont au premier sifflet. Les paniers de cuivre passent juste sous le tablier.',
+      'Porters set the bridge brake at the first whistle. Their copper baskets pass just beneath the deck.'],
+    ['Une ligne de suie indique le tirage qui chauffe le creuset tout en gardant de la vapeur pour les quais.',
+      'A soot line marks the draught that heats the crucible and still leaves steam for the docks.'],
+    ['Les amarres se soulèvent avant la coque. C’est le signal pour ouvrir l’arrivée de vapeur au Léviathan.',
+      'The mooring lines rise before the hull does. That is the signal to open the steam feed to the Leviathan.']
+  ],
+  twin:[
+    ['Les horlogers ont laissé une dent sans dorure. Lorsque son ombre touche le bronze, la place change d’heure.',
+      'The clockmakers left one tooth ungilded. When its shadow meets the bronze, the square changes hour.'],
+    ['Une étoile traverse la roue à rebours. Vue depuis la place, elle rejoint la grande aiguille à midi.',
+      'One star crosses the wheel backwards. Seen from the square, it meets the long hand at noon.'],
+    ['Le câble porte une bague de craie à une dent du frein. Le poids doit s’arrêter à cette hauteur.',
+      'A chalk ring marks the cable one tooth from the brake. The weight must stop at that height.']
+  ],
+  moor:[
+    ['Dans le puits du bunker, un sac de courrier pend au dernier câble encore sec sous la cendre.',
+      'In the bunker shaft a mailbag hangs from the last cable still dry beneath the ash.'],
+    ['La consigne de nuit tient sur le bord du poste. Trois impulsions brèves annoncent le retour du courrier.',
+      'The night orders fit on the edge of the receiver. Three short pulses announce the returning courier.'],
+    ['La presse découpe les lettres de piste dans une plaque d’aluminium. Les creux restent visibles sous la suie.',
+      'The press cuts runway letters into an aluminium sheet. The recesses remain visible under soot.']
+  ],
+  expo:[
+    ['Une tache pâle traverse la coupole en plein jour. Le pavillon reçoit déjà le reflet du site de lancement.',
+      'A pale patch crosses the dome in daylight. The pavilion is already catching the launch site’s reflection.'],
+    ['Derrière les ailettes de HELIO-1, la peinture a viré au blanc. C’est la trace du premier allumage en public.',
+      'Behind HELIO-1’s fins the paint has turned white. It bears the mark of the first public ignition.'],
+    ['La trappe tire deux fois sur son câble. Entre les deux secousses, la fanfare laisse passer la voix de la Lune.',
+      'The hatch tugs twice on its cable. Between the jolts, the band pauses to let the Moon speak.']
+  ],
+  barque:[
+    ['Le scribe a tracé deux colonnes de poids égal. Sur la dernière ligne, un peu de poussière dessine une plume.',
+      'The scribe drew two columns of equal weight. On the last line a little dust takes the shape of a feather.'],
+    ['Le disque rouge porte une encoche tournée vers le fleuve. À travers elle, une seule rive reste éclairée.',
+      'The red disc has a notch facing the river. Through it a single bank stays lit.'],
+    ['Un filet d’eau court dans le bois de la proue. Quand la balance s’immobilise, il contourne le banc de sable.',
+      'A trickle runs through the wood of the prow. When the scales settle, it curves around the sandbar.']
+  ],
+  forum:[
+    ['Du dernier rang, on entend la cloche avant de voir la flamme. Les orateurs attendent que la porte s’ouvre.',
+      'In the back row the bell reaches you before the flame comes into sight. Speakers wait for the gate to open.'],
+    ['Au pied du foyer, les gardiennes ont laissé un tesson. Son bord noir indique où doit finir la braise.',
+      'The keepers left a shard at the foot of the hearth. Its black edge marks the limit of the embers.'],
+    ['Un même câble soulève les deux battants. Une rainure dans le seuil prolonge la ligne de vue du Forum.',
+      'One cable raises both leaves. A groove in the threshold continues the sight line from the Forum.']
+  ],
+  loom:[
+    ['À chaque battement, le dédale déplace une issue. Le fil clair reste pris dans la même dent de l’anneau.',
+      'With every tick the maze moves one exit. The pale thread stays caught on the same tooth of the ring.'],
+    ['La marque des Moires passe entre deux montants. Au bord de la presse, un brin glisse sous la lame.',
+      'The Moirai’s mark travels between two posts. At the edge of the press, a strand slips under the blade.'],
+    ['Le reflet au pied de la falaise a encore un pas d’avance. Le miroir renvoie sa trace jusqu’au métier.',
+      'The reflection below the cliff is still one step ahead. The mirror casts its trail all the way to the loom.']
+  ],
+  span:[
+    ['Sur la cassure, trois facettes regardent la rive opposée. Des marcheurs y guettent le retour du feu.',
+      'Three facets on the break face the far bank. Walkers there are waiting for the fire to return.'],
+    ['La sève atteint la branche haute en longeant une racine prise dans la glace. Une fissure suit son trajet.',
+      'Sap reaches the upper branch along a root trapped in ice. A crack follows its course.'],
+    ['Sous la glace, les courants de la Mer-Anneau se rejoignent. Le dernier sas rend le passage aux marcheurs.',
+      'The currents of the Ring Sea meet beneath the ice. The last lock gives the walkers a passage across.']
+  ],
+  terraces:[
+    ['Une corde à nœuds longe le canal. Chaque boucle indique la terrasse où le prochain filet d’eau doit s’arrêter.',
+      'A knotted cord runs beside the channel. Each loop marks the terrace that receives the next trickle of water.'],
+    ['Les deux moitiés du disque se font face sur la pierre. Au centre, le reflet descend dans le puits.',
+      'The two halves of the disc face one another on the stone. Between them the reflection travels down the shaft.'],
+    ['Une pellicule d’eau couvre la pierre du fond. Si elle reste immobile, les deux demi-soleils se rejoignent.',
+      'A film of water covers the lowest stone. If it stays still, the two halves of the sun meet.']
+  ],
+  parade:[
+    ['Un cordon rouge entoure une pousse. À la nuit tombée, sa feuille prend la forme du dernier lampion.',
+      'A red cord encircles a shoot. After dark its leaf takes the shape of the last lantern.'],
+    ['Les porteurs ont accroché le contrepoids au montant renversé. Quand il descend, la procession relève ses lanternes.',
+      'The bearers hung the counterweight from the inverted post. As it falls, the procession lifts its lanterns.'],
+    ['Sur la centième ligne, un nom a laissé un creux. La lumière rasante du lampion en révèle le premier trait.',
+      'On the hundredth line a name has left a dent. Glancing light from the lantern reveals its first stroke.']
+  ],
+  bureau:[
+    ['Deux lanternes se reflètent dans le même canal. Leurs lueurs réunies donnent la couleur du sceau de passage.',
+      'Two lanterns reflect in one canal. Together their lights give the colour of the travel seal.'],
+    ['Le rouleau du dessus attend un second cachet. La place laissée libre a exactement la largeur de l’autre rive.',
+      'The top scroll awaits a second stamp. The space left open is exactly as wide as the other bank.'],
+    ['Les anneaux du treuil passent entre les dents du dragon. Au dernier cran, son souffle atteint les rouleaux.',
+      'The winch rings run between the dragon’s teeth. At the last notch its breath reaches the scrolls.']
+  ],
+  voice:[
+    ['Les marches du temple ont le creux d’une cloche. Même le pas le plus léger y réveille une note.',
+      'The temple steps are hollow like bells. Even the lightest footfall wakes a note inside.'],
+    ['La lumière dessine un trait au sol. En suivant son reflet, on peut lire le signe avec ses pieds.',
+      'Light draws a stroke on the ground. Follow its reflection and you can read the sign with your feet.'],
+    ['La première page attend son titre. À chaque son du temple, l’encre gagne une lettre dans la marge.',
+      'The first page awaits a title. With each sound from the temple a new letter appears in the margin.']
+  ],
+  fleet:[
+    ['Une amarre file sous la jetée et ressort du côté des épaves. Le treuil en remonte des copeaux de bouée.',
+      'A line runs under the jetty and emerges among the wrecks. The winch brings up splinters from a buoy.'],
+    ['Sur la corde, trois nœuds espacés guident la main du sonneur. Le troisième libère les amarres.',
+      'Three spaced knots guide the bell ringer’s hand. The third releases the moorings.'],
+    ['Même sans vent, le niveau baisse dans la cale. Une bouée se dégage lentement des membrures.',
+      'Even without wind, the level in the hold is falling. A buoy slowly works free of the ribs.']
+  ],
+  seals:[
+    ['Les sorts ont usé le bord des pages à force de rentrer par la marge. Une feuille est restée lisse.',
+      'The spells wore down the edges of the pages by slipping back through the margins. One sheet stayed smooth.'],
+    ['Sept rais traversent la cour de l’académie. Dans leur reflet, une place vide a la forme d’un livre ouvert.',
+      'Seven rays cross the academy court. In their reflection a gap takes the shape of an open book.'],
+    ['Le cercle laisse passer un temps de silence à chaque tour. La page blanche franchit la reliure à cet instant.',
+      'The circle leaves one silent beat in every turn. That is when the blank page crosses the binding.']
+  ],
+  debt:[
+    ['Les contrats du marché passent sous la presse par trois. La dernière empreinte compte les marches jusqu’au Trône.',
+      'Market contracts pass under the press in threes. The final imprint counts the steps up to the Throne.'],
+    ['Au-dessus des braises, les quittances se recourbent une marche à la fois. La plus courte touche presque la cendre.',
+      'Receipts curl up over the embers one step at a time. The shortest is almost touching the ash.'],
+    ['Un Auditeur compte les pas, un autre les paliers, le dernier le prix de la montée. Les colonnes doivent se rejoindre.',
+      'One Auditor counts steps, another landings, the third the price of ascent. The columns must balance.']
+  ],
+  choir:[
+    ['Sous la croûte de Nym, une veine s’éclaire à chaque vote. Une branche se replie pour laisser passer le silence.',
+      'A vein under Nym’s crust lights with each vote. One branch folds back to let the silence through.'],
+    ['Le premier siège reçoit le son par le plancher. La vibration doit franchir les cinq secteurs en une mesure.',
+      'The first seat receives sound through the floor. The vibration must cross all five sectors in one measure.'],
+    ['La dernière maille du treillis est ouverte. Lorsque la presse descend, cette lacune réserve une mesure à Nym.',
+      'The final cell of the lattice is open. When the press descends, the gap reserves one measure for Nym.']
+  ],
+  cape:[
+    ['Le gardien a couvert la face aveugle de noir de fumée. À la marée haute, un cercle sec y apparaît.',
+      'The keeper coated the blind face with lampblack. At high tide a dry circle appears on it.'],
+    ['Une boucle de cuivre reçoit le signal de Greywake par ses deux extrémités. L’une indique le fond de la mer.',
+      'A copper loop receives the Greywake signal at both ends. One points to the seabed.'],
+    ['L’eau monte jusqu’à la cloche. Il reste assez d’air sous la voûte pour laisser passer un seul coup.',
+      'The water rises to the bell. Enough air remains under the vault for a single stroke.']
+  ],
+  anvil:[
+    ['Les gens de la Cité Libre ont suspendu l’enclume au carrefour. Sept chemins y ramènent la lumière du Pic.',
+      'The citizens of the Free City hung their anvil at the crossing. Seven roads bring light back from the Peak.'],
+    ['Un souffle remonte du creux du Pic. Le forgeron ouvre l’évent juste assez pour en tirer une étincelle.',
+      'A breath rises from the hollow Peak. The smith opens the vent just wide enough to draw out a spark.'],
+    ['Chaque fragment renvoie un éclat du trône. Leur point de rencontre se trouve sur la table de l’enclume.',
+      'Each fragment returns a glint of the throne. Their meeting point lies on the face of the anvil.']
+  ],
+  station:[
+    ['Au premier coup de minuit, le poinçon mord deux fois le billet. La seconde date reste en relief sous le pouce.',
+      'At the first stroke of midnight the punch bites twice into the ticket. A second date stands out under your thumb.'],
+    ['Le rappel s’est décalé d’un quai. Il faut écouter le Second Minuit depuis le bord de l’horloge.',
+      'The alarm has slipped one platform over. Listen for Second Midnight at the edge of the clock.'],
+    ['Sur le registre du troisième quai, le même billet occupe quatre lignes. Une seule attend encore le poinçon.',
+      'On the third platform ledger one ticket fills four lines. Only one line still awaits the punch.'],
+    ['Le contrepoids retient la dernière frappe. Une fois le câble libre, les quatre minuits auront sonné dans l’ordre.',
+      'The counterweight holds back the last stroke. Once the cable runs free, the four midnights will have rung in order.']
+  ]
+};
+
+return {artisanNotes};
+})();
+// src/game/watch/roomLabels.js
+const street131=(()=>{
 const {courtGlass}=street9;
+const {artisanNotes}=street130;
 const {watches}=street109;
 
 const bayNames=[
@@ -24601,7 +24862,7 @@ const bayNames=[
 
 function displayLabels(plan,room,k){
   const {post}=room,fr=!k,t=(a,b)=>fr?a:b;
-  const {notes}=plan.street.view;
+  const {key,notes}=plan.street.view;
   const note=notes?.[post.index];
   const art=courtGlass(plan.world);
   let glass=0;
@@ -24618,7 +24879,7 @@ function displayLabels(plan,room,k){
     names:bayNames[k],
     titles:[post.name[k],plan.world,device.name[k]],
     notes:[
-      t('À l’extérieur, le monument mesure '+size+' m au-dessus du socle. Palier '+post.h+'.',
+      artisanNotes[key]?.[post.index][k]||t('À l’extérieur, le monument mesure '+size+' m au-dessus du socle. Palier '+post.h+'.',
         'Outside, the monument stands '+size+' m above its base. Look for it on level '+post.h+'.'),
       t(glass+' éclats éclairés. ',glass+' lit panes. ')+locale,
       t('Un cran à droite par molette. ','One clockwise notch per dial. ')+rules.join(' · ')
@@ -24629,9 +24890,9 @@ function displayLabels(plan,room,k){
 return {displayLabels};
 })();
 // src/game/watch/roomHud.js
-const street131=(()=>{
+const street132=(()=>{
 const {paintRoomMap}=street128;
-const {displayLabels}=street130;
+const {displayLabels}=street131;
 
 function roomHud(plan,k,root,refs,controls,set,label){
   const t=(a,b)=>k?b:a;
@@ -24682,9 +24943,10 @@ function roomHud(plan,k,root,refs,controls,set,label){
     set('tourTarget',text.names[target]);
     set('tourHelp',queue?t('Guidage en cours','Following route'):
       action!==-1?t('Appuie sur E','Press E'):route.length+t(' pas · M pour le plan',' steps · M for map'));
-    refs.caption.hidden=plaque<0;
     if(plaque>=0){
-      set('captionName',text.names[plaque]+' · '+text.titles[plaque]);
+      set('captionNumber',text.names[plaque]+' · '+lit+' / 3');
+      set('captionName',text.titles[plaque]);
+      set('zoom',Math.round(100*v.orbit.zoom)+' %');
       set('captionText',text.notes[plaque]);
     }
     refs.tourEnd.hidden=!completed;
@@ -24693,11 +24955,11 @@ function roomHud(plan,k,root,refs,controls,set,label){
       set('tourBadge',perfect?t('★ Parcours parfait','★ Perfect tour'):t('★ Atelier visité','★ Tour complete'));
       set('tourScore',summary);
     }
-    const use=plaque>=0?t('Fermer','Close'):action===3?t('Signer','Sign in'):
+    const use=action===3?t('Signer','Sign in'):
       action>=0?t('Examiner','Study'):nearby>=0?t('Relire','Reread'):t('Orienter','Face route');
     label(pad.use,use);
     label(pad.guide,queue?t('Arrêter','Stop'):t('Guider','Guide'));
-    pad.use.dataset.ready=String(action!==-1||plaque!==-1);
+    pad.use.dataset.ready=String(action!==-1);
     pad.undo.disabled=!walk.length;
     pad.guide.disabled=action!==-1&&!queue;
     for(let i=0;i<4;i++){
@@ -24711,7 +24973,7 @@ function roomHud(plan,k,root,refs,controls,set,label){
 return {roomHud};
 })();
 // src/game/watch/markup.js
-const street132=(()=>{
+const street133=(()=>{
 // All HTML comes from these fixed strings. District names and journal
 // entries are assigned as text after the controls have been mounted.
 const marks={
@@ -24722,6 +24984,9 @@ const marks={
   undo:'M9 3L3 9l6 6M4 9h11a6 6 0 0 1 0 12h-2',
   map:'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17',
   pause:'M7 4h3v16H7zM14 4h3v16h-3z',
+  near:'M16 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0M14 14l8 8M9 5v8M5 9h8',
+  far:'M16 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0M14 14l8 8M5 9h8',
+  centre:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
   guide:'M12 2l9 19-9-5-9 5zM12 16V9',
   resume:'M5 3l15 9-15 9z',use:'M3 12l6 6L21 5',
   photo:'M3 6h5l1-3h6l1 3h5v15H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
@@ -24772,8 +25037,6 @@ function watchInterface(fr,lanterns=false){
       tip('aim',t('Pupitre','Console'),'V',false,'exit')+tip('pause','Pause','P',true)+'</div></header>'+
     '<button type="button" class="vig-radar vig-planlet" data-via="map" aria-label="'+t('Plan de la salle','Room map')+'">'+
       '<canvas width="336" height="336" data-watch-ref="planlet"></canvas></button>'+
-    '<div class="vig-caption" data-watch-ref="caption" role="status" hidden>'+
-      box('captionName','b')+box('captionText','span')+'</div>'+
     '<div class="vig-dock"><div class="vig-pad">'+dpad+'</div>'+
       '<div class="vig-step">'+box('tourTarget','b')+box('tourHelp')+'</div>'+
       '<div class="vig-direct">'+use+'<div>'+undo+guide+'</div></div></div>'+
@@ -24781,6 +25044,18 @@ function watchInterface(fr,lanterns=false){
       box('tourBadge','small')+box('tourScore','b')+'<div>'+tip('reset',t('Rejouer','Retry'),'R')+
       tip('aim',t('Pupitre','Console'),'V',false,'exit')+'</div></div>'+
     '<button type="button" data-via="map" class="vig-icon vig-map-key" aria-label="'+t('Plan','Map')+'">'+svg('map')+'</button></div>';
+  const reading='<section class="vig-sheet vig-exhibit" data-watch-ref="exhibit" hidden>'+
+    '<div class="vig-head"><div>'+box('captionNumber','small')+box('captionName','h2')+'</div>'+
+      tip('photo',t('Photo de la pièce','Photograph the object'),'F',true)+'</div>'+
+    '<p role="status" data-watch-ref="captionText"></p><div class="vig-view-tools">'+
+      tip('turnLeft',t('Tourner à gauche','Rotate left'),'←',true,'ccw')+
+      tip('turnRight',t('Tourner à droite','Rotate right'),'→',true,'cw')+
+      tip('back',t('Éloigner','Zoom out'),'↓',true,'far')+
+      tip('forward',t('Rapprocher','Zoom in'),'↑',true,'near')+
+      tip('centre',t('Vue initiale','Reset view'),'C',true)+'</div>'+
+    '<div class="vig-art-tip">'+box('zoom','b')+t('Glisse sur la pièce pour la faire pivoter.','Drag over the object to rotate it.')+'</div>'+
+    '<div class="vig-options">'+tip('use',t('Ranger','Put back'),'E')+
+      tip('guide',t('Continuer','Continue'),'G')+'</div></section>';
   const chartRoom='<section class="vig-sheet vig-floor" data-watch-ref="floor" hidden>'+
     '<div class="vig-head"><div>'+box('floorTitle','small')+'<h2>'+t('Les trois vitrines','Three displays')+'</h2></div>'+close+'</div>'+
     '<div class="vig-floor-cols"><canvas data-watch-ref="floorMap" width="600" height="600" aria-label="'+
@@ -24812,7 +25087,7 @@ function watchInterface(fr,lanterns=false){
       '<div class="vig-dock"><div class="vig-pad">'+dpad+'</div>'+
         '<div class="vig-step">'+box('location','b')+box('status')+'</div>'+
         '<div class="vig-direct">'+use+'<div>'+undo+guide+'</div></div></div></div>'+
-    gallery+'<div class="vig-cover" data-watch-ref="cover" hidden>'+chartRoom+
+    gallery+'<div class="vig-cover" data-watch-ref="cover" hidden>'+chartRoom+reading+
       '<section class="vig-sheet vig-machine" data-watch-ref="mechanism" hidden>'+
         '<div class="vig-head"><div>'+box('machine','small')+box('site','h2')+'</div>'+close+'</div>'+
         box('note','p')+'<div class="vig-gears">'+dials+'</div>'+
@@ -24854,14 +25129,14 @@ function watchInterface(fr,lanterns=false){
 return {watchInterface};
 })();
 // src/game/watch/hud.js
-const street133=(()=>{
+const street134=(()=>{
 const {watchTurns,watches,watchNeedles}=street109;
 const {cardinal,dialYaw,wrapAngle}=street99;
-const {roomHud}=street131;
-const {watchInterface}=street132;
+const {roomHud}=street132;
+const {watchInterface}=street133;
 const {watchCrest,paintWatchMap}=street110;
 
-const panels=['walk','mechanism','gallery','floor','retryTour','map','pause','reset','complete'];
+const panels=['walk','mechanism','gallery','exhibit','floor','retryTour','map','pause','reset','complete'];
 const messages={
   furniture:['Allée fermée. Consulte le plan.','Blocked aisle. Check the map.'],
   galleryFull:['Carnet plein. Annule une action ou reprends la visite.','Notebook full. Undo a move or restart the tour.'],
@@ -24977,6 +25252,7 @@ function watchHud(root,plan,lang){
   }
   function changePanel(panel){
     if(panel===lastPanel)return;
+    toast('');
     for(const key of panels)refs[key].hidden=key!==panel;
     refs.cover.hidden=panel==='walk'||panel==='gallery';
     root.dataset.panel=panel;
@@ -25010,6 +25286,8 @@ function watchHud(root,plan,lang){
     gallery.paint(snap);
     if(revision===snap.revision)return;
     revision=snap.revision;
+    const ownedFocus=root.contains(doc.activeElement);
+    const signed=panel==='gallery'&&snap.station?.visit?.state.finish&&root.dataset.tourDone!=='true';
     changePanel(panel);
     Object.assign(root.dataset,{at:String(s.at),index:String(s.index),complete:String(s.finish),
       remaining:String(queue.length),actions:String(walk.length),ready:String(atTarget),
@@ -25056,6 +25334,9 @@ function watchHud(root,plan,lang){
     }
     if(panel==='mechanism')needles(snap);
     gallery.sync(snap);
+    // Signing hides the action bar without changing panel. Keep keyboard
+    // and controller input here even if a focused button became disabled.
+    if(ownedFocus&&(signed||!root.contains(doc.activeElement)))root.focus({preventScroll:true});
     if(notice&&notice!=='ready')toast(notice);
   }
   return {refs,sync,toast,dispose(){clearTimeout(timer);root.replaceChildren();}};
@@ -25064,7 +25345,7 @@ function watchHud(root,plan,lang){
 return {watchHud};
 })();
 // src/game/watch/resolve.js
-const street134=(()=>{
+const street135=(()=>{
 const {colorRgba}=street11;
 const {precipitation,weatherVertices}=street15;
 const {AIR}=street16;
@@ -25163,7 +25444,7 @@ function watchResolve(buffer,target,smoothEdges){
 return {watchPrecipitation,watchResolve,weatherScale};
 })();
 // src/game/graphicsProfile.js
-const street135=(()=>{
+const street136=(()=>{
 // Resolution is a renderer choice. No setting or adaptive decision may touch
 // simulation time, hit tests, input coordinates, camera FOV or the player's save.
 const graphicsDefaults=Object.freeze({
@@ -25237,8 +25518,108 @@ function rasterSize(width,height,profile,ratio=1){
 
 return {FrameBudget,edgeSmoothingEnabled,initialTier,rasterSize};
 })();
+// src/game/watch/roomExhibit.js
+const street137=(()=>{
+const {addBox:box,addCylinder:cylinder,addQuad:quad,addTriangle:tri}=street24;
+const {instanceMap,material,mixColor,surface}=street88;
+const {radial,raisedNumber}=street121;
+
+const exhibitNames=['maquette','glass','gears'];
+
+// Pin one unmodified display to a calibrated turntable. The original
+// scale, UVs and pivot of the street model survive the second placement.
+function exhibitBounds(model){
+  const [pose]=model.poses,k=pose[4],v=model.vertices;
+  let low=Infinity,high=-Infinity,width=0;
+  for(let i=0;i<v.length;i+=10){
+    const y=v[i+1]*k+pose[1],d=k*k*(v[i]**2+v[i+2]**2);
+    low=Math.min(low,y);high=Math.max(high,y);width=Math.max(width,d);
+  }
+  const centre=(high+low)*.5;
+  let radius=0;
+  for(let i=0;i<v.length;i+=10){
+    const y=v[i+1]*k+pose[1]-centre;
+    radius=Math.max(radius,k*k*(v[i]**2+v[i+2]**2)+y*y);
+  }
+  return {low,high,centre,radius:Math.sqrt(radius),reach:Math.sqrt(width)};
+}
+
+function turntable(m,shape,p,n){
+  const r=shape.reach+.089,h=shape.low;
+  cylinder(m,0,-.17,0,r*.88,h-.048,p.iron,32,r*.753);
+  cylinder(m,0,h-.242,0,r*.816,.131,p.brass,36,r);
+  cylinder(m,0,h-.111,0,r,.059,p.dial,40);
+  cylinder(m,0,h-.105,0,r+.002,.017,p.blue,40);
+  cylinder(m,0,h-.053,0,r,.053,p.rim,40,r-.038);
+  cylinder(m,0,h-.014,0,r-.049,.015,p.ink,40);
+  for(let i=0;i<48;i++){
+    const a=i*Math.PI/24,c=Math.cos(a),s=Math.sin(a);
+    const wide=i%6===0,k=wide?.029:.013;
+    const pos=(u,y)=>[s*(r+.003)+c*u,h+y,c*(r+.003)-s*u];
+    quad(m,pos(-k,-.091),pos(k,-.091),pos(k,wide?-.048:-.068),pos(-k,wide?-.048:-.068),wide?p.porcelain:p.brass);
+  }
+  const z=r*.873;
+  box(m,0,h-.269,z,.32,.151,.093,p.iron);
+  box(m,0,h-.246,z+.044,.279,.112,.033,p.dial);
+  raisedNumber(m,0,h-.19,z+.064,n,p.target,.403);
+}
+
+function rotunda(m,p){
+  const base=material(mixColor('#061426',p.ink,.376),surface.wall);
+  const bay=mixColor(p.ink,p.enamel,.316);
+  cylinder(m,0,-.24,0,4.7,.105,material(p.enamel,surface.paving),32);
+  radial(m,24,t=>{
+    const a=4.426*Math.tan(Math.PI/24);
+    box(t,0,-.154,4.438,2*a+.006,6.71,.114,base);
+    box(t,0,.257,4.362,1.053,4.018,.107,bay);
+    box(t,0,.318,4.294,.94,3.966,.043,p.dial);
+    box(t,a-.033,-.071,4.36,.065,5.797,.167,p.iron);
+    box(t,0,.12,4.219,a*2,.049,.043,p.rim);
+    box(t,0,3.845,4.197,a*2,.076,.056,p.accent);
+  });
+  radial(m,8,t=>{
+    for(const s of [-1,1]){
+      const x=s*.112;
+      box(t,x,1.44,4.231,.024,.193,.038,p.iron);
+      box(t,x,1.972,4.231,.024,.193,.038,p.iron);
+    }
+    tri(t,[0,1.559,4.211],[0,2.025,4.211],[.165,1.78,4.205],p.steel);
+    tri(t,[0,1.559,4.211],[-.165,1.78,4.205],[0,2.025,4.211],p.brass);
+    box(t,0,-.13,3.062,.023,.01,2.364,p.rim);
+    box(t,0,4.261,4.196,.043,.461,.068,p.fire);
+  });
+}
+
+function buildExhibit(hall,index){
+  const model=hall.models.find(m=>m.name===exhibitNames[index]);
+  if(!model)throw Error('Missing local exhibit');
+  const bounds=exhibitBounds(model);
+  const {plan,track,terrain,paint,room,tint}=hall;
+  const groups=instanceMap(),[pose]=model.poses;
+  groups.items.set(model.name,{...model,poses:[[0,pose[1],0,0,pose[4]]]});
+  groups.place('turntable',m=>turntable(m,bounds,paint,index+1),0,0,0);
+  groups.place('rotunda',m=>rotunda(m,paint),0,0,0);
+  const welcome=[
+    [-.854,2.267,.623,2.11,0,0],[.754,1.86,-.745,1.732,1,0]
+  ];
+  return {plan,room,exhibit:index,bounds,track,terrain,paint,models:groups.finish(),joints:[],
+    water:false,welcome,tint,extent:16,revision:0};
+}
+
+// The smallest half-angle of the compact camera is 30.9 degrees. At
+// neutral zoom the entire object fits, even between two of its corners.
+function exhibitView(scene,orbit){
+  const {centre,radius}=scene.bounds;
+  const {yaw,pitch,zoom}=orbit;
+  const d=radius*2.176/zoom,along=d*Math.cos(pitch);
+  const eye=[-Math.sin(yaw)*along,centre-d*Math.sin(pitch),Math.cos(yaw)*along];
+  return {eye,yaw,pitch};
+}
+
+return {buildExhibit,exhibitView};
+})();
 // src/game/watch/roomCabinets.js
-const street136=(()=>{
+const street138=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street24;
 const {courtGlass}=street9;
 const {watches}=street109;
@@ -25459,7 +25840,7 @@ function roomDisplays(groups,room,street,p,lights){
 return {roomCabinet,roomDisplays};
 })();
 // src/game/watch/roomWorks.js
-const street137=(()=>{
+const street139=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street24;
 const {roomJoint}=street122;
 const {cog,ring,star,lathe}=street121;
@@ -25708,14 +26089,14 @@ function roomWorks(groups,room,p){
 return {roomWorks};
 })();
 // src/game/watch/roomHall.js
-const street138=(()=>{
+const street140=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,addQuad:quad,beam}=street24;
 const {instanceMap,material,mixColor,surface}=street88;
 const {roomY,roomX,roomZ,roomStep,roomNext,roomWalkable}=street118;
 const {compassAngle,roomEnamel,star,ring}=street121;
-const {roomCabinet,roomDisplays}=street136;
+const {roomCabinet,roomDisplays}=street138;
 const {roomConsole}=street123;
-const {roomWorks}=street137;
+const {roomWorks}=street139;
 const {roomArticulate,roomJoint}=street122;
 
 const basin=-.312;
@@ -25981,7 +26362,7 @@ function buildWatchRoom(street,room){
 return {buildWatchRoom};
 })();
 // src/game/watch/reflection.js
-const street139=(()=>{
+const street141=(()=>{
 const {REFLECTION}=street16;
 const {surface}=street88;
 const {waterLine}=street98;
@@ -26015,7 +26396,7 @@ function watchReflection(){
 return {watchReflection};
 })();
 // src/game/planarReflection.js
-const street140=(()=>{
+const street142=(()=>{
 function surfaceTexture(gl) {
   const id=gl.createTexture();
   if(!id)throw Error('texture');
@@ -26049,7 +26430,7 @@ function makeMirror(gl,width,height,divisor=2){
 return {freeMirror,makeMirror,surfaceTexture};
 })();
 // src/game/lightBloom.js
-const street141=(()=>{
+const street143=(()=>{
 // Quarter-resolution bright pass and separable blur. The source is the
 // rendered world only, before UI and screen-space accessibility overlays.
 const vertex=`
@@ -26212,7 +26593,7 @@ class LightBloom {
 return {LightBloom};
 })();
 // src/game/watch/shaders.js
-const street142=(()=>{
+const street144=(()=>{
 const {OPTICS}=street16;
 
 // Materials come from mesh.surface. The same geometry is reused across
@@ -26448,18 +26829,18 @@ void main(){
 return {watchDepth,watchFragment,watchSkyFragment,watchSkyVertex,watchVertex};
 })();
 // src/game/watch/gl.js
-const street143=(()=>{
+const street145=(()=>{
 const {frontageMaps,facadeWidth}=street12;
 const {colorRgba,multiply4,scale4}=street11;
-const {makeMirror,freeMirror,surfaceTexture}=street140;
+const {makeMirror,freeMirror,surfaceTexture}=street142;
 const {AIR,BLOOM,REFLECTION,RELIEF,effectUniforms}=street16;
-const {LightBloom}=street141;
+const {LightBloom}=street143;
 const {precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT}=street15;
 const {lightPart}=street95;
 const {waterLine}=street98;
-const {weatherScale}=street134;
+const {weatherScale}=street135;
 const {watchView}=street99;
-const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street142;
+const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street144;
 
 function program(gl,vertex,fragment,attributes){
   const id=gl.createProgram();
@@ -26765,22 +27146,29 @@ function buildWatchGL(gl,scene,textures){
 return {buildWatchGL};
 })();
 // src/game/watch/display.js
-const street144=(()=>{
-const {watchPrecipitation,watchResolve}=street134;
-const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street135;
+const street146=(()=>{
+const {watchPrecipitation,watchResolve}=street135;
+const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street136;
 const {sceneEffects,RELIEF,AIR,REFLECTION}=street16;
 const {lightPart}=street95;
 const {buildWatchStreet}=street98;
-const {buildWatchRoom}=street138;
+const {buildExhibit,exhibitView}=street137;
+const {buildWatchRoom}=street140;
 const {roomArticulate}=street122;
 const {watchTextures,watchView,watchLight}=street99;
 const {watchInstances,rasterWatch,watchGBuffer,watchFront}=street100;
 const {backdropData,shadeWatch}=street102;
 const {lightHeights,watchLightField}=street101;
-const {watchReflection}=street139;
-const {buildWatchGL}=street143;
+const {watchReflection}=street141;
+const {buildWatchGL}=street145;
 
-function watchResolution(w,h,dpr,tier,software,smooth,moving){
+function watchResolution(w,h,dpr,tier,software,smooth,moving,study=false){
+  // Supersample a still exhibit or a desk on small screens. Stop when a
+  // gesture is in progress. The performance setting never adds a pass.
+  if(study&&!moving&&smooth&&tier.name!=='performance'){
+    const k=Math.min(2,(software?791:1048)/Math.max(w,h));
+    if(k>1)return [Math.round(w*k),Math.round(h*k)];
+  }
   const limit=software?(moving?396:smooth?832:674):2048;
   const ratio=software?1:Math.min(2,dpr||1);
   const target=rasterSize(w*ratio,h*ratio,tier,ratio);
@@ -26792,7 +27180,7 @@ function mountWatchDisplay(host,plan,softOnly=false){
   const doc=host.ownerDocument;
   const street=buildWatchStreet(plan),outside=watchInstances(street);
   const city=watchTextures(street,doc);
-  let scene=street,items=outside,textures=city;
+  let scene=street,items=outside,textures=city,hall,frameView;
   // The stationary contact field excludes retractable parts. The
   // directional shadow and the reflection follow the current switch.
   textures.zone=watchLightField(scene,plan.lanterns?items.filter(i=>!i.model.when):items);
@@ -26800,7 +27188,7 @@ function mountWatchDisplay(host,plan,softOnly=false){
   let reflection=watchReflection();
   const surface=doc.createElement('canvas'),backup=doc.createElement('canvas');
   let gpu,gl,context,soft,buffer,frame,dirty=true,lastShot='',shadowKey='',lastStill=false,closed=false;
-  let previousTier=initialTier('quality'),lastData;
+  let previousTier=initialTier('quality'),lastData,orbitKey='',orbitWait=0;
   const reportFailure=error=>{
     host.dataset.fallback=String(error?.message||error).slice(0,320);
     gpu?.dispose();gpu=null;dirty=true;
@@ -26832,8 +27220,8 @@ function mountWatchDisplay(host,plan,softOnly=false){
   // A single canvas and context survive the doorway in either direction.
   // Never leave two copies of the city on the GPU. Static textures are
   // shared on the CPU and the street's contact field survives the visit.
-  function changeFloor(room){
-    if((scene.room||null)===(room||null))return;
+  function changeFloor(room,exhibit=-1){
+    if((scene.room||null)===(room||null)&&(scene.exhibit??-1)===exhibit)return;
     gpu?.dispose();
     gpu=null;
     context=soft=null;
@@ -26841,12 +27229,21 @@ function mountWatchDisplay(host,plan,softOnly=false){
     lastShot=shadowKey='';
     reflection=watchReflection();
     if(room){
-      scene=buildWatchRoom(street,room);
-      items=watchInstances(scene);
-      const zone=watchLightField(scene,items.filter(i=>!i.model.motion),384);
-      textures={...city,zone};
+      if(hall?.scene.room!==room){
+        const interior=buildWatchRoom(street,room);
+        const instances=watchInstances(interior);
+        const zone=watchLightField(interior,instances.filter(i=>!i.model.motion),384);
+        hall={scene:interior,items:instances,textures:{...city,zone}};
+      }
+      if(exhibit>=0){
+        scene=buildExhibit(hall.scene,exhibit);
+        items=watchInstances(scene);
+        textures={...city,zone:watchLightField(scene,items,256)};
+      }else{
+        scene=hall.scene;items=hall.items;textures=hall.textures;
+      }
     }else{
-      scene=street;items=outside;textures=city;
+      hall=null;scene=street;items=outside;textures=city;
     }
     if(!softOnly)hardware();
   }
@@ -26885,15 +27282,22 @@ function mountWatchDisplay(host,plan,softOnly=false){
 
   function draw(camera,state,data,now,force=false){
     if(closed)return;
-    const {yaw,pitch,eye}=camera;
     const {index,phase=0,finish,still,moving,paused,seconds}=state;
     const mask=sceneEffects({dataset:data}),smooth=edgeSmoothingEnabled(mask,data);
     const w=host.clientWidth,h=host.clientHeight;
     if(!w||!h)return;
-    changeFloor(state.room);
-    if(scene.room)roomArticulate(scene,state.turns,state.selected,state.seen,state.solved);
+    changeFloor(state.room,camera.orbit?.index);
+    frameView=camera.orbit?exhibitView(scene,camera.orbit):camera;
+    const {yaw,pitch,eye}=frameView;
+    if(scene.room&&scene.exhibit==null)roomArticulate(scene,state.turns,state.selected,state.seen,state.solved);
     const live=data.gameSky==='cycle'||Boolean(mask&AIR&&(!scene.room||scene.water));
-    const shot=[scene.revision,w,h,...eye,yaw,pitch,index,phase,finish,still,moving,mask,smooth,data.gameQuality,data.gameSky,data.gameWeather].join('|');
+    const orbit=camera.orbit?[scene.exhibit,yaw,pitch,camera.orbit.zoom].join('|'):'';
+    if(orbit!==orbitKey){
+      orbitWait=orbit&&orbitKey?now+136:0;
+      orbitKey=orbit;
+    }
+    const study=Boolean(orbit?now>=orbitWait||force:scene.room&&paused);
+    const shot=[scene.revision,study,w,h,...eye,yaw,pitch,index,phase,finish,still,moving,mask,smooth,data.gameQuality,data.gameSky,data.gameWeather].join('|');
     const animate=!still&&!paused&&live;
     if(!force&&!dirty&&shot===lastShot&&(!animate||(!gpu&&now-lastData<104))){
       if(!animate)budget.last=null;
@@ -26909,7 +27313,7 @@ function mountWatchDisplay(host,plan,softOnly=false){
     const light=watchLight(scene,seconds,still,data);
     for(let i=0;i<2;i++){
       const target=gpu?surface:backup;
-      const [width,height]=watchResolution(w,h,doc.defaultView?.devicePixelRatio,tier,!gpu,smooth,moving&&!force);
+      const [width,height]=watchResolution(w,h,doc.defaultView?.devicePixelRatio,tier,!gpu,smooth,moving&&!force,study);
       if(target.width!==width||target.height!==height){target.width=width;target.height=height;}
       const view=watchView(eye,yaw,pitch,width,height);
       let status;
@@ -26918,7 +27322,7 @@ function mountWatchDisplay(host,plan,softOnly=false){
         catch(error){reportFailure(error);continue;}
       }else status=software(view,light,opts);
       if(host.firstChild!==target)host.replaceChildren(target);
-      const fields={interior:scene.room?.code||'',backend:gpu?'webgl':'software',quality:tier.name,instanced:status.instanced?'1':'0',
+      const fields={exhibit:String(scene.exhibit??-1),interior:scene.room?.code||'',backend:gpu?'webgl':'software',quality:tier.name,instanced:status.instanced?'1':'0',
         shadow:String(status.shadow||0),mirror:String(status.reflection||0),effects:String(mask)};
       for(const [key,value] of Object.entries(fields))if(host.dataset[key]!==value)host.dataset[key]=value;
       dirty=force;
@@ -26937,18 +27341,18 @@ function mountWatchDisplay(host,plan,softOnly=false){
     host.replaceChildren();
     backup.width=backup.height=surface.width=surface.height=1;
   }
-  return {draw,dispose,scene:street,get active(){return scene;},refresh(){dirty=true;}};
+  return {draw,dispose,scene:street,get active(){return scene;},get frameView(){return frameView;},refresh(){dirty=true;}};
 }
 
 return {mountWatchDisplay};
 })();
 // src/game/watch/mount.js
-const street145=(()=>{
+const street147=(()=>{
 const {roomNotebook}=street120;
 const {watchSession}=street127;
 const {watchControls}=street129;
-const {watchHud}=street133;
-const {mountWatchDisplay}=street144;
+const {watchHud}=street134;
+const {mountWatchDisplay}=street146;
 
 function downloadWatch(canvas,world,done){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -26993,7 +27397,8 @@ function mountWatch(root,plan,options){
       const canvas=paint(win.performance.now(),true);
       const room=session.snapshot().station?.room;
       const name=plan.id+(plan.lanterns?'-allumeurs':'')+(room?'-atelier-'+(room.post.index+1):'');
-      if(canvas)downloadWatch(canvas,name,ok=>{if(!dead)hud.toast(ok?'photo':'photoError');});
+      const part=session.snapshot().station?.visit?.plaque??-1;
+      if(canvas)downloadWatch(canvas,name+(part>=0?'-vitrine-'+(part+1):''),ok=>{if(!dead)hud.toast(ok?'photo':'photoError');});
     }else session.send(action);
     if(!dead)hud.sync(session.snapshot());
   }
@@ -27029,6 +27434,7 @@ function mountWatch(root,plan,options){
   id=win.requestAnimationFrame(frame);
   return {
     session,run,scene:display.scene,get active(){return display.active;},
+    get frameView(){return display.frameView;},
     pause(value){paused=value;reconcile();},
     redraw:()=>display.refresh(),
     capture:()=>paint(win.performance.now(),true),
@@ -27048,12 +27454,12 @@ function mountWatch(root,plan,options){
 return {mountWatch};
 })();
 // scripts/bibleCite/watchReader.js
-const street146=(()=>{
+const street148=(()=>{
 const {roofRoom}=street115;
 const {watchPackage}=street113;
 const {horizonWorlds}=street6;
 const {watchPlan,watchRecord,storeWatch}=street109;
-const {mountWatch}=street145;
+const {mountWatch}=street147;
 
 const by=key=>document.getElementById(key);
 const world=by('watch-world'),lang=by('lang'),root=by('watch'),dialog=by('optics');

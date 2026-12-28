@@ -3,6 +3,7 @@ import { FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize } from '../grap
 import { sceneEffects,RELIEF,AIR,REFLECTION } from '../sceneOptics.js';
 import { lightPart } from './lanternState.js';
 import { buildWatchStreet } from './streets.js';
+import { buildExhibit,exhibitView } from './roomExhibit.js';
 import { buildWatchRoom } from './roomHall.js';
 import { roomArticulate } from './roomMotion.js';
 import { watchTextures,watchView,watchLight } from './view.js';
@@ -12,7 +13,13 @@ import { lightHeights,watchLightField } from './lighting.js';
 import { watchReflection } from './reflection.js';
 import { buildWatchGL } from './gl.js';
 
-export function watchResolution(w,h,dpr,tier,software,smooth,moving){
+export function watchResolution(w,h,dpr,tier,software,smooth,moving,study=false){
+  // Supersample a still exhibit or a desk on small screens. Stop when a
+  // gesture is in progress. The performance setting never adds a pass.
+  if(study&&!moving&&smooth&&tier.name!=='performance'){
+    const k=Math.min(2,(software?791:1048)/Math.max(w,h));
+    if(k>1)return [Math.round(w*k),Math.round(h*k)];
+  }
   const limit=software?(moving?396:smooth?832:674):2048;
   const ratio=software?1:Math.min(2,dpr||1);
   const target=rasterSize(w*ratio,h*ratio,tier,ratio);
@@ -24,7 +31,7 @@ export function mountWatchDisplay(host,plan,softOnly=false){
   const doc=host.ownerDocument;
   const street=buildWatchStreet(plan),outside=watchInstances(street);
   const city=watchTextures(street,doc);
-  let scene=street,items=outside,textures=city;
+  let scene=street,items=outside,textures=city,hall,frameView;
   // The stationary contact field excludes retractable parts. The
   // directional shadow and the reflection follow the current switch.
   textures.zone=watchLightField(scene,plan.lanterns?items.filter(i=>!i.model.when):items);
@@ -32,7 +39,7 @@ export function mountWatchDisplay(host,plan,softOnly=false){
   let reflection=watchReflection();
   const surface=doc.createElement('canvas'),backup=doc.createElement('canvas');
   let gpu,gl,context,soft,buffer,frame,dirty=true,lastShot='',shadowKey='',lastStill=false,closed=false;
-  let previousTier=initialTier('quality'),lastData;
+  let previousTier=initialTier('quality'),lastData,orbitKey='',orbitWait=0;
   const reportFailure=error=>{
     host.dataset.fallback=String(error?.message||error).slice(0,320);
     gpu?.dispose();gpu=null;dirty=true;
@@ -64,8 +71,8 @@ export function mountWatchDisplay(host,plan,softOnly=false){
   // A single canvas and context survive the doorway in either direction.
   // Never leave two copies of the city on the GPU. Static textures are
   // shared on the CPU and the street's contact field survives the visit.
-  function changeFloor(room){
-    if((scene.room||null)===(room||null))return;
+  function changeFloor(room,exhibit=-1){
+    if((scene.room||null)===(room||null)&&(scene.exhibit??-1)===exhibit)return;
     gpu?.dispose();
     gpu=null;
     context=soft=null;
@@ -73,12 +80,21 @@ export function mountWatchDisplay(host,plan,softOnly=false){
     lastShot=shadowKey='';
     reflection=watchReflection();
     if(room){
-      scene=buildWatchRoom(street,room);
-      items=watchInstances(scene);
-      const zone=watchLightField(scene,items.filter(i=>!i.model.motion),384);
-      textures={...city,zone};
+      if(hall?.scene.room!==room){
+        const interior=buildWatchRoom(street,room);
+        const instances=watchInstances(interior);
+        const zone=watchLightField(interior,instances.filter(i=>!i.model.motion),384);
+        hall={scene:interior,items:instances,textures:{...city,zone}};
+      }
+      if(exhibit>=0){
+        scene=buildExhibit(hall.scene,exhibit);
+        items=watchInstances(scene);
+        textures={...city,zone:watchLightField(scene,items,256)};
+      }else{
+        scene=hall.scene;items=hall.items;textures=hall.textures;
+      }
     }else{
-      scene=street;items=outside;textures=city;
+      hall=null;scene=street;items=outside;textures=city;
     }
     if(!softOnly)hardware();
   }
@@ -117,15 +133,22 @@ export function mountWatchDisplay(host,plan,softOnly=false){
 
   function draw(camera,state,data,now,force=false){
     if(closed)return;
-    const {yaw,pitch,eye}=camera;
     const {index,phase=0,finish,still,moving,paused,seconds}=state;
     const mask=sceneEffects({dataset:data}),smooth=edgeSmoothingEnabled(mask,data);
     const w=host.clientWidth,h=host.clientHeight;
     if(!w||!h)return;
-    changeFloor(state.room);
-    if(scene.room)roomArticulate(scene,state.turns,state.selected,state.seen,state.solved);
+    changeFloor(state.room,camera.orbit?.index);
+    frameView=camera.orbit?exhibitView(scene,camera.orbit):camera;
+    const {yaw,pitch,eye}=frameView;
+    if(scene.room&&scene.exhibit==null)roomArticulate(scene,state.turns,state.selected,state.seen,state.solved);
     const live=data.gameSky==='cycle'||Boolean(mask&AIR&&(!scene.room||scene.water));
-    const shot=[scene.revision,w,h,...eye,yaw,pitch,index,phase,finish,still,moving,mask,smooth,data.gameQuality,data.gameSky,data.gameWeather].join('|');
+    const orbit=camera.orbit?[scene.exhibit,yaw,pitch,camera.orbit.zoom].join('|'):'';
+    if(orbit!==orbitKey){
+      orbitWait=orbit&&orbitKey?now+136:0;
+      orbitKey=orbit;
+    }
+    const study=Boolean(orbit?now>=orbitWait||force:scene.room&&paused);
+    const shot=[scene.revision,study,w,h,...eye,yaw,pitch,index,phase,finish,still,moving,mask,smooth,data.gameQuality,data.gameSky,data.gameWeather].join('|');
     const animate=!still&&!paused&&live;
     if(!force&&!dirty&&shot===lastShot&&(!animate||(!gpu&&now-lastData<104))){
       if(!animate)budget.last=null;
@@ -141,7 +164,7 @@ export function mountWatchDisplay(host,plan,softOnly=false){
     const light=watchLight(scene,seconds,still,data);
     for(let i=0;i<2;i++){
       const target=gpu?surface:backup;
-      const [width,height]=watchResolution(w,h,doc.defaultView?.devicePixelRatio,tier,!gpu,smooth,moving&&!force);
+      const [width,height]=watchResolution(w,h,doc.defaultView?.devicePixelRatio,tier,!gpu,smooth,moving&&!force,study);
       if(target.width!==width||target.height!==height){target.width=width;target.height=height;}
       const view=watchView(eye,yaw,pitch,width,height);
       let status;
@@ -150,7 +173,7 @@ export function mountWatchDisplay(host,plan,softOnly=false){
         catch(error){reportFailure(error);continue;}
       }else status=software(view,light,opts);
       if(host.firstChild!==target)host.replaceChildren(target);
-      const fields={interior:scene.room?.code||'',backend:gpu?'webgl':'software',quality:tier.name,instanced:status.instanced?'1':'0',
+      const fields={exhibit:String(scene.exhibit??-1),interior:scene.room?.code||'',backend:gpu?'webgl':'software',quality:tier.name,instanced:status.instanced?'1':'0',
         shadow:String(status.shadow||0),mirror:String(status.reflection||0),effects:String(mask)};
       for(const [key,value] of Object.entries(fields))if(host.dataset[key]!==value)host.dataset[key]=value;
       dirty=force;
@@ -169,5 +192,5 @@ export function mountWatchDisplay(host,plan,softOnly=false){
     host.replaceChildren();
     backup.width=backup.height=surface.width=surface.height=1;
   }
-  return {draw,dispose,scene:street,get active(){return scene;},refresh(){dirty=true;}};
+  return {draw,dispose,scene:street,get active(){return scene;},get frameView(){return frameView;},refresh(){dirty=true;}};
 }

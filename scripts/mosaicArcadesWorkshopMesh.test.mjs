@@ -6,6 +6,7 @@ import { roomPlan,roomX,roomZ } from '../src/game/watch/roomPlans.js';
 import { buildWatchStreet } from '../src/game/watch/streets.js';
 import { buildWatchRoom } from '../src/game/watch/roomHall.js';
 import { roomArticulate } from '../src/game/watch/roomMotion.js';
+import { exhibitNames,exhibitBounds } from '../src/game/watch/roomExhibit.js';
 import { watchInstances } from '../src/game/watch/software.js';
 
 function finite(m){
@@ -26,7 +27,7 @@ function finite(m){
 // the alternate layout of the lamplighter round.
 test('A complete workshop at each post with its actual street model, floor and live pivots',t=>{
   const checked=new Set(),machines=new Set(),stock=new Set(),openings=new Set();
-  let rooms=0,floor=0,total=0,copies=0,peak=0,high=0,ponds=0;
+  let rooms=0,floor=0,total=0,copies=0,peak=0,high=0,ponds=0,exhibits=0;
   for(const world of Object.keys(routes)){
     const plan=watchPlan(world);
     const street=buildWatchStreet(plan);
@@ -39,6 +40,14 @@ test('A complete workshop at each post with its actual street model, floor and l
       assert.equal(figure.x,roomX(room.stops[0]));
       assert.equal(figure.z,roomZ(room.stops[0]));
       assert.ok(figure.k>0);
+      for(const name of exhibitNames){
+        const model=hall.models.find(m=>m.name===name);
+        const {low,high,radius,reach}=exhibitBounds(model);
+        assert.ok(radius>.036&&radius<1.234,[world,name,radius]);
+        assert.ok(low>.949&&high<2.66,[world,name,low,high]);
+        assert.ok(reach<.84,[world,name,reach]);
+        exhibits++;
+      }
       assert.equal(hall.water,room.map.includes('~'));
       if(hall.water)ponds++;
       const covers=new Set(instances.filter(item=>['spine','slab','ramp'].includes(item.model.name))
@@ -81,6 +90,7 @@ test('A complete workshop at each post with its actual street model, floor and l
       machines.add(post.code);stock.add(room.card.stock);openings.add(room.card.opening);
     }
   }
-  t.diagnostic(JSON.stringify({rooms,floor,total,peak,high,copies,ponds}));
+  t.diagnostic(JSON.stringify({rooms,floor,total,peak,high,copies,ponds,exhibits}));
+  assert.equal(exhibits,4764);
   assert.deepEqual([rooms,floor,machines.size,stock.size,openings.size],[1588,124786,10,7,8]);
 });

@@ -104,7 +104,7 @@
     max(var(--vg-pad),env(safe-area-inset-bottom)) max(var(--vg-pad),env(safe-area-inset-left));
   display:flex;align-items:safe center;justify-content:center;
 }
-.vigies[data-panel=mechanism] .vig-cover{justify-content:flex-end;background:linear-gradient(90deg,transparent 6%,#0311209c)}
+.vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-cover{justify-content:flex-end;background:linear-gradient(90deg,transparent 6%,#0311209c)}
 .vig-sheet{
   background:linear-gradient(139deg,#12314a 0,#081e30f7 42%,#08172afc 94%);border:1px solid #6993a7;
   border-top:3px solid var(--vg-gold);border-radius:4px 21px 5px 15px;padding:clamp(17px,2vw,29px);
@@ -179,7 +179,7 @@
   .vig-stations [data-watch-ref=stops]{grid-template-columns:repeat(2,minmax(0,1fr))}
   .vig-step{position:absolute;bottom:calc(max(var(--vg-pad),env(safe-area-inset-bottom)) + var(--vg-size)*2 + 18px);left:50%;transform:translateX(-50%);max-width:92%;width:max-content}
   .vig-toast:not(:empty){bottom:calc(max(var(--vg-pad),env(safe-area-inset-bottom)) + var(--vg-size)*2 + 91px)}
-  .vigies[data-panel=mechanism] .vig-cover{justify-content:center;align-items:safe flex-end}
+  .vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-cover{justify-content:center;align-items:safe flex-end}
   .vig-head{gap:6px}
 }
 @container(max-width:420px){
@@ -260,11 +260,11 @@
 /* Keep the physical dial bank unobstructed. On a portrait screen the
    controls move below the scene. The canvas sees its actual viewport,
    so the projected pick targets also follow safe areas and resizing. */
-.vigies[data-panel=mechanism] :is(.vig-scene,.vig-cover){
+.vigies:is([data-panel=mechanism],[data-panel=exhibit]) :is(.vig-scene,.vig-cover){
   --vg-rail:clamp(351px,39cqw,508px);
 }
-.vigies[data-panel=mechanism] .vig-scene{right:var(--vg-rail);cursor:crosshair}
-.vigies[data-panel=mechanism] .vig-cover{
+.vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-scene{right:var(--vg-rail);cursor:crosshair}
+.vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-cover{
   left:auto;width:var(--vg-rail);display:block;padding:0;overflow:hidden;
   background:linear-gradient(130deg,#103647,#091d2f 68%);
   border-left:1px solid #5e929a;box-shadow:-7px 0 29px #0005;
@@ -292,7 +292,7 @@
 .vig-machine .vig-tools{display:flex;gap:6px;align-items:center;margin-top:12px}
 .vig-machine .vig-tools>button:not(.vig-icon){flex:1}
 .vig-machine .vig-tools>small{flex:1;letter-spacing:normal;color:var(--vg-ash);text-transform:none;font-weight:510}
-.vigies[data-panel=mechanism] .vig-toast{top:12px;bottom:auto}
+.vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-toast{top:12px;bottom:auto}
 
 @container(max-height:631px){
   .vigies .vig-sheet.vig-machine{padding:12px 12px max(10px,env(safe-area-inset-bottom))}
@@ -313,11 +313,11 @@
   .vig-machine [data-watch-ref=hint]{margin:5px 0 1px;line-height:1.26;min-height:2.52em}
 }
 @container(max-width:700px) and (min-height:486px){
-  .vigies[data-panel=mechanism] :is(.vig-scene,.vig-cover){
+  .vigies:is([data-panel=mechanism],[data-panel=exhibit]) :is(.vig-scene,.vig-cover){
     --vg-strip:clamp(326px,55cqh,435px);
   }
-  .vigies[data-panel=mechanism] .vig-scene{right:0;bottom:var(--vg-strip)}
-  .vigies[data-panel=mechanism] .vig-cover{
+  .vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-scene{right:0;bottom:var(--vg-strip)}
+  .vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-cover{
     top:auto;left:0;width:100%;height:var(--vg-strip);border-left:none;border-top:1px solid #799ba9;
   }
   .vigies .vig-sheet.vig-machine{padding:10px 11px max(9px,env(safe-area-inset-bottom))}
@@ -337,13 +337,13 @@
   .vig-machine .vig-options button{padding-inline:6px}
 }
 @container(max-width:700px) and (max-height:485px){
-  .vigies[data-panel=mechanism] :is(.vig-scene,.vig-cover){--vg-rail:clamp(265px,49cqw,341px)}
+  .vigies:is([data-panel=mechanism],[data-panel=exhibit]) :is(.vig-scene,.vig-cover){--vg-rail:clamp(265px,49cqw,341px)}
   .vig-machine .vig-options button{padding-inline:5px}
   .vig-machine .vig-options>button:not(.vig-icon) svg{display:none}
 }
 @container(max-width:510px) and (max-height:485px){
-  .vigies[data-panel=mechanism] .vig-scene{right:0;bottom:57%}
-  .vigies[data-panel=mechanism] .vig-cover{top:43%;width:100%}
+  .vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-scene{right:0;bottom:57%}
+  .vigies:is([data-panel=mechanism],[data-panel=exhibit]) .vig-cover{top:43%;width:100%}
 }
 @container(max-height:302px){
   .vigies .vig-sheet.vig-machine{padding:4px 8px 6px;position:relative}
@@ -364,26 +364,22 @@
 .vig-gallery .vig-actions [data-via=aim]{color:#ffdc94;border-color:#bc9659}
 .vig-gallery button.vig-planlet{width:clamp(124px,14cqw,208px)}
 .vig-gallery button.vig-map-key{position:absolute;display:none}
-.vig-gallery .vig-caption,.vig-gallery .vig-end{
+.vig-gallery .vig-end{
   position:absolute;display:grid;gap:7px;line-height:1.41;overflow-wrap:anywhere;overscroll-behavior:contain;
   max-width:min(431px,calc(100% - var(--vg-pad)*2));padding:16px 21px;color:#e3f1f5;
   background:linear-gradient(130deg,#0b2f3afa,#051625fa);border:1px solid #6b899b;
   box-shadow:0 10px 24px #0005;border-radius:4px 16px 5px 16px;
 }
-.vig-gallery .vig-caption{
-  left:var(--vg-pad);bottom:calc(var(--vg-pad) + var(--vg-size)*2 + 23px);
-  border-left:3px solid #ffd78c;max-height:calc(100% - 255px);overflow:auto;
-  pointer-events:none;max-width:min(370px,39cqw);
-}
-.vig-gallery .vig-caption b{color:#ffda8b;font-size:1.04em}
+
+
 .vig-gallery .vig-end{
   top:50%;left:50%;transform:translate(-50%,-50%);border-top:3px solid #ffdc8a;
   text-align:center;justify-items:center;width:366px;padding:24px;
 }
 .vig-end b{font-size:clamp(18px,2.1cqw,31px);color:#fff7e2}
 .vig-end small{font-weight:770;font-size:1.07em;color:#ffdd91}
-.vig-end div{display:flex;gap:9px;margin-top:8px;max-width:100%}
-.vig-end button{flex:1}
+.vig-end div{display:flex;gap:9px;margin-top:8px;width:100%;max-width:100%}
+.vig-end button{flex:1;overflow-wrap:normal}
 .vigies[data-tour-done=true] .vig-gallery :is(.vig-dock,.vig-planlet,.vig-map-key){display:none}
 .vig-sheet.vig-floor{width:min(100%,839px)}
 .vig-floor-cols{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(221px,1fr);align-items:center;margin-top:13px;gap:16px}
@@ -399,10 +395,7 @@
 .vig-bays .vig-options kbd{display:none}
 @container(max-width:700px){
   .vigies .vig-gallery .vig-hero{max-width:calc(100% - 178px)}
-  .vig-gallery .vig-caption{
-    max-width:calc(100% - 2*var(--vg-pad));padding:11px 15px;z-index:3;
-    bottom:calc(var(--vg-pad) + var(--vg-size)*2 + 21px);line-height:1.34;
-  }
+
   .vig-sheet.vig-floor{width:min(100%,481px);padding:11px}
   .vig-floor-cols{grid-template-columns:1fr;gap:10px;margin-top:8px}
   .vig-floor-cols canvas{max-width:min(365px,48cqh);justify-self:center}
@@ -410,7 +403,7 @@
   .vig-bays p,.vig-bays small,.vig-bays .vig-options{grid-column:span 2}
   .vig-bays button{padding:5px 7px;gap:4px;font-size:.94em}
   .vig-bays button b{flex:none;width:1.1em}
-  .vig-end button{padding:7px}
+  .vig-gallery .vig-end button{padding:7px;gap:5px}
 }
 @container(max-width:472px){
   .vig-gallery .vig-actions [data-via=aim] span{display:none}
@@ -421,14 +414,12 @@
   .vig-gallery .vig-step{bottom:calc(var(--vg-size)*2 + 28px)}
   .vig-gallery .vig-direct [data-via=use] svg{display:none}
   .vig-gallery .vig-end{padding:17px 9px}
+  .vig-gallery .vig-end button{gap:4px;padding:4px 6px}
 }
 @container(max-height:500px){
   .vigies .vig-gallery button.vig-planlet,.vig-gallery .vig-hero [data-watch-ref=visitCount]{display:none}
   .vig-gallery button.vig-map-key{display:flex;right:var(--vg-pad);top:65px}
-  .vig-gallery .vig-caption{
-    left:var(--vg-pad);max-width:calc(100% - 86px);bottom:auto;top:70px;
-    max-height:calc(100% - var(--vg-size)*2 - 107px);padding:7px 12px;font-size:.91em;line-height:1.26;gap:4px;
-  }
+
   .vig-gallery .vig-end{padding:14px;max-width:300px}
   .vig-gallery .vig-end kbd,.vig-bays p{display:none}
   .vig-floor-cols{grid-template-columns:1fr minmax(239px,1fr);gap:10px}
@@ -448,11 +439,49 @@
 }
 @container(max-width:426px) and (max-height:500px){
   .vig-floor-cols{grid-template-columns:1fr}
-  .vig-gallery .vig-caption{max-height:86px}
+
 }
 @container(max-width:700px) and (min-height:501px) and (max-height:673px){
   .vig-sheet.vig-floor{padding:9px}
   .vig-floor-cols canvas{max-width:max(179px,calc(100cqh - 349px))}
   .vig-floor-cols{gap:7px;margin-top:6px}
   .vig-bays p{margin-block:0;line-height:1.28}
+}
+
+/* Object inspection. The work light stays on the calibrated plinth and
+   the panel stays outside the projection when turning or taking a photo. */
+.vigies[data-panel=exhibit] .vig-scene{cursor:grab}
+.vigies[data-panel=exhibit] .vig-scene:active{cursor:grabbing}
+.vigies .vig-sheet.vig-exhibit{
+  display:flex;flex-direction:column;justify-content:safe center;
+  background:linear-gradient(154deg,#17415775,#061521e8);padding:clamp(16px,2.1cqw,38px);
+  width:100%;height:100%;box-shadow:none;border:0;border-radius:0;
+}
+.vig-exhibit>*{flex-shrink:0}
+.vig-exhibit .vig-head{align-items:flex-start}
+.vig-exhibit .vig-head h2{color:#fff3d4}
+.vig-exhibit .vig-head small{color:#7df7dc}
+.vig-exhibit p{font-size:clamp(15px,1.31cqw,20px);line-height:1.55;margin:22px 0}
+.vig-exhibit .vig-view-tools{display:flex;gap:6px;min-width:0}
+.vig-exhibit .vig-view-tools>button.vig-icon{flex:1;min-width:0}
+.vig-art-tip{display:flex;align-items:center;gap:14px;font-size:.94em;margin:19px 0 8px;color:#c1d9e3}
+.vig-art-tip b{white-space:nowrap;color:#ffc96b}
+.vig-exhibit .vig-options{gap:7px;flex-wrap:nowrap}
+.vig-exhibit .vig-options>button{padding-inline:7px}
+.vig-exhibit .vig-options>button[data-via=use]{color:#fff2cb;border-color:#deaf64}
+@container(max-width:700px) and (min-height:486px){
+  .vigies[data-panel=exhibit] :is(.vig-scene,.vig-cover){--vg-strip:clamp(286px,42cqh,367px)}
+}
+@container(max-height:500px) or (max-width:700px){
+  .vigies .vig-sheet.vig-exhibit{padding:10px 12px max(11px,env(safe-area-inset-bottom))}
+  .vig-exhibit .vig-head h2{font-size:18px}
+  .vig-exhibit p{font-size:14px;line-height:1.37;margin:9px 0 14px}
+  .vig-exhibit .vig-options{margin:8px 0 0}
+  .vig-exhibit .vig-art-tip{display:none}
+}
+@container(max-height:306px){
+  .vigies .vig-sheet.vig-exhibit{padding:6px 9px}
+  .vig-exhibit .vig-head h2{font-size:16px}
+  .vig-exhibit p{font-size:13px;margin:6px 0 9px}
+  .vig-exhibit .vig-options>button svg{display:none}
 }
