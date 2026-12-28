@@ -1,6 +1,6 @@
 # À hauteur de rue
 
-[Depuis le siège du kart · douze vues](kart.md)
+[Feux et passages · quatre vues de Thalassa](allumeurs.md) · [Depuis le siège du kart · douze vues](kart.md)
 
 ## Du quai au clocher
 

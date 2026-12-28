@@ -2,6 +2,31 @@
 
 [Explorer l’atlas hors ligne](cite.html) · [Konoha](cite.html#universe-naruto) · [Avant-poste UNSC](cite.html#universe-halo) · [Raccoon City](cite.html#universe-resident-evil) · [Essayer les intérieurs](interieurs.html) · [Retour à la bible](index.html)
 
+## La ronde des allumeurs
+
+[Jouer à Thalassa](vigies.html?world=Thalassa%20Mn%C3%A9mique&lanterns=1&sky=night) · [Quatre vues et le plan](terrasses/allumeurs.md) · [Modèle, matériaux et scène du quai](terrasses/allumeurs-thalassa.zip)
+
+Dans le jeu, entre au **Terminal** de la Cité avec **M**, ouvre **Quartier** et choisis **Prendre la lanterne**. Dans la Bible, utilise le bouton **Allumeurs** de la [vue de rue](vigies.html). Il permet de passer librement d’un carnet à l’autre. Le jeu et la Bible gardent des sauvegardes séparées.
+
+La ronde part au portique, descend les vigies de la plus haute à la plus basse et revient au portique. Le premier feu est ambre. Appuie sur **E** sur un levier A, B ou C pour l’inverser. Le rond indique l’ambre, le losange le bleu. Une croix lumineuse barre les passages incompatibles. Le réglage du pupitre garde les passages de sa vigie ouverts jusqu’au retour.
+
+| Commande | Sur les terrasses |
+| --- | --- |
+| M | Lire le plan. Choisir une dalle, un levier ou une vigie pour y marcher. |
+| G | Suivre le trajet minimal jusqu’à la prochaine action. Devant les molettes, demander un indice. |
+| E | Actionner le levier, ouvrir le pupitre, valider le réglage ou sceller le carnet. |
+| 1, 2, 3 et Maj | Tourner une molette. Maintenir Maj pour inverser le sens. |
+| X | Annuler le dernier pas, la bascule ou le réglage. |
+| P, F et B | Mettre en pause, prendre une photo sans interface ou sauvegarder et sortir. |
+
+La première ronde des vigies conserve ses accès et ses 60 908 commandes de référence. Sur les 525 plans des allumeurs, les 24 quartiers fondateurs réutilisent leurs repères et les 501 autres reçoivent des emplacements choisis un à un. Le relief et le métier de chaque vigie restent ceux du quartier. Les emplacements des trois leviers se calculent sur les rues praticables, selon la distance d’alimentation de l’appareil.
+
+Les 525 trajets optimaux des allumeurs demandent de 96 à 204 actions. Les commandes de référence en comptent 67 349, dont 945 bascules et 4 943 tours de molette. Les 289 643 cases praticables rejoignent 1 588 pupitres et 1 575 leviers. Les 101 481 montées comptent quatre marches chacune. Les 3 111 passerelles peuvent toutes fermer en même temps sans isoler un accès obligatoire.
+
+Sur les 6 096 portiques des deux rondes, les 3 802 situés dans les coudes ou aux intersections ont des piliers en diagonale. Le contrôle des deux axes laisse au moins 69 cm de chaque côté de la ligne de marche sous le linteau.
+
+L’export de la seconde ronde contient dans `quartier.json` les trois leviers, la flamme au moment de la photo, les croisements et la couleur requise à chaque poste. Les barrières fermées et la poignée active sont présentes dans le GLB. Les essais de série vérifient les structures des 1 050 modèles avec des images de test. L’exemple du quai a été contrôlé avec les quatre PNG de façade complets. Ces mesures concernent les parcours et les fichiers. Elles ne donnent pas une note de ressemblance visuelle.
+
 ## Le registre des quartiers
 
 [Suivre la navette de Thalassa](progression.html?world=Thalassa%20Mn%C3%A9mique&map=lane) · [Monter à l’étage du Nexus](progression.html?world=Nexus%20de%20Convergence&map=floor) · [Repérer les portes de Neon Requiem](progression.html?world=Neon%20Requiem&map=kart)

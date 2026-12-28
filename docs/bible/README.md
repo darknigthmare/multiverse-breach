@@ -12,6 +12,12 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 ## Ajouts depuis `9a4f51b93`
 
+### La ronde des allumeurs
+
+[Partir avec la lanterne](vigies.html?lanterns=1&world=Thalassa%20Mn%C3%A9mique&sky=night) · [Voir la rue et le levier dans les deux états](terrasses/allumeurs.md) · [Télécharger le quai en 3D](terrasses/allumeurs-thalassa.zip)
+
+Ouvre **Cité → Terminal (M) → Quartier → Ronde des allumeurs**. Le levier change la couleur de la flamme. Les passages et les pupitres demandent un feu ambre ou bleu. Le service d’une vigie libère ses passerelles. Le carnet et le record restent propres à la ronde. Le [guide de visite](CITE.md#la-ronde-des-allumeurs) donne les commandes et les mesures.
+
 ### Registre des quartiers
 
 [Consulter les 525 quartiers](progression.html) · [Plans des cinq parcours](terrasses/plans.zip) · [525 vitraux et leurs calques](terrasses/vitraux.zip) · [Lire les conventions](CITE.md#le-registre-des-quartiers)
@@ -145,7 +151,11 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Cité | Marches raccordées aux cases praticables des deux niveaux | **115 321/115 321 · 100 %** |
 | Cité | Altitude des repères, titre et dénouement des hauts chemins choisis par quartier | **525/525 · 100 %** |
 | Cité | Itinéraires optimaux antérieurs rejoués après la révision des hauteurs | **525/525 · 100 %** |
-| Cité | Implantation horizontale et couleurs de feu fixées à la main dès l’origine | **24/525 · 4,57 %** |
+| Cité | Implantations horizontales et couleurs fixées à la main pour les allumeurs, 24 reprises et 501 nouvelles | **525/525 · 100 %** |
+| Cité | Retour optimal vérifié dans la seconde ronde, avec trois leviers utilisables par quartier | **525/525 · 100 %** |
+| Cité | Passerelles des allumeurs dont l’ouverture suit la flamme et la vigie | **3 111/3 111 · 100 %** |
+| Cité | Portiques des deux rondes contrôlés dans chaque direction de marche | **6 096/6 096 · 100 %** |
+| Cité | Plans des deux rondes rejoués dans les deux langues avec une interface simulée | **2 100/2 100 · 100 %** |
 | Écriture | Venelles avec deux projets, trois voyageurs, ligne, dénouement et retour des hauteurs écrits individuellement | **525/525 · 100 %** |
 | Traverse | Rues de neuf secteurs placés à la main avec deux tournées de trois plis | **525/525 · 100 %** |
 | Traverse | Tournées distinctes à l’aller et au retour | **1 050/1 050 · 100 %** |
