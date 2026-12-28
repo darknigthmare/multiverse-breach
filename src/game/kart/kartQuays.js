@@ -122,21 +122,6 @@ function footing(c,x,y,w,view,pier){
     oval(c,x-r*.21,y+r*.048,r*1.27,r*.222,'#03152c30');
     oval(c,x-r*.1,y+r*.026,r*1.09,r*.175,'#07112a55');
   }
-  if(pier){
-    if(p.coastal){
-      for(const d of [-.79,-.49,.49,.79]){
-        c.fillStyle='#1f2c44';c.fillRect(x+(d-.06)*r,y,r*.12,r*.17);
-        c.fillStyle=p.frame;c.fillRect(x+(d-.016)*r,y,r*.064,r*.138);
-      }
-    }
-    c.fillStyle=p.stone;c.fillRect(x-r,y-r*.072,2*r,r*.18);
-    c.fillStyle=p.frame;c.fillRect(x-r,y-r*.064,2*r,r*.052);
-    c.fillStyle='#dfd39d';c.fillRect(x-r,y-r*.064,2*r,Math.max(1,r*.019));
-    for(const k of [-.94,-.63,.66,.91]){
-      c.fillStyle='#101826bf';
-      c.fillRect(x+r*k,y-r*.035,r*.051,r*.143);
-    }
-  }
   oval(c,x,y,r*(pier?.85:.57),r*.087,'#0713269c');
 }
 

@@ -4,7 +4,9 @@ import { watchHouse } from '../watch/houses.js';
 import { surface,watchPaint } from '../watch/mesh.js';
 import { districtHorizon } from '../architecturalHorizons.js';
 import { kartTopography } from './kartTopography.js';
-import { addCylinder,meshBuilder,mergePlaced } from './kartMeshPrimitives.js';
+import { quarterDoors } from './kartShopfronts.js';
+import { quayLevel,quayApron } from './kartQuayMesh.js';
+import { meshBuilder,mergePlaced } from './kartMeshPrimitives.js';
 import { frontageAtlas } from './kartFrontageArt.js';
 import { propFrame } from './kartPropSprite.js';
 import { relativeDistance } from './kartRetroRoad.js';
@@ -46,27 +48,10 @@ export function lotFloor(points,count,{x,z,radius}){
   return high>=low?{low,high}:null;
 }
 
-function pedestal(m,lot,floor,p,sea){
-  const {x,z,radius:r,yaw}=lot;
-  const low=Math.min(floor.low-1,sea?-3:Infinity);
-  const deck=sea?Math.max(floor.high,.5):floor.high;
-  if(sea){
-    for(let i=0;i<6;i++){
-      const a=i*Math.PI/3+yaw;
-      const u=x+Math.sin(a)*r*.75,v=z+Math.cos(a)*r*.75;
-      addCylinder(m,u,low,v,4.7,deck-low+1,p.stone,6,3.8);
-    }
-  }else{
-    addCylinder(m,x,low,z,r*.92,deck-low+1,p.brick,12,r*.88);
-    if(deck-low>12)addCylinder(m,x,deck-8,z,r*.93,2,p.stone,12);
-  }
-  addCylinder(m,x,deck,z,r*.946,2.4,p.stone,16,r);
-  addCylinder(m,x,deck+2.4,z,r,1.3,p.trim,16,r);
-  return deck+3.7;
-}
-
-function model(block,paint,plan){
+export function quarterModel(block,paint,plan,bed=-.74){
   const lot=meshBuilder();
+  quayApron(lot,block,paint,plan,bed);
+  quarterDoors(lot,block,paint,plan);
   watchHouse(lot,block,paint,plan);
   // A watch material number is not race opacity. In particular a station
   // light must never pick up the red / green start sequence.
@@ -81,8 +66,9 @@ function raise(mesh,panels,groundCount,sites,paint,plan){
     const floor=lotFloor(mesh.positions,groundCount,spot);
     if(!floor)continue;
     const {x,z,scale,yaw,block}=spot;
-    const y=pedestal(mesh,spot,floor,paint,plan.coastal);
-    const lot=model(block,paint,plan);
+    const y=quayLevel(floor,plan);
+    const bottom=Math.min(floor.low-1,plan.coastal?-3:Infinity);
+    const lot=quarterModel(block,paint,plan,(bottom-y)/scale);
     const k=lot.faceColorStart;
     mergePlaced(panels,{positions:lot.positions.splice(k*3/4),normals:lot.normals.splice(k*3/4),colors:lot.colors.splice(k)},x,y,z,yaw,scale);
     mergePlaced(mesh,lot,x,y,z,yaw,scale);
@@ -96,15 +82,17 @@ function portrait(site,track,paint,plan,doc){
   if(!doc?.createElement)return null;
   const canvas=doc.createElement('canvas'),ctx=canvas.getContext('2d');
   if(!ctx?.createImageData||!ctx.putImageData)return null;
-  const raw=model(site.block,paint,plan);
+  const raw=quarterModel(site.block,paint,plan);
   const a=propFrame(raw,192,site.sign*.54,frontageAtlas(track,doc),.127);
   if(!a)return null;
   canvas.width=canvas.height=a.width;
   const image=ctx.createImageData(a.width,a.height);
   image.data.set(a.rgba);
   ctx.putImageData(image,0,0);
-  let h=0;
-  for(let i=1;i<raw.positions.length;i+=3)h=Math.max(h,raw.positions[i]);
+  let h=0,base=0;
+  for(let i=1;i<raw.positions.length;i+=3){
+    h=Math.max(h,raw.positions[i]);base=Math.min(base,raw.positions[i]);
+  }
   // Store a second palette, preserving transparent edges and giving the
   // windows and the balcony lamps a warmer response at nightfall.
   const night=doc.createElement('canvas');
@@ -118,7 +106,7 @@ function portrait(site,track,paint,plan,doc){
     bytes[i+2]=bytes[i+2]*.81+17;
   }
   night.getContext('2d').putImageData(image,0,0);
-  return {canvas,night,aspect:a.aspect,height:h*site.scale};
+  return {canvas,night,aspect:a.aspect,height:(h-base)*site.scale};
 }
 
 export function quarterProjection(engine,sites){
