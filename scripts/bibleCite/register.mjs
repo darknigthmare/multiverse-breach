@@ -4,7 +4,7 @@ import { registerData } from './registerData.js';
 
 export function renderRegister(read,data){
   const root='scripts/bibleCite/';
-  const source=read(root+'registerReader.js').replace("import { glassPlate,registerPlan } from './registerArt.js';",'');
+  const source=read(root+'registerReader.js').replace("import { glassPlate,registerPlan,lightFrame } from './registerArt.js';",'');
   const art=read(root+'registerArt.js').replace(/^export function /gm,'function ');
   const code='(function(){\n"use strict";\n'+art+'\n'+source+'\n})();';
   if(/<\/script|^\s*(import |export )/im.test(code))throw Error('Unexpected register script');

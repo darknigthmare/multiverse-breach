@@ -20,7 +20,7 @@ Ouvre **Cité → Terminal (M) → Quartier → Ronde des allumeurs**. Le levier
 
 ### Registre des quartiers
 
-[Consulter les 525 quartiers](progression.html) · [Plans des cinq parcours](terrasses/plans.zip) · [525 vitraux et leurs calques](terrasses/vitraux.zip) · [Lire les conventions](CITE.md#le-registre-des-quartiers)
+[Consulter les 525 quartiers](progression.html) · [Cinq premiers plans](terrasses/plans.zip) · [Voir la tournée des allumeurs](progression.html?map=lanterns&step=12) · [Plans et carnets des allumeurs](terrasses/plans-allumeurs.zip) · [525 vitraux et leurs calques](terrasses/vitraux.zip) · [Lire les conventions](CITE.md#le-registre-des-quartiers)
 
 Le registre lit les données du jeu. Il donne le nom du vitrail, les repères des deux niveaux, la ligne de navette, les reliefs, les mécanismes et le temps du courrier de chaque quartier. Recherche un nom ou un lieu, puis choisis **Exporter la sélection** pour obtenir le tableau au format CSV. Les relevés plus anciens sont datés par version. Le tableau **Ce que mesurent les pourcentages** ci-dessous présente les mesures de cette édition.
 
@@ -129,7 +129,8 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | --- | --- | ---: |
 | Cité | Vitraux nommés avec grille individuelle et trois calques vectoriels | **525/525 · 100 %** |
 | Cité | Circulations distinctes dans les deux salles de chaque atrium | **1 050/1 050 · 100 %** |
-| Cité | Cinq plans exportables par quartier dans le registre | **2 625/2 625 · 100 %** |
+| Cité | Six plans exportables par quartier dans le registre | **3 150/3 150 · 100 %** |
+| Cité | Commandes de la tournée comparées aux positions et aux aiguilles du jeu | **67 349/67 349 · 100 %** |
 | Cité | Plans avec ombres de rue et cycle de lumière local | **525/525 · 100 %** |
 | Cité | Décors avec une silhouette effectivement projetée parmi les éléments en élévation échantillonnés | **17 872/17 872 · 100 %** |
 | Cité | Quartiers maritimes avec caustiques et reflets | **35/35 · 100 %** |

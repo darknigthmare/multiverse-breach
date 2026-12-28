@@ -1,4 +1,4 @@
-import { glassPlate,registerPlan } from './registerArt.js';
+import { glassPlate,registerPlan,lightFrame } from './registerArt.js';
 
 const by=id=>document.getElementById(id);
 const {summary,rows}=JSON.parse(by('data').textContent);
@@ -33,7 +33,9 @@ const L=pair=>pair[lang]||pair[0];
 const numberText=n=>n.toLocaleString(t('fr-FR','en-GB'));
 const time=steps=>(steps/60).toFixed(2).replace('.',t(',','.'))+' s';
 const pad=n=>String(n).padStart(3,'0');
+let scrollWorld=null,action=0;
 const turn=()=>Number(by('turn').value);
+const frame=()=>mode==='lanterns'?action:turn();
 const say=(key,s)=>{by(key).textContent=s;};
 const el=(tagName,text)=>{const a=document.createElement(tagName);a.textContent=text;return a;};
 const labels=(name,entries,value)=>{
@@ -58,7 +60,9 @@ function metrics(){
     [t('Repères de piste avec pupitre dans la rue','Track landmarks with street controls'),summary.marks,1588],
     [t('Secteurs de rue sur la piste','Street sectors along the track'),summary.sectors,9*all],
     [t('Tours du courrier','Courier laps'),summary.replays,all],
-    [t('Positions et feux placés à la main au premier relevé','Hand-placed positions and signals on first survey'),summary.handPlaced,all]
+    [t('Plans des allumeurs avec feux placés à la main','Lamplighter charts with hand-placed signals'),summary.lightPlans,all],
+    [t('Tournées des allumeurs rejouées','Lamplighter routes replayed'),summary.lightRoutes,all],
+    [t('Passerelles des allumeurs','Lamplighter crossings'),summary.lightGates,3111]
   ];
   by('metrics').replaceChildren(...counts.map(([name,n,total])=>{
     const row=el('tr','');
@@ -92,11 +96,14 @@ function address(){
   if(groupKey!=='all')p.set('filter',groupKey);
   if(part!=='all')p.set('pane',part);
   if(turn())p.set('turn',String(turn()));
+  if(mode==='lanterns'&&action)p.set('step',String(action));
   if(by('find').value)p.set('q',by('find').value);
   try{history.replaceState(null,'','?'+p);}catch{ /* Local links keep working. */ }
 }
 function draw(){
-  by('plate').innerHTML=registerPlan(item,mode,highlight,turn());
+  by('plate').innerHTML=registerPlan(item,mode,highlight,frame());
+  by('walkthrough').hidden=mode!=='lanterns';
+  if(mode==='lanterns')describeStep();
   by('timeline').hidden=mode!=='hall';
   if(mode==='hall'){
     const n=item.lower.pivots.filter(([,phase])=>(turn()+phase)%6<3).length;
@@ -116,6 +123,7 @@ function points(items){
     button.setAttribute('aria-pressed',String(i===highlight));
     button.addEventListener('click',()=>{
       highlight=highlight===i?-1:i;
+      if(mode==='lanterns')action=item.lanterns.calls[i][0];
       buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===highlight)));
       draw();
     });
@@ -168,6 +176,75 @@ function hill(r){
   points(w.posts.map((p,i)=>[i+1,L(p.name),L(p.tool)+'   /   '+t('Palier ','Level ')+p.level+
     '   /   '+p.turns+t(' crans',' clicks')]));
 }
+function lamps(r){
+  const w=r.lanterns;
+  if(scrollWorld!==r.name){
+    const value=query.get('step');
+    action=scrollWorld===null&&/^\d{1,3}$/.test(value)?Math.min(w.walk.length,Number(value)):0;
+    scrollWorld=r.name;
+  }
+  by('lamp-step').max=String(w.walk.length);
+  caption(L(r.walk.title),w.steps+t(' cases · ',' tiles · ')+w.gates.length+t(' passages · ',' crossings · ')+
+    w.walk.length+t(' actions',' moves'),
+    t('Les carrés A, B et C changent la flamme. Les croix bloquent le passage. Le trait plein mène au prochain geste. Les pointillés retracent tes pas.',
+      'Squares A, B and C switch the flame. Crosses block the way. The solid line leads to the next action. Dots show previous steps.'),
+    t('Choisis un arrêt pour voir le geste sur le plan. Le parcours de démonstration garde tes records intacts.',
+      'Choose a stop to see the action on the map. The demonstration leaves your records intact.'),
+    t('Prendre la lanterne','Take the lantern'),'vigies.html?'+params()+'&lanterns=1',
+    t('Ronde des vigies','Watch rounds'),'vigies.html?'+params());
+  points(w.calls.map(([n,key])=>{
+    const prefix=t('Action ','Move ')+n+'  /  ';
+    if(key==='D')return [key,t('Portique','Gate'),prefix+t('Sceller le carnet','Seal the journal')];
+    if('ABC'.includes(key))return [key,t('Levier ','Switch ')+key,prefix+
+      (lightFrame(r,n).phase?t('Passer à l’ambre','Switch to amber'):t('Passer au bleu','Switch to blue'))];
+    const j=Number(key)-1,p=r.walk.posts[j];
+    return [key,L(p.name),prefix+L(p.tool)+' · '+(w.posts[j].phase?t('Bleu','Blue'):t('Ambre','Amber'))];
+  }));
+}
+
+function describeStep(){
+  const w=item.lanterns,s=lightFrame(item,action);
+  const which=w.switches.indexOf(s.at);
+  const length=w.walk.length;
+  const tone=s.phase?t('◆ Bleu','◆ Blue'):t('● Ambre','● Amber');
+  by('lamp-step').value=String(action);
+  by('before-call').disabled=by('step-back').disabled=!action;
+  by('after-call').disabled=by('step-forward').disabled=action===length;
+  say('position',tone+'    ·    '+action+' / '+length);
+  by('position').dataset.tone=String(s.phase);
+  const names=t(['Nord','Est','Sud','Ouest'],['North','East','South','West']);
+  const dial=n=>[0,2,4].map(bit=>'↑→↓←'[n>>bit&3]).join(' ');
+  let message='';
+  if(s.finish)message=t('Ronde parfaite. Retour au portique.','Perfect round. Back at the gate.');
+  else if(s.inside){
+    if(s.next==='E')message=t('E · Valider la vigie','E · Confirm the repair');
+    else{
+      const k='abcABC'.indexOf(s.next);
+      message=(k<3?'':t('Maj + ','Shift + '))+(k%3+1)+(k<3?t(' · Sens horaire',' · Clockwise'):t(' · Sens inverse',' · Counterclockwise'));
+    }
+  }else if(s.next==='E'){
+    if(which>=0)message='E · '+t('Levier ','Switch ')+'ABC'[which]+' · '+
+      (s.phase?t('Passer à l’ambre','Switch to amber'):t('Passer au bleu','Switch to blue'));
+    else message=s.index<w.posts.length?'E · '+L(item.walk.posts[s.index].tool):t('E · Sceller le carnet','E · Seal your journal');
+  }else message=names['URDL'.indexOf(s.next)]+' · '+(s.route.length-1)+t(' pas jusqu’au prochain arrêt',' steps to next stop');
+  say('lamp-action',message);
+  by('compass').hidden=!s.inside;
+  say('compass',s.inside?dial(s.dials)+'    /    '+t('Cible ','Goal ')+dial(s.goal):'');
+}
+
+function seekStep(n){
+  action=Math.max(0,Math.min(item.lanterns.walk.length,n));
+  highlight=-1;
+  for(const li of by('points').children)li.firstChild.setAttribute('aria-pressed','false');
+  draw();
+}
+
+function seekCall(delta){
+  const w=item.lanterns,stops=[0,...w.calls.map(([n])=>n),w.walk.length];
+  const next=delta>0?stops.find(n=>n>action):stops.reverse().find(n=>n<action);
+  if(next!=null)seekStep(next);
+}
+
 function kart(r){
   const c=r.course;
   caption(L(c.title),toolName(c.weather)+' · '+t('Temps du courrier ','Courier time ')+time(c.courier),
@@ -183,6 +260,7 @@ function credits(r){
   const base='https://github.com/darknigthmare/multiverse-breach/blob/gameplay-continuation/src/game/';
   const extra=r.original?'originalUniversesManifest.json':'kart/kartTrackDesigns.js';
   const sources=[...new Set([base+extra,...r.sources,base+(r.newGlass?'mosaicCourtDrawings.js':'mosaicCourtGlass.js')])];
+  if(mode==='lanterns')sources.push(base+'watch/lanternCharts.js',base+'watch/lanternPath.js');
   by('links').replaceChildren(...sources.map((href,i)=>{
     const label=href.includes('github.com/')?href.split('/').pop():href.split('/')[2];
     const a=el('a',(i+1)+'   /   '+label);a.href=href;a.rel='noopener noreferrer';a.target='_blank';return a;
@@ -199,6 +277,7 @@ function paint(){
   if(mode==='floor'||mode==='hall')house(item,mode==='floor');
   if(mode==='lane')lane(item);
   if(mode==='walk')hill(item);
+  if(mode==='lanterns')lamps(item);
   if(mode==='kart')kart(item);
   credits(item);draw();
 }
@@ -240,13 +319,16 @@ function csv(){
     ['Étage','Upper floor'],['Venelle','Alley'],['Ligne','Shuttle'],['Distance minimale','Minimum distance'],
     ['Hauts chemins','High walk'],['Cases','Tiles'],['Ponts','Bridges'],['Vigies','Posts'],['Minimum marche','Min. walk'],
     ['Minimum ronde','Min. round'],['Circuit','Track'],['Pont','Bridge'],['Tunnel','Tunnel'],['Météo','Weather'],
-    ['Temps en centièmes','Time in centiseconds'],['Vérification visuelle','Visual review'],['ID','ID']
+    ['Temps en centièmes','Time in centiseconds'],['Cases des allumeurs','Lamplighter tiles'],
+    ['Passages','Crossings'],['Bascules','Flips'],['Minimum allumeurs','Min. lamp route'],
+    ['Vérification visuelle','Visual review'],['ID','ID']
   ];
   const payload=[labels.map(L),...list.map(r=>[
     r.name,r.motif,L(r.title),L(r.lower.title),kind(r.lower.kind),L(r.upper.title),L(r.lanes.title),
     L(r.lanes.line),r.lanes.target,L(r.walk.title),r.walk.steps,r.walk.bridges,r.walk.posts.length,r.walk.par,
     r.walk.round,L(r.course.title),L(r.course.bridge[4]),L(r.course.tunnel[4]),toolName(r.course.weather),
-    Math.round(r.course.courier*100/60),t('À examiner','Pending'),r.id
+    Math.round(r.course.courier*100/60),r.lanterns.steps,r.lanterns.gates.length,
+    r.lanterns.calls.length-r.lanterns.posts.length-1,r.lanterns.walk.length,t('À examiner','Pending'),r.id
   ])];
   file('quartiers-'+list.length+'-'+t('fr','en')+'.csv','\ufeff'+payload.map(row=>row.map(col).join(';')).join('\r\n')+'\r\n','text/csv');
 }
@@ -254,6 +336,11 @@ function csv(){
 by('turn').value=/^[0-5]$/.test(query.get('turn'))?query.get('turn'):'0';
 by('find').value=(query.get('q')||'').slice(0,160);
 by('turn').addEventListener('input',draw);
+by('lamp-step').addEventListener('input',()=>seekStep(Number(by('lamp-step').value)));
+by('step-back').addEventListener('click',()=>seekStep(action-1));
+by('step-forward').addEventListener('click',()=>seekStep(action+1));
+by('before-call').addEventListener('click',()=>seekCall(-1));
+by('after-call').addEventListener('click',()=>seekCall(1));
 by('find').addEventListener('input',filter);
 by('lang').addEventListener('change',()=>{lang=by('lang').value==='en'?1:0;language();filter();});
 by('group').addEventListener('change',()=>{groupKey=by('group').value;filter();});
@@ -264,7 +351,7 @@ by('next').addEventListener('click',()=>jump(1));
 for(const tab of tabs)tab.addEventListener('click',()=>{mode=tab.dataset.map;highlight=-1;paint();});
 by('download').addEventListener('click',csv);
 by('glass').addEventListener('click',()=>file(item.id+'-vitrail-'+part+'.svg',glassPlate(item,part),'image/svg+xml'));
-by('save').addEventListener('click',()=>file(item.id+'-'+mode+(mode==='hall'?'-'+turn():'')+'.svg',registerPlan(item,mode,highlight,turn()),'image/svg+xml'));
+by('save').addEventListener('click',()=>file(item.id+'-'+mode+(mode==='hall'||mode==='lanterns'?'-'+frame():'')+'.svg',registerPlan(item,mode,highlight,frame()),'image/svg+xml'));
 by('raw').addEventListener('click',()=>file(item.id+'.json',JSON.stringify(item,null,2)+'\n','application/json'));
 language();
 filter();

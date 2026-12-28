@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerData } from './bibleCite/registerData.js';
-import { glassPlate,registerPlan } from './bibleCite/registerArt.js';
+import { glassPlate,registerPlan,lightFrame } from './bibleCite/registerArt.js';
 import { courtGlass } from '../src/game/mosaicCourtGlass.js';
 import { ridgePlan } from '../src/game/mosaicRidges.js';
-import { watchPlan } from '../src/game/watch/round.js';
+import { watchPlan,watchStart,watchStep,watchTarget } from '../src/game/watch/round.js';
 
 function inside(svg){
   return svg.slice(svg.indexOf('</title>')+8,svg.indexOf('</svg>'));
@@ -66,4 +66,72 @@ test('the 525 records preserve the glass mask, current terraces, shuttle and tim
   assert.equal(lamps,18324);assert.equal(swing,2075);
   assert.ok(clearance>54);
   t.diagnostic(JSON.stringify({pins,steps,rounds,clearance}));
+});
+
+test('The register replays every lamplighter move, switch, dial click and final seal from a valid game record',t=>{
+  const {rows,summary}=registerData();
+  const routes=new Set(),places=new Set();
+  let moves=0,calls=0,flips=0,readings=0;
+  for(const row of rows){
+    const w=row.lanterns,plan=watchPlan(row.name,'lanterns'),street=plan.street;
+    assert.equal(w.walk.length,plan.par);
+    assert.deepEqual(w.switches,plan.switches);
+    assert.equal(w.steps,street.tiles.length);
+    assert.equal(w.gates.length,street.bridges.length);
+    for(const [a,i,h,floor] of w.gates){
+      assert.equal(street.gates[a],plan.posts[i].index+1);
+      assert.equal(street.height[a],h);
+      assert.equal(street.floor[a],floor);
+    }
+    const grid=w.grid.replace(/_(\d+);/g,(_run,n)=>'.'.repeat(Number(n)));
+    for(let i=0;i<grid.length;i++){
+      const expected=street.gates[i]?'*':street.floor[i]===0?'.':
+        (1+street.height[i]+7*(street.floor[i]-1)).toString(36);
+      assert.equal(grid[i],expected,row.name);
+    }
+    assert.equal(grid.length,street.floor.length);
+    for(const [i,p] of plan.posts.entries()){
+      assert.equal(row.walk.posts[i].code,p.code);
+      assert.deepEqual(row.walk.posts[i].name,p.name);
+      assert.equal(w.posts[i].centre,p.centre);
+      assert.equal(w.posts[i].at,p.at);
+      assert.equal(w.posts[i].phase,p.phase);
+      assert.equal(w.posts[i].needles.length,p.length+1);
+    }
+    let player=watchStart(plan),recorded=[];
+    for(let i=0;i<=w.walk.length;i++){
+      const frame=lightFrame(row,i),key=w.walk[i];
+      for(const field of ['index','at','phase','inside','finish','dials'])assert.equal(frame[field],player[field],field);
+      assert.equal(frame.next,key||'');
+      assert.equal(frame.route.at(-1),watchTarget(plan,player));
+      if(player.inside){
+        readings++;
+        assert.equal(frame.goal,plan.posts[player.index].goal);
+      }
+      if(!key)break;
+      const next=watchStep(plan,player,key);
+      assert.ok(next,row.name);
+      if(next.phase!==player.phase)flips++;
+      if(!player.inside&&key==='E'){
+        const j=w.switches.indexOf(player.at);
+        recorded.push([i,j>=0?'ABC'[j]:next.finish?'D':String(player.index+1)]);
+        calls++;
+      }
+      moves++;
+      player=next;
+    }
+    assert.equal(player.finish,true);
+    assert.deepEqual(w.calls,recorded);
+    const start=registerPlan(row,'lanterns'),end=registerPlan(row,'lanterns',-1,w.walk.length);
+    assert.notEqual(start,end);
+    assert.equal(start.split('<text ').length-1,plan.posts.length+4);
+    assert.ok(!/NaN|undefined|<script|\son[a-z]+=/.test(start+end));
+    routes.add(w.walk);places.add(w.grid);
+  }
+  assert.equal(places.size,525);
+  assert.equal(routes.size,525);
+  assert.equal(moves,67349);
+  assert.equal(flips,945);
+  assert.equal(moves,summary.actions);
+  t.diagnostic(JSON.stringify({moves,calls,flips,readings}));
 });

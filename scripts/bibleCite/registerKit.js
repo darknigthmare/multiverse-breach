@@ -40,18 +40,69 @@ const glazing=[
   'uses bit 8 for the leftmost pane of each row in index.csv. The plates add facets.',
   ''
 ];
+const lanternGuide=[
+  'Ouvre le dossier en cherchant un quartier dans index.csv.',
+  'depart.svg montre la flamme ambre. retour.svg retrace la tournée complète.',
+  'Dans chaque SVG, garde les groupes degres, passages, trace, leviers, vigies et lanterne séparés.',
+  'journal.json reprend les commandes de démonstration et les angles des trois aiguilles.',
+  'U, R, D et L avancent vers le nord, l’est, le sud et l’ouest. E agit sur place.',
+  'a, b et c tournent les molettes 1, 2 et 3. Les majuscules inversent le sens.',
+  'Les positions sont les indices de la grille de 45 colonnes, avec la case zéro au nord-ouest.',
+  '',
+  'Find a district in index.csv. depart.svg starts with amber light.',
+  'retour.svg shows the complete journey. Keep the six named layers separate.',
+  'journal.json contains demonstration commands and the three dial readings.',
+  'U R D L walk north, east, south and west. E interacts at the current position.',
+  'a b c turn dials 1, 2 and 3. Capitals turn them backwards.',
+  'Tile numbers start at zero in the north-west corner, with 45 columns.',
+  ''
+];
+
+function journal(row){
+  const w=row.lanterns;
+  const cells=w.grid.replace(/_(\d+);/g,(_run,n)=>'.'.repeat(Number(n))).split('');
+  for(const [tile,,height,floor] of w.gates)cells[tile]=(1+height+7*(floor-1)).toString(36);
+  const values=cells.map(c=>c==='.'?-1:parseInt(c,36)-1);
+  const angles=n=>[0,2,4].map(shift=>'NESW'[n>>shift&3]);
+  return {
+    version:1,district:row.id,world:row.name,title:row.walk.title,start:row.walk.start,
+    width:45,height:33,metres:4,rise:.88,tones:['amber','blue'],
+    ground:['void','perimeter','street','landing','bridge','plinth'],
+    tiles:values.map(n=>1+Math.floor(n/7)),elevation:values.map(n=>n<0?0:n%7),
+    switches:w.switches.map((tile,i)=>({tile,key:'ABC'[i]})),
+    gates:w.gates.map(([tile,j])=>({tile,station:j+1,phase:w.posts[j].phase})),
+    posts:w.posts.map((p,i)=>({
+      station:i+1,name:row.walk.posts[i].name,mechanism:row.walk.posts[i].tool,
+      phase:p.phase,centre:p.centre,landing:p.at,readings:p.needles.map(angles)
+    })),
+    steps:w.calls.map(([after,key])=>({after,key})),par:w.walk.length,inputs:w.walk
+  };
+}
+
 function column(value){
   const s=String(value);
   return '"'+(/^[=+@\-\s]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
 }
 
 export function* registerSheets(rows,type){
-  if(type!=='maps'&&type!=='glass')throw Error('Use maps or glass');
+  if(type!=='maps'&&type!=='glass'&&type!=='lanterns')throw Error('Use maps, glass or lanterns');
   const sheets=type==='maps'?modes:panes;
   const encoder=new TextEncoder();
-  const csv=[['Fichiers','Quartier','Vitrail','Grille','Identifiant'].map(column).join(';')];
+  const lamps=type==='lanterns';
+  const header=lamps?['Fichiers','Quartier','Actions','Vigies','Leviers','Passages','Identifiant']:
+    ['Fichiers','Quartier','Vitrail','Grille','Identifiant'];
+  const csv=[header.map(column).join(';')];
   for(const [i,row] of rows.entries()){
     const name=String(i+1).padStart(3,'0')+'-'+row.course.id.slice(5,-9);
+    if(lamps){
+      const w=row.lanterns;
+      csv.push([name,row.name,w.walk.length,w.posts.length,w.switches.join(' '),w.gates.length,row.id].map(column).join(';'));
+      for(const [suffix,step] of [['depart',0],['retour',w.walk.length]]){
+        yield [name+'-'+suffix+'.svg',encoder.encode(registerPlan(row,type,-1,step)+'\n')];
+      }
+      yield [name+'-journal.json',encoder.encode(JSON.stringify(journal(row))+'\n')];
+      continue;
+    }
     csv.push([name,row.name,row.motif,row.glass.join(' '),row.id].map(column).join(';'));
     for(const layer of sheets){
       const vector=type==='maps'?registerPlan(row,layer):glassPlate(row,layer);
@@ -59,5 +110,5 @@ export function* registerSheets(rows,type){
     }
   }
   yield ['index.csv',encoder.encode('\ufeff'+csv.join('\r\n')+'\r\n')];
-  yield ['LIRE.txt',encoder.encode([...legend,...(type==='maps'?manual:glazing)].join('\n'))];
+  yield ['LIRE.txt',encoder.encode([...legend,...(lamps?lanternGuide:type==='maps'?manual:glazing)].join('\n'))];
 }

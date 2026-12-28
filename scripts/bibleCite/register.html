@@ -54,7 +54,7 @@ svg{display:block;width:100%;height:auto}
 #identity>.cluster{justify-content:end;align-items:stretch}
 #identity>.cluster>*{font-size:.92em}
 #modes{border-bottom:1px solid var(--line);padding-bottom:12px}
-#modes button{font-size:.96em;padding:8px 16px}
+#modes button{font-size:.96em;padding:8px 16px;overflow-wrap:anywhere}
 .sheet{display:grid;grid-template-columns:minmax(0,1.43fr) minmax(330px,1fr);align-items:start;gap:26px;margin-top:20px}
 .sheet>*{min-width:0}
 figure{margin:0;position:sticky;top:10px;display:grid;gap:8px}
@@ -66,6 +66,18 @@ figcaption,#key{font-size:.94em}
 #timeline label{color:var(--light);font-weight:720}
 #turn{width:135px;margin:0;accent-color:var(--honey)}
 #sequence{font-size:13px}
+#walkthrough{display:grid;gap:8px;margin:6px 0 12px}
+#walkthrough .cluster{gap:6px}
+#walkthrough button{padding:7px;min-width:42px}
+#walkthrough #lamp-step{min-width:105px;flex:1;margin:0;accent-color:var(--honey)}
+#walkthrough output{font-weight:690;font-size:.95em}
+#walkthrough #position{color:var(--honey);font-variant-numeric:tabular-nums}
+#walkthrough #position[data-tone="1"]{color:var(--sky)}
+#walkthrough #compass{font-weight:700;font-size:1.04em;white-space:pre-wrap}
+@media(max-width:440px){
+  #walkthrough #lamp-step{order:-1;flex:1 1 100%;min-height:32px}
+  #walkthrough .cluster{justify-content:space-between}
+}
 #notes{margin:10px 0 12px;color:var(--light)}
 aside{background:var(--panel);padding:clamp(14px,1.65vw,24px);border:1px solid var(--line);border-radius:9px}
 #points{list-style:none;padding:0;margin:12px 0;font-size:.94em}
@@ -104,7 +116,7 @@ footer{padding-top:16px;border-top:1px solid var(--line);margin-top:18px}
   .filter{display:grid;grid-template-columns:minmax(0,1fr) 106px;column-gap:7px}
   .filter label:first-child,.filter label:nth-child(3){grid-column:span 2}
   .filter .cluster{grid-column:2;grid-row:2;justify-content:end}
-  #timeline{gap:5px}#turn{width:112px}#modes button{font-size:13px}
+  #timeline{gap:5px}#turn{width:112px}#modes button{font-size:13px;padding-inline:3px}
   #progress table{font-size:13px}#files{gap:6px}
   nav b{display:none}
 }
@@ -142,7 +154,7 @@ footer{padding-top:16px;border-top:1px solid var(--line);margin-top:18px}
     <thead><tr><th data-en="Catalogue check">Contrôle du catalogue</th><th data-en="Count">Volume</th><th>%</th></tr></thead>
     <tbody id="metrics"></tbody>
   </table>
-  <p data-en="These figures count available content. Only the positions and signal colours of the original 24 upper walks were individually charted in the first edition. A playable district can still need visual review.">Ces chiffres mesurent les contenus disponibles. Dans la première édition des hauts chemins, seuls les 24 parcours d’origine ont des positions et couleurs de feu fixées à la main. Un quartier jouable peut encore demander une vérification visuelle.</p>
+  <p data-en="The first round keeps the 24 original surveys. All 525 lamplighter maps now use individually placed signals. Playable coverage and visual review are measured separately.">La ronde classique conserve les 24 implantations d’origine. Les 525 plans des allumeurs disposent de feux placés individuellement. La couverture jouable et la vérification visuelle sont mesurées séparément.</p>
 </details>
 <p id="empty" role="status" hidden data-en="Try a different search or select All.">Essaie un autre nom ou choisis Tous.</p>
 <main id="register">
@@ -164,12 +176,28 @@ footer{padding-top:16px;border-top:1px solid var(--line);margin-top:18px}
     <button type="button" data-map="floor" data-en="Upstairs">Étage</button>
     <button type="button" data-map="lane" data-en="Shuttle">Navette</button>
     <button type="button" data-map="walk" data-en="Heights">Hauteurs</button>
+    <button type="button" data-map="lanterns" data-en="Lamplighters">Allumeurs</button>
     <button type="button" data-map="kart" data-en="Circuit">Circuit</button>
   </div>
   <div class="sheet">
     <figure>
       <div id="plate"></div>
       <figcaption>
+        <div id="walkthrough" hidden>
+          <div class="cluster">
+            <label for="lamp-step" data-en="Move">Action</label>
+            <output id="position" for="lamp-step"></output>
+          </div>
+          <div class="cluster">
+            <button type="button" id="before-call" data-en="‹ Stop">‹ Arrêt</button>
+            <button type="button" id="step-back" aria-label="Reculer d’une action / Step back">−</button>
+            <input id="lamp-step" type="range" min="0" max="1" step="1" value="0">
+            <button type="button" id="step-forward" aria-label="Avancer d’une action / Step forward">+</button>
+            <button type="button" id="after-call" data-en="Stop ›">Arrêt ›</button>
+          </div>
+          <output id="lamp-action" for="lamp-step"></output>
+          <output id="compass" for="lamp-step" hidden></output>
+        </div>
         <div id="caption">
           <div id="timeline">
             <label for="turn" data-en="Turn">Tour</label>
@@ -198,7 +226,8 @@ footer{padding-top:16px;border-top:1px solid var(--line);margin-top:18px}
 <footer>
   <div class="cluster">
     <a href="terrasses/vitraux.zip" download data-en="All stained glass · ZIP">Tous les vitraux · ZIP</a>
-    <a href="terrasses/plans.zip" download data-en="All five maps per district · ZIP">Les cinq plans par quartier · ZIP</a>
+    <a href="terrasses/plans.zip" download data-en="Five district maps · ZIP">Cinq plans par quartier · ZIP</a>
+    <a href="terrasses/plans-allumeurs.zip" download data-en="Lamplighter routes · ZIP">Parcours des allumeurs · ZIP</a>
   </div>
   <span id="note" role="status"></span>
 </footer>

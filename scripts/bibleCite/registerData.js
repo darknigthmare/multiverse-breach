@@ -14,7 +14,7 @@ import { tramLine,serviceRun } from '../../src/game/mosaicLaneTransit.js';
 import { transitStory } from '../../src/game/mosaicLaneTransitStories.js';
 import { ridgePar } from '../../src/game/mosaicRidges.js';
 import { ridgeWorks } from '../../src/game/mosaicRidgeStories.js';
-import { watchPlan,watches } from '../../src/game/watch/round.js';
+import { watchPlan,watches,watchStart,watchStep,watchRoute,watchSolution,watchReplay } from '../../src/game/watch/round.js';
 
 const count=bits=>{
   let n=0;
@@ -32,10 +32,45 @@ function relief(s){
   if(grid.some(n=>n.length!==1))throw Error('Elevation out of range '+s.world);
   return grid.join('').replace(/\.{3,}/g,bits=>'_'+bits.length+';');
 }
+// Record only successful game inputs and the matching dial positions.
+// The register can then scrub a route without carrying another rules engine.
+function lightRun(world){
+  const plan=watchPlan(world,'lanterns'),street=plan.street;
+  let state=watchStart(plan),walk='';
+  const calls=[],posts=plan.posts.map(p=>({at:p.at,centre:p.centre,phase:p.phase,needles:[p.start]}));
+  function step(key){
+    const to=watchStep(plan,state,key);
+    if(!to||walk.length>=plan.par)throw Error('Invalid lamp log '+world);
+    state=to;walk+=key;
+  }
+  while(!state.finish){
+    const path=watchRoute(plan,state);
+    for(const key of path)step(key);
+    const lever=plan.switches.indexOf(state.at),i=state.index;
+    const mark=lever>=0?'ABC'[lever]:plan.posts[i]?String(i+1):'D';
+    calls.push([walk.length,mark]);
+    step('E');
+    if(state.inside){
+      const p=plan.posts[i];
+      for(const key of watchSolution(p.code,state.dials,p.goal)){
+        step(key);
+        posts[i].needles.push(state.dials);
+      }
+      step('E');
+    }
+  }
+  if(walk.length!==plan.par||!watchReplay(plan,walk)?.finish)throw Error('Lamplighter par '+world);
+  return {grid:relief(street),steps:street.tiles.length,switches:plan.switches,
+    gates:street.bridges.map(a=>[a,plan.posts.findIndex(p=>p.index===street.gates[a]-1),street.height[a],street.floor[a]]),
+    posts,calls,walk};
+}
+
 function audit(rows){
   const summary={districts:rows.length,glass:0,newGlass:0,levels:0,doors:0,sectors:0,
     doorsOut:0,doorsBack:0,rides:0,stops:0,steps:0,bridges:0,founders:0,handPlaced:0,
-    marks:0,replays:0,couriers:0,glassPairs:0,minNewDistance:81,designSources:0};
+    marks:0,replays:0,couriers:0,glassPairs:0,minNewDistance:81,designSources:0,
+    lamps:0,lightSteps:0,lightGates:0,changes:0,actions:0};
+  const fires=new Set(),routes=new Set();
   const known=new Set(),motifs=new Set(),lower=new Set(),upper=new Set(),paths=new Set();
   for(const [i,r] of rows.entries()){
     if(known.has(r.id)||!r.id||!r.name||!r.title[0]||!r.title[1])throw Error('Missing district '+r.name);
@@ -59,6 +94,14 @@ function audit(rows){
        r.lanes.stops.length!==7||r.lanes.trips!==54||r.lanes.path.length!==r.lanes.target+1)throw Error(r.name+' levels');
     if(r.course.sectors.length!==9||!r.course.bridge||!r.course.tunnel||!r.course.courier)throw Error(r.name+' course');
     if(!r.walk.par||r.walk.posts.length<3||r.walk.posts.length>4||!r.walk.steps)throw Error(r.name+' street');
+    const lights=r.lanterns;
+    fires.add(lights.grid);
+    routes.add(lights.walk);
+    summary.lightSteps+=lights.steps;
+    summary.lightGates+=lights.gates.length;
+    summary.changes+=lights.calls.length-lights.posts.length-1;
+    summary.actions+=lights.walk.length;
+    summary.lamps+=lights.posts.length;
     paths.add(r.lanes.path.join(','));
     summary.doors+=r.lanes.doors.length;
     summary.sectors+=r.course.sectors.length;
@@ -72,6 +115,10 @@ function audit(rows){
     summary.couriers+=r.course.courier;
     summary.replays++;
   }
+  summary.lightRoutes=routes.size;
+  summary.lightPlans=fires.size;
+  if(fires.size!==525||routes.size!==525||summary.changes!==945||summary.lightGates!==3111||
+    summary.lightSteps!==289643||summary.actions!==67349||summary.lamps!==1588)throw Error('Incomplete lamp register');
   summary.glass=motifs.size;
   summary.levels=lower.size+upper.size;
   if(summary.districts!==525||summary.glass!==525||summary.newGlass!==477||summary.minNewDistance<3||
@@ -111,6 +158,7 @@ export function registerData(){
           incident:lane.incident,works:lane.options,stops:tram.stops.map(t=>[t.at,t.label]),line:service.name,
           path,order:visits.map(v=>v.stop.id),target:tram.target,trips:tram.trips.length},
         walk:{title:s.title,start:s.initial,switches:s.levers,grid:relief(s),steps:s.tiles.length,bridges:s.bridges.length,par:ridgePar(s),round:plan.par,posts},
+        lanterns:lightRun(world),
         course:{id:t.id,title:[t.name.fr,t.name.en],place:env.sourceLocation,theme:env.theme,weather:raceWeather[env.theme],width:course.roadWidth,
           points:course.waypoints.map(p=>[p.x,p.y]),bridge:stop(terrain.bridge),tunnel:stop(terrain.tunnel),
           sectors:lap.gates.map(g=>({title:g.block.title,x:snap(g.x),y:snap(g.y),line:g.lane})),

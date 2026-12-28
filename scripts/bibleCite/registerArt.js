@@ -133,6 +133,83 @@ function street(row,choose){
   return group('degres',steps)+group('bascules',gates)+group('vigies',posts);
 }
 
+const stride={U:-45,R:1,D:45,L:-1};
+
+// Seek from the beginning of a proof already replayed by registerData.
+// Lever changes, opening a desk and confirming a repair each cost a turn.
+// The k-th dial reading is taken from the game, including gear coupling.
+export function lightFrame(row,step){
+  const {posts,switches,walk}=row.lanterns;
+  const n=Math.max(0,Math.min(walk.length,Math.trunc(step)||0));
+  let at=row.walk.start,index=0,phase=0,inside=false,click=0,finish=false;
+  const past=[at];
+  for(let i=0;i<n;i++){
+    const key=walk[i];
+    if(stride[key]){at+=stride[key];past.push(at);}
+    else if(key!=='E')click++;
+    else if(inside){index++;inside=false;click=0;}
+    else if(switches.includes(at))phase=1-phase;
+    else if(index===posts.length)finish=true;
+    else inside=true;
+  }
+  const route=[at];
+  for(let i=n;stride[walk[i]];i++)route.push(route.at(-1)+stride[walk[i]]);
+  return {at,index,phase,inside,finish,past,route,n,next:walk[n]||'',
+    dials:posts[index]?.needles[click]??0,goal:posts[index]?.needles.at(-1)??0};
+}
+
+function lampDiagram(row,choose,step){
+  const w=row.lanterns,p=axes(45,33,19),s=lightFrame(row,step),tone=s.phase?ice:sun;
+  const grid=w.grid.replace(/_(\d+);/g,(_run,n)=>'.'.repeat(Number(n)));
+  const scale=['#1b3851','#2c4b60','#35596e','#427384','#568b97','#76a2a3','#96b9ac'];
+  let steps='',gates='',switches='',posts='',tracks='';
+  for(let i=0;i<grid.length;i++){
+    const tile=grid[i];
+    if(tile==='.'||tile==='*')continue;
+    const [x,y]=p(i),a=parseInt(tile,36)-1;
+    const color=a>=28?'#102638':a>=21?'#956d4a':scale[a%7];
+    steps+=rect(x-9,y-9,18,18,color,1);
+  }
+  for(const [at,j] of w.gates){
+    const fixed=j<s.index,phase=w.posts[j].phase,blocked=!fixed&&phase!==s.phase;
+    const [x,y]=p(at),color=fixed?mint:phase?ice:sun;
+    gates+=rect(x-9,y-9,18,18,blocked?ink:color,2);
+    gates+=blocked?trail('M'+(x-6)+' '+(y-6)+'l12 12m0 -12l-12 12',color,4):
+      trail('M'+(x-5)+' '+(y-3)+'h10m-10 6h10',ink,2);
+  }
+  const trace=list=>'M'+list.map(a=>p(a).join(' ')).join('L');
+  if(s.past.length>1)tracks+=trail(trace(s.past),mint,3,'4 7');
+  if(s.route.length>1){
+    const path=trace(s.route);
+    tracks+=trail(path,ink,10)+trail(path,tone,5);
+  }
+  const target=s.route.at(-1),selected=w.calls[choose]?.[1];
+  for(const [i,at] of w.switches.entries()){
+    const [x,y]=p(at);
+    if(selected==='ABC'[i]||at===target)switches+=spot(x,y,23,sun);
+    switches+=rect(x-19,y-19,38,38,ink,5)+rect(x-15,y-15,30,30,paper,3)+label(x,y+8,22,'ABC'[i],ink);
+  }
+  for(const [i,post] of w.posts.entries()){
+    const [x,y]=p(post.centre);
+    if(selected===String(i+1)||target===post.at)posts+=spot(x,y,27,paper);
+    const color=i<s.index?mint:post.phase?ice:sun;
+    if(post.phase){
+      const gem=(r,tint)=>polygon([[x,y-r],[x+r,y],[x,y+r],[x-r,y]],tint);
+      posts+=gem(26,ink)+gem(21,color)+label(x,y+8,21,i+1,ink);
+    }else posts+=pin(x,y,i+1,color,18);
+    posts+=spot(...p(post.at),9,ink)+spot(...p(post.at),6,paper);
+  }
+  posts+=pin(...p(row.walk.start),'D',s.finish?mint:paper,16);
+  const [x,y]=p(s.at);
+  const sign=at=>w.switches.includes(at)||at===row.walk.start;
+  const player=sign(s.at)?
+    tag('circle',{cx:x,cy:y,r:25,fill:'none',stroke:ink,'stroke-width':9})+
+    tag('circle',{cx:x,cy:y,r:25,fill:'none',stroke:tone,'stroke-width':5}):
+    spot(x,y,13,ink)+spot(x,y,10,tone)+spot(x,y,5,ink);
+  return group('degres',steps)+group('passages',gates)+group('trace',tracks)+
+    group('leviers',switches)+group('vigies',posts)+group('lanterne',player);
+}
+
 function track(row,selected){
   const c=row.course,route='M'+c.points.map(p=>p.join(' ')).join('L')+'Z';
   let surface=trail(route,'#233e54',c.width+12)+trail(route,'#90adbb',c.width+5)+trail(route,'#375566',c.width)+trail(route,ice,2,'10 14');
@@ -153,7 +230,7 @@ function track(row,selected){
 }
 
 export function registerPlan(row,mode,focus=-1,turn=0){
-  const draw=mode==='lane'?shuttle(row,focus):
+  const draw=mode==='lanterns'?lampDiagram(row,focus,turn):mode==='lane'?shuttle(row,focus):
     mode==='walk'?street(row,focus):mode==='kart'?track(row,focus):hall(row,mode==='hall',turn,focus);
   return xml(960,640,row.name+' · '+mode,paperGrid()+draw);
 }
