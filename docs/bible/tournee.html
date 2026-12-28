@@ -31998,8 +31998,110 @@ function buildKartEnvironmentMesh(track) {
 
 return {addBox:__via_addBox,addDisc:__via_addDisc,addQuad:__via_addQuad,addSphere:__via_addSphere,addTriangle:__via_addTriangle,buildKartEnvironmentMesh,buildRoadRibbon,meshBuilder:__via_meshBuilder,toMeshData};
 })();
-// src/game/kart/kartLighting.js
+// src/game/kart/kartBatches.js
 const street153=(()=>{
+// Contiguous ranges keep the order of the static vertex buffer, including
+// translucent contacts. The light, the sea mirror and the eye each have a
+// separate clip volume. A hidden building can still cast a visible shadow.
+const span=96*3;
+const pad=.037;
+
+function kartChunks({positions,colors},{start,count}){
+  const n=Math.ceil(count/span);
+  const bounds=new Float32Array(6*n);
+  for(let i=0;i<n;i++){
+    const a=start+i*span,b=Math.min(a+span,start+count);
+    let x=Infinity,y=Infinity,z=Infinity,u=-Infinity,v=-Infinity,w=-Infinity;
+    for(let j=a;j<b;j++){
+      const d=j*3;
+      // |wind| <= 2.5, maximum X and Z waves .86 and .7056.
+      const k=2.15*Math.max(0,-1-colors[j*4+3]);
+      const l=positions[d],h=positions[d+1],r=positions[d+2];
+      x=Math.min(x,l-k);u=Math.max(u,l+k);
+      y=Math.min(y,h);v=Math.max(v,h);
+      z=Math.min(z,r-k);w=Math.max(w,r+k);
+    }
+    const p=i*6;
+    bounds[p]=x-pad;bounds[p+1]=y-pad;bounds[p+2]=z-pad;
+    bounds[p+3]=u+pad;bounds[p+4]=v+pad;bounds[p+5]=w+pad;
+  }
+  return {start,count,n,bounds};
+}
+
+function clipPlanes(){
+  const data=new Float64Array(42);
+  return {
+    load(m,mirror=false){
+      for(let j=0;j<6;j++){
+        const s=j&1?-1:1,axis=j>>1,p=j*7;
+        for(let k=0;k<4;k++){
+          const a=m[k*4+3]+s*m[k*4+axis];
+          const v=mirror&&k===1?-a:a;
+          data[p+k]=v;
+          if(k<3)data[p+4+k]=v>=0?k+3:k;
+        }
+      }
+      return this;
+    },
+    sees(b,i){
+      // Reject only if all eight corners are behind the same plane.
+      // An edge can cross the viewport when neither endpoint is visible.
+      for(let p=0;p<42;p+=7){
+        if(b[i+data[p+4]]*data[p]+b[i+data[p+5]]*data[p+1]+b[i+data[p+6]]*data[p+2]+data[p+3]<0)return false;
+      }
+      return true;
+    }
+  };
+}
+
+function selectChunks({bounds,n,start,count},clip,first,counts){
+  let run=0,total=0,k=0;
+  for(let j=0;j<=n;j++){
+    if(j<n&&clip.sees(bounds,j*6)){
+      if(run===0)first[k]=start+j*span;
+      run+=Math.min(span,count-j*span);
+    }else if(run>0){
+      counts[k++]=run;total+=run;run=0;
+    }
+  }
+  return {runs:k,vertices:total};
+}
+
+function sceneryBatches(gl,scene){
+  const multi=gl.getExtension?.('WEBGL_multi_draw');
+  if(!multi?.multiDrawArraysWEBGL)return null;
+  const buckets=new Map(),clip=clipPlanes();
+  let n=0;
+  // The shadow pass covers the last three opaque groups in order.
+  const firstSolid=scene.layers.find(l=>l.material==='scenery');
+  const shadow=firstSolid&&{start:firstSolid.start,count:scene.positions.length/3-firstSolid.start};
+  for(const layer of shadow?[...scene.layers,shadow]:scene.layers){
+    if(layer.count<2*span)continue;
+    const block=kartChunks(scene,layer);
+    buckets.set(layer,block);n=Math.max(n,block.n);
+  }
+  if(!n)return null;
+  const first=new Int32Array(n),counts=new Int32Array(n);
+  const current={runs:0,vertices:0};
+  return {
+    shadow,
+    draw(layer,matrix,mirror){
+      const bucket=buckets.get(layer);
+      if(!bucket)return null;
+      const {runs,vertices}=selectChunks(bucket,clip.load(matrix,mirror),first,counts);
+      if(vertices===layer.count)return null;
+      if(runs>1)multi.multiDrawArraysWEBGL(gl.TRIANGLES,first,0,counts,0,runs);
+      else if(runs)gl.drawArrays(gl.TRIANGLES,first[0],counts[0]);
+      current.runs=runs;current.vertices=vertices;
+      return current;
+    }
+  };
+}
+
+return {sceneryBatches};
+})();
+// src/game/kart/kartLighting.js
+const street154=(()=>{
 const {clamp,colorRgba,lookAt4,multiply4,normalize3,scale4,translation4}=street13;
 
 const SHADOW_SIZE = 1024;
@@ -32131,9 +32233,9 @@ void main() {
 return {DEPTH_FRAGMENT,DEPTH_VERTEX,KART_SUN,MAX_PARTICLES,PARTICLE_FRAGMENT,PARTICLE_VERTEX,SHADOW_SIZE,WIND_VERTEX,freeShadow,lightMatrix,makeShadow,writeKartParticles};
 })();
 // src/game/kart/kartSky.js
-const street154=(()=>{
+const street155=(()=>{
 const {colorRgba}=street13;
-const {KART_SUN}=street153;
+const {KART_SUN}=street154;
 const {sceneDaylight,localAir,raceWeather}=street61;
 const {raceWeather:__via_raceWeather,precipitation:__via_precipitation,weatherVertices:__via_weatherVertices,SKY_PARTICLE_VERTEX:__via_SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT:__via_SKY_PARTICLE_FRAGMENT}=street61;
 
@@ -32148,7 +32250,7 @@ function raceLight(scene,track,seconds,still,active,data=globalThis.document?.do
 return {SKY_PARTICLE_FRAGMENT:__via_SKY_PARTICLE_FRAGMENT,SKY_PARTICLE_VERTEX:__via_SKY_PARTICLE_VERTEX,precipitation:__via_precipitation,raceLight,weatherVertices:__via_weatherVertices};
 })();
 // src/game/planarReflection.js
-const street155=(()=>{
+const street156=(()=>{
 function surfaceTexture(gl) {
   const id=gl.createTexture();
   if(!id)throw Error('texture');
@@ -32182,7 +32284,7 @@ function makeMirror(gl,width,height,divisor=2){
 return {freeMirror,makeMirror};
 })();
 // src/game/lightBloom.js
-const street156=(()=>{
+const street157=(()=>{
 // Quarter-resolution bright pass and separable blur. The source is the
 // rendered world only, before UI and screen-space accessibility overlays.
 const vertex=`
@@ -32345,12 +32447,12 @@ class LightBloom {
 return {LightBloom};
 })();
 // src/game/spriteAssets.js
-const street157=(()=>{
+const street158=(()=>{
 const MIRELLE_COMPLETE_SPRITES={"kartDirections":"/sprites/generated/heroes/nexus-de-convergence/arca-mirelle-complete/arca-mirelle-kart-directions.png"}
 return {MIRELLE_COMPLETE_SPRITES};
 })();
 // src/game/kart/kartSignals3D.js
-const street158=(()=>{
+const street159=(()=>{
 const {addBox,addQuad,addTriangle}=street152;
 const {transformPoint4}=street13;
 
@@ -32517,7 +32619,7 @@ function addBoostJet(mesh) {
 return {KART_CHOICE_COLOR,addBoostJet,addContactShadow,addItemCrate,addLinkLight,addObjectivePin,addPassageMark,addRouteSignal,addScoutArrow,addTimingGate,addWarningRing,timingPostMask};
 })();
 // src/game/kart/kartMaterials3D.js
-const street159=(()=>{
+const street160=(()=>{
 const {OPTICS}=street60;
 // Surface detail is independent of the geometry and hero atlases. The same
 // repeatable grain is shared by all courses and filtered at distance by WebGL.
@@ -32944,24 +33046,25 @@ void main() {
 return {KART_MATERIAL,KART_MESH_FRAGMENT,KART_SKY_FRAGMENT,makeKartSurfaceGrain};
 })();
 // src/game/kart/kartRenderer3D.js
-const street160=(()=>{
+const street161=(()=>{
+const {sceneryBatches}=street153;
 const {launchSignal}=street1;
 const {facadeWidth,frontageAtlas,frontageMaps}=street14;
 const {racePanorama,panoramaScale,horizonWidth}=street77;
 const {loadingSuit}=street79;
 const {pilotAction}=street66;
 const {makeCrossingDriver,crossingDriverDirection}=street68;
-const {raceLight,precipitation,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT,weatherVertices}=street154;
+const {raceLight,precipitation,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT,weatherVertices}=street155;
 const {FrameBudget,initialTier,rasterSize,edgeSmoothingEnabled}=street135;
-const {makeMirror,freeMirror}=street155;
+const {makeMirror,freeMirror}=street156;
 const {AIR,BLOOM,REFLECTION,detailTexture,effectUniforms,sceneEffects}=street60;
-const {LightBloom}=street156;
-const {SHADOW_SIZE,makeShadow,freeShadow,WIND_VERTEX,DEPTH_VERTEX,DEPTH_FRAGMENT,lightMatrix,MAX_PARTICLES,writeKartParticles,PARTICLE_VERTEX,PARTICLE_FRAGMENT}=street153;
+const {LightBloom}=street157;
+const {SHADOW_SIZE,makeShadow,freeShadow,WIND_VERTEX,DEPTH_VERTEX,DEPTH_FRAGMENT,lightMatrix,MAX_PARTICLES,writeKartParticles,PARTICLE_VERTEX,PARTICLE_FRAGMENT}=street154;
 const {paletteSpriteImage}=street86;
-const {MIRELLE_COMPLETE_SPRITES}=street157;
+const {MIRELLE_COMPLETE_SPRITES}=street158;
 const {rallyLift}=street91;
-const {addPassageMark,addBoostJet,addContactShadow,addItemCrate,addLinkLight,addObjectivePin,addRouteSignal,addScoutArrow,addTimingGate,addWarningRing,KART_CHOICE_COLOR,timingPostMask}=street158;
-const {KART_MATERIAL,KART_MESH_FRAGMENT,KART_SKY_FRAGMENT,makeKartSurfaceGrain}=street159;
+const {addPassageMark,addBoostJet,addContactShadow,addItemCrate,addLinkLight,addObjectivePin,addRouteSignal,addScoutArrow,addTimingGate,addWarningRing,KART_CHOICE_COLOR,timingPostMask}=street159;
+const {KART_MATERIAL,KART_MESH_FRAGMENT,KART_SKY_FRAGMENT,makeKartSurfaceGrain}=street160;
 const {buildKartMesh,KART_MODEL_SCALE}=street73;
 const {addDisc,addSphere,addTriangle,buildKartEnvironmentMesh,buildRoadRibbon,meshBuilder,toMeshData}=street152;
 const {clamp,colorRgba,cross3,identity4,kartJumpHeight,kartSurfaceMatrix,kartWorldMatrix,lookAt4,multiply4,normalize3,perspective4,rotationX4,rotationY4,scale4,transformPoint4,translation4}=street13;
@@ -33159,6 +33262,7 @@ class KartRenderer3D {
     this.camera = null;
     this.track = null;
     this.sceneMesh = null;
+    this.batches = null;
     this.scene = null;
     this.buffers = new Set();
     this.programs = new Set();
@@ -33427,6 +33531,7 @@ class KartRenderer3D {
       this._attribute(program.attributes.aPosition, 3, 40, 0);
       this._attribute(program.attributes.aColor,4,40,24);
       gl.uniformMatrix4fv(program.uniforms.uLightModel, false, multiply4(this.sunMatrix, model));
+      if(this._drawBatch(mesh,range,this.sunMatrix,false,true))return;
       gl.drawArrays(gl.TRIANGLES, range.start || 0, range.count);
       this.drawCalls++; this.shadowDraws++; this.triangles += range.count / 3;
     };
@@ -33441,7 +33546,7 @@ class KartRenderer3D {
         if(layer.material==='scenery'){
           // Scenery, its panels and the roof are contiguous. Their depth
           // ranges can share one call without sampling the wall materials.
-          cast(this.sceneMesh,this.identity,{start:layer.start,count:this.sceneMesh.count-layer.start});
+          cast(this.sceneMesh,this.identity,this.batches?.shadow||{start:layer.start,count:this.sceneMesh.count-layer.start});
         }else if(layer.material==='road')cast(this.sceneMesh,this.identity,layer);
       }
       for (const racer of [engine.player, ...(engine.opponents || [])]) {
@@ -33517,6 +33622,7 @@ class KartRenderer3D {
     if (this.sceneMesh) { this.gl.deleteBuffer(this.sceneMesh.buffer); this.buffers.delete(this.sceneMesh.buffer); }
     this.sceneMesh = replacement;
     this.scene = scene;
+    this.batches = sceneryBatches(this.gl,scene);
     this._setPanorama(track);
     this._setFrontage(track);
     const theme=scene.environment.theme;
@@ -33733,6 +33839,20 @@ class KartRenderer3D {
     if(facade)gl.bindTexture(gl.TEXTURE_2D,this.surfaceTexture);
   }
 
+  _drawBatch(mesh,range,matrix,mirror,shadow){
+    if(!this.batches||mesh!==this.sceneMesh||!range)return false;
+    const batch=this.batches.draw(range,matrix,mirror);
+    if(!batch)return false;
+    if(batch.runs){
+      this.drawCalls++;
+      if(shadow)this.shadowDraws++;
+    }
+    this.batchRanges+=batch.runs;
+    this.triangles+=batch.vertices/3;
+    this.culledTriangles+=(range.count-batch.vertices)/3;
+    return true;
+  }
+
   _drawMesh(mesh, model = this.identity, color = [1, 1, 1, 1], lightMix = 1, range = null) {
     const gl = this.gl, program = this.meshProgram;
     gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
@@ -33742,6 +33862,7 @@ class KartRenderer3D {
     gl.uniformMatrix4fv(program.uniforms.uModel, false, model);
     gl.uniform4fv(program.uniforms.uTint, colorRgba(color));
     gl.uniform1f(program.uniforms.uLightMix, lightMix);
+    if(this._drawBatch(mesh,range,this.viewProjection,model[5]<0,false))return;
     const count = range?.count ?? mesh.count;
     gl.drawArrays(gl.TRIANGLES, range?.start || 0, count);
     this.drawCalls += 1; this.triangles += count / 3;
@@ -34147,6 +34268,7 @@ class KartRenderer3D {
     this._updateCamera(engine, dt);
     const gl = this.gl;
     this.drawCalls = 0; this.triangles = 0; this.shadowDraws = 0;
+    this.batchRanges=0;this.culledTriangles=0;
     this.cinematic = this.meshProgram === this.film?.mesh || this.meshProgram === this.detailMesh;
     const still=this.reducedMotion||globalThis.document?.documentElement?.dataset?.gameMotion==='reduced';
     this.light=raceLight(this.scene,engine.track,engine.time,still,this.meshProgram===this.detailMesh);
@@ -34217,6 +34339,7 @@ class KartRenderer3D {
       renderer: 'webgl-3d', contextLost: this.contextLost, disposed: this.disposed,
       cameraMode: this.cameraMode, frames: this.frames, drawCalls: this.drawCalls, triangles: this.triangles,
       streetSectors: this.scene?.environment.quarter?.sites.length || 0,
+      batchRanges:this.batchRanges||0, culledTriangles:this.culledTriangles||0,
       staticTriangles: (this.sceneMesh?.count || 0) / 3, kartModels: this.kartMeshes.size,
       quality: this.meshProgram === this.film?.mesh || this.meshProgram===this.detailMesh ? 'cinematic' : 'standard',
       effects: this.meshProgram===this.detailMesh ? this.effects : 0,
@@ -34251,6 +34374,7 @@ class KartRenderer3D {
     this.buffers.clear(); this.programs.clear(); this.kartMeshes.clear(); this.primitives.clear();
     this.enabledAttributes.clear();
     this.sceneMesh = null;
+    this.batches = null;
     this.surfaceTexture = this.panorama = this.frontage = null;
   }
 
@@ -34290,6 +34414,7 @@ class KartRenderer3D {
       [this.canvas.style.width,this.canvas.style.height]=box.css;
     }
     this.driverTextures.clear(); this.wheelAngles.clear();
+    this.batches = null;
     this.scene = null; this.track = null; this.camera = null;
     // Do not loseContext(): React StrictMode may immediately reuse this canvas.
   }
@@ -34298,12 +34423,12 @@ class KartRenderer3D {
 return {KartRenderer3D};
 })();
 // src/game/kart/balconyArch.js
-const street161=(()=>{
+const street162=(()=>{
 const {BLOOM,sceneEffects}=street60;
 const {beam,meshBuilder}=street15;
 const {toMeshData}=street152;
 const {kartSurfaceMatrix,multiply4,scale4}=street13;
-const {KartRenderer3D}=street160;
+const {KartRenderer3D}=street161;
 
 const balconyInk=['#ffb545','#76ffbc','#59d9ff'];
 const dark='#0b1c33',brass='#a67a4d',white='#fffbda';
@@ -34397,11 +34522,11 @@ function balconyArch(c,engine){
 return {BalconyRenderer,balconyArch,balconyInk};
 })();
 // src/game/kart/balconyDisplay.js
-const street162=(()=>{
+const street163=(()=>{
 const {FrameBudget,initialTier}=street135;
 const {retroCoach}=street142;
 const {buildCoachMesh}=street137;
-const {BalconyRenderer,balconyArch,balconyInk}=street161;
+const {BalconyRenderer,balconyArch,balconyInk}=street162;
 
 function balconyMap(c,lap){
   const {track,player}=lap.engine;
@@ -34506,7 +34631,7 @@ function balconyDisplay(refs,lap,options,lost){
 return {balconyDisplay,balconyMap};
 })();
 // src/game/browserGamepads.js
-const street163=(()=>{
+const street164=(()=>{
 /** Optional gamepad access must not interrupt keyboard or touch gameplay. */
 function readBrowserGamepads() {
   try {
@@ -34521,9 +34646,9 @@ function readBrowserGamepads() {
 return {readBrowserGamepads};
 })();
 // src/game/kart/balconyControls.js
-const street164=(()=>{
+const street165=(()=>{
 const {createRaceGamepadState,createRaceKeyboardState,createRaceTouchState}=street93;
-const {readBrowserGamepads}=street163;
+const {readBrowserGamepads}=street164;
 
 const motion={
   arrowleft:'left',a:'left',q:'left',arrowright:'right',d:'right',
@@ -34638,7 +34763,7 @@ function balconyControls(root,refs,active,run){
 return {balconyControls};
 })();
 // src/game/kart/balconyPanel.js
-const street165=(()=>{
+const street166=(()=>{
 const glyph={
   left:'M20 5l-7 7 7 7M11 5l-7 7 7 7',
   right:'M4 5l7 7-7 7M13 5l7 7-7 7',
@@ -34721,12 +34846,12 @@ function balconyPanel(fr){
 return {balconyPanel};
 })();
 // src/game/kart/balconyHud.js
-const street166=(()=>{
+const street167=(()=>{
 const {KART_MODEL_SCALE}=street73;
 const {balconyLimit}=street130;
-const {balconyPanel}=street165;
+const {balconyPanel}=street166;
 const {postStamps,postTime}=street133;
-const {balconyMap}=street162;
+const {balconyMap}=street163;
 
 function balconyHud(root,lap,lang){
   const fr=lang==='fr';
@@ -34880,15 +35005,15 @@ function balconyHud(root,lap,lang){
 return {balconyHud};
 })();
 // src/game/kart/balconyMount.js
-const street167=(()=>{
+const street168=(()=>{
 const {createFixedStepClock}=street0;
 const {BalconyLap}=street130;
 const {balconyBook}=street131;
 const {postLap}=street133;
 const {balconyEcho,readBalconyLap,exportEcho}=street134;
-const {balconyDisplay}=street162;
-const {balconyControls}=street164;
-const {balconyHud}=street166;
+const {balconyDisplay}=street163;
+const {balconyControls}=street165;
+const {balconyHud}=street167;
 
 function savePhoto(canvas,name,report){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -35082,7 +35207,7 @@ function mountBalcony(root,id,spec,options={}){
 return {mountBalcony};
 })();
 // src/game/crossingParts.js
-const street168=(()=>{
+const street169=(()=>{
 const crossingParts=[
   [
     ['Balises droites','Upright antennae'],['Nageoires','Fins'],['Calotte de fonderie','Foundry cap'],
@@ -35163,7 +35288,7 @@ function paintWovenBadge(c,mark,colours){
 return {crossingParts,fitRig,rigCode};
 })();
 // scripts/bibleCostumes/packPatterns.js
-const street169=(()=>{
+const street170=(()=>{
 // Store only. PNG is already compressed and this works on local file: pages
 // without streams, a worker, a CDN or a network request. All sizes are known.
 function packPatternArchive(entries) {
@@ -35213,7 +35338,7 @@ function packPatternArchive(entries) {
 return {packPatternArchive};
 })();
 // scripts/bibleCite/glb.js
-const street170=(()=>{
+const street171=(()=>{
 const align=n=>(n+3)&~3;
 
 // GLB chunks and vertex data are little-endian. Keep attributes interleaved
@@ -35246,8 +35371,8 @@ function binary(gltf){
 return {binary};
 })();
 // scripts/bibleCite/coachModel.js
-const street171=(()=>{
-const {binary}=street170;
+const street172=(()=>{
+const {binary}=street171;
 const {coachPlan}=street78;
 
 const linear = v => v <= .04045 ? Math.max(v,0)/12.92 : ((Math.min(v,1)+.055)/1.055)**2.4;
@@ -35391,7 +35516,7 @@ function coachModel(spec, mesh, signal = 0) {
 return {coachModel};
 })();
 // scripts/bibleCite/sheets.js
-const street172=(()=>{
+const street173=(()=>{
 function png(canvas){
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
     if(!blob){reject(Error('Missing image'));return;}
@@ -35408,17 +35533,17 @@ function sheet(doc,width,height){
 return {png,sheet};
 })();
 // scripts/bibleCite/coachKit.js
-const street173=(()=>{
+const street174=(()=>{
 const {pilotActions,pilotCell,paintSeatedPilot}=street66;
 const {coachPlan}=street78;
 const {buildCoachMesh}=street137;
 const {coachCamera,projectCoach}=street138;
 const {paintCoach,coachMaps}=street139;
 const {coachFrame,coachPlane,composeCoach,driverRect}=street140;
-const {rigCode}=street168;
-const {packPatternArchive}=street169;
-const {coachModel}=street171;
-const {png,sheet}=street172;
+const {rigCode}=street169;
+const {packPatternArchive}=street170;
+const {coachModel}=street172;
+const {png,sheet}=street173;
 
 const coachLayers = ['all','back','backLight','driver','front','frontLight',...coachMaps];
 const coachSignal = action => action===6 ? -1 : action===5 ? 1 : 0;
@@ -35565,18 +35690,18 @@ async function kartArchive({doc, spec, mesh, suit, action, mask, night, size}, p
 return {coachPlate,paintModel};
 })();
 // scripts/bibleCite/balconyReader.js
-const street174=(()=>{
-const {mountBalcony}=street167;
+const street175=(()=>{
+const {mountBalcony}=street168;
 const {getKartUniverseTracks}=street89;
 const {KART_ROSTER,getKartHero}=street63;
 const {gridUniform}=street68;
 const {crossingSuits}=street64;
-const {crossingParts,fitRig,rigCode}=street168;
+const {crossingParts,fitRig,rigCode}=street169;
 const {qualityModes,skyModes}=street135;
 const {buildKartMesh}=street73;
 const {buildCoachMesh}=street137;
 const {coachPlan}=street78;
-const {coachPlate,paintModel}=street173;
+const {coachPlate,paintModel}=street174;
 const {postTime}=street133;
 
 const $=id=>document.getElementById(id);

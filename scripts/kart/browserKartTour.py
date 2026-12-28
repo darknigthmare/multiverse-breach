@@ -14,6 +14,8 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--output', type=Path, required=True)
 parser.add_argument('--driver-assets', type=Path, help='Local public directory for the playable driver sprites')
 parser.add_argument('--chromium', default='/usr/bin/chromium')
+parser.add_argument('--compare-batches',action='store_true',
+                    help='Compare every stored image with the same draw without WEBGL_multi_draw')
 parser.add_argument('--samples', type=int, default=8)
 parser.add_argument('--width', type=int, default=800)
 parser.add_argument('--height', type=int, default=450)
@@ -75,11 +77,44 @@ with sync_playwright() as pw:
         return [cpu-t,end-t];
       };
     }""")
+    compared={}
+    def compare(name):
+        # Both views use a frozen simulation. Keep readback and the
+        # reference path entirely outside the measured frame series.
+        result=page.evaluate("""()=>{
+         const target=renderer.batches;
+         if(!target)throw Error('Missing WEBGL_multi_draw');
+         const draw=batch=>{
+           renderer.batches=batch;
+           renderer.camera=null;
+           const timing=sample();
+           const bytes=new Uint8Array(canvas.width*canvas.height*4);
+           gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+           const {drawCalls,triangles,culledTriangles,batchRanges,qualityFallback}=renderer.getTelemetry();
+           if(qualityFallback)throw Error(qualityFallback);
+           return {drawCalls,triangles,culledTriangles,batchRanges,bytes,timing};
+         };
+         const old=draw(null),now=draw(target);
+         let diff=0,peak=0;
+         for(let i=0;i<old.bytes.length;i++){
+            const d=Math.abs(now.bytes[i]-old.bytes[i]);
+            if(d){diff++;peak=Math.max(peak,d);}
+         }
+         delete old.bytes; delete now.bytes;
+         if(now.triangles+now.culledTriangles!==old.triangles)throw Error(JSON.stringify({old,now}));
+         if(now.drawCalls>old.drawCalls)throw Error(JSON.stringify({old,now}));
+         return {old,now,diff,peak};
+        }""")
+        assert result['diff']==0,(name,result)
+        compared[name]=result
+
     def capture(name):
         if not args.driver_assets:
             name+='-scene'
         data=page.evaluate("canvas.toDataURL()")
         (args.output/(name+'.png')).write_bytes(base64.b64decode(data.split(',')[1]))
+        if args.compare_batches:
+            compare(name)
     def measure(name,mask,settings=None):
         page.evaluate('([mask,settings])=>Object.assign(document.documentElement.dataset,{gameEffects:mask},settings)',[mask,settings or {}])
         data=page.evaluate("""n=>{
@@ -189,4 +224,7 @@ with sync_playwright() as pw:
     assert not errors,errors
     page.evaluate('renderer.dispose()')
     browser.close()
+    if args.compare_batches:
+        assert compared and any(r['now']['culledTriangles'] for r in compared.values())
+        (args.output/'comparisons.json').write_text(json.dumps(compared,indent=2))
     (args.output/'report.json').write_text(json.dumps(report,indent=2,ensure_ascii=False))

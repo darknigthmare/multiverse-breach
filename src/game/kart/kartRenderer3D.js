@@ -1,3 +1,4 @@
+import { sceneryBatches } from './kartBatches.js';
 import { launchSignal } from './kartLaunch.js';
 import { facadeWidth,frontageAtlas,frontageMaps } from './kartFrontageArt.js';
 import { racePanorama,panoramaScale,horizonWidth } from './kartPanorama.js';
@@ -220,6 +221,7 @@ export class KartRenderer3D {
     this.camera = null;
     this.track = null;
     this.sceneMesh = null;
+    this.batches = null;
     this.scene = null;
     this.buffers = new Set();
     this.programs = new Set();
@@ -488,6 +490,7 @@ export class KartRenderer3D {
       this._attribute(program.attributes.aPosition, 3, 40, 0);
       this._attribute(program.attributes.aColor,4,40,24);
       gl.uniformMatrix4fv(program.uniforms.uLightModel, false, multiply4(this.sunMatrix, model));
+      if(this._drawBatch(mesh,range,this.sunMatrix,false,true))return;
       gl.drawArrays(gl.TRIANGLES, range.start || 0, range.count);
       this.drawCalls++; this.shadowDraws++; this.triangles += range.count / 3;
     };
@@ -502,7 +505,7 @@ export class KartRenderer3D {
         if(layer.material==='scenery'){
           // Scenery, its panels and the roof are contiguous. Their depth
           // ranges can share one call without sampling the wall materials.
-          cast(this.sceneMesh,this.identity,{start:layer.start,count:this.sceneMesh.count-layer.start});
+          cast(this.sceneMesh,this.identity,this.batches?.shadow||{start:layer.start,count:this.sceneMesh.count-layer.start});
         }else if(layer.material==='road')cast(this.sceneMesh,this.identity,layer);
       }
       for (const racer of [engine.player, ...(engine.opponents || [])]) {
@@ -578,6 +581,7 @@ export class KartRenderer3D {
     if (this.sceneMesh) { this.gl.deleteBuffer(this.sceneMesh.buffer); this.buffers.delete(this.sceneMesh.buffer); }
     this.sceneMesh = replacement;
     this.scene = scene;
+    this.batches = sceneryBatches(this.gl,scene);
     this._setPanorama(track);
     this._setFrontage(track);
     const theme=scene.environment.theme;
@@ -794,6 +798,20 @@ export class KartRenderer3D {
     if(facade)gl.bindTexture(gl.TEXTURE_2D,this.surfaceTexture);
   }
 
+  _drawBatch(mesh,range,matrix,mirror,shadow){
+    if(!this.batches||mesh!==this.sceneMesh||!range)return false;
+    const batch=this.batches.draw(range,matrix,mirror);
+    if(!batch)return false;
+    if(batch.runs){
+      this.drawCalls++;
+      if(shadow)this.shadowDraws++;
+    }
+    this.batchRanges+=batch.runs;
+    this.triangles+=batch.vertices/3;
+    this.culledTriangles+=(range.count-batch.vertices)/3;
+    return true;
+  }
+
   _drawMesh(mesh, model = this.identity, color = [1, 1, 1, 1], lightMix = 1, range = null) {
     const gl = this.gl, program = this.meshProgram;
     gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
@@ -803,6 +821,7 @@ export class KartRenderer3D {
     gl.uniformMatrix4fv(program.uniforms.uModel, false, model);
     gl.uniform4fv(program.uniforms.uTint, colorRgba(color));
     gl.uniform1f(program.uniforms.uLightMix, lightMix);
+    if(this._drawBatch(mesh,range,this.viewProjection,model[5]<0,false))return;
     const count = range?.count ?? mesh.count;
     gl.drawArrays(gl.TRIANGLES, range?.start || 0, count);
     this.drawCalls += 1; this.triangles += count / 3;
@@ -1208,6 +1227,7 @@ export class KartRenderer3D {
     this._updateCamera(engine, dt);
     const gl = this.gl;
     this.drawCalls = 0; this.triangles = 0; this.shadowDraws = 0;
+    this.batchRanges=0;this.culledTriangles=0;
     this.cinematic = this.meshProgram === this.film?.mesh || this.meshProgram === this.detailMesh;
     const still=this.reducedMotion||globalThis.document?.documentElement?.dataset?.gameMotion==='reduced';
     this.light=raceLight(this.scene,engine.track,engine.time,still,this.meshProgram===this.detailMesh);
@@ -1278,6 +1298,7 @@ export class KartRenderer3D {
       renderer: 'webgl-3d', contextLost: this.contextLost, disposed: this.disposed,
       cameraMode: this.cameraMode, frames: this.frames, drawCalls: this.drawCalls, triangles: this.triangles,
       streetSectors: this.scene?.environment.quarter?.sites.length || 0,
+      batchRanges:this.batchRanges||0, culledTriangles:this.culledTriangles||0,
       staticTriangles: (this.sceneMesh?.count || 0) / 3, kartModels: this.kartMeshes.size,
       quality: this.meshProgram === this.film?.mesh || this.meshProgram===this.detailMesh ? 'cinematic' : 'standard',
       effects: this.meshProgram===this.detailMesh ? this.effects : 0,
@@ -1312,6 +1333,7 @@ export class KartRenderer3D {
     this.buffers.clear(); this.programs.clear(); this.kartMeshes.clear(); this.primitives.clear();
     this.enabledAttributes.clear();
     this.sceneMesh = null;
+    this.batches = null;
     this.surfaceTexture = this.panorama = this.frontage = null;
   }
 
@@ -1351,6 +1373,7 @@ export class KartRenderer3D {
       [this.canvas.style.width,this.canvas.style.height]=box.css;
     }
     this.driverTextures.clear(); this.wheelAngles.clear();
+    this.batches = null;
     this.scene = null; this.track = null; this.camera = null;
     // Do not loseContext(): React StrictMode may immediately reuse this canvas.
   }
