@@ -1,3 +1,4 @@
+import { workshopPass,linkPass,passQuery } from './workshopPass.js';
 import { roofRoom } from './roofRoom.js';
 import { watchPackage } from './watchKit.js';
 import { horizonWorlds } from '../../src/game/architecturalHorizons.js';
@@ -14,6 +15,50 @@ const t=(a,b)=>lang.value==='fr'?a:b;
 const set=(key,text)=>{by(key).textContent=text;};
 let current,renderer,lanterns=query.get('lanterns')==='1';
 const roofs=roofRoom({by,t,lang,prefs,query,project:()=>current,link});
+
+let requested=passQuery(query),practice,changeTrial=false;
+
+function labelPass(plan){
+  const lot=by('work-lot'),view=by('work-view');
+  by('logbar').toggleAttribute('data-practice',!!practice);
+  root.toggleAttribute('data-practice',!!practice);
+  if(practice){
+    const exit=t('Reprendre ma ronde','Return to my round');
+    by('home').setAttribute('aria-label',exit);
+    by('home').title=exit;
+    by('home').querySelector('span').textContent=t('Essai','Trial');
+    set('name',t('Essai libre','Free trial'));
+    set('local',t('L’essai reste en mémoire tant que cette page est ouverte. « Essai » en haut à gauche te ramène à ta ronde.',
+      'This trial stays in memory while this page is open. Use “Trial” at top left to return to your round.'));
+  }else by('home').removeAttribute('title');
+  set('pass-title',t('Essayer un atelier','Try a workshop'));
+  set('pass-lot',t('Atelier','Workshop'));
+  set('pass-view',t('Point de départ','Start at'));
+  set('pass-help',t('L’essai ne modifie ni ta ronde ni les records de tes visites. Garde le lien pour rouvrir le point de départ choisi.',
+    'Your round and tour records are safe. Save the link to reopen the selected starting point.'));
+  set('try-room',t('Ouvrir en essai libre','Start free trial'));
+  set('return-round',t('Reprendre ma ronde','Return to my round'));
+  by('return-round').hidden=!practice;
+  lot.replaceChildren();view.replaceChildren();
+  const k=lang.value==='fr'?0:1;
+  for(const post of [...plan.posts].sort((a,b)=>a.index-b.index)){
+    lot.add(new Option((post.index+1)+' · '+post.name[k],String(post.index+1)));
+  }
+  for(const [key,label] of [
+    ['desk',t('Pupitre','Console')],['libre',t('Visite','Tour')],['plan',t('Plan','Floor plan')],
+    ['piece1',t('Maquette','Scale model')],['piece2',t('Vitrail','Stained glass')],['piece3',t('Transmission','Gear train')]
+  ])view.add(new Option(label,key));
+  lot.value=String(requested?.lot||plan.posts[0].index+1);
+  view.value=requested?.view==='step'?'libre':requested?.view||'desk';
+}
+function trial(slot){
+  requested=slot;
+  changeTrial=true;
+  if(dialog.open)dialog.close();
+  else open();
+}
+by('try-room').addEventListener('click',()=>trial({lot:Number(by('work-lot').value),view:by('work-view').value}));
+by('return-round').addEventListener('click',()=>trial(null));
 
 function labels(){
   roofs.labels();
@@ -67,6 +112,8 @@ function link(){
   p.set('lang',lang.value);
   by('home').setAttribute('href','index.html?'+p+'#escale');
   if(lanterns)p.set('lanterns','1');
+  if(practice)by('home').setAttribute('href','vigies.html?'+p);
+  linkPass(p,requested);
   roofs.params(p);
   const data=prefs();
   for(const [key,value] of Object.entries({sky:data.gameSky,effects:data.gameEffects,
@@ -97,19 +144,27 @@ function save(plan,before,walk){
   catch{return false;}
 }
 function open(){
+  const plan=watchPlan(world.value,lanterns?'lanterns':'watch');
+  const restore=practice&&practice.plan===plan&&!changeTrial;
+  if(restore&&current)practice.park(current.session.snapshot());
   current?.dispose();
   current=null;
-  labels();link();
-  const plan=watchPlan(world.value,lanterns?'lanterns':'watch');
+  if(!restore){
+    practice=workshopPass(plan,requested);
+    if(!practice)requested=null;
+  }
+  changeTrial=false;
+  labels();labelPass(plan);link();
   renderer=by('engine').value;
   root.setAttribute('aria-label',plan.world+' · '+plan.street.title[lang.value==='fr'?0:1]);
   by('fault').hidden=true;
   try{
     current=mountWatch(root,plan,{
-      lang:lang.value,book:true,software:renderer==='cpu',preferences:prefs,record:read(plan),
-      save:(before,walk)=>save(plan,before,walk),
+      lang:lang.value,book:true,software:renderer==='cpu',preferences:prefs,
+      ...(practice?practice.options():{record:read(plan),save:(before,walk)=>save(plan,before,walk)}),
       exit:()=>by('home').click()
     });
+    practice?.show(current);
     root.focus({preventScroll:true});
   }catch(error){
     by('fault').hidden=false;
@@ -148,10 +203,11 @@ by('options').addEventListener('click',()=>{
     Number(scene.dataset.shadow)?t('Ombres ','Shadows ')+scene.dataset.shadow:'',
     Number(scene.dataset.mirror)?t('Miroir ','Mirror ')+scene.dataset.mirror:''].filter(Boolean).join(' · '):'');
   set('export-state','');
+  by('workshops').open=false;
   dialog.showModal();
 });
 dialog.addEventListener('close',()=>{
-  if(renderer!==by('engine').value||!current){open();return;}
+  if(changeTrial||renderer!==by('engine').value||!current){open();return;}
   link();
   current.pause(false);
   root.focus({preventScroll:true});
@@ -179,6 +235,11 @@ async function saveScene(archive){
 }
 by('glb').addEventListener('click',()=>saveScene(false));
 by('kit').addEventListener('click',()=>saveScene(true));
-by('home').addEventListener('click',()=>current?.session.flush());
+by('home').addEventListener('click',event=>{
+  if(practice&&!event.ctrlKey&&!event.metaKey){
+    event.preventDefault();
+    trial(null);
+  }else current?.session.flush();
+});
 open();
 roofs.restore();

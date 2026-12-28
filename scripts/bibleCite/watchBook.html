@@ -47,6 +47,26 @@ body,body *{box-sizing:border-box}
 #optics .formats button{flex:auto;color:#8df9da;border-color:#487e81}
 #optics button:disabled{opacity:.63;cursor:progress}
 #optics output:empty{display:none}
+#optics #workshops{
+ border:1px solid #536a72;border-radius:9px;min-width:0;background:#0d2b37;
+ padding:9px 13px;color:#c5dbe2
+}
+#workshops summary{cursor:pointer;color:#ffdd91;font-weight:730;line-height:1.55}
+#workshops[open] summary{margin-bottom:7px}
+#workshops label{margin-bottom:7px}
+#optics #workshops p{margin:8px 0;font-size:.86em}
+#optics #workshops button{min-width:0;white-space:normal;height:auto;width:100%;margin-top:5px}
+#logbar[data-practice] #home,#optics #try-room{color:#092235;background:#ffdd91;border-color:#fff1b1}
+#logbar[data-practice] #name{color:#ffdd91}
+@media(max-width:600px){
+ #logbar[data-practice] #home .long{display:inline;margin:0;font-size:.83em}
+ #logbar[data-practice] #home svg{display:none}
+}
+@media(max-width:440px){
+ #optics #workshops label{display:grid;grid-template-columns:100%;gap:3px;min-width:0}
+ #optics #workshops select{max-width:100%;min-width:0}
+}
+#optics #workshops button[hidden]{display:none}
 #optics #apply{background:#ffdf91;color:#071929}
 #fault{position:absolute;inset:30% 5% auto;margin:auto;padding:20px;text-align:center;background:#142639;border:1px solid #ee9b87}
 @media(max-width:1020px){#logbar b{display:none}}
@@ -135,6 +155,14 @@ body,body *{box-sizing:border-box}
 <dialog id="optics" aria-labelledby="setting-title">
 <form method="dialog">
 <h1 id="setting-title">Affichage de la ronde</h1>
+<details id="workshops">
+<summary id="pass-title">Essayer un atelier</summary>
+<label><span id="pass-lot">Atelier</span><select id="work-lot"></select></label>
+<label><span id="pass-view">Point de départ</span><select id="work-view"></select></label>
+<p id="pass-help">Essai libre, sans écriture dans tes carnets.</p>
+<button type="button" id="try-room">Entrer</button>
+<button type="button" hidden id="return-round">Reprendre ma ronde</button>
+</details>
 <label><span>Rendu</span><select id="engine"><option value="auto">Automatique</option><option value="cpu">Logiciel</option></select></label>
 <label><span>Qualité</span><select id="quality"><option value="auto">Automatique</option><option value="quality">Haute</option><option value="balanced">Équilibrée</option><option value="performance">Performances</option></select></label>
 <label><span>Heure</span><select id="sky"><option value="cycle">Cycle</option><option value="dawn">Aube</option><option value="day">Midi</option><option value="dusk">Couchant</option><option value="night">Nuit</option></select></label>

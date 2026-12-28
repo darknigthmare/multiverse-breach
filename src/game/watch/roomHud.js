@@ -44,7 +44,8 @@ export function roomHud(plan,k,root,refs,controls,set,label){
     const target=state.lit===7?3:room.nearby[goal];
     set('visitWorld',lit+' / 3 · '+summary);
     set('visitTitle',title);
-    set('visitCount',unsaved?t('Sans sauvegarde','Not saved'):t('Carnet local','Local notebook'));
+    set('visitCount',unsaved?t('Sans sauvegarde','Not saved'):
+      root.dataset.practice!==undefined?t('Essai libre','Practice'):t('Carnet local','Local notebook'));
     set('floorTitle',title);
     set('bayScore',summary);
     set('tourTarget',text.names[target]);
