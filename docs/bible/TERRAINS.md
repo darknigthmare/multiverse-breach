@@ -1,6 +1,6 @@
 # Les six modes d’un quartier
 
-[Ouvrir l’atlas interactif](terrains.html) · [Déplacements en FPS](terrasses/visee.md) · [Jouer aux Veilleurs](veilleurs.html) · [Ouvrir le garage](garage.html) · [Jouer dans le souterrain du Nexus](interieurs.html?world=Nexus%20de%20Convergence&depths=1) · [Guide de la Cité](CITE.md) · [Retour à la bible](index.html)
+[Ouvrir l’atlas interactif](terrains.html) · [Quartiers et modèles FPS](terrasses/arenes.md) · [Déplacements en FPS](terrasses/visee.md) · [Jouer aux Veilleurs](veilleurs.html) · [Ouvrir le garage](garage.html) · [Jouer dans le souterrain du Nexus](interieurs.html?world=Nexus%20de%20Convergence&depths=1) · [Guide de la Cité](CITE.md) · [Retour à la bible](index.html)
 
 Tape le nom d’un univers, d’une borne ou d’un terrain. Les flèches parcourent les résultats. Compare le départ du kart, les accès sous la passerelle, les obstacles du FPS et les enchaînements du RPG. Les liens en bas de page ouvrent directement le quartier, son annexe ou son comptoir. Conserve les fichiers HTML ensemble après décompression.
 

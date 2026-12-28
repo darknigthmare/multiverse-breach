@@ -12,6 +12,12 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 ## Ajouts depuis `9a4f51b93`
 
+### Les quatorze adresses du FPS
+
+[Comparer les 40 images](terrasses/arene/index.html) · [Plan et modèles à Thalassa](extinction.html?world=Thalassa%20Mn%C3%A9mique&lot=1&sky=dusk) · [Fiche de fabrication](terrasses/arenes.md) · [Kit de Thalassa](terrasses/arene/thalassa.zip)
+
+Active **Quartiers autour des arènes FPS** dans les options graphiques. Chaque résonance locale retrouve les neuf façades de sa Traverse et les monuments de ses vigies. Dans la Bible, ouvre **Les quatorze adresses** pour extraire une maquette, le plan ou le modèle complet du terrain en cours.
+
 ### La visée en FPS
 
 [Comparer les trois dispositions et les captures de Thalassa](terrasses/visee.md) · [Consulter les 96 relevés](terrasses/visee.json)
@@ -140,6 +146,11 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 
 | Domaine | Contrôle | Couverture |
 | --- | --- | ---: |
+| FPS | Configurations avec une rue locale, quatre variantes par monde | **2 100/2 100 · 100 %** |
+| FPS | Adresses extérieures avec un cadrage 3D vérifié | **7 350/7 350 · 100 %** |
+| FPS | Implantations de la rue choisies individuellement pour le FPS | **24/525 · 4,57 %** |
+| FPS | Rendus classiques contrôlés par comparaison de pixels | **525/525 · 100 %** |
+| FPS | Kits complets des univers originaux téléchargés et relus | **24/24 · 100 %** |
 | FPS | Configurations testées dans Chromium avec viseur libre et touches d’au moins 44 px | **96/96 · 100 %** |
 | FPS | Dispositions d’alertes calculées sur ces écrans sans intersection avec le radar ou les commandes | **768/768 · 100 %** |
 | Cité | Vitraux nommés avec grille individuelle et trois calques vectoriels | **525/525 · 100 %** |

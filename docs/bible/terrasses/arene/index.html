@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Derrière les remparts · Zone d’Extinction</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--sea:#95ece6;--ink:#071725;--muted:#bad2dc;--sun:#ffca76;--edge:#375061}
+body{margin:0 auto;max-width:1220px;padding:24px clamp(12px,4vw,48px) 56px;background:radial-gradient(110% 570px at 57% -12%,#173951,transparent),var(--ink);font:16px/1.5 system-ui,sans-serif;color:#f5fbfb}
+a{color:var(--sea);text-underline-offset:4px}
+a:hover{color:white}
+header,footer,.captions,.actions,.segments,.rail{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.captions{justify-content:space-between}
+header{margin-bottom:20px}
+footer{padding-top:16px;gap:12px 24px;border-top:1px solid var(--edge);margin-top:24px}
+header a,footer a{display:inline-flex;align-items:center;min-height:44px}
+p,h1,h2,figure{margin:0}
+small,header{font:600 .81rem/1.6 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.085em}
+small{color:var(--sun)}
+h1{font-size:clamp(1.7rem,4.7vw,3.8rem);line-height:1.04;letter-spacing:-.045em;font-weight:720}
+h2{font-size:clamp(1.3rem,2.4vw,2rem);line-height:1.16;letter-spacing:-.015em}
+p{color:var(--muted);max-width:78ch;margin-top:8px}
+.actions{justify-content:space-between;align-items:flex-end;margin-bottom:12px}
+button,select{min-width:44px;min-height:46px;color:#edfbff;background:#0d2639;border:1px solid #496679;border-radius:6px;padding:6px 12px;font:inherit;font-weight:620;cursor:pointer}
+button:hover,select:hover{border-color:var(--sea)}
+button[aria-pressed=true]{color:#052731;background:var(--sea);border-color:transparent}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.segments{gap:4px;flex-wrap:nowrap}
+.rail{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px;width:100%;margin:26px auto 18px}
+.rail button{font-size:1.54rem;line-height:1;font-family:monospace}
+select{max-width:100%;width:100%;text-overflow:ellipsis}
+.window{--cut:46%;overflow:hidden;position:relative;isolation:isolate;border-radius:6px;background:#0a1e2b;aspect-ratio:84/43;touch-action:pan-y;cursor:ew-resize}
+.window img{display:block;width:100%;height:auto;position:absolute;inset:0;pointer-events:none;user-select:none}
+.window img+img{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.cursor{position:absolute;height:100%;left:var(--cut);top:0;width:2px;transform:translateX(-1px);background:#fff;box-shadow:0 0 3px #122435;pointer-events:none}
+.cursor span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--ink);color:#fff;border:2px solid white;padding:4px 6px;border-radius:24px;line-height:1;letter-spacing:1px;font-weight:650}
+.window[data-edge] .cursor{display:none}
+.captions{font-size:.92rem;line-height:1.3;flex-wrap:nowrap;gap:8px;color:var(--muted);margin:10px 0 1px}
+.captions span:last-child{text-align:right;color:var(--sea)}
+#cut{display:block;margin:0;width:100%;height:44px;accent-color:var(--sea);cursor:ew-resize}
+[role=group] button{font-size:.93rem}
+#caption{font-size:.91rem;margin:10px 0 0;font-variant-numeric:tabular-nums}
+#addresses{font-weight:bold;display:inline-flex;align-items:center;min-height:44px}
+@media(min-width:950px){.hero{display:flex;align-items:end;justify-content:space-between;gap:32px}.hero p{max-width:34ch;margin-bottom:1px}.rail{width:53%;margin:30px 0 16px}}
+@media(max-width:570px){body{padding-top:6px}header{font-size:.68rem;gap:4px;margin-bottom:12px}
+.segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.segments button{padding-inline:3px;line-height:1.23}
+.rail{margin-top:18px}.rail select{padding-inline:5px}.captions{font-size:.84rem}.cursor span{font-size:.72rem;padding:3px 4px}footer{gap:4px 18px}}
+#focus{margin:auto;inset:0;background:#06131f;color:inherit;width:100%;height:100%;max-height:none;max-width:none;border:0;padding:10px}
+#focus[open]{display:grid;grid-template-areas:'menu' 'image' 'bar';grid-template-rows:auto 1fr auto;gap:6px;align-items:center}
+#focus::backdrop{background:#06131f}
+#focus #stage{display:contents}
+#focus-menu{grid-area:menu;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#focus-name{line-height:1.2;font-size:.95rem;margin-right:auto}
+#focus #glass{grid-area:image;width:min(100%,calc((100dvh - 206px)*1.953));place-self:center}
+#focus #controlbar{grid-area:bar;width:min(100%,820px);margin:auto}
+#focus .captions{margin:0}
+#wide{background:transparent}
+@media(min-aspect-ratio:3/2) and (max-height:680px){
+#focus[open]{grid-template-columns:minmax(0,1fr) 170px;grid-template-rows:1fr 1fr;grid-template-areas:'image menu' 'image bar';gap:10px}
+#focus #glass{width:min(100%,calc((100dvh - 24px)*1.953))}
+#focus-menu{display:grid;grid-template-columns:1fr 1fr;align-self:end}
+#focus-menu #focus-name,#focus-close{grid-column:span 2;text-align:center;margin:auto;width:100%}
+#focus #controlbar{margin:0;align-self:start}
+#focus .captions{font-size:.77rem}
+}
+</style>
+</head>
+<body>
+<header><a href="../../index.html">← Bible du jeu</a><span>Zone d’Extinction</span></header>
+<main>
+<div class="hero">
+<h1>Derrière les remparts</h1>
+<p>Fais glisser la ligne pour voir le quartier apparaître. Choisis « Moteurs » pour comparer l’éclairage classique et WebGL.</p>
+</div>
+<nav class="rail" aria-label="Les prises de vue">
+<button id="prev" type="button" aria-label="Vue précédente">‹</button>
+<select aria-label="Choisir le point de vue" id="place"></select>
+<button id="next" type="button" aria-label="Vue suivante">›</button>
+</nav>
+<div class="actions">
+<div aria-live="polite">
+<small id="number"></small>
+<h2 id="district"></h2>
+</div>
+<div role="group" class="segments" aria-label="Comparaison">
+<button data-pair="gl" type="button" aria-pressed="true">WebGL</button>
+<button data-pair="cpu" type="button" aria-pressed="false">Classique</button>
+<button data-pair="both" type="button" aria-pressed="false">Moteurs</button>
+</div>
+</div>
+<figure>
+<div id="frame">
+<div id="stage">
+<div id="glass" class="window">
+<img id="right" width="840" height="430" alt="">
+<img id="left" width="840" height="430" alt="">
+<div aria-hidden="true" class="cursor"><span>‹›</span></div>
+</div>
+<div id="controlbar"><div class="captions"><span id="label-a"></span><span id="label-b"></span></div>
+<input id="cut" type="range" min="0" max="100" step="1" value="46" aria-label="Part de l’image de gauche">
+</div></div></div>
+<div class="actions">
+<div class="segments" role="group" aria-label="Position de la séparation">
+<button type="button" data-cut="100">Gauche</button>
+<button type="button" data-cut="50">Moitié</button>
+<button type="button" data-cut="0">Droite</button>
+</div>
+<button id="wide" type="button" aria-haspopup="dialog">Agrandir</button>
+<a id="addresses" href="../../extinction.html">Voir les 14 adresses →</a>
+</div>
+<figcaption>
+<p id="caption"></p>
+<p>Les deux images viennent du jeu à la même position et au même instant, sans l’interface ni les ennemis. Les pylônes restent visibles quand le décor de quartier est désactivé.</p>
+</figcaption>
+</figure>
+</main>
+<dialog id="focus" aria-label="Comparer les vues en grand">
+<div id="focus-menu">
+<strong id="focus-name" aria-live="polite"></strong>
+<button id="focus-prev" aria-label="Vue précédente">‹</button>
+<button id="focus-next" aria-label="Vue suivante">›</button>
+<button id="focus-close" autofocus>Fermer</button>
+</div>
+</dialog>
+<footer><a href="thalassa.zip" download>Kit 3D de Thalassa ↓</a><a href="rapport.json" download>Mesures ↓</a>
+<a href="../../vigies.html" id="walk">Visiter le quartier à pied</a></footer>
+<script>
+'use strict';
+const shots=[
+  {"key": "nexus", "world": "Nexus de Convergence", "sky": "dawn", "x": 0, "y": 0, "angle": 0, "jump": 0},
+  {"key": "tide", "world": "Thalassa Mnémique", "sky": "day", "x": 0, "y": 0, "angle": 0.235, "jump": 0},
+  {"key": "tide", "world": "Thalassa Mnémique", "sky": "night", "x": -0.27, "y": 12.88, "angle": 1.31, "jump": 0.86},
+  {"key": "bank", "world": "Méridien Creux", "sky": "dusk", "x": 0.52, "y": 0, "angle": -0.077, "jump": 0},
+  {"key": "seeds", "world": "Viridienne Ultime", "sky": "day", "x": 0, "y": 14.23, "angle": -1.47, "jump": 0},
+  {"key": "fleet", "world": "The Crownless Sea", "sky": "dusk", "x": 0.68, "y": 15.2, "angle": 2.77, "jump": 0.5},
+  {"key": "loom", "world": "Aegea: War of the Moirai", "sky": "night", "x": 0, "y": 14.4, "angle": -2.262, "jump": 0},
+  {"key": "parade", "world": "Yomi no Kage", "sky": "day", "x": -0.32, "y": 14.6, "angle": 0.68, "jump": 0.46},
+  {"key": "twin", "world": "Meridian Clockwork", "sky": "night", "x": 0.56, "y": 12.2, "angle": 1.34, "jump": 0.53},
+  {"key": "barque", "world": "Kemet: The Devoured Sun", "sky": "dawn", "x": 0, "y": 13, "angle": -1.832, "jump": 0}
+];
+const light={dawn:'Aube',day:'Jour',dusk:'Crépuscule',night:'Nuit'};
+const $=id=>document.getElementById(id);
+const query=new URLSearchParams(location.search);
+const pairs=Array.from(document.querySelectorAll('[data-pair]'));
+const bank=$('place'),windowBox=$('glass'),cut=$('cut');
+let mode=pairs.some(p=>p.dataset.pair===query.get('mode'))?query.get('mode'):'gl';
+const pad=i=>String(i).padStart(2,'0');
+for(const [i,s] of shots.entries()){
+  bank.add(new Option(pad(i+1)+' · '+s.world+' · '+light[s.sky],s.key+'-'+s.sky));
+}
+bank.selectedIndex=Math.max(0,shots.findIndex(s=>s.key+'-'+s.sky===query.get('vue')));
+function split(p){
+  const n=Math.max(0,Math.min(100,Math.round(p)));
+  windowBox.style.setProperty('--cut',n+'%');
+  windowBox.toggleAttribute('data-edge',n===0||n===100);
+  cut.value=String(n);
+  cut.setAttribute('aria-valuetext',n+' % '+$('label-a').textContent+', '+(100-n)+' % '+$('label-b').textContent);
+}
+function display(){
+  const s=shots[bank.selectedIndex],both=mode==='both',left=both?'Classique':'Pylônes',right=both?'WebGL':'Quartier';
+  const base=bank.value+'-',location='?world='+encodeURIComponent(s.world)+'&sky='+s.sky;
+  for(const p of pairs)p.setAttribute('aria-pressed',String(mode===p.dataset.pair));
+  $('number').textContent=pad(bank.selectedIndex+1)+' / 10   ·   '+light[s.sky]+'   ·   Extraction';
+  $('district').textContent=s.world;
+  $('focus-name').textContent=s.world+' · '+light[s.sky];
+  $('left').src=base+(both?'cpu':mode+'-old')+'.png';
+  $('right').src=base+(both?'gl':mode)+'.png';
+  $('left').alt=s.world+' · '+left;
+  $('right').alt=s.world+' · '+right;
+  $('label-a').textContent=left;
+  $('label-b').textContent=right;
+  $('addresses').href='../../extinction.html'+location+'&lot=1'+(mode==='cpu'?'&engine=cpu':'');
+  $('walk').href='../../vigies.html'+location;
+  const direction=Math.round((s.angle*180/Math.PI+360)%360);
+  const local=x=>String(x).replace('.',',');
+  $('caption').textContent='840 × 430 px  ·  X '+local(s.x)+' m  ·  Y '+local(s.y)+' m  ·  Cap '+direction+'°'+(s.jump?'  ·  Saut +'+local(s.jump)+' m':'');
+  split(Number(cut.value));
+  try{history.replaceState(null,'','?vue='+bank.value+'&mode='+mode);}catch{}
+}
+function step(n){
+  bank.selectedIndex=(bank.selectedIndex+n+shots.length)%shots.length;
+  display();
+}
+$('wide').onclick=()=>{
+  $('focus').append($('stage'));
+  $('focus').showModal();
+};
+$('focus-close').onclick=()=>$('focus').close();
+$('focus').onclose=()=>{
+  $('frame').append($('stage'));
+  $('wide').focus({preventScroll:true});
+};
+$('focus-prev').onclick=()=>step(-1);
+$('focus-next').onclick=()=>step(1);
+$('prev').onclick=()=>step(-1);
+$('next').onclick=()=>step(1);
+bank.onchange=display;
+cut.oninput=()=>split(Number(cut.value));
+for(const p of pairs)p.onclick=()=>{mode=p.dataset.pair;display();};
+for(const b of document.querySelectorAll('[data-cut]'))b.onclick=()=>split(Number(b.dataset.cut));
+function slide(e){
+  const box=windowBox.getBoundingClientRect();
+  split((e.clientX-box.left)*100/box.width);
+}
+windowBox.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  windowBox.setPointerCapture(e.pointerId);
+  slide(e);
+};
+windowBox.onpointermove=e=>{if(windowBox.hasPointerCapture(e.pointerId))slide(e);};
+display();
+</script>
+</body>
+</html>

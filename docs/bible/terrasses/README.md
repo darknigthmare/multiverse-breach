@@ -1,6 +1,6 @@
 # À hauteur de rue
 
-[Viser au pouce en FPS](visee.md) · [À l’intérieur des vigies · dix machines](ateliers.md) · [Feux et passages · quatre vues de Thalassa](allumeurs.md) · [Depuis le siège du kart · douze vues](kart.md)
+[Derrière les remparts · les arènes et leurs 14 adresses](arenes.md) · [Comparer 40 images](arene/index.html) · [Viser au pouce en FPS](visee.md) · [À l’intérieur des vigies · dix machines](ateliers.md) · [Feux et passages · quatre vues de Thalassa](allumeurs.md) · [Depuis le siège du kart · douze vues](kart.md)
 
 ## Du quai au clocher
 
