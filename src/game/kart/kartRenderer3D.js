@@ -578,7 +578,11 @@ export class KartRenderer3D {
     if (this.track === track) return;
     const scene = buildKartEnvironmentMesh(track);
     const replacement = this._uploadMesh(scene);
-    if (this.sceneMesh) { this.gl.deleteBuffer(this.sceneMesh.buffer); this.buffers.delete(this.sceneMesh.buffer); }
+    if (this.sceneMesh) {
+      this._unbindAttributes();
+      this.gl.deleteBuffer(this.sceneMesh.buffer);
+      this.buffers.delete(this.sceneMesh.buffer);
+    }
     this.sceneMesh = replacement;
     this.scene = scene;
     this.batches = sceneryBatches(this.gl,scene);
@@ -956,6 +960,19 @@ export class KartRenderer3D {
       this._drawMesh(disc, multiply4(kartSurfaceMatrix(terrain, zone.x, zone.y, zone.angle || 0, 1.12), scale4(zone.r || 25)), colors[zone.type] || [0.6, 0.7, 0.8, 0.3], 0);
     }
     this.gl.depthMask(true);
+  }
+
+  setCoach(coach) {
+    if(this.disposed||this.options.coach===coach)return;
+    this.options={...this.options,coach};
+    // The paint key can be identical for the plain and sculpted body.
+    // Release only those meshes, retaining the road and driver textures.
+    if(!this.contextLost&&this.kartMeshes.size)this._unbindAttributes();
+    for(const {buffer} of this.kartMeshes.values()){
+      if(!this.contextLost)this.gl.deleteBuffer(buffer);
+      this.buffers.delete(buffer);
+    }
+    this.kartMeshes.clear();
   }
 
   _kartMesh(spec, racer) {
@@ -1337,11 +1354,17 @@ export class KartRenderer3D {
     this.surfaceTexture = this.panorama = this.frontage = null;
   }
 
+  _unbindAttributes() {
+    // Deletion detaches pointers but leaves their attributes enabled.
+    // A sky or a depth pass cannot draw with those dangling attributes,
+    // even if its shader does not read them. _attribute binds each draw.
+    for (const location of this.enabledAttributes) this.gl.disableVertexAttribArray(location);
+    this.enabledAttributes.clear();
+  }
+
   _releaseGpu() {
     if (!this.gl) return;
-    // deleteBuffer detaches its attribute pointers without disabling them.
-    // A later renderer on this canvas must be able to draw its sky first.
-    for (const location of this.enabledAttributes) this.gl.disableVertexAttribArray(location);
+    this._unbindAttributes();
     freeShadow(this.gl, this.shadow);
     if(this.detail)this.gl.deleteTexture(this.detail);
     this.bloom?.dispose();

@@ -53,6 +53,8 @@ export function Guide(){
   const [track,setTrack]=useState(first),[pilot,setPilot]=useState(firstPilot),[q,setQ]=useState('');
   const [lang,setLang]=useState(address.get('lang')==='en'?'en':'fr');
   const [layer,setLayer]=useState('all'),[fx,setFx]=useState(0),[weather,setWeather]=useState(true);
+  const [quarters,setQuarters]=useState(address.get('quarters')!=='0');
+  const [coachwork,setCoachwork]=useState(address.get('coachwork')!=='0');
   const [sky,setSky]=useState('cycle'),[profile,setProfile]=useState('auto'),[smooth,setSmooth]=useState(true);
   const t=(fr,en)=>lang==='fr'?fr:en;
   const tokens=fold(q).split(/\s+/);
@@ -72,8 +74,11 @@ export function Guide(){
     url.searchParams.set('lang',lang);url.searchParams.set('world',track.universe);
     url.searchParams.set('driver',pilot.heroId);
     url.searchParams.set('suit',pilot.guest?'cross':'home');
+    for(const [key,value] of Object.entries({quarters,coachwork})){
+      if(value)url.searchParams.delete(key);else url.searchParams.set(key,'0');
+    }
     try{history.replaceState(null,'',url);}catch{/* Local viewer with a fixed address. */}
-  },[lang,track,pilot]);
+  },[lang,track,pilot,quarters,coachwork]);
   return <div id="school-book">
     <nav>
       <a href={routeLink('index',selection,'#escale')}>{t('Sommaire','Contents')}</a>
@@ -106,7 +111,7 @@ export function Guide(){
     {!options.length?<p role="status">{t('Aucun circuit trouvé. Efface la recherche pour revoir la liste.',
       'No circuits found. Clear the search to restore the list.')}</p>:
       <KartSchool key={track.id+pilot.crossingDriver} track={track} spec={pilot} lang={lang}
-        camera={camera} revision={revision}/>}
+        camera={camera} revision={revision} quarters={quarters} coachwork={coachwork}/>}
     <details>
       <summary>{t('Rendu et atmosphère','Scene and atmosphere')}</summary>
       <div className="book-config">
@@ -130,6 +135,8 @@ export function Guide(){
           .map(([n,fr,en])=><button key={n} aria-pressed={!!(fx&n)} onClick={()=>setFx(fx^n)}>{t(fr,en)}</button>)}
         <button aria-pressed={weather} onClick={()=>setWeather(!weather)}>{t('Météo','Weather')}</button>
         <button aria-pressed={smooth} onClick={()=>setSmooth(!smooth)}>{t('Anticrénelage','Smoothing')}</button>
+        <button id="school-quarters" aria-pressed={quarters} onClick={()=>setQuarters(!quarters)}>{t('Quartiers et ouvrages','Districts and structures')}</button>
+        <button id="school-coachwork" aria-pressed={coachwork} onClick={()=>setCoachwork(!coachwork)}>{t('Carrosseries en relief','Sculpted bodywork')}</button>
       </div>
       <p>{t('En 2D, active Atmosphère pour voir le ciel et la météo. Les profils règlent la résolution dans les deux vues. L’anticrénelage s’applique en 3D. La réduction des animations de ton appareil suspend les particules et le cycle solaire.',
         'In 2D, enable Atmosphere for sky and weather. Profiles adjust resolution in both views. Edge smoothing applies in 3D. Reduced motion on your device freezes particles and the solar clock.')}</p>

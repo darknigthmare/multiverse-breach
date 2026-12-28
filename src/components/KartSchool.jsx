@@ -49,7 +49,7 @@ function scoreAt(mark,t){
     t(absolute.replace('.',',')+' m trop à '+(meters<0?'gauche':'droite'),absolute+' m too far '+(meters<0?'left':'right'));
 }
 
-export default function KartSchool({track,spec,lang='fr',onClose,quality='standard',camera='chase',suspended=false,revision=0}){
+export default function KartSchool({track,spec,lang='fr',onClose,quality='standard',camera='chase',suspended=false,revision=0,quarters,coachwork}){
   const root=useRef(null),world=useRef(null),flat=useRef(null),session=useRef(null);
   const [state,setState]=useState(null),[guided,setGuided]=useState(true),[slow,setSlow]=useState(true);
   const [perspective,setPerspective]=useState(camera);
@@ -61,8 +61,8 @@ export default function KartSchool({track,spec,lang='fr',onClose,quality='standa
     return ()=>{controls.dispose();session.current=null;};
   },[track,spec,camera,quality]);
   useLayoutEffect(()=>{
-    session.current?.configure({guided,slow,camera:perspective,quality});
-  },[guided,slow,perspective,quality,revision,track,spec,camera]);
+    session.current?.configure({guided,slow,camera:perspective,quality,quarters,coachwork});
+  },[guided,slow,perspective,quality,revision,track,spec,camera,quarters,coachwork]);
   useEffect(()=>{
     if(suspended)session.current?.pause();
   },[suspended]);
@@ -99,6 +99,7 @@ export default function KartSchool({track,spec,lang='fr',onClose,quality='standa
   }
   return <section ref={root} tabIndex={-1} aria-label={t('École de précision','Precision school')}
     data-phase={state?.phase} data-view={state?.view} data-mark={cue?.id} data-side={cue?.side}
+    data-streets={state?.streets} data-coachwork={state?.coach}
     data-frame={state?.position} data-result={state?.reason} className="kart-school"
     data-lesson={state?.target} data-launch={cue?.signal?.id} data-school-held={cue?.held}>
     <header>

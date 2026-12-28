@@ -48,10 +48,12 @@ export function chaseBearing(kart, direction) {
   return Math.round(amount*(1.34 + 2.45*slide)) / 5;
 }
 
-export function retroCoach(engine) {
+export function retroCoach(session) {
   const views = new Map(), models = new Map();
   let mirrorCanvas;
-  function paint(c,kart,x,bottom,width,height,direction) {
+  // Replays hand in a historical player and a historical clock. Reuse
+  // the mesh cache, but sample the displayed frame for lamps and steering.
+  function paint(c,kart,x,bottom,width,height,direction,engine=session) {
     const spec = kart?.kartSpec;
     if (!coachPlan(spec)) return false;
     const doc = c.canvas?.ownerDocument || globalThis.document;

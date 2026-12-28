@@ -40,7 +40,10 @@ if opts.output:opts.output.mkdir(exist_ok=True,parents=True)
 root=Path(__file__).resolve().parents[2]
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=which('chromium'),
-        args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+        # SwiftShader runs the 3D classroom. Keep the 2D lesson and its
+        # compositor on Skia's CPU path so they do not starve each other.
+        args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader',
+              '--disable-gpu-compositing','--disable-accelerated-2d-canvas'])
     for width,height,lang,mode in [(1280,920,'fr','3d'),(844,390,'en','2d'),(390,844,'fr','2d'),(320,688,'en','2d')]:
         page=browser.new_page(viewport=dict(width=width,height=height),has_touch=True,reduced_motion='reduce')
         errors=[]
@@ -98,6 +101,8 @@ with sync_playwright() as pw:
             if opts.output:
                 school.screenshot(path=opts.output/(origin+'-'+str(width)+'-'+tag+'.png'))
         state('ready')
+        expect(school).to_have_attribute('data-streets','9')
+        expect(school).to_have_attribute('data-coachwork','true')
         if opts.base:
             assert page.evaluate('s=>window.__raceLifecycle.engines.at(-1).player.kartSpec.crossingDriver===s',suit)
         expect(school).to_have_attribute('data-view','chase' if mode=='3d' else '2d')
@@ -225,6 +230,50 @@ with sync_playwright() as pw:
         page.keyboard.press('v')
         school.locator('input[type=range]').fill('8')
         expect(school).to_have_attribute('data-frame','8')
+        if not opts.base:
+            settings=page.locator('details').filter(has=page.locator('#school-quarters')).first
+            if not settings.evaluate('e=>e.open'):
+                settings.locator('summary').click()
+            def toggle_visual(name,value):
+                option=page.locator('#school-'+name)
+                option.click()
+                expect(option).to_have_attribute('aria-pressed',str(value).lower())
+                page.wait_for_function("""([name,value])=>{
+                  const d=document.querySelector('.kart-school').dataset;
+                  return (name==='quarters'?Number(d.streets)===9:d.coachwork==='true')===value;
+                }""",arg=[name,value])
+                expect(school).to_have_attribute('data-frame','8')
+                expect(school).to_have_attribute('data-result','clear')
+                assert page.evaluate('key=>new URL(location.href).searchParams.get(key)',name)==(None if value else '0')
+            # Redraw the same recorded frame with and without each layer.
+            # No test gesture seeks to the start, changes track or recomputes a score.
+            def snapshot():
+                return school.locator('canvas.ks-retro').evaluate('c=>c.toDataURL()')
+            shown=snapshot()
+            toggle_visual('coachwork',False)
+            unpainted=snapshot()
+            assert unpainted!=shown
+            toggle_visual('quarters',False)
+            plain=snapshot()
+            assert plain!=unpainted
+            capture('sans-quartier')
+            toggle_visual('quarters',True)
+            toggle_visual('coachwork',True)
+            assert snapshot()==shown
+            capture('avec-quartier')
+            if width==1280:
+                school.locator('select').select_option('chase')
+                expect(school).to_have_attribute('data-view','chase')
+                toggle_visual('coachwork',False)
+                toggle_visual('quarters',False)
+                toggle_visual('coachwork',True)
+                toggle_visual('quarters',True)
+                capture('quartier-3d')
+                school.locator('select').select_option('2d')
+                expect(school).to_have_attribute('data-view','2d')
+            settings.locator('summary').click()
+            school.focus()
+            check()
         school.locator('input[type=range]').fill(end)
         expect(school).to_have_attribute('data-frame',end)
         assert school.get_attribute('data-result')=='clear'

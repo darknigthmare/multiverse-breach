@@ -114,6 +114,13 @@ test('frame and material caches are local to the race, reduced motion removes sp
   assert.equal(draw(),true);
   assert.equal(strokes,28);
   assert.ok(buffers > old);
+  const historical={...engine,player:{...kart},time:.385};
+  const replayStrokes=strokes;
+  cache.paint(c,historical.player,480,484,218,166,0,historical);
+  assert.equal(strokes-replayStrokes,28);
+  assert.equal(engine.time,3);
+  assert.notEqual(engine.player,historical.player);
+  strokes=replayStrokes;
   const before = strips;
   dataset.gameMotion = 'reduced';
   assert.equal(draw(),true);

@@ -10,6 +10,7 @@ import { makeKartSurfaceGrain } from '../../src/game/kart/kartMaterials3D.js';
 import { getKartForHero } from '../../src/game/kart/kartRoster.js';
 import { BalconyLap } from '../../src/game/kart/balconyLap.js';
 import { BalconyRenderer, balconyMesh } from '../../src/game/kart/balconyArch.js';
+import { buildCoachMesh } from '../../src/game/kart/kartCoachwork.js';
 import { raceQuarter } from '../../src/game/kart/kartQuarter.js';
 import { getKartUniverseTracks } from '../../src/game/kart/kartTracks.js';
 
@@ -369,6 +370,23 @@ test('context loss stops drawing and restoration recreates resources on the same
   surface.restore(); renderer.draw(engine);
   assert.equal(renderer.getTelemetry().contextLost, false); assert.equal(JSON.stringify(engine), before);
   renderer.dispose(); assert.equal(surface.liveBuffers.size + surface.livePrograms.size, 0);
+});
+
+test('Switching car bodies between camera passes leaves no live pointers to deleted buffers',()=>{
+  const race=raceFixture(),surface=fakeSurface(),renderer=new KartRenderer3D(surface.canvas);
+  race.player.kartSpec={...getKartForHero('neris_vale'),driverSprite:null};
+  renderer.draw(race);
+  const old=renderer.getTelemetry(),count=surface.liveBuffers.size;
+  for(const enabled of [true,false,true,false]){
+    renderer.setCoach(enabled?buildCoachMesh:null);
+    if(!enabled)race.track={...race.track};
+    renderer.draw(race);
+    assert.equal(surface.gl.getError(),0);
+    assert.equal(surface.liveBuffers.size,count);
+    assert.equal(renderer.getTelemetry().triangles>old.triangles,enabled);
+  }
+  renderer.dispose();
+  assert.equal(surface.liveBuffers.size,0);
 });
 
 test('All nine trackside houses share the existing draw ranges through WebGL restoration',()=>{

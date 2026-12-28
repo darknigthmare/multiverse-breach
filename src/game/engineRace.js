@@ -3103,7 +3103,7 @@ export class EngineRace {
   }
 
   drawCharacterKart2D(ctx, kart, x, bottom, width, height, direction = 0) {
-    if(this.coachView?.paint(ctx,kart,x,bottom,width,height,direction))return true;
+    if(this.coachView?.paint(ctx,kart,x,bottom,width,height,direction,this))return true;
     const spec = kart.kartSpec;
     const fitted = spec?.vehicleIdentity?.fit || (this.practice && !!spec?.vehicleIdentity);
     const image = fitted

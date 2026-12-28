@@ -1,5 +1,8 @@
 import { KartLesson,lessonTick } from './kartSchool.js';
 import { KartRenderer3D } from './kartRenderer3D.js';
+import { raceQuarter } from './kartQuarter.js';
+import { buildCoachMesh } from './kartCoachwork.js';
+import { retroCoach } from './kartCoachArt.js';
 import { FrameBudget,initialTier } from '../graphicsProfile.js';
 import { createFixedStepClock } from '../fixedStepClock.js';
 import { createRaceGamepadState,createRaceKeyboardState,createRaceTouchState } from '../raceSessionControls.js';
@@ -14,8 +17,34 @@ export function lessonResolution(width,density=1,scale=1){
   return [unit*16,unit*9];
 }
 
+// A scenery switch is a render operation. Keep the simulation, its
+// passage gates and all previous samples. Only a new track reference
+// invalidates the immutable GPU scene for a changed set of buildings.
+export function classroomScenery(engine,doc){
+  const base=engine.track;
+  let districts=false,bodies=false,quarter;
+  return (settings={})=>{
+    const prefs=doc?.documentElement?.dataset;
+    const streets=settings.quarters??(prefs?.gameQuarters!=='0');
+    const cars=settings.coachwork??(prefs?.gameCoachwork!=='0');
+    if(streets!==districts){
+      districts=streets;
+      if(streets)quarter??=raceQuarter(base);
+      engine.track=streets&&quarter?{...base,environment:{...base.environment,quarter}}:base;
+    }
+    if(bodies!==cars){
+      bodies=cars;
+      engine.coachView?.clear();
+      engine.coachView=cars?retroCoach(engine):null;
+    }
+    return bodies?buildCoachMesh:null;
+  };
+}
+
 export function openClassroom({root,world,flat,track,spec,settings,report}){
   const lesson=new KartLesson(track.id,spec);
+  const scenery=classroomScenery(lesson.engine,root.ownerDocument);
+  let coach=scenery(settings);
   const keys=createRaceKeyboardState(),touch=createRaceTouchState(),pad=createRaceGamepadState();
   const clock=createFixedStepClock();
   const best=[0,0,0];
@@ -59,7 +88,7 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
       try{
         if(!renderer){
           renderer=new KartRenderer3D(world,{
-            quality:config.quality,cameraMode:view(),onContextLost:fail,onError:fail
+            quality:config.quality,coach,cameraMode:view(),onContextLost:fail,onError:fail
           });
         }
         renderer.setCameraMode(view());
@@ -96,6 +125,7 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
     const position=frame(),sample=samples[position];
     const cue=lesson.cue(position);
     report({phase,target,score,reason,best:best[target],marks:[...marks],plan,
+      streets:lesson.engine.track.environment?.quarter?.sites?.length||0,coach:!!coach,
       view:view(),fallback,replay:replay!==null,playing,position,end:samples.length-1,
       seen:sample.seen,turn:sample.keys.steer||Number(!!sample.keys.right)-Number(!!sample.keys.left),
       cue,trace:samples,brake:sample.keys.down,drift:sample.keys.space});
@@ -199,7 +229,10 @@ export function openClassroom({root,world,flat,track,spec,settings,report}){
     configure(update){
       if(config.camera!==update.camera)lastSample=-1;
       if(config.quality!==update.quality&&renderer)renderer.setQuality(update.quality);
-      config={...config,...update};lastGate=null;previous=-Infinity;refresh();
+      config={...config,...update};
+      coach=scenery(config);
+      renderer?.setCoach(coach);
+      lastGate=null;previous=-Infinity;refresh();
     },
     dispose(){
       disposed=true;
