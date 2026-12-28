@@ -13657,14 +13657,1443 @@ const exhibits06={
 
 return {exhibits06};
 })();
-// src/game/watch/roomExhibits.js
+// src/game/watch/galleries/exhibits07.js
 const street60=(()=>{
+// Street order. Display slots (model / glass / gears), furniture, window, notes.
+const exhibits07={
+  "universe-ghost-in-the-shell": [
+    ["451","radio","comb",
+      "Du quai, on confond les mâts et leurs doubles dans le canal. Le feu rouge du sommet donne le sens de l’image.",
+      "From the quay the masts merge with their doubles in the canal. A red light at the top tells which way is up."],
+    ["654","lens","screen",
+      "Une plaque sans reflet protège la liaison. Seule la pluie révèle le quadrillage du verre.",
+      "A nonreflective panel shields the link. Only rain reveals the grid in the glass."],
+    ["564","chimes","port",
+      "Les bateaux du matin font tinter les haubans de la tour avant même de sortir du brouillard.",
+      "Morning boats set the tower stays ringing before they even emerge from the fog."]
+  ],
+  "universe-ghostbusters": [
+    ["645","chimes","horseshoe",
+      "Au ras du toit, des bandes de cuivre courent sous les moulures jusqu’à la base des quatre piliers.",
+      "At roof level copper strips run under the mouldings to the foot of the four pillars."],
+    ["147","orrery","steps",
+      "La pointe du temple disparaît sous les nuages. Sur la maquette, un fil tendu marque la hauteur des éclairs.",
+      "Clouds hide the tip of the temple. A taut thread on the model marks the height of the lightning."],
+    ["467","radio","truss",
+      "L’aiguille de la corniche reste aimantée. De petites rondelles s’accrochent encore à son pied.",
+      "The spire on the cornice is still magnetic. Small washers cling to its base."]
+  ],
+  "universe-ghosts-of-mars": [
+    ["547","rack","truss",
+      "Les tampons du wagon sont couverts de poussière rouge, sauf là où le dernier attelage a mordu.",
+      "Red dust coats the car buffers except where the last coupling caught."],
+    ["576","chimes","comb",
+      "Une corne de brume recyclée sonne sur le quai. Dans l’air mince, sa portée se limite au premier wagon.",
+      "A salvaged foghorn sounds on the platform. In the thin air it barely reaches the first car."],
+    ["715","stove","keyhole",
+      "Une couverture de survie ferme la grille du refuge. Son côté argenté renvoie la lueur des fours lointains.",
+      "A survival blanket seals the shelter grille. Its silver side reflects the glow of distant furnaces."]
+  ],
+  "universe-goat-simulator": [
+    ["465","pump","wave",
+      "Les joints du toboggan ont été serrés de travers. L’eau arrive au sol avant le baigneur.",
+      "The slide joints were tightened at an angle. The water reaches the ground before the swimmer."],
+    ["546","basket","gable",
+      "La plus petite entrée de la tour a le seuil le plus usé. Deux rainures dans le linteau expliquent pourquoi.",
+      "The smallest door in the tower has the most worn sill. Two grooves in the lintel explain why."],
+    ["674","rack","steps",
+      "Un coin de bois retient la meule en haut du talus. La facture de la clôture est glissée dessous.",
+      "A wooden wedge holds the millstone at the top of the bank. The bill for the fence is tucked underneath."]
+  ],
+  "universe-godzilla": [
+    ["647","vault","truss",
+      "Le plan des stations tient encore à plat dans la rame. Par la fenêtre on voit la voie décalée de deux travées.",
+      "The station map still hangs straight in the car. Outside the track has shifted by two spans."],
+    ["271","drafting","radius",
+      "Un fil à plomb mesure la pente de la tour. Son poids touche le bitume au milieu du carrefour.",
+      "A plumb line measures the lean of the tower. Its weight touches the road in the middle of the junction."],
+    ["457","lens","blinds",
+      "Les lampes de la petite boutique découpent des rectangles jaunes dans la poussière de béton.",
+      "The little shop casts yellow rectangles of light through the concrete dust."]
+  ],
+  "universe-godzilla-the-animated-series": [
+    ["745","rack","truss",
+      "La traverse orange porte deux marques blanches. Elles indiquent où placer les sangles pour lever la vedette.",
+      "Two white marks on the orange crossbar show where to place the slings for the launch."],
+    ["416","aquarium","port",
+      "La coque de la vedette vibre sous la sonde. Une trace sur le cadran donne la profondeur à la sortie du port.",
+      "The sounder makes the launch hull vibrate. A mark on the dial shows the depth at the harbour mouth."],
+    ["247","drafting","wave",
+      "Des graduations peintes sur les pilotis servent au relevé des marées depuis la fenêtre du laboratoire.",
+      "Painted marks on the stilts let the crew read the tide from the lab window."]
+  ],
+  "universe-goemon-s-great-adventure": [
+    ["675","aquarium","blinds",
+      "Une planche inclinée renvoie l’eau des étals dans le canal. Les écailles s’y allument sous les lanternes.",
+      "A sloping board drains the stalls into the canal. Scales glitter under the lanterns."],
+    ["457","stove","screen",
+      "Le rideau d’entrée se relève quand le bouillon frémit. Le cuisinier a fait passer la corde sous le couvercle.",
+      "The door curtain lifts when the broth simmers. The cook threaded the cord under the lid."],
+    ["614","loom","moon",
+      "Le cercle des lampions se ferme au-dessus de la rue. Un abri de papier protège chaque flamme du vent.",
+      "A ring of lanterns closes above the street. A paper hood shields each flame from the wind."]
+  ],
+  "universe-gorillaz": [
+    ["461","clock","port",
+      "Les sillons des disques gardent des grains de sel. Le premier tour sur la platine commence par un bruit de mer.",
+      "Salt grains sit in the record grooves. The first turn on the deck starts with the sound of the sea."],
+    ["461","radio","wave",
+      "Les parois du studio sont doublées de bouchons de liège. Les jours de tempête le plancher fournit la percussion.",
+      "Corks line the studio walls. On stormy days the floor provides the percussion."],
+    ["147","urn","arch",
+      "Le filet se tend à marée haute et les bouteilles battent contre les flotteurs en plastique.",
+      "At high tide the net tightens and the bottles tap against the plastic floats."]
+  ],
+  "universe-gremlins": [
+    ["745","folio","gable",
+      "Une boîte de musique s’est remise en marche dans la vitrine. Ses traces sur la neige vont jusqu’au seuil.",
+      "A music box has started up again in the shop window. Its tracks in the snow lead to the door."],
+    ["465","chimes","lancet",
+      "La file des fauteuils se replie comme un accordéon. Un cornet de maïs tient la dernière assise ouverte.",
+      "The row of seats folds like an accordion. A popcorn cone keeps the last seat open."],
+    ["174","rack","blinds",
+      "Les essuie-glaces marchent à sec. Sous le capot, un fil de guirlande relie le moteur au klaxon.",
+      "The wipers run on dry glass. Under the bonnet a length of fairy lights joins the motor to the horn."]
+  ],
+  "universe-guilty-gear": [
+    ["274","clock","radius",
+      "Les dents de la roue entraînent un rang d’arrosoirs. Une rose en métal remplace le dernier godet.",
+      "The wheel teeth drive a row of sprinklers. A metal rose takes the place of the last bucket."],
+    ["472","seed","leaf",
+      "Les nervures de la serre se croisent en clefs de voûte. Entre deux pétales de verre, une soupape respire.",
+      "The greenhouse ribs meet at the crown of the vault. A valve breathes between two glass petals."],
+    ["452","chimes","comb",
+      "Le vent du rempart fait vibrer les câbles de cuivre. Le palais entier semble accorder ses cordes.",
+      "Wind on the ramparts makes the copper cables hum. The whole palace seems to tune its strings."]
+  ],
+  "universe-guitar-hero": [
+    ["456","lens","radius",
+      "La poignée de la poursuite est isolée par une gaine de cuir. Une ligne au sol donne la limite du faisceau.",
+      "Leather insulates the spotlight handle. A line on the floor marks the reach of its beam."],
+    ["613","radio","truss",
+      "Cinq voyants montent le long du totem. La régie les essaie un par un avant l’entrée sur scène.",
+      "Five lamps climb the stage tower. The crew tests them one at a time before the show."],
+    ["145","chimes","comb",
+      "Une couverture étouffe la grosse caisse en coulisse. Seul le choc sec de la pédale traverse le rideau.",
+      "A blanket muffles the backstage bass drum. Only the sharp click of the pedal cuts through the curtain."]
+  ],
+  "universe-gunnm": [
+    ["753","rack","truss",
+      "Des mâchoires garnies de cuir bloquent la roue d’essai. L’usure du pneu donne l’angle du dernier virage.",
+      "Leather-lined jaws hold the test wheel. The wear on its tyre shows the angle of the last turn."],
+    ["267","pump","truss",
+      "Deux flexibles descendent au-dessus de chaque place. La pression utile est marquée sur le raccord rouge.",
+      "Two hoses hang above each pit. A mark on the red coupling shows the working pressure."],
+    ["274","vault","diamond",
+      "Les plaques du podium sont criblées de petits éclats d’acier. Le polissage laisse seulement les numéros lisses.",
+      "Small steel flecks pepper the podium plates. Only the polished numbers are smooth."]
+  ],
+  "universe-guns-n-roses": [
+    ["547","loom","gable",
+      "Un tapis de caoutchouc épouse le coude de la rampe. Les câbles suivent son bord extérieur sous la scène.",
+      "A rubber mat follows the bend in the ramp. Cables trace its outer edge under the stage."],
+    ["524","lens","diamond",
+      "Deux panneaux inclinés renvoient le public à lui-même. Du haut des gradins, la foule semble se prolonger à l’infini.",
+      "Two sloping panels reflect the audience. From the upper tier the crowd seems to stretch forever."],
+    ["562","clock","wave",
+      "La rampe orientale roule sur de petites roues de cuivre. Un trait de peinture marque la position du rappel.",
+      "The eastern ramp rides on small copper wheels. A paint mark shows its position for the encore."]
+  ],
+  "universe-gushing-over-magical-girls-safe-adult-reinterpretation": [
+    ["457","drafting","radius",
+      "Les cercles de la cible sont peints sur trois plans. On les voit s’emboîter depuis la ligne de lancer.",
+      "The target circles are painted on three planes. They nest together when seen from the throwing line."],
+    ["365","loom","leaf",
+      "Les rubans sèchent sur une barre percée. Un bout de fil de couleur indique la longueur de chaque rouleau.",
+      "Ribbons dry on a perforated bar. A coloured thread marks the length of each roll."],
+    ["462","vault","blinds",
+      "Les fentes des casiers sont orientées vers le plafond pour laisser circuler l’air sans soulever les feuilles de score.",
+      "The locker vents point up so air circulates without scattering the scoresheets."]
+  ],
+  "universe-h2g2": [
+    ["674","orrery","radius",
+      "La porte indique les distances en années-lumière et les retards en minutes. Les deux valeurs sont considérables.",
+      "The gate lists distances in light years and delays in minutes. Both numbers are considerable."],
+    ["675","clock","diamond",
+      "Une vis impossible à perdre est rangée dans une enveloppe avec ses trois remplaçantes.",
+      "A screw that cannot possibly go missing sits in an envelope with its three replacements."],
+    ["456","aquarium","moon",
+      "La cabine ovale connaît déjà le prochain étage. Le bouton sert à lui donner le plaisir d’avoir eu raison.",
+      "The oval lift knows the next floor already. The button gives it the pleasure of being right."]
+  ],
+  "universe-hawken": [
+    ["627","radio","comb",
+      "L’antenne du bazar tient sur une ancienne jambe mécanique. Le vérin rattrape la pente de la toiture.",
+      "A salvaged mechanical leg supports the bazaar antenna. Its piston compensates for the roof slope."],
+    ["746","basket","horseshoe",
+      "Des bidons vides lestent les auvents du marché. Au passage des engins, le métal frappe contre le grès.",
+      "Empty drums weigh down the market awnings. Passing machines rattle the metal against sandstone."],
+    ["514","lens","steps",
+      "Une lentille de récupération chauffe la dalle claire. Un cercle noir marque la course du soleil à midi.",
+      "A salvaged lens heats the pale slab. A black circle marks the position of the midday sun."]
+  ],
+  "universe-hitman-world-of-assassination": [
+    ["465","lens","arch",
+      "Le vitrage du pavillon reflète la réception sur toute sa largeur. Un seul panneau a été remplacé par du verre mat.",
+      "The pavilion windows reflect the entire reception. One pane has been replaced with frosted glass."],
+    ["645","clock","lancet",
+      "Une horloge au-dessus de l’entrée règle les allées et venues du personnel. Elle avance de deux minutes.",
+      "A clock over the entrance sets the staff routine. It runs two minutes fast."],
+    ["451","seed","leaf",
+      "Les massifs de buis reprennent les initiales de la maison. On ne peut les lire que du balcon.",
+      "Box hedges trace the initials of the house. They are legible only from the balcony."]
+  ],
+  "universe-half-life": [
+    ["416","orrery","comb",
+      "La tour sombre a sa propre ligne d’horizon. Les nuages bas se déchirent sur les éléments de façade en mouvement.",
+      "The dark tower has a skyline of its own. Low clouds break on the moving sections of its façade."],
+    ["654","radio","blinds",
+      "Des fils tendus entre les appartements portent de petits fanions découpés dans les avis de rationnement.",
+      "Wires between the flats carry little flags cut from ration notices."],
+    ["675","pump","truss",
+      "Le mur mobile a poussé les pavés en bourrelet. Une conduite écrasée relâche encore un filet de vapeur.",
+      "The moving wall has pushed the paving into a ridge. A crushed pipe still lets out a thread of steam."]
+  ],
+  "universe-halloween": [
+    ["475","chimes","gable",
+      "La sonnette ne fonctionne plus. Une ficelle relie le bouton du perron à une petite cloche de cuisine.",
+      "The doorbell no longer works. A string runs from the porch button to a little kitchen bell."],
+    ["247","seed","leaf",
+      "Une branche frôle la fenêtre du haut. Le vent a dessiné un arc dans la peinture du volet.",
+      "A branch grazes the upstairs window. The wind has scored an arc in the shutter paint."],
+    ["675","pump","blinds",
+      "Les feuilles mortes bouchent la grille de la rue. Un souffle régulier soulève toujours la même feuille.",
+      "Dead leaves block the street drain. A steady breath keeps lifting the same leaf."]
+  ],
+  "universe-halo": [
+    ["123","orrery","radius",
+      "La bande de terrain s’élève au-delà du rivage. La fine couture de l’anneau rejoint le ciel derrière les nuages.",
+      "The strip of terrain rises beyond the shore. A narrow seam on the ring reaches into the sky behind the clouds."],
+    ["753","vault","diamond",
+      "Une ligne lumineuse sépare les dalles obliques. Elle s’interrompt à l’endroit où le seuil s’enfonce dans la roche.",
+      "A luminous seam divides the sloping plates. It breaks where the threshold sinks into the rock."],
+    ["467","seed","leaf",
+      "Entre les conifères du massif, une arête de métal affleure sous la mousse. Elle reste droite sur toute la pente.",
+      "A metal ridge shows through the moss between the conifers. It runs straight down the entire slope."],
+    ["745","lens","wave",
+      "Au pied de la falaise, l’eau remplit les entailles du basalte. Chaque flaque reflète un autre segment de l’arc.",
+      "Water fills cuts in the basalt at the foot of the cliff. Each pool reflects a different stretch of the arc."]
+  ],
+  "universe-happy-wheels": [
+    ["574","rack","gable",
+      "Les trois planches reposent sur des caisses de hauteurs différentes. La quatrième sert de frein à l’arrivée.",
+      "Three boards rest on crates of different heights. The fourth serves as a brake at the finish."],
+    ["471","radio","truss",
+      "Le fil du départ est attaché avec un nœud coulant. Il entraîne un petit drapeau quand la roue le franchit.",
+      "A slipknot holds the starting cord. It pulls a little flag along when the wheel crosses."],
+    ["615","clock","diamond",
+      "Le cadran va jusqu’au centième. L’aiguille est fixée avec un élastique de bureau.",
+      "The dial reads hundredths of a second. An office rubber band holds the hand in place."]
+  ],
+  "universe-harry-potter": [
+    ["456","chimes","lancet",
+      "Chaque tour porte une clochette sous son toit d’ardoise. La plus haute sonne la première à travers la brume.",
+      "A little bell hangs under each slate roof. The highest one rings first through the mist."],
+    ["645","seed","arch",
+      "La cour recueille l’eau de pluie dans une rigole de pierre. Deux traces de bottes la traversent sans la troubler.",
+      "Rain gathers in a stone channel in the yard. Two boot prints cross it without disturbing the surface."],
+    ["471","orrery","lancet",
+      "Les étoiles peintes sous la coupole changent de place avec les saisons. Une punaise dorée marque le nord.",
+      "Painted stars under the dome shift with the seasons. A golden pin marks north."]
+  ],
+  "universe-haydee-safe-adaptation": [
+    ["647","pump","truss",
+      "Les pales noircies ont poli l’intérieur de la gaine. Une fine rainure donne le jeu du roulement.",
+      "Dark blades have polished the inside of the duct. A fine groove shows the play in the bearing."],
+    ["156","vault","comb",
+      "La cage d’élévation roule sur quatre guides. Deux mâchoires de frein se rejoignent sous chaque palier.",
+      "The lift cage runs on four guides. Two brake jaws meet beneath each landing."],
+    ["173","rack","blinds",
+      "Une traverse amovible porte une poignée encastrée. Sa couleur tranche sur la peinture froide de la charpente.",
+      "A recessed handle on the removable brace stands out against the cool paint of the frame."]
+  ],
+  "universe-hazbin-hotel": [
+    ["674","folio","keyhole",
+      "Les clefs du comptoir ont des dents en forme de lettres. Celle du fond porte un nom effacé du registre.",
+      "The desk keys have letter-shaped teeth. The one at the back bears a name erased from the guest book."],
+    ["314","lens","diamond",
+      "La vitre rouge transforme les enseignes de la ville en taches de lumière. L’une bat comme un métronome.",
+      "Red glass turns the city signs into pools of light. One pulses like a metronome."],
+    ["156","chimes","horseshoe",
+      "Cinq coupelles de cuivre pendent à la même tige. La flamme du centre s’incline vers les autres.",
+      "Five copper cups hang from one stem. The central flame leans towards the others."]
+  ],
+  "universe-heart-eyes": [
+    ["467","stove","blinds",
+      "Le comptoir du café garde deux ronds de tasse. Le ticket de la séance tardive a glissé dessous.",
+      "Two cup rings mark the café counter. A ticket to the late screening has slipped underneath."],
+    ["153","lens","screen",
+      "La toile du cinéma garde une lueur rose après le générique. Elle vient du panneau de sortie.",
+      "A pink glow remains on the screen after the credits. It comes from the exit sign."],
+    ["657","clock","radius",
+      "L’enjoliveur poli de la berline reflète le cinéma à l’envers. Deux lettres du néon s’éteignent ensemble.",
+      "The saloon’s polished hubcap reflects the cinema upside down. Two neon letters go out together."]
+  ]
+};
+
+return {exhibits07};
+})();
+// src/game/watch/galleries/exhibits08.js
+const street61=(()=>{
+// Street order. Display slots (model / glass / gears), furniture, window, notes.
+const exhibits08={
+  "universe-heart-of-darkness": [
+    ["415","loom","leaf",
+      "Les plumes du toit sont cousues à rebrousse-vent. Elles se redressent quand l’ombre arrive sur la clairière.",
+      "Roof feathers are sewn against the wind. They stand up when shadow reaches the clearing."],
+    ["635","orrery","moon",
+      "L’ombre du disque passe juste entre les deux montants. Au milieu de l’éclipse le balcon semble flotter.",
+      "The disc shadow passes between the two uprights. At mid-eclipse the balcony seems to float."],
+    ["427","basket","wave",
+      "Un petit fanion aide à retrouver la corbeille dans les herbes. Son tissu est rapiécé avec une plume bleue.",
+      "A pennant helps locate the basket in the grass. A blue feather patches the cloth."]
+  ],
+  "universe-heavy-metal-2000": [
+    ["154","rack","truss",
+      "La foreuse est suspendue à deux chaînes croisées. Une rainure en spirale évacue les éclats vers le haut.",
+      "Crossed chains suspend the drill. A spiral groove carries chips upwards."],
+    ["574","stove","comb",
+      "Les cheminées de la citadelle crachent une suie dorée. La poussière colle aux charnières des portes.",
+      "The citadel chimneys spill golden soot. Dust clings to the gate hinges."],
+    ["456","pump","steps",
+      "La pompe du fond maintient le sentier au sec. Au-delà du dernier étai on entend l’eau monter.",
+      "A pump keeps the path dry. Beyond the last support you can hear the water rising."]
+  ],
+  "universe-hell-house-llc": [
+    ["657","drafting","screen",
+      "Le plan d’évacuation porte un pli trop large. En l’aplatissant on découvre une petite pièce sans numéro.",
+      "The escape plan has an unusually wide fold. Smooth it out to reveal a small room with no number."],
+    ["472","chimes","gable",
+      "Les marches grincent dans l’ordre inverse de la descente. Le bruit du dernier pas vient du palier du haut.",
+      "The stairs creak in the reverse order of the descent. The last footstep sounds from the top landing."],
+    ["265","pump","blinds",
+      "Un ruban de décor passe entre les lames de la bouche d’air. Le ventilateur est débranché depuis le montage.",
+      "A strip of set dressing trails through the air vent. The fan has been unplugged since setup."]
+  ],
+  "universe-hellblade-senua-s-sacrifice": [
+    ["651","rack","truss",
+      "Des chevilles de chêne saillent des membrures. Sur le bois gonflé d’eau, leurs têtes forment une suite de points noirs.",
+      "Oak pegs jut from the ribs. Their heads form a row of black dots on the waterlogged timber."],
+    ["154","urn","wave",
+      "Le sable de l’anse a rempli la coque à mi-hauteur. Chaque reflux dégage un peu de la quille.",
+      "Sand fills half the hull in the cove. Each ebb uncovers a little more of the keel."],
+    ["135","chimes","lancet",
+      "Deux fissures de la falaise se rejoignent dans le reflet d’une flaque. Le signe se défait dès que l’eau bouge.",
+      "Two cracks in the cliff meet in the reflection of a pool. The sign breaks up as soon as the water stirs."]
+  ],
+  "universe-hello-neighbor": [
+    ["612","seed","gable",
+      "Le bosquet est taillé droit du côté de la rue. Derrière les feuilles, une échelle en bois dépasse de la haie.",
+      "The shrubs are clipped square on the street side. A wooden ladder pokes out behind the hedge."],
+    ["547","lens","blinds",
+      "L’écart entre les fenêtres ne correspond pas à la largeur des pièces. Une bande de mur reste sans explication.",
+      "The spacing of the windows does not match the room widths. A strip of wall remains unaccounted for."],
+    ["514","vault","keyhole",
+      "La peinture s’accumule autour des ferrures de la cave. Un verrou neuf cache la marque de trois anciens.",
+      "Paint builds up around the cellar hardware. A new bolt covers the marks of three older ones."]
+  ],
+  "universe-hellraiser": [
+    ["561","vault","diamond",
+      "Parmi les malles de la soupente, une seule est fixée au plancher. Sa poignée est polie par les départs manqués.",
+      "Of all the trunks under the eaves only one is bolted down. Missed departures have polished its handle."],
+    ["564","chimes","truss",
+      "Un maillon traverse la boiserie de la lucarne. Sa vibration gagne les vitres des deux côtés du grenier.",
+      "A link passes through the dormer frame. Its vibration reaches the panes on both sides of the attic."],
+    ["654","lens","keyhole",
+      "La psyché pivote sur deux vis de laiton. À mi-course elle reflète un angle absent de la charpente.",
+      "The mirror pivots on brass screws. Halfway round it reflects a corner missing from the rafters."]
+  ],
+  "universe-helluva-boss": [
+    ["456","radio","radius",
+      "Le cadran du téléphone revient en grinçant. La dernière touche a été remplacée par une pièce brûlée.",
+      "The dial squeaks on its way back. A scorched coin replaces the last button."],
+    ["165","folio","keyhole",
+      "Un tampon attend à chaque guichet. La date de livraison est imprimée avant même que le client signe.",
+      "A stamp waits at every window. The delivery date goes on before the client even signs."],
+    ["156","pump","truss",
+      "Le copieur recrache deux exemplaires du même contrat. Sur le second, les petites lignes prennent toute la page.",
+      "The copier spits out two copies of the contract. On the second the fine print fills the entire page."]
+  ],
+  "universe-hexen": [
+    ["635","urn","moon",
+      "Deux croissants de bronze pivotent sous la dalle lunaire. Leurs pointes se rejoignent au passage de minuit.",
+      "Two bronze crescents turn beneath the moon slab. Their tips meet as midnight passes."],
+    ["214","orrery","diamond",
+      "Les étoiles du portail sont percées de part en part. La lumière dessine leur ordre sur le mur opposé.",
+      "The stars are cut right through the gate. Light traces their order on the opposite wall."],
+    ["564","aquarium","wave",
+      "La margelle du puits est gravée à l’envers. Penche la tête au-dessus de l’eau pour lire l’inscription.",
+      "The well rim is carved backwards. Lean over the water to read the inscription."]
+  ],
+  "universe-home-alone": [
+    ["175","radio","blinds",
+      "Une mince couche de neige couvre le toit du fourgon. Les essuie-glaces ont dégagé deux arcs de tailles différentes.",
+      "A dusting of snow covers the van roof. The wipers have cleared two arcs of different sizes."],
+    ["513","stove","gable",
+      "À travers les briques rouges on distingue la chaleur des conduits aux endroits où la neige a fondu.",
+      "Bare stripes in the snow trace the warm flues behind the red brick."],
+    ["765","loom","gable",
+      "Une bobine de ruban roule sous la table des cadeaux. Le nœud du dernier paquet retient encore le bout.",
+      "A ribbon spool rolls beneath the gift table. The bow on the last parcel still holds the end."]
+  ],
+  "universe-horizon-zero-dawn": [
+    ["465","chimes","horseshoe",
+      "Le disque de cuivre capte le soleil levant. Son reflet traverse la galerie à la hauteur des fanions.",
+      "A copper disc catches the rising sun. Its reflection crosses the gallery at the height of the pennants."],
+    ["453","rack","truss",
+      "Des pierres plates calées contre l’ancien métal forment la première marche au pied de la Flèche.",
+      "Flat stones wedged against old metal form the first step at the foot of the Spire."],
+    ["417","drafting","steps",
+      "Depuis le pavillon, les terrasses semblent des courbes de niveau. Le plan du guetteur en suit les contours.",
+      "From the pavilion the terraces look like contour lines. The lookout’s chart follows their curves."]
+  ],
+  "universe-hoshi": [
+    ["765","loom","wave",
+      "La toile des parapluies renvoie les enseignes de la rue. De petites rigoles relient les baleines au bord.",
+      "Umbrella fabric reflects the street signs. Tiny channels run along the ribs to the rim."],
+    ["357","chimes","lancet",
+      "Les anneaux du rideau sont numérotés. Une embrasse plus courte laisse passer le premier rayon du projecteur.",
+      "The curtain rings are numbered. One shorter tieback lets the first beam of stage light through."],
+    ["176","folio","gable",
+      "Une fenêtre de papier est collée dans le pignon. On peut en lire les mots depuis la coursive de scène.",
+      "A paper window is pasted into the gable. The words are legible from the stage catwalk."]
+  ],
+  "universe-hotline-miami": [
+    ["374","radio","comb",
+      "La grille de l’enceinte a gardé un peu de peinture turquoise. Le cône la fait vibrer sous la lumière rose.",
+      "Turquoise paint clings to the speaker grille. The cone makes it shiver under the pink lights."],
+    ["647","folio","blinds",
+      "Le combiné repose sur un annuaire ouvert. Plusieurs numéros aboutissent à la même réception.",
+      "The handset rests on an open directory. Several numbers lead to the same front desk."],
+    ["426","aquarium","port",
+      "Les verres du bar dédoublent les reflets de la piscine. Une ampoule de couleur trempe dans l’eau du bac à glace.",
+      "The bar glasses double the pool reflections. A coloured bulb rests in the melted ice."]
+  ],
+  "universe-house-of-1000-corpses": [
+    ["574","loom","diamond",
+      "Une étoile manque à la couture centrale du chapiteau. Par le trou, on voit le vrai ciel de la nuit.",
+      "One star is missing from the big top’s centre seam. The real night sky shows through the gap."],
+    ["756","clock","radius",
+      "Les roues de l’automate tournent sur un axe excentré. Une bielle transforme chaque tour en révérence.",
+      "The automaton wheels turn on an offset axle. A connecting rod turns each revolution into a bow."],
+    ["546","basket","keyhole",
+      "Une rangée de peluches masque le fond du stand. Les prix les plus hauts sont cousus au rideau.",
+      "A row of soft toys hides the back of the stall. The highest prizes are sewn to the curtain."]
+  ],
+  "universe-house-of-the-dead": [
+    ["674","seed","leaf",
+      "Des tiges de serre ont soulevé les planches. Un seul panneau tient encore au fil de fer rouillé.",
+      "Greenhouse stems have lifted the boards. Just one panel still hangs from the rusty wire."],
+    ["546","chimes","lancet",
+      "Les colonnades du manoir abritent une cloche de service. Son câble disparaît derrière la pierre descellée.",
+      "The manor colonnade shelters a service bell. Its cable vanishes behind a loose stone."],
+    ["417","urn","keyhole",
+      "Les plaques de la crypte sont orientées vers l’escalier. Leur dernier reflet suit le visiteur jusqu’à la sortie.",
+      "The crypt plaques face the stairs. Their last reflection follows visitors to the exit."]
+  ],
+  "universe-house-of-the-dead-2": [
+    ["461","chimes","wave",
+      "La cloche du canal porte une trace verte à sa base. Sa note se prolonge sous les passerelles.",
+      "A green stain rings the canal bell. Its note lingers beneath the footbridges."],
+    ["415","loom","port",
+      "La gondole penche légèrement vers la rame. Un coussin roulé empêche l’eau d’entrer sous la banquette.",
+      "The gondola lists towards the oar. A rolled cushion keeps water out from under the bench."],
+    ["625","basket","arch",
+      "Les cageots du marché flottent entre les pieux du chenal. Sur les derniers, le prix du jour reste lisible.",
+      "Market crates float between the channel piles. The last few still show the day’s prices."]
+  ],
+  "universe-house-of-the-dead-3": [
+    ["452","vault","blinds",
+      "Les tiroirs du stockage s’ouvrent par paires. Au milieu, une bande vide sépare deux séries de numéros.",
+      "The storage drawers open in pairs. A blank strip in the middle divides two runs of numbers."],
+    ["457","seed","leaf",
+      "L’humidité a effacé les repères de la serre. Les racines dessinent un plan plus récent sur le verre.",
+      "Moisture has erased the greenhouse markings. Roots draw a newer plan across the glass."],
+    ["541","pump","truss",
+      "Le voyant L3 est fendu en deux. Le souffle dans la vanne précède de peu le retour de la lumière.",
+      "The L3 indicator is cracked in half. A hiss in the valve comes just before the light returns."]
+  ],
+  "universe-how-to-make-a-monster": [
+    ["526","drafting","blinds",
+      "Des cadres au crayon bordent les écrans. Chaque cadre indique la place réservée aux gestes du personnage.",
+      "Pencil frames border the screens. Each marks the space reserved for the character’s gestures."],
+    ["714","lens","radius",
+      "Une pastille brillante sur le trépied donne l’échelle de référence à la caméra de capture.",
+      "A bright disc on the tripod gives the capture camera its reference scale."],
+    ["465","radio","screen",
+      "Au centre du mur, une bande noire sépare l’image en direct de la version enregistrée la veille.",
+      "A black strip down the middle of the wall divides the live feed from yesterday’s recording."]
+  ],
+  "universe-ice-age": [
+    ["267","aquarium","wave",
+      "La glace des tables de rive est striée de couches blanches. Chaque bande correspond à un nouveau gel.",
+      "White layers stripe the ice shelves on the bank. Each band records another freeze."],
+    ["745","chimes","horseshoe",
+      "Un mince pont de givre réunit les deux côtés de la fissure. Il craque au premier rayon de soleil.",
+      "A slender bridge of frost joins the sides of the crack. It snaps in the first sunlight."],
+    ["451","basket","steps",
+      "Des graines sombres réapparaissent sur la terrasse à mesure que le bord du glacier recule.",
+      "Dark seeds emerge on the terrace as the glacier edge retreats."]
+  ],
+  "universe-indila": [
+    ["765","chimes","arch",
+      "Un courant d’air sous la voûte entraîne les feuilles au ras du sol. Le coude du passage garde le son des pas.",
+      "A draught sweeps leaves along the floor beneath the arch. The bend holds the sound of footsteps."],
+    ["465","radio","gable",
+      "La pluie a lavé la pierre de taille du carrefour. Seule une traînée grise suit le fil qui rejoint les toits.",
+      "Rain has washed the dressed stone at the junction. A grey streak follows the wire up to the roofs."],
+    ["375","loom","leaf",
+      "Les balcons superposés retiennent les rideaux dans le vent. Celui du dernier étage flotte au-dessus des gouttières.",
+      "Stacked balconies catch the curtains in the wind. The top one billows above the gutters."]
+  ],
+  "universe-inside-out": [
+    ["754","folio","radius",
+      "Une lumière bleue traverse les casiers du fond. Les souvenirs les plus anciens ont un bord presque transparent.",
+      "Blue light passes through the back shelves. The oldest memories have almost transparent edges."],
+    ["417","lens","diamond",
+      "Le pupitre mélange les lumières de deux touches voisines. Un mince croissant garde la couleur de la première.",
+      "The console blends light from neighbouring keys. A thin crescent keeps the colour of the first."],
+    ["574","clock","screen",
+      "Les tiroirs ont des fonds arrondis. Quand on les entrouvre, les souvenirs roulent doucement vers le centre.",
+      "The drawers have curved bottoms. When opened a little they let memories roll gently to the centre."]
+  ],
+  "universe-insidious": [
+    ["561","clock","lancet",
+      "Le verre de la pendule est plus épais au milieu. Vu de côté le balancier paraît s’arrêter à chaque retour.",
+      "The clock glass is thicker in the middle. From the side the pendulum seems to stop on each return."],
+    ["651","folio","gable",
+      "Une seconde couche de vernis recouvre le seuil. La marque sombre en dessous continue de gagner le couloir.",
+      "A second coat of varnish covers the sill. The dark mark underneath still spreads into the hallway."],
+    ["746","loom","moon",
+      "Les barreaux du petit lit projettent cinq ombres sur le mur. La veilleuse en révèle une sixième au plafond.",
+      "The cot bars cast five shadows on the wall. The night light reveals a sixth on the ceiling."]
+  ],
+  "universe-interstellar-marines": [
+    ["456","vault","truss",
+      "Deux patins de guidage effacent la poussière sous les cloisons. On retrouve ainsi les limites de l’exercice précédent.",
+      "Two guide shoes clear dust beneath the partitions. Their tracks outline the previous drill."],
+    ["472","lens","screen",
+      "Les panneaux de la galerie passent du gris au bleu quand le système enregistre une nouvelle configuration.",
+      "The gallery panels turn from grey to blue when the system records a new configuration."],
+    ["631","drafting","radius",
+      "La règle intégrée au banc mesure le retour de la cible. Un repère orange donne la position de repos.",
+      "A ruler built into the bench measures the target’s return. An orange mark shows its rest position."]
+  ],
+  "universe-inuyashiki": [
+    ["417","radio","truss",
+      "Le mât de Shinjuku se perd dans les feux de position des tours voisines. Le sien bat deux fois plus vite.",
+      "The Shinjuku mast blends into the warning lights of nearby towers. Its own lamp blinks twice as fast."],
+    ["745","lens","blinds",
+      "Une flaque sur la terrasse reflète les trains du soir. Le vent étire leurs fenêtres en lignes blanches.",
+      "A rooftop puddle reflects the evening trains. Wind stretches their windows into white lines."],
+    ["354","rack","truss",
+      "Le crochet du toit est rangé à plat contre le garde-corps. La corde en garde une torsion très nette.",
+      "The rooftop hook is stowed flat against the railing. The rope still holds a sharp twist."]
+  ],
+  "universe-invincible": [
+    ["456","chimes","comb",
+      "Le sommet de la tour oscille assez pour faire tinter les crochets de maintenance les jours sans vent.",
+      "The tower top sways enough to rattle the maintenance hooks even on windless days."],
+    ["641","lens","screen",
+      "Un panneau de verre neuf reflète une tour qui n’existe plus dans le panorama gravé sur la rambarde.",
+      "A new glass panel reflects a tower missing from the skyline engraved on the railing."],
+    ["675","radio","gable",
+      "Le petit toit du pavillon est bosselé au centre. Les deux antennes ont été redressées à la main.",
+      "The pavilion roof has a dent in its centre. Both aerials were straightened by hand."]
+  ],
+  "universe-iron-sky": [
+    ["465","orrery","port",
+      "Une moitié du dôme donne sur la Terre. L’autre est un décor peint pour les cérémonies du quai.",
+      "Half the dome looks out on Earth. The other half is painted scenery for dock ceremonies."],
+    ["645","rack","truss",
+      "Le mécanisme du hangar est surdimensionné. Il faut trois petits moteurs pour ouvrir le capot du grand.",
+      "The hangar mechanism is oversized. Three small motors lift the cover of the big one."],
+    ["431","radio","radius",
+      "Le radar capte une impulsion à chaque tour. Le technicien a entouré au crayon le boulon qui la provoque.",
+      "The radar picks up a pulse on each sweep. The technician has circled the offending bolt in pencil."]
+  ]
+};
+
+return {exhibits08};
+})();
+// src/game/watch/galleries/exhibits09.js
+const street62=(()=>{
+// Street order. Display slots (model / glass / gears), furniture, window, notes.
+const exhibits09={
+  "universe-italian-brainrot": [
+    ["146","basket","horseshoe",
+      "Le balcon de la piazza tient sur deux anses de tasse. Le café déborde seulement les jours de marché.",
+      "Two cup handles hold up the balcony. The coffee spills only on market days."],
+    ["654","clock","radius",
+      "Le même tour de roue donne deux rythmes. On change de refrain en retournant la manivelle.",
+      "One turn of the wheel produces two rhythms. Reverse the crank to change the chorus."],
+    ["564","chimes","arch",
+      "Un mot crié à l’entrée du tunnel ressort en trois syllabes. La dernière trouve toujours une rime.",
+      "A word shouted at the tunnel mouth comes out in three syllables. The last one always rhymes."]
+  ],
+  "universe-jersey-devil": [
+    ["562","lens","leaf",
+      "Les ailes sous verre sont immobiles. Une ombre de papillon traverse pourtant le mur du musée.",
+      "The wings under glass are still. A butterfly shadow crosses the museum wall all the same."],
+    ["645","folio","keyhole",
+      "La petite plaque du fossile décrit une empreinte unique. Le socle en porte deux depuis la nuit dernière.",
+      "The fossil label describes a single footprint. The plinth has borne two since last night."],
+    ["756","vault","keyhole",
+      "La serrure des réserves est basse pour une porte si haute. Le portier conserve sa clef au bout d’une canne.",
+      "The storeroom lock sits low for such a tall door. The keeper carries its key on the end of a cane."]
+  ],
+  "universe-jet-set-radio": [
+    ["647","radio","comb",
+      "Les haut-parleurs du terminal annoncent le prochain bus dans les silences de la radio pirate.",
+      "The terminal speakers announce the next bus in the gaps between pirate broadcasts."],
+    ["671","drafting","diamond",
+      "La trace des roulettes suit le bord des toits. Un éclat de peinture fraîche indique le dernier saut.",
+      "Wheel marks follow the roof edge. A chip of fresh paint marks the last jump."],
+    ["435","radio","truss",
+      "Une bombe vide sert de capuchon au mât. Sa bille bat contre le métal à chaque rafale.",
+      "An empty spray can caps the mast. Its mixing ball taps against the metal in every gust."]
+  ],
+  "universe-jojo-s-bizarre-adventure": [
+    ["456","urn","horseshoe",
+      "Les petites niches de la galerie gardent la fraîcheur de la cour. Une ligne d’azur souligne les arcs brisés.",
+      "Small niches hold the cool air of the courtyard. A line of blue picks out the pointed arches."],
+    ["714","clock","keyhole",
+      "Les grains du sablier se bloquent au goulot. Le dernier tombe exactement neuf secondes après le premier.",
+      "Sand catches in the neck of the hourglass. The last grain falls exactly nine seconds after the first."],
+    ["126","lens","diamond",
+      "Dans le miroir de la loggia, les brise-soleil tracent un damier dont une seule case reste sombre à midi.",
+      "In the loggia mirror the shutters draw a chequerboard. Only one square stays dark at noon."]
+  ],
+  "universe-john-wick": [
+    ["415","aquarium","wave",
+      "L’eau descend sur deux parois de verre. Entre les nappes, une allée sèche laisse passer la lumière.",
+      "Water runs down two glass walls. A dry passage between the sheets lets light through."],
+    ["615","lens","blinds",
+      "Les miroirs du salon forment un angle léger. Chaque reflet de la lampe se décale d’une largeur de main.",
+      "The mirrors meet at a slight angle. Each reflection of the lamp shifts by a handspan."],
+    ["546","loom","port",
+      "Le linge d’étuve est roulé sur des tiges de cuivre. La chaleur gagne les serviettes par leur centre.",
+      "Steam-room linen is rolled round copper rods. The towels heat from the centre out."]
+  ],
+  "universe-joker-new-52": [
+    ["674","chimes","diamond",
+      "Un grelot du char est bourré de papier. Son silence revient toujours au même endroit du défilé.",
+      "One float bell is stuffed with paper. Its silence comes back at the same point in every parade."],
+    ["564","rack","truss",
+      "Les rayures débordent sur le bâti du barrage. La ligne se brise quand le panneau pivote.",
+      "The stripes run onto the frame of the barrier. The line breaks when the panel swings."],
+    ["615","vault","blinds",
+      "La tôle du fourgon cache une seconde couleur. La pluie enlève une bande de blanc à chaque virage.",
+      "The van body hides a second colour. Rain strips off a band of white at every turn."]
+  ],
+  "universe-kaamelott": [
+    ["457","folio","arch",
+      "Trois versions du même compte rendu occupent la table. Le désaccord porte sur la forme de la table.",
+      "Three versions of the same minutes lie on the table. The point of dispute is the shape of the table."],
+    ["456","chimes","horseshoe",
+      "L’acoustique des arches porte les apartés jusqu’au siège du roi. Les artisans ont reçu ordre d’y remédier.",
+      "The arches carry whispers straight to the king’s seat. The builders have been asked to fix that."],
+    ["654","seed","leaf",
+      "Un orme sert de borne aux messagers. Les directions gravées sur le tronc se contredisent depuis le dernier conseil.",
+      "An elm serves as a signpost for messengers. The directions on its trunk have disagreed since the last council."]
+  ],
+  "universe-karune-cal": [
+    ["641","aquarium","port",
+      "La cuve est cerclée de bagues en acier. Les bulles changent de taille en franchissant le reflet de la bague haute.",
+      "Steel bands encircle the tank. Bubbles change size as they cross the reflection of the upper band."],
+    ["356","rack","truss",
+      "Des câbles souples doublent les tendons de la charpente. La traverse du centre fléchit sous leur tension.",
+      "Flexible cables shadow the tendons of the frame. The middle beam bends under their tension."],
+    ["713","radio","radius",
+      "L’antenne pivote sur une bague dentée. Une impulsion violette marque le retour à l’angle de départ.",
+      "The antenna turns on a toothed ring. A violet pulse marks its return to the starting angle."]
+  ],
+  "universe-kazaam": [
+    ["345","loom","moon",
+      "Un fil d’or ressort du nœud de velours. Il mène à une poche secrète cousue dans l’ourlet du rideau.",
+      "A gold thread trails from the velvet knot into a secret pocket sewn in the curtain hem."],
+    ["745","radio","comb",
+      "La poignée du poste est creuse. Elle amplifie les basses chaque fois que la radio quitte le sol.",
+      "The radio handle is hollow. It amplifies the bass whenever the set leaves the ground."],
+    ["547","lens","radius",
+      "Un éclat de verre pris dans la balustrade renvoie la lumière de la scène sur les briques du toit voisin.",
+      "A shard in the railing reflects the stage lights onto the brickwork of the next roof."]
+  ],
+  "universe-kill-bill": [
+    ["451","seed","leaf",
+      "Une tige de bambou courbée sous la neige laisse apparaître une entaille claire à chaque dégel.",
+      "A bamboo stem bends under the snow. Each thaw uncovers a pale notch."],
+    ["745","aquarium","wave",
+      "Les feuilles bleues tournent au bord du bassin. Une mince pellicule de glace retient les plus petites.",
+      "Blue leaves circle at the edge of the pool. A film of ice holds the smallest ones in place."],
+    ["465","loom","screen",
+      "Les lamelles de la clôture se croisent deux par deux. Un lien de paille protège la dernière contre le gel.",
+      "Fence slats cross in pairs. A straw tie protects the last one from frost."]
+  ],
+  "universe-killer-instinct": [
+    ["457","urn","horseshoe",
+      "La fumée de l’encensoir passe à travers neuf trous de bronze. Elle se rejoint au-dessus de la poignée.",
+      "The incense smoke passes through nine holes in the bronze and gathers above the handle."],
+    ["645","chimes","lancet",
+      "Entre les piliers du sanctuaire une cloche pend sans battant. La pierre sous son bord répond aux pas.",
+      "A bell hangs without a clapper between the shrine pillars. The stone below its lip answers footsteps."],
+    ["546","orrery","moon",
+      "Une rainure dans la roche conduit le premier rayon du matin jusqu’au centre de la cour.",
+      "A groove in the rock guides the first morning ray to the centre of the courtyard."]
+  ],
+  "universe-killer-tomatoes-from-outer-space": [
+    ["765","radio","radius",
+      "L’aiguille du tube témoin se courbe vers la serre. Le cadran est gradué du vert pâle au rouge mûr.",
+      "The test tube needle bends towards the greenhouse. The dial runs from pale green to ripe red."],
+    ["475","basket","gable",
+      "On a remonté la verrière pour loger les tiges géantes. Les paniers de récolte servent maintenant de casques.",
+      "The glass roof was raised for the giant stems. Harvest baskets now serve as helmets."],
+    ["674","aquarium","port",
+      "Une bulle rouge cogne contre le couvercle. Elle laisse une petite tache en forme de pépin.",
+      "A red bubble bumps the lid and leaves a little seed-shaped mark."]
+  ],
+  "universe-killing-floor-2": [
+    ["546","stove","arch",
+      "L’enseigne du café a fondu sur le store. On lit encore le menu du jour dans le miroir noirci du bar.",
+      "The café sign melted onto the awning. The blackened bar mirror still shows the day’s menu."],
+    ["714","vault","truss",
+      "Les grilles des boutiques se sont bloquées à des hauteurs différentes. Le passage dessine une ligne en dents de scie.",
+      "Shop shutters jammed at different heights. The passage forms a jagged line."],
+    ["271","lens","wave",
+      "La chaleur déforme le reflet des fenêtres. L’eau des lances descend en rideau le long des balcons.",
+      "Heat distorts the reflections in the windows. Water from the hoses pours down the balconies."]
+  ],
+  "universe-killzone": [
+    ["753","folio","steps",
+      "Les dalles du ministère portent des numéros de salle. La fumée a effacé les noms des services.",
+      "Room numbers mark the ministry slabs. Smoke has erased the department names."],
+    ["456","radio","comb",
+      "Les feux de descente tracent un rectangle orange dans le brouillard. Une balise fonctionne sur sa batterie de secours.",
+      "Landing lights trace an orange rectangle in the fog. One beacon runs on reserve power."],
+    ["356","rack","truss",
+      "Une poutre dénudée traverse trois pièces d’un seul tenant. Les traces de peinture indiquent où passaient les cloisons.",
+      "A bare beam spans three rooms. Paint marks show where the partitions stood."]
+  ],
+  "universe-korn": [
+    ["574","clock","truss",
+      "Le pivot de la bascule est scellé dans le béton. Même vide, le siège du fond touche presque le sol.",
+      "The seesaw pivot is set in concrete. Even empty the far seat nearly touches the ground."],
+    ["546","loom","blinds",
+      "Une corde de scène retient la bâche au bord de la fosse. Elle vibre au rythme grave des retours.",
+      "A stage rope holds the tarp at the edge of the pit. It vibrates with the low notes from the monitors."],
+    ["654","seed","keyhole",
+      "Dans la fourche de l’arbre mort, un lacet noué retient la dernière planche de la cabane.",
+      "A knotted shoelace in the fork of the dead tree holds the last plank of the tree house."]
+  ],
+  "universe-kung-pow": [
+    ["567","aquarium","wave",
+      "La cascade se divise autour d’un rocher peint. En passant derrière on découvre la signature du décorateur.",
+      "The waterfall divides around a painted rock. Behind it you can see the set painter’s signature."],
+    ["754","chimes","screen",
+      "Le parquet du dojo amplifie le moindre pas. Une planche mal fixée se charge des applaudissements.",
+      "The dojo floor amplifies the slightest step. A loose board takes care of the applause."],
+    ["465","basket","gable",
+      "Le pavillon du jardin tient sur des poteaux dépareillés. L’un d’eux est un rouleau à pâtisserie géant.",
+      "The garden pavilion rests on mismatched posts. One is a giant rolling pin."]
+  ],
+  "universe-kyary-pamyu-pamyu": [
+    ["465","clock","diamond",
+      "Les spirales des sucettes tournent en sens contraire. Leur ombre sur le sol forme un nœud rose.",
+      "The lollipop spirals turn in opposite directions. Their shadows form a pink bow on the floor."],
+    ["635","orrery","leaf",
+      "Un ruban mesure l’écart entre les pieds de la chaise et le tapis. À chaque refrain il faut le rallonger.",
+      "A ribbon measures the gap between the chair legs and the carpet. It needs lengthening at every chorus."],
+    ["417","lens","radius",
+      "Les ampoules du miroir ressemblent à des perles de sucre. Une seule renvoie le reflet de la loge entière.",
+      "The mirror bulbs look like sugar pearls. One reflects the whole dressing room."]
+  ],
+  "universe-la-casa-de-papel": [
+    ["456","pump","truss",
+      "Une bande de feutre amortit le retour de la presse principale. La dalle vibre encore sous la machine.",
+      "A felt strip softens the return of the main press. The slab still vibrates under the machine."],
+    ["674","drafting","screen",
+      "Deux feuilles de contrôle restent épinglées au flanc de la presse. Leurs marges portent la marque du même pouce.",
+      "Two inspection sheets remain pinned to the side of the press. The same thumb has marked both margins."],
+    ["462","clock","radius",
+      "L’axe de retour est gainé de caoutchouc gris. À l’arrêt on distingue une veine rouge en spirale.",
+      "Grey rubber covers the return shaft. When it stops a red spiral comes into view."]
+  ],
+  "universe-la-cite-de-la-peur": [
+    ["764","lens","diamond",
+      "Le panneau du festival donne deux heures pour la même séance. Le projectionniste en a choisi une troisième.",
+      "The festival board lists two times for the same screening. The projectionist picked a third."],
+    ["457","radio","comb",
+      "La vitre de la cabine du Palais est insonorisée. Les rires du public passent quand même par la serrure.",
+      "The booth glass at the Palais is soundproof. The audience laughter gets through the keyhole anyway."],
+    ["645","seed","leaf",
+      "Une feuille de palmier traverse le cadre de la photo officielle. On lui a accroché un badge d’accès.",
+      "A palm leaf strays into the official photograph. Someone has clipped a festival pass to it."]
+  ],
+  "universe-la-petite-histoire-de-france": [
+    ["467","stove","arch",
+      "Le tenancier a gravé 1430 sur la poutre de la taverne. Il a laissé de la place pour les additions impayées.",
+      "The landlord carved 1430 into the tavern beam. He left room for unpaid bills."],
+    ["543","loom","lancet",
+      "Le damas du salon de 1695 est tendu de biais pour que le dernier lé disparaisse derrière le fauteuil.",
+      "The damask in the 1695 parlour hangs at a slant to hide the last strip behind an armchair."],
+    ["714","clock","gable",
+      "L’horloge de l’auberge sonne le souper une demi-heure trop tôt. Le cuisinier y voit une manœuvre de la salle.",
+      "The inn clock calls supper half an hour early. The cook suspects the waiting staff."]
+  ],
+  "universe-lady-gaga": [
+    ["647","chimes","wave",
+      "Les cordes de la harpe descendent dans le bassin. Les gouttes y font naître des cercles à chaque note.",
+      "The harp strings run down into the pool. Droplets draw rings in it at every note."],
+    ["465","urn","horseshoe",
+      "L’eau de la fontaine retombe en éventail sur la pierre de la place. Des miroirs en doublent la hauteur.",
+      "Fountain water fans onto the stone of the square. Mirrors double the height of the spray."],
+    ["536","drafting","steps",
+      "Les contremarches de l’est ont reçu des touches de feuille d’or. De loin elles forment une seule ligne oblique.",
+      "Gold leaf accents the eastern risers. From a distance they form a single sloping line."]
+  ],
+  "universe-ladybaby": [
+    ["175","basket","gable",
+      "Les sacs de haricots sont ficelés par paires. Chaque nœud tient un grelot de la taille d’une graine.",
+      "Bean sacks are tied in pairs. Each knot holds a bell the size of a seed."],
+    ["476","loom","screen",
+      "Le rideau de l’étal se soulève au passage de la vapeur. Les manjū du premier plateau sont marqués d’une fleur.",
+      "Steam lifts the stall curtain. A flower marks the first tray of manjū."],
+    ["456","urn","leaf",
+      "L’eau chaude arrive à la maison de thé par un bec de bambou. Une tasse fêlée recueille les dernières gouttes.",
+      "A bamboo spout brings hot water to the tea house. A cracked cup catches the last drops."]
+  ],
+  "universe-land-of-the-dead": [
+    ["754","stove","blinds",
+      "Le poêle de l’abri est un vieux bidon ajouré. Sa lumière projette des trous ronds sur les tôles de la rue.",
+      "A perforated drum serves as the shelter stove. Its glow throws round spots onto the street panels."],
+    ["546","lens","screen",
+      "Le pied de la tour est habillé de marbre clair. Au-delà des grilles, le même sol devient du béton brut.",
+      "Pale marble covers the tower base. Beyond the fence the same floor turns to bare concrete."],
+    ["627","pump","port",
+      "Le port a cessé de remplir les cuves. La marée continue d’y faire monter les aiguilles.",
+      "The port stopped filling the tanks. The tide still makes their needles rise."]
+  ],
+  "universe-last-action-hero": [
+    ["647","chimes","lancet",
+      "La rangée du fond garde un fauteuil pour l’opérateur. Son accoudoir est poli du côté de la cabine.",
+      "The back row keeps a seat for the operator. The armrest is polished on the booth side."],
+    ["465","orrery","radius",
+      "La poussière dans le faisceau s’arrête au bord du passage. Au-delà du cadre elle tombe dans une autre rue.",
+      "Dust in the beam stops at the passage edge. Beyond the frame it falls into a different street."],
+    ["437","loom","gable",
+      "La doublure rouge du rideau cache un morceau de pellicule. Une fenêtre y montre la salle depuis la scène.",
+      "The red curtain lining hides a strip of film. One frame shows the auditorium from the stage."]
+  ],
+  "universe-le-cinqui-me-element": [
+    ["457","clock","diamond",
+      "Le vernis aubergine du piano renvoie les touches comme une deuxième rangée suspendue au-dessus du clavier.",
+      "Aubergine lacquer reflects the keys like a second row hanging over the keyboard."],
+    ["574","chimes","comb",
+      "Un anneau de lumière court sous la scène du salon. Le moindre son fait vibrer son reflet au plafond.",
+      "A ring of light runs under the lounge stage. The slightest sound shakes its reflection on the ceiling."],
+    ["754","aquarium","wave",
+      "Les verres s’emboîtent dans une rigole lumineuse du bar. Un contrepoids les maintient droits dans les virages.",
+      "Glasses sit in a glowing groove along the bar. A counterweight keeps them upright through turns."]
+  ]
+};
+
+return {exhibits09};
+})();
+// src/game/watch/galleries/exhibits10.js
+const street63=(()=>{
+// Street order. Display slots (model / glass / gears), furniture, window, notes.
+const exhibits10={
+  "universe-le-donjon-de-naheulbeuk": [
+    ["645","folio","keyhole",
+      "Le plus gros des livres est creux. On y range le trousseau de la réserve, une fois la porte fermée.",
+      "The thickest book is hollow. It holds the keys to the storeroom once the door is locked."],
+    ["547","vault","horseshoe",
+      "Le contrepoids de la porte porte une poignée. Un petit escalier descend jusqu’à elle.",
+      "The gate counterweight has a handle. A tiny flight of stairs leads down to it."],
+    ["417","urn","port",
+      "Les fioles se vident dans un entonnoir commun. La dernière goutte traverse une tasse ébréchée.",
+      "The flasks drain into a shared funnel. The very last drop falls through a chipped cup."]
+  ],
+  "universe-left-4-dead": [
+    ["145","loom","truss",
+      "Les deux sangles grises de la civière viennent de ceintures de sécurité. Les boucles portent encore un numéro de siège.",
+      "The grey stretcher straps came from seat belts. The buckles still carry seat numbers."],
+    ["745","radio","blinds",
+      "Sous le capot de la balise, une pile de fortune attend le dernier tour de manivelle.",
+      "Under the beacon cover, a makeshift battery awaits the last turn of the crank."],
+    ["561","rack","comb",
+      "Le placard à balais a une sortie sur le toit. L’échelle rentre tout juste entre les seaux.",
+      "The broom closet has a roof exit. The ladder barely fits between the buckets."]
+  ],
+  "universe-legacy-of-kain": [
+    ["654","seed","leaf",
+      "Une racine fait éclater la base du pilier. Elle suit une ancienne veine de cuivre dans le dallage.",
+      "A root splits the foot of the pillar. It follows an old seam of copper in the paving."],
+    ["475","orrery","diamond",
+      "Le fil à plomb passe exactement entre les deux moitiés du socle brisé.",
+      "The plumb line drops exactly between the two halves of the broken plinth."],
+    ["762","chimes","lancet",
+      "Les éclats de pierre sont enfilés le long d’une tige de verre. Leur ombre reconstitue la colonne.",
+      "Stone splinters hang on a glass rod. Their shadows piece the column back together."]
+  ],
+  "universe-les-aventures-de-saturnin": [
+    ["765","aquarium","wave",
+      "Les aubes du moulin sont taillées dans des cuillères en bois. Une seule a encore son manche.",
+      "The mill paddles are carved from wooden spoons. Only one still has its handle."],
+    ["657","stove","gable",
+      "Les marteaux sèchent tête en bas. Au pied du râtelier, une boîte recueille les coins qui se déchaussent.",
+      "The hammers dry head down. A box at the foot of the rack catches loose wedges."],
+    ["472","basket","horseshoe",
+      "Le maçon a laissé une niche sous l’arche. Un nid de brindilles y tient à l’abri des crues.",
+      "The mason left a recess under the arch. A nest of twigs sits there above the flood line."]
+  ],
+  "universe-les-aventuriers-du-survivaure": [
+    ["564","rack","port",
+      "Le panneau coulissant a deux rails différents. Le plus court appartenait à un tiroir de la cambuse.",
+      "The sliding panel runs on mismatched rails. The shorter one came from a galley drawer."],
+    ["576","radio","radius",
+      "Une petite fourche au sommet de l’antenne retient un écrou oublié lors du premier réglage.",
+      "A tiny fork at the top of the antenna catches a nut left behind on the first adjustment."],
+    ["651","pump","comb",
+      "Les soupapes partagent une conduite en accordéon. L’équipage compte les plis pour surveiller la pression.",
+      "The valves share a bellows pipe. The crew counts its folds to check the pressure."]
+  ],
+  "universe-les-chevaliers-du-fiel": [
+    ["657","radio","gable",
+      "Sur le toit du fourgon, le gyrophare est vissé sur un couvercle de thermos.",
+      "On the van roof, the flashing beacon is screwed onto a flask lid."],
+    ["156","folio","blinds",
+      "La pile de bons d’intervention sert à caler le pied gauche du bureau.",
+      "The stack of work orders props up the left leg of the desk."],
+    ["571","rack","keyhole",
+      "La clé du cadenas se trouve au fond du double compartiment. Un fil bleu la relie au couvercle.",
+      "The padlock key sits at the bottom of the hidden compartment. A blue thread ties it to the lid."]
+  ],
+  "universe-les-inconnus": [
+    ["716","loom","screen",
+      "Les roues du canapé sont alignées sur les marques au sol. Un frein manque du côté du public.",
+      "The sofa wheels line up with the stage marks. A brake is missing on the audience side."],
+    ["465","radio","diamond",
+      "La mire est peinte sur une bande de papier. Deux boutons en bois la font défiler derrière la vitre.",
+      "The test pattern is painted on a paper strip. Two wooden knobs scroll it behind the glass."],
+    ["713","lens","radius",
+      "Les trois faisceaux se croisent sur une marque à la craie de la taille d’une pièce.",
+      "All three beams meet on a chalk mark the size of a coin."]
+  ],
+  "universe-les-kassos": [
+    ["674","clock","keyhole",
+      "Chaque siège possède un petit écriteau de réservation. Il ne reste que le tabouret du distributeur de tickets.",
+      "Every seat has a tiny reservation sign. Only the stool by the ticket machine is free."],
+    ["654","folio","blinds",
+      "Un dossier trop épais a poussé la cloison du fond jusque dans le bureau voisin.",
+      "An overstuffed folder has pushed the back partition into the next office."],
+    ["467","drafting","leaf",
+      "Le comptoir se prolonge par deux tablettes identiques. Une gomme a creusé un sillon entre les deux.",
+      "The counter ends in matching writing shelves. An eraser has worn a groove between them."]
+  ],
+  "universe-les-tuche": [
+    ["716","lens","gable",
+      "La haie suit le contour d’une ancienne piscine. Le plongeoir sert de marche au cabanon.",
+      "The hedge follows the outline of an old pool. Its diving board serves as a step to the shed."],
+    ["547","loom","truss",
+      "Le filet du but est rapiécé avec le cordon du store. Le nœud dépasse juste sous la barre.",
+      "The goal net is patched with an awning cord. The knot hangs just below the crossbar."],
+    ["675","basket","gable",
+      "Une rangée d’ardoises tient sur de petits crochets. Le couvreur la retire pour montrer le grenier.",
+      "A row of slates hangs from tiny hooks. The roofer lifts it off to show the attic."]
+  ],
+  "universe-les-visiteurs": [
+    ["645","stove","gable",
+      "Les chevrons noircis s’interrompent au-dessus du four. La fumée a marqué le bois plus haut encore.",
+      "The blackened rafters stop over the oven. Smoke has stained the wood even higher up."],
+    ["456","chimes","lancet",
+      "Une corde court tout le long de la table. Le dernier convive peut sonner le service depuis son banc.",
+      "A cord runs the length of the table. The last diner can ring for service from the bench."],
+    ["365","vault","horseshoe",
+      "La roue d’une grue dépasse du rempart. La pierre suspendue comble exactement la brèche sous la niche.",
+      "A crane wheel rises above the rampart. The hanging stone fits the gap beneath the recess exactly."]
+  ],
+  "universe-les-visiteurs-du-futur": [
+    ["764","clock","steps",
+      "Le socle de la balise est taillé dans un pavé. Une empreinte de pas traverse les chiffres gravés dessous.",
+      "The beacon base is cut from a paving stone. A footprint crosses the figures carved underneath."],
+    ["576","orrery","moon",
+      "La porte est fixée sur deux charnières de tailles différentes. Celle du haut attend encore son battant.",
+      "The gate hangs on two hinges of different sizes. The top one is still waiting for its door."],
+    ["365","rack","truss",
+      "Des bandes de signalisation recouvrent le barrage. Une flèche fanée indique le sens de l’ancienne route.",
+      "Strips of warning tape cover the barrier. A faded arrow points along the former road."]
+  ],
+  "universe-les-zinzins-de-l-espace": [
+    ["456","stove","gable",
+      "La cheminée débouche dans un coffre du grenier. La suie a dessiné un rectangle au fond du couvercle.",
+      "The chimney ends inside an attic trunk. Soot has drawn a rectangle inside the lid."],
+    ["574","radio","port",
+      "Le câble du relais passe sous trois lames du plancher avant de disparaître dans une boîte à biscuits.",
+      "The relay cable passes under three floorboards and disappears into a biscuit tin."],
+    ["651","orrery","radius",
+      "Un mobile de cuivre tourne sous les combles. La dernière orbite frôle toujours la même tuile.",
+      "A copper mobile spins in the roof space. Its outer orbit always grazes the same tile."]
+  ],
+  "universe-like-a-dragon": [
+    ["165","lens","diamond",
+      "Les reflets des enseignes se superposent dans une flaque. Le peintre en a décalé une lettre pour la rendre lisible.",
+      "The signs overlap in a puddle. The painter shifted one letter to make it legible."],
+    ["564","radio","gable",
+      "Un petit paratonnerre coiffe le pavillon. Son fil suit la couture du toit jusqu’au trottoir.",
+      "A tiny lightning rod tops the pavilion. Its wire follows the roof seam down to the pavement."],
+    ["654","chimes","blinds",
+      "Une cloche discrète pend sous la banquette. Le serveur du dernier étage reconnaît chaque table au son.",
+      "A small bell hangs under the bench. The top floor waiter knows each table by its sound."]
+  ],
+  "universe-lil-nas-x": [
+    ["156","urn","moon",
+      "Un liseré de nacre suit la coupole. Le jour passe entre les couches de coton qui cachent sa base.",
+      "A line of pearl rims the dome. Light slips through the cotton layers hiding its base."],
+    ["735","lens","radius",
+      "Les rayons de l’arcade sont montés sur un seul axe. Une poignée au revers règle la longueur du jour.",
+      "The arch rays share a single axle. A handle on the back sets the length of the day."],
+    ["452","vault","diamond",
+      "Un plateau circulaire porte le trône. Les marques sur le sol donnent la position des musiciens.",
+      "A round platform carries the throne. Marks on the floor show where the musicians stand."]
+  ],
+  "universe-lilo-stitch": [
+    ["675","loom","wave",
+      "La planche la plus courte a gardé son cordon de cheville. Il sert à fermer le portail du club.",
+      "The shortest board still has its ankle leash. It holds the club gate shut."],
+    ["537","basket","truss",
+      "Des coquilles vides coiffent les pilotis. Une seule fait office de boîte aux lettres.",
+      "Empty shells cap the stilts. One doubles as a letterbox."],
+    ["467","aquarium","wave",
+      "Une rigole ramène l’eau de pluie du toit vers les fougères. Un caillou en règle le débit.",
+      "A channel leads rainwater from the roof to the ferns. A pebble controls the flow."]
+  ],
+  "universe-linkin-park": [
+    ["564","orrery","radius",
+      "Le morceau de cercle tient debout sur la pointe de deux roches. Son ombre complète l’anneau à midi.",
+      "The curved fragment balances on two pointed rocks. Its shadow completes the ring at noon."],
+    ["245","folio","steps",
+      "La liste des tailleurs de pierre se lit au ras du sol. Le sable en cache le premier nom.",
+      "The list of stonecutters sits at ground level. Sand hides the first name."],
+    ["756","chimes","horseshoe",
+      "Un câble tendu sous l’arche vibre au vent. La fente de la gorge lui sert de caisse de résonance.",
+      "A taut cable hums in the wind under the arch. The gorge acts as its sound box."]
+  ],
+  "universe-little-big": [
+    ["457","radio","comb",
+      "Les caissons tiennent ensemble grâce à des sangles de bagage. Une boucle bat contre la grille des basses.",
+      "Luggage straps hold the cabinets together. One buckle taps against the bass grille."],
+    ["672","clock","blinds",
+      "Dix volets numérotés attendent de tomber. Une pince à linge retient le zéro pour la répétition.",
+      "Ten numbered shutters are ready to fall. A clothes peg holds back the zero for rehearsal."],
+    ["465","vault","radius",
+      "Les cases de la roue ont toutes la même largeur. Seul le gros lot a deux couches de peinture.",
+      "The wheel slots are equally wide. Only the jackpot has two coats of paint."]
+  ],
+  "universe-littlebigplanet": [
+    ["546","loom","diamond",
+      "Chaque aile du moulin garde un pli de sa première enveloppe. Un timbre dépasse encore de la plus basse.",
+      "Each sail keeps a fold from its first envelope. A stamp peeks out of the lowest one."],
+    ["746","chimes","gable",
+      "Le rideau se replie sur une aiguille à tricoter. Des boutons de manteau lestent les coins.",
+      "The curtain folds over a knitting needle. Coat buttons weigh down its corners."],
+    ["765","seed","leaf",
+      "Les fleurs cousues au parterre cachent une fermeture éclair. On change de saison en retournant la doublure.",
+      "Flowers sewn to the bed hide a zip. Turning the lining over changes the season."]
+  ],
+  "universe-lost-planet-2": [
+    ["325","rack","truss",
+      "Le câble du treuil laisse un trait roux sur sa poulie. La benne a gardé un gros éclat de minerai.",
+      "The winch cable leaves a rusty line on its pulley. A large chip of ore remains in the bucket."],
+    ["146","stove","comb",
+      "La locomotive porte un chasse-pierres en dents de scie. Deux dents neuves tranchent sur le métal usé.",
+      "A serrated stone guard fronts the engine. Two new teeth stand out against the worn metal."],
+    ["576","radio","gable",
+      "La lampe arrière se recharge à chaque freinage. Une petite courroie la relie au dernier essieu.",
+      "The tail lamp recharges with each stop. A little belt links it to the last axle."]
+  ],
+  "universe-m3gan": [
+    ["645","radio","blinds",
+      "Les touches de la console ont des profondeurs différentes. La barre d’arrêt dépasse de deux millimètres.",
+      "The console keys sit at different depths. The stop bar stands two millimetres proud."],
+    ["546","lens","radius",
+      "Un miroir double la profondeur de la vitrine. Le bord d’une fiche révèle où commence le reflet.",
+      "A mirror doubles the depth of the case. The edge of a card gives away the start of the reflection."],
+    ["547","drafting","comb",
+      "Le dossier coulisse entre deux règles graduées. Le dernier repère au crayon est plus bas que le premier.",
+      "The backrest slides between two rulers. The last pencil mark sits lower than the first."]
+  ],
+  "universe-mdk": [
+    ["415","orrery","radius",
+      "Le cercle rouge tourne autour d’un axe de laiton. Une vis latérale suffit à décaler son centre de gravité.",
+      "The red ring spins around a brass axle. A side screw shifts its centre of gravity."],
+    ["672","lens","port",
+      "Le verre du hublot est cintré en trois endroits. De profil, on distingue les raccords polis.",
+      "The viewport is curved in three places. Seen from the side, its polished joints show."],
+    ["745","radio","truss",
+      "Les haubans du mât font aussi office de conducteurs. De petits isolateurs séparent les deux circuits.",
+      "The mast stays double as wires. Tiny insulators keep the two circuits apart."]
+  ],
+  "universe-mad-max": [
+    ["674","rack","comb",
+      "Chaque pneu porte la trace d’un autre sol. Sur celui du haut, du sel blanc remplit les rainures.",
+      "Each tyre bears the marks of a different road. White salt fills the grooves on the top one."],
+    ["267","urn","blinds",
+      "La jauge de la citerne est presque effacée. Un trait net dans la poussière indique le dernier niveau connu.",
+      "The tank gauge has almost worn away. A clear line in the dust marks the last known level."],
+    ["746","pump","wave",
+      "Dans la descente, le tuyau de trop-plein passe sous la piste. Son extrémité vise un baquet de tôle.",
+      "Down the slope, the overflow pipe runs under the track. Its end points at a tin tub."]
+  ],
+  "universe-mad-max-fury-road": [
+    ["741","basket","truss",
+      "Des jerricans remplis de gravier soutiennent la butte. Un bouchon rouge dépasse à l’entrée du passage.",
+      "Gravel-filled cans brace the mound. One red cap sticks out at the mouth of the pass."],
+    ["547","pump","steps",
+      "La cuve de tête repose sur des lames de ressort dépareillées. Du cuir épais protège le robinet des secousses.",
+      "The lead tank rests on mismatched leaf springs. Thick leather protects the tap from jolts."],
+    ["526","rack","gable",
+      "Les roues avant ont deux tailles différentes. Une cale sous le siège remet le regard du pilote à niveau.",
+      "The front wheels are different sizes. A wedge under the seat levels the driver's view."]
+  ],
+  "universe-magic-jack": [
+    ["514","chimes","comb",
+      "Le marteau du jury frappe une plaque creuse. Sous le pupitre, une languette en prolonge la note.",
+      "The gavel strikes a hollow plate. A reed under the stand sustains its note."],
+    ["647","lens","diamond",
+      "Le banc est poli au centre. Un jeu de miroirs permet d’y voir les deux portes de la salle.",
+      "The bench is polished in the middle. Mirrors give the witness a view of both doors."],
+    ["567","folio","keyhole",
+      "Les parapheurs s’empilent par couleur. Le plus ancien contient le dessin du premier cachet du greffe.",
+      "The folders stack by colour. The oldest holds a drawing of the first court seal."]
+  ],
+  "universe-magicka": [
+    ["651","stove","moon",
+      "Un anneau de suie date le dernier solstice. La flamme passe au centre sans toucher les pierres.",
+      "A ring of soot marks the last solstice. The flame passes through the middle without touching the stones."],
+    ["247","orrery","lancet",
+      "La tour compte un étage de plus dans son reflet. Un mince disque d’étain se cache sous la corniche.",
+      "The tower has an extra storey in its reflection. A thin tin disc hides beneath the cornice."],
+    ["674","urn","horseshoe",
+      "Une anse est gainée de cuir, l’autre de laine. Les deux portent la marque de la même brûlure.",
+      "One handle is wrapped in leather, the other in wool. Both carry the mark of the same burn."]
+  ]
+};
+
+return {exhibits10};
+})();
+// src/game/watch/galleries/exhibits11.js
+const street64=(()=>{
+// Street order. Display slots (model / glass / gears), furniture, window, notes.
+const exhibits11={
+  "universe-malcolm-in-the-middle": [
+    ["547","loom","blinds",
+      "La corde à linge traverse une roue de vélo sans pneu. Un lacet vert sert de courroie.",
+      "The washing line runs through a bicycle wheel with no tyre. A green shoelace acts as the belt."],
+    ["265","radio","gable",
+      "La sonnette du cabanon est branchée sur un vieux réveil. On a remplacé ses pieds par des dés.",
+      "The shed doorbell is wired to an old alarm clock. Dice stand in for its feet."],
+    ["475","seed","leaf",
+      "Trois planches de la cabane sont encore clouées au tronc. La plus haute porte un record de taille au feutre.",
+      "Three planks from the tree house are still nailed to the trunk. The top one bears a height record in felt pen."]
+  ],
+  "universe-man-with-a-mission": [
+    ["457","radio","comb",
+      "Le câble du micro forme une boucle autour du pied. Une bague blanche indique la hauteur du rappel.",
+      "The microphone cable loops around the stand. A white ring marks the height for the encore."],
+    ["471","lens","truss",
+      "Des plaques inclinées suivent le profil de la crête. Elles renvoient le premier rayon vers la fosse.",
+      "Tilted panels trace the ridge. They send the first ray of light towards the pit."],
+    ["647","basket","radius",
+      "Les sièges se replient tous d’un coup. Une même tige de métal traverse les accoudoirs.",
+      "The seats all fold up together. A single metal rod runs through the armrests."]
+  ],
+  "universe-marathon": [
+    ["451","pump","port",
+      "Deux manomètres partagent la même aiguille. Une came inverse la lecture du réservoir de secours.",
+      "Two gauges share a needle. A cam reverses the reading for the reserve tank."],
+    ["174","radio","blinds",
+      "Le clavier du terminal se déploie comme un tiroir. Le fond porte le plan des conduits de service.",
+      "The terminal keyboard slides out like a drawer. Its base carries a map of the service ducts."],
+    ["524","orrery","diamond",
+      "Chaque dalle du seuil est doublée d’un carré de verre. Des traits de lumière en relient les coins.",
+      "Every threshold tile has a square of glass beneath it. Lines of light join the corners."]
+  ],
+  "universe-marble-hornets": [
+    ["175","loom","truss",
+      "Deux poches du sac sont cousues à la main. Le fil clair reste visible dans la pénombre du sous-bois.",
+      "Two pockets on the bag are hand sewn. The pale thread shows in the gloom beneath the trees."],
+    ["754","lens","blinds",
+      "Le pare-soleil de la caméra est découpé dans une chemise cartonnée. Une date au crayon en longe le bord.",
+      "The camera hood is cut from a cardboard folder. A pencilled date runs along the edge."],
+    ["425","seed","leaf",
+      "La roche affleure entre deux troncs. Un piquet de repérage se confond avec une branche cassée.",
+      "Rock shows between two trunks. A survey stake blends into a broken branch."]
+  ],
+  "universe-marilyn-manson": [
+    ["245","radio","radius",
+      "Les grilles arrière laissent voir le col du tube. Une mince pellicule de poussière épouse sa courbe.",
+      "Rear vents reveal the neck of the tube. A thin film of dust follows its curve."],
+    ["751","orrery","comb",
+      "Les lames du diaphragme s’ouvrent sur un fond sans angle. Une seule jointure reste visible à ras de terre.",
+      "The iris opens onto a seamless curve. A single joint shows at floor level."],
+    ["516","lens","keyhole",
+      "Le pied de la caméra a trois sabots de caoutchouc. Seul celui de devant a gardé sa peinture blanche.",
+      "The camera stand has three rubber feet. Only the front one still has its white paint."]
+  ],
+  "universe-mars-attacks": [
+    ["647","chimes","leaf",
+      "Une girouette en forme de soucoupe domine le pavillon. Sa tige traverse les deux étages jusqu’au carillon.",
+      "A saucer weather vane crowns the pavilion. Its shaft passes through two floors to the chimes."],
+    ["762","folio","radius",
+      "Les marches de la rotonde forment un éventail. Le registre a laissé une petite empreinte carrée sur la plus haute.",
+      "The rotunda steps fan out. The register left a little square dent in the top one."],
+    ["657","orrery","port",
+      "Un sillon rectiligne précède le disque. Au bout, le gazon s’enroule sous le bord comme un tapis.",
+      "A straight furrow leads up to the disc. At the end the turf rolls up under its rim like a rug."]
+  ],
+  "universe-marvel-zombies-mcu-animation": [
+    ["465","lens","blinds",
+      "Le feu pend à un seul fil. Son verre rouge projette une tache étroite sur le passage piéton désert.",
+      "The signal hangs by one wire. Its red lens casts a thin patch of light across the empty crossing."],
+    ["456","rack","truss",
+      "Une passerelle basse longe le pont. Des planches numérotées relient encore les deux derniers haubans.",
+      "A low walkway runs along the bridge. Numbered planks still link the last two stays."],
+    ["674","folio","gable",
+      "La pluie a soudé les journaux du bas. Une pince maintient la dernière feuille sèche sous la marquise.",
+      "Rain has stuck the lower papers together. A clip holds the last dry sheet beneath the awning."]
+  ],
+  "universe-mashle": [
+    ["746","loom","diamond",
+      "Les blasons de la galerie sont brodés à revers. La couture du fond indique le nom de chaque atelier.",
+      "The gallery crests are embroidered from the back. A hidden seam names each workshop."],
+    ["417","chimes","lancet",
+      "Les dalles creuses sous le porche font résonner les pas. Celle du centre donne la note la plus grave.",
+      "Hollow slabs under the porch amplify footsteps. The middle one sounds the lowest note."],
+    ["416","orrery","gable",
+      "La galerie monte en spirale autour du mât. Une encoche en haut marque le premier lever de lune de la rentrée.",
+      "The gallery spirals around the mast. A notch at the top marks the first moonrise of term."]
+  ],
+  "universe-mass-effect": [
+    ["162","radio","comb",
+      "La flèche de la tour est creuse. Trois conduites lumineuses en descendent vers les quais.",
+      "The tower spire is hollow. Three luminous ducts run down to the docks."],
+    ["472","orrery","radius",
+      "Deux arcs concentriques portent les travées du pont. Sous le second, on devine une voie de maintenance.",
+      "Two concentric arcs carry the bridge spans. A maintenance lane is tucked under the second one."],
+    ["615","aquarium","wave",
+      "Les racines du jardin baignent dans un canal vitré. Un mince peigne retient les feuilles avant la pompe.",
+      "The garden roots sit in a glass channel. A fine comb traps leaves before they reach the pump."]
+  ],
+  "universe-max-payne-2": [
+    ["675","clock","moon",
+      "L’horloge du hall a perdu sa trotteuse. Le néon clignote deux fois entre chaque mouvement de l’aiguille.",
+      "The hall clock has lost its second hand. The neon sign blinks twice between movements of the hand."],
+    ["764","radio","blinds",
+      "Dans le poste de garde, un gobelet sert de cendrier. La radio repose sur une pile de rapports pliés en deux.",
+      "A cup serves as an ashtray in the guard booth. The radio rests on a stack of reports folded in half."],
+    ["647","vault","keyhole",
+      "Une fine marque circulaire entoure la poignée du meuble. La clé pend au bout d’une chaîne trop courte.",
+      "A thin circular mark surrounds the cabinet handle. The key hangs from a chain that is too short."]
+  ],
+  "universe-medievil": [
+    ["416","seed","leaf",
+      "Une dalle repose de biais entre les racines. La mousse s’arrête au bord d’une date presque illisible.",
+      "A slab lies askew between the roots. Moss stops at the edge of a barely legible date."],
+    ["765","urn","horseshoe",
+      "Une cale de bois retient le couvercle entrouvert. Un escargot a laissé sa trace sur la pierre froide.",
+      "A wooden wedge holds the lid ajar. A snail trail crosses the cold stone."],
+    ["614","folio","keyhole",
+      "Chaque portillon ouvre sur une rangée de tombes. Le registre du gardien en recense une de plus.",
+      "Each little gate opens onto a row of graves. The keeper’s register lists one more."]
+  ],
+  "universe-meet-the-feebles": [
+    ["526","chimes","gable",
+      "La pédale de gauche actionne un grelot caché sous le piano. Une chaussette l’étouffe les soirs de répétition.",
+      "The left pedal rings a bell under the piano. A sock muffles it on rehearsal nights."],
+    ["754","loom","truss",
+      "Les costumes sont suspendus par ordre d’entrée. Le premier cintre traîne un ourlet de plumes au sol.",
+      "The costumes hang in order of appearance. The first hanger trails a feather hem across the floor."],
+    ["564","vault","screen",
+      "Les coins de la malle sont cerclés deux fois. Une vieille étiquette de tournée reste prise entre les ferrures.",
+      "The trunk corners have two metal bands. An old tour label is trapped between the fittings."]
+  ],
+  "universe-men-in-black": [
+    ["563","rack","truss",
+      "La cabine glisse le long d’une crémaillère noire. Un petit crochet l’arrête à un étage sans numéro.",
+      "The lift car slides along a black rack. A little hook stops it at a floor without a number."],
+    ["546","folio","comb",
+      "Les volets des départs se retournent par paires. Au revers, les destinations tiennent sur trois lignes de points.",
+      "The departure flaps flip in pairs. On the back each destination fits into three rows of dots."],
+    ["275","radio","port",
+      "Les coques jumelles sont polies à la main. Le reflet des néons s’interrompt à la jointure de leurs hublots.",
+      "The twin shells are polished by hand. Reflected strip lights break at the porthole seams."]
+  ],
+  "universe-metal-gear": [
+    ["356","vault","blinds",
+      "Le givre ourle les portes du hangar. Un seul rail reste noir sous la couche de neige fraîche.",
+      "Frost rims the hangar doors. One rail stays black under the layer of fresh snow."],
+    ["654","lens","truss",
+      "La lampe de la tour balaie le pied de la clôture. Un capuchon de toile limite le reflet sur la neige.",
+      "The tower lamp sweeps the foot of the fence. A canvas hood cuts the glare from the snow."],
+    ["456","seed","moon",
+      "Des branches de pin dépassent de la congère. Leur inclinaison indique le versant exposé au vent.",
+      "Pine branches poke out of the snowdrift. Their angle shows which slope faces the wind."]
+  ],
+  "universe-metal-gear-rising": [
+    ["142","lens","diamond",
+      "Une nervure de la verrière est neuve. Elle partage le soleil couchant en deux traits sur les dalles.",
+      "One rib of the glass roof is new. It splits the setting sun into two lines on the tiles."],
+    ["471","orrery","steps",
+      "La tour dévie les faisceaux de trois projecteurs. Une fine rainure verticale donne leur point de rencontre.",
+      "The tower bends the beams of three spotlights. A fine vertical groove marks where they meet."],
+    ["157","radio","radius",
+      "La borne est montée sur un plateau pivotant. Une butée la remet face à la piste après chaque passage.",
+      "The marker sits on a turntable. A stop brings it back towards the track after each pass."]
+  ],
+  "universe-metal-slug": [
+    ["645","loom","horseshoe",
+      "La toile de la tente est roussie autour du tuyau. Deux pièces cousues bord à bord éloignent la poussière.",
+      "The tent canvas is singed around the flue. Two patches sewn edge to edge keep out the dust."],
+    ["247","basket","truss",
+      "Des selles de corde retiennent la charge. L’une garde l’empreinte en croix d’une caisse.",
+      "Rope slings hold the load. One still bears the cross-shaped imprint of a crate."],
+    ["754","rack","comb",
+      "Les portes du hangar roulent sur des galets protégés par une jupe de tôle. Le sable y fait un bruit de pluie.",
+      "The hangar doors roll on casters behind a metal skirt. Sand patters against it like rain."]
+  ],
+  "universe-metal-hellsinger": [
+    ["675","chimes","comb",
+      "Le plus long tuyau se coude sous la scène. Un évent dans les gradins laisse passer les basses.",
+      "The longest pipe bends under the stage. A vent in the stands lets the low notes through."],
+    ["635","stove","steps",
+      "Une coulée rouge a figé le pied de la tribune. Les veines sombres épousent la forme des marches.",
+      "A red flow has set around the base of the stand. Dark veins trace the shape of the steps."],
+    ["451","lens","diamond",
+      "Les éclats de verre noir s’inclinent de quelques degrés. Un trait rouge passe de pointe en pointe.",
+      "Shards of black glass lean at a slight angle. A red line runs from tip to tip."]
+  ],
+  "universe-michael-jackson": [
+    ["574","lens","blinds",
+      "Des ampoules dépolies bordent la marquise. Une douille vide laisse une ombre ronde sur le trottoir.",
+      "Frosted bulbs line the marquee. An empty socket casts a round shadow on the pavement."],
+    ["651","folio","keyhole",
+      "La pluie noircit les stèles du passage. Les lettres de cuivre apparaissent dès qu’on incline la lampe.",
+      "Rain darkens the slabs along the path. Copper letters emerge as soon as the lamp tilts."],
+    ["647","seed","leaf",
+      "Les branches des ifs se rejoignent au-dessus de l’allée. Le jardinier y a ménagé un jour en croissant.",
+      "Yew branches meet over the path. The gardener left a crescent of sky between them."]
+  ],
+  "universe-minecraft": [
+    ["735","rack","steps",
+      "Les blocs de la terrasse alternent pierre grise et roche poreuse. Un seul dépasse d’une demi-marche.",
+      "The terrace blocks alternate grey stone and porous rock. Just one stands half a step higher."],
+    ["357","seed","diamond",
+      "Le feuillage est découpé en dés de bois teinté. Au centre, un cube vide abrite une réserve de glands.",
+      "The foliage is carved from cubes of stained wood. A hollow one in the centre holds spare acorns."],
+    ["672","chimes","gable",
+      "Une girouette de fortune dépasse de la ramure. Sur ce coteau, le vent tourne à l’entrée de la cavité.",
+      "A makeshift vane rises through the branches. On this hillside the wind turns at the cave mouth."],
+    ["564","stove","truss",
+      "Les deux rails de la mine s’arrêtent sur une traverse brûlée. Une lanterne pend encore au premier étai.",
+      "The mine rails end at a charred sleeper. A lantern still hangs from the first support."]
+  ],
+  "universe-minions": [
+    ["764","orrery","radius",
+      "Les bobines s’enroulent en sens inverse. La bande de papier au milieu porte des traces de doigts poisseux.",
+      "The spools turn in opposite directions. Sticky fingerprints mark the paper strip in the middle."],
+    ["264","pump","port",
+      "Un petit vérin relève le tube. La graduation la plus haute est entourée de trois points d’exclamation.",
+      "A small piston lifts the tube. Three exclamation marks surround the highest setting."],
+    ["562","basket","comb",
+      "Les tabourets ont un marchepied commun. À la moindre secousse, leurs pieds tintent contre la même barre.",
+      "The stools share a footrest. The slightest jolt sends their legs ringing against the same bar."]
+  ],
+  "universe-mirror-s-edge": [
+    ["425","drafting","truss",
+      "Deux marques rouges convergent au bord du toit. Une ligne plus pâle rappelle la piste d’élan précédente.",
+      "Two red marks converge at the roof edge. A fainter line recalls the previous run-up."],
+    ["374","chimes","blinds",
+      "Une maille de la passerelle est remplacée par une plaque lisse. Les talons y sonnent plus fort.",
+      "A smooth plate replaces one section of the walkway mesh. Heels ring louder there."],
+    ["726","radio","comb",
+      "La gaine blanche se confond avec le mât. Un collier rouge signale le passage du câble dans le toit.",
+      "The white sleeve blends into the mast. A red clamp marks where the cable enters the roof."]
+  ],
+  "universe-moonwalker": [
+    ["451","clock","keyhole",
+      "Le piano repose sur quatre roulettes de laiton. Des traces en arc racontent les changements de décor.",
+      "The piano stands on four brass casters. Curved tracks tell the story of each set change."],
+    ["471","urn","blinds",
+      "Un plateau bascule sous le comptoir. Les verres glissent sur du feutre pour éviter le moindre bruit.",
+      "A tray tilts under the counter. Glasses slide over felt to keep them silent."],
+    ["645","chimes","arch",
+      "Les lattes du plancher dessinent un cercle sous la batterie. Une lame plus fine vibre avec la caisse claire.",
+      "The floorboards form a ring beneath the drums. A thinner strip vibrates with the snare."]
+  ],
+  "universe-mr-bean": [
+    ["574","drafting","gable",
+      "Le pupitre est percé de six trous pour cinq crayons. Le dernier contient la mine cassée du premier.",
+      "The desk has six holes for five pencils. The last holds the broken tip of the first."],
+    ["762","folio","blinds",
+      "Une éponge trop petite a laissé un cadre blanc au tableau. L’heure de fin dépasse dans un coin.",
+      "A tiny sponge left a white border on the board. The finishing time peeks out of one corner."],
+    ["374","urn","radius",
+      "Le pot a deux fonds. Un taille-crayon y disparaît dès qu’on le secoue pour en faire tomber les copeaux.",
+      "The cup has a false bottom. A sharpener slips into it whenever someone shakes out the shavings."]
+  ],
+  "universe-murder-drones": [
+    ["574","vault","truss",
+      "Des pointes de glace pendent à la grille. Un arc dégagé montre jusqu’où la porte peut encore s’ouvrir.",
+      "Icicles hang from the grille. A clear arc shows how far the gate can still swing."],
+    ["754","radio","port",
+      "Un émetteur veille au-dessus du sas. Le givre a laissé une auréole libre autour de son unique voyant.",
+      "A transmitter watches over the airlock. Frost leaves a clear ring around its single light."],
+    ["465","clock","moon",
+      "Un petit ressort compense le poids de la neige. Au dégel, la flèche pointe droit vers le ciel.",
+      "A small spring offsets the weight of the snow. When it thaws the arrow points straight up."]
+  ],
+  "universe-naruto": [
+    ["456","stove","gable",
+      "La cuisine s’ouvre sur la cour. Une rangée de bols sèche sur le rebord de la fenêtre, à l’abri de l’auvent.",
+      "The kitchen opens onto the courtyard. A row of bowls dries on the sill under the awning."],
+    ["456","loom","diamond",
+      "Des cordes relient les toits arrondis. À l’ombre des faîtières, de petits fanions sèchent au vent.",
+      "Ropes link the rounded roofs. Tiny pennants dry in the breeze beneath the ridge tiles."],
+    ["654","rack","horseshoe",
+      "Les montants gardent la trace de deux traverses successives. La plus récente est chevillée avec du bois clair.",
+      "The uprights bear the marks of two successive crossbars. Pale wooden pegs secure the newer one."],
+    ["763","seed","leaf",
+      "Un chemin se sépare en trois entre les racines. Un paquet de brindilles indique le sentier de retour.",
+      "A path splits three ways between the roots. A bundle of twigs marks the way home."]
+  ]
+};
+
+return {exhibits11};
+})();
+// src/game/watch/roomExhibits.js
+const street65=(()=>{
 const {exhibits01}=street54;
 const {exhibits02}=street55;
 const {exhibits03}=street56;
 const {exhibits04}=street57;
 const {exhibits05}=street58;
 const {exhibits06}=street59;
+const {exhibits07}=street60;
+const {exhibits08}=street61;
+const {exhibits09}=street62;
+const {exhibits10}=street63;
+const {exhibits11}=street64;
 
 // The orders refer to the original seven slots of each workshop.
 // Moving the exhibits keeps every walking tile and inspection point intact.
@@ -13674,14 +15103,19 @@ const workshopExhibits={
   ...exhibits03,
   ...exhibits04,
   ...exhibits05,
-  ...exhibits06
+  ...exhibits06,
+  ...exhibits07,
+  ...exhibits08,
+  ...exhibits09,
+  ...exhibits10,
+  ...exhibits11
 };
 
 return {workshopExhibits};
 })();
 // src/game/watch/roomCards.js
-const street61=(()=>{
-const {workshopExhibits}=street60;
+const street66=(()=>{
+const {workshopExhibits}=street65;
 const {ridgeWorks}=street48;
 
 // Four fitting bays per room, in order NW, NE, SW, SE. Each list gives
@@ -13786,7 +15220,7 @@ function roomCard(view,post){
 return {roomCard};
 })();
 // src/game/watch/roomOrders.js
-const street62=(()=>{
+const street67=(()=>{
 // Rebuild with node scripts/bibleCite/layoutRooms.mjs
 const places={
   "universe-28-days-later":["761","645","735"],
@@ -14319,9 +15753,9 @@ const places={
 return {places};
 })();
 // src/game/watch/roomPlans.js
-const street63=(()=>{
-const {roomCard}=street61;
-const {places}=street62;
+const street68=(()=>{
+const {roomCard}=street66;
+const {places}=street67;
 
 // The three displays are real stops, one tile from the visitor. The
 // operator stands at @ facing north. # is the instrument and its handrail.
@@ -14545,8 +15979,8 @@ function roomRoute(room,from,destination){
 return {roomNext,roomPlan,roomRoute,roomStep,roomWalkable,roomWidth,roomX,roomY,roomZ};
 })();
 // src/game/watch/roomTour.js
-const street64=(()=>{
-const {roomWalkable}=street63;
+const street69=(()=>{
+const {roomWalkable}=street68;
 
 const size=121,keys='URDL',directions=[2,3,0,1];
 const tourLimit=384;
@@ -14662,10 +16096,10 @@ function tourSave(room,record,walk){
 return {tourAction,tourGuide,tourLimit,tourRecord,tourReplay,tourSave,tourStart,tourStep};
 })();
 // scripts/bibleCite/workshopPass.js
-const street65=(()=>{
+const street70=(()=>{
 const {watchRoute,watchStep,watchStart,watchSolution,watchSave}=street53;
-const {roomPlan,roomRoute}=street63;
-const {tourGuide,tourSave}=street64;
+const {roomPlan,roomRoute}=street68;
+const {tourGuide,tourSave}=street69;
 
 // Addresses use the original street lot (1–4), not the post's ordinal in
 // the current repair order. Both rounds therefore link to the same room.
@@ -14761,7 +16195,7 @@ function workshopPass(plan,slot){
 return {linkPass,passQuery,workshopPass};
 })();
 // src/game/mosaicArcadesGrid.js
-const street66=(()=>{
+const street71=(()=>{
 // Street, rooftops and station floors share the same camera and tap coordinates.
 const arcWidth=43,arcHeight=19;
 const arcX=p=>p%arcWidth,arcY=p=>Math.floor(p/arcWidth);
@@ -14772,8 +16206,8 @@ const stepsBetween=(p,q)=>Math.abs(arcX(p)-arcX(q))+Math.abs(arcY(p)-arcY(q));
 return {arcX,arcY};
 })();
 // src/game/mosaicArcadesPaint.js
-const street67=(()=>{
-const {arcX,arcY}=street66;
+const street72=(()=>{
+const {arcX,arcY}=street71;
 
 const ink='#070f22',paper='#fff4cd',mint='#78ffd9',sun='#ffce62',red='#ff7762';
 const px=p=>arcX(p)*24+12,py=p=>arcY(p)*24+12;
@@ -14849,9 +16283,9 @@ function resident(c,x,y,style,color,lit,bob){
 return {box};
 })();
 // src/game/mosaicCourtGlass.js
-const street68=(()=>{
+const street73=(()=>{
 const {districtGlazing}=street14;
-const {box}=street67;
+const {box}=street72;
 
 // Nine rows of nine glass panes. In order, a paper bird, valve, pendulum,
 // aerial, orbital pass, solar barque and the seals of the other local walks.
@@ -14921,9 +16355,9 @@ function paintCourtGlass(c,world,x,y,unit,color,light){
 return {courtGlass};
 })();
 // src/game/kart/kartFrontageArt.js
-const street69=(()=>{
+const street74=(()=>{
 const {districtHorizon}=street16;
-const {courtGlass}=street68;
+const {courtGlass}=street73;
 const {kartTopography}=street11;
 const {colorRgba}=street12;
 
@@ -15220,8 +16654,8 @@ function frontageAtlas(track,doc=globalThis.document){
 return {facadeHeight,facadeWidth,frontageAtlas,frontageMaps};
 })();
 // src/game/rooftopArt.js
-const street70=(()=>{
-const {courtGlass}=street68;
+const street75=(()=>{
+const {courtGlass}=street73;
 const {districtHorizon}=street16;
 const {landscapeBrushes}=street7;
 const {paintOriginalHorizon}=street9;
@@ -15659,12 +17093,12 @@ function paintDistrictHorizon(c,world,layer='all'){
 return {paintRooftops};
 })();
 // src/game/kart/kartPanorama.js
-const street71=(()=>{
+const street76=(()=>{
 const {districtHorizon}=street16;
-const {paintRooftops}=street70;
+const {paintRooftops}=street75;
 const {paintHorizonLandmark}=street8;
 const {landscapeBrushes}=street7;
-const {courtGlass}=street68;
+const {courtGlass}=street73;
 
 // A seamless cylindrical strip. The middle meridian is fixed at the grid
 // heading in both camera modes. Art is painted at track load, never per frame.
@@ -15883,7 +17317,7 @@ function projectPanorama(c,image,yaw,width,horizon){
 return {racePanorama};
 })();
 // src/game/sceneDaylight.js
-const street72=(()=>{
+const street77=(()=>{
 const {normalize3}=street12;
 
 // Solar time is local to the running scene. Pausing, replaying or opening
@@ -16012,7 +17446,7 @@ void main(){
 return {SKY_PARTICLE_FRAGMENT,SKY_PARTICLE_VERTEX,localAir,precipitation,raceWeather,sceneDaylight,weatherVertices};
 })();
 // src/game/sceneOptics.js
-const street73=(()=>{
+const street78=(()=>{
 // Device preferences are read once per frame, independently of the save.
 // The four channels of the tile are tangent normal XY, local AO and height.
 const RELIEF=1, REFLECTION=2, AIR=4, BLOOM=8;
@@ -16110,7 +17544,7 @@ float caustic(vec2 p){
 return {AIR,BLOOM,OPTICS,REFLECTION,RELIEF,effectUniforms,materialTile,sceneEffects};
 })();
 // src/game/kart/kartGrove.js
-const street74=(()=>{
+const street79=(()=>{
 const {meshBuilder,addBox,addTriangle,addQuad,addCylinder,addSphere,beam}=street13;
 const {colorRgba,tint}=street12;
 
@@ -16375,7 +17809,7 @@ function groveMesh(plan,variant){
 return {groveKinds,groveMesh,grovePlant,markLeaves,plantedLot};
 })();
 // src/game/kart/studies/architecture.js
-const street75=(()=>{
+const street80=(()=>{
 const {ends}=street18;
 const {tint}=street12;
 
@@ -16583,7 +18017,7 @@ const architecture={
 return {architecture};
 })();
 // src/game/kart/studies/machines.js
-const street76=(()=>{
+const street81=(()=>{
 const {ends}=street18;
 const {tint}=street12;
 
@@ -16842,8 +18276,8 @@ const machines={
 return {machines};
 })();
 // src/game/kart/studies/gardens.js
-const street77=(()=>{
-const {grovePlant,markLeaves}=street74;
+const street82=(()=>{
+const {grovePlant,markLeaves}=street79;
 const {ends}=street18;
 const {tint}=street12;
 
@@ -16959,7 +18393,7 @@ const gardens={
 return {gardens};
 })();
 // src/game/kart/studies/civic.js
-const street78=(()=>{
+const street83=(()=>{
 const {ends}=street18;
 const {tint}=street12;
 
@@ -17174,7 +18608,7 @@ const civic={
 return {civic};
 })();
 // src/game/kart/studies/stage.js
-const street79=(()=>{
+const street84=(()=>{
 const {ends}=street18;
 const {tint}=street12;
 
@@ -17341,7 +18775,7 @@ const stage={
 return {stage};
 })();
 // src/game/kart/studies/transport.js
-const street80=(()=>{
+const street85=(()=>{
 const {ends}=street18;
 const {tint}=street12;
 
@@ -17476,7 +18910,7 @@ const transport={
 return {transport};
 })();
 // src/game/kart/studies/commons.js
-const street81=(()=>{
+const street86=(()=>{
 const {ends}=street18;
 const {tint}=street12;
 
@@ -17623,7 +19057,7 @@ const commons={
 return {commons};
 })();
 // src/game/kart/studies/optics.js
-const street82=(()=>{
+const street87=(()=>{
 const {ends}=street18;
 
 function globe(k,shade){
@@ -17770,7 +19204,7 @@ const optics={
 return {optics};
 })();
 // src/game/kart/studies/corners.js
-const street83=(()=>{
+const street88=(()=>{
 const {ends}=street18;
 
 function incline(k,steps){
@@ -17913,7 +19347,7 @@ const corners={
 return {corners};
 })();
 // src/game/kart/studies/crafts.js
-const street84=(()=>{
+const street89=(()=>{
 const {ends}=street18;
 
 function seat(k,pair){
@@ -18046,7 +19480,7 @@ const crafts={
 return {crafts};
 })();
 // src/game/kart/studies/stalls.js
-const street85=(()=>{
+const street90=(()=>{
 const {ends}=street18;
 
 function cake(k,n){
@@ -18157,7 +19591,7 @@ const stalls={
 return {stalls};
 })();
 // src/game/kart/studies/oddities.js
-const street86=(()=>{
+const street91=(()=>{
 const {ends}=street18;
 
 const oddities={
@@ -18305,7 +19739,7 @@ const oddities={
 return {oddities};
 })();
 // src/game/kart/studies/parlour.js
-const street87=(()=>{
+const street92=(()=>{
 const {ends}=street18;
 
 const parlour={
@@ -18479,7 +19913,7 @@ const parlour={
 return {parlour};
 })();
 // src/game/kart/studies/backyard.js
-const street88=(()=>{
+const street93=(()=>{
 const {ends}=street18;
 
 const backyard={
@@ -18607,7 +20041,7 @@ const backyard={
 return {backyard};
 })();
 // src/game/kart/studies/outings.js
-const street89=(()=>{
+const street94=(()=>{
 const {ends}=street18;
 
 function tractor(k,snow){
@@ -18765,7 +20199,7 @@ const outings={
 return {outings};
 })();
 // src/game/kart/studies/districts01.js
-const street90=(()=>{
+const street95=(()=>{
 const districts01={
   '28 Days Later':{
     'Tour de Westminster':[['clockwork',0,0,2,92,100,76],['buttress',20,0,-33,32,41,35,25]],
@@ -19021,7 +20455,7 @@ const districts01={
 return {districts01};
 })();
 // src/game/kart/studies/districts02.js
-const street91=(()=>{
+const street96=(()=>{
 const districts02={
   'Boruto: Naruto Next Generations':{
     'Gradins ouest':[['benches',-3,0,0,93,86,89],['inn',-19,78,22,45,21,51]],
@@ -19276,7 +20710,7 @@ const districts02={
 return {districts02};
 })();
 // src/game/kart/studies/districts03.js
-const street92=(()=>{
+const street97=(()=>{
 const districts03={
   'Die Antwoord':{
     'Charpente métallique':[['stage',0,0,1,97,91,89],['cable',-24,0,13,62,77,70]],
@@ -19531,7 +20965,7 @@ const districts03={
 return {districts03};
 })();
 // src/game/kart/studies/districts04.js
-const street93=(()=>{
+const street98=(()=>{
 const districts04={
   'Ghostbusters':{
     'Sanctuaire de toit':[['window',1,0,5,93,47,81],['colonnade',1,44,1,74,51,84]],
@@ -19786,7 +21220,7 @@ const districts04={
 return {districts04};
 })();
 // src/game/kart/studies/districts05.js
-const street94=(()=>{
+const street99=(()=>{
 const districts05={
   'Italian Brainrot':{
     'Maison de la piazza':[['terraces',-2,0,8,86,98,76],['awning',-11,0,-21,71,42,56]],
@@ -20043,7 +21477,7 @@ const districts05={
 return {districts05};
 })();
 // src/game/kart/studies/districts06.js
-const street95=(()=>{
+const street100=(()=>{
 const districts06={
   'Man with a Mission':{
     'Micro sur pied':[['mic',1,0,9,81,94,79],['meter',-19,0,-12,54,41,61]],
@@ -20302,7 +21736,7 @@ const districts06={
 return {districts06};
 })();
 // src/game/kart/studies/districts07.js
-const street96=(()=>{
+const street101=(()=>{
 const districts07={
   'Pee-wee':{
     'Boîte à outils':[['chest',1,0,2,96,99,84]],
@@ -20556,7 +21990,7 @@ const districts07={
 return {districts07};
 })();
 // src/game/kart/studies/districts08.js
-const street97=(()=>{
+const street102=(()=>{
 const districts08={
   'RRRrrrr!!!':{
     'Portique de pierre':[['arch',3,0,7,92,94,79],['buttress',-26,0,-7,42,79,66]],
@@ -20813,7 +22247,7 @@ const districts08={
 return {districts08};
 })();
 // src/game/kart/studies/districts09.js
-const street98=(()=>{
+const street103=(()=>{
 const districts09={
   'Stargate Atlantis':{
     'Tour centrale':[['spire',-1,0,5,81,100,83],['spire',-29,0,6,35,68,69],['spire',29,0,2,36,51,74]],
@@ -21068,7 +22502,7 @@ const districts09={
 return {districts09};
 })();
 // src/game/kart/studies/districts10.js
-const street99=(()=>{
+const street104=(()=>{
 const districts10={
   'The Simpsons':{
     'Rue de Springfield':[['cottage',-19,0,11,63,97,76],['cottage',21,0,-12,54,87,69]],
@@ -21324,17 +22758,17 @@ const districts10={
 return {districts10};
 })();
 // src/game/kart/studies/plans.js
-const street100=(()=>{
-const {districts01}=street90;
-const {districts02}=street91;
-const {districts03}=street92;
-const {districts04}=street93;
-const {districts05}=street94;
-const {districts06}=street95;
-const {districts07}=street96;
-const {districts08}=street97;
-const {districts09}=street98;
-const {districts10}=street99;
+const street105=(()=>{
+const {districts01}=street95;
+const {districts02}=street96;
+const {districts03}=street97;
+const {districts04}=street98;
+const {districts05}=street99;
+const {districts06}=street100;
+const {districts07}=street101;
+const {districts08}=street102;
+const {districts09}=street103;
+const {districts10}=street104;
 
 // Placement keys are the existing names on the published course sheets.
 // Decorative duplicates keep the street furniture and tree library.
@@ -21343,27 +22777,27 @@ const plans={...districts01,...districts02,...districts03,...districts04,...dist
 return {plans};
 })();
 // src/game/kart/studies/index.js
-const street101=(()=>{
+const street106=(()=>{
 const {districtHorizon}=street16;
 const {panelBuildings}=street17;
 const {meshBuilder,mergePlaced}=street13;
 const {monumentKit}=street18;
-const {architecture}=street75;
-const {machines}=street76;
-const {gardens}=street77;
-const {civic}=street78;
-const {stage}=street79;
-const {transport}=street80;
-const {commons}=street81;
-const {optics}=street82;
-const {corners}=street83;
-const {crafts}=street84;
-const {stalls}=street85;
-const {oddities}=street86;
-const {parlour}=street87;
-const {backyard}=street88;
-const {outings}=street89;
-const {plans}=street100;
+const {architecture}=street80;
+const {machines}=street81;
+const {gardens}=street82;
+const {civic}=street83;
+const {stage}=street84;
+const {transport}=street85;
+const {commons}=street86;
+const {optics}=street87;
+const {corners}=street88;
+const {crafts}=street89;
+const {stalls}=street90;
+const {oddities}=street91;
+const {parlour}=street92;
+const {backyard}=street93;
+const {outings}=street94;
+const {plans}=street105;
 
 const library={...architecture,...machines,...gardens,...civic,...transport,...commons,...optics,...corners,...crafts,...stalls,...oddities,...parlour,...backyard,...outings,...stage};
 // A named colour is part of the survey, even in a district with another
@@ -21447,7 +22881,7 @@ function buildStudy(mesh,world,lot,sheet,plan){
 return {buildStudy,courseStudy};
 })();
 // src/game/kart/kartVessels.js
-const street102=(()=>{
+const street107=(()=>{
 const {addBox,addQuad,addTriangle,addCylinder,addSphere,addTaperedBlock,beam}=street13;
 const {tint}=street12;
 
@@ -21692,14 +23126,14 @@ function addVessel(mesh,role,color,accent){
 return {addVessel,vesselRole};
 })();
 // src/game/kart/kartLandmarkMesh.js
-const street103=(()=>{
+const street108=(()=>{
 const {meshBuilder,addTriangle,addQuad,addBox,addCylinder,addSphere,addDisc,addTaperedBlock,mergePlaced}=street13;
-const {groveKinds,plantedLot}=street74;
-const {buildStudy,courseStudy}=street101;
+const {groveKinds,plantedLot}=street79;
+const {buildStudy,courseStudy}=street106;
 const {circuitMonument}=street25;
 const {makeMonument}=street18;
 const {dressBuilding}=street17;
-const {addVessel,vesselRole}=street102;
+const {addVessel,vesselRole}=street107;
 const {normalize3,tint}=street12;
 
 // Small authored meshes, deliberately separate from the simulation/collision
@@ -21979,7 +23413,7 @@ function buildLandmarkMesh(landmark,world,plan) {
 return {buildLandmarkMesh};
 })();
 // src/game/districtDispatch/firstStreets.js
-const street104=(()=>{
+const street109=(()=>{
 // The first twenty-four local accounts are told in laneWorks, lastRuns
 // and ridgeWorks. Walking west to east, read one building and its elevation
 // at a time. The three capitals mark the balconies of the three travellers.
@@ -22013,9 +23447,9 @@ const firstStreets={
 return {firstStreets};
 })();
 // src/game/mosaicTraverse.js
-const street105=(()=>{
+const street110=(()=>{
 const {dispatchFor}=street47;
-const {firstStreets}=street104;
+const {firstStreets}=street109;
 
 // A walkable lower road joins every block. The messenger can pass through
 // balconies from below, run across them or drop straight back to the street.
@@ -22184,7 +23618,7 @@ function traverseBest(world,old,code,west=false){
 return {traversePlan};
 })();
 // src/game/watch/mesh.js
-const street106=(()=>{
+const street111=(()=>{
 const {colorRgba}=street12;
 const {meshBuilder}=street13;
 
@@ -22260,8 +23694,8 @@ function placePoint(x,y,z,pose){
 return {bakeMesh,instanceMap,material,mixColor,placePoint,surface,watchPaint};
 })();
 // src/game/watch/profiles.js
-const street107=(()=>{
-const {mixColor}=street106;
+const street112=(()=>{
+const {mixColor}=street111;
 const {addBox:box,addQuad:quad,addTriangle:tri,addCylinder:drum,addTaperedBlock:block,beam}=street13;
 
 // Profiles are drawn above the local cornice. +Z faces the street.
@@ -22715,12 +24149,12 @@ const roofNames={
 return {roofNames,roofProfiles};
 })();
 // src/game/watch/houses.js
-const street108=(()=>{
-const {traversePlan}=street105;
+const street113=(()=>{
+const {traversePlan}=street110;
 const {front,sides}=street17;
 const {meshBuilder,addBox:box,addCylinder:drum,addTaperedBlock:plinth,mergePlaced,beam}=street13;
-const {material,surface,mixColor}=street106;
-const {roofNames,roofProfiles}=street107;
+const {material,surface,mixColor}=street111;
+const {roofNames,roofProfiles}=street112;
 
 // Each circuit around the perimeter reads the nine sectors of the traverse
 // clockwise. No new random address or elevation is rolled when entering 3D.
@@ -22886,9 +24320,9 @@ function placeHouses(groups,plan,paint,terrain,lots,waterLine){
 return {placeHouses,watchHouse};
 })();
 // src/game/kart/kartGantryCrowns.js
-const street109=(()=>{
+const street114=(()=>{
 const {ends,monumentKit}=street18;
-const {courtGlass}=street68;
+const {courtGlass}=street73;
 const {districtHorizon}=street16;
 
 // The sculpture occupies the lintel above the chequered line, not the
@@ -23214,11 +24648,11 @@ function sculptGantry(mesh,panels,track,environment,plan){
 return {sculptGantry};
 })();
 // src/game/watch/entrance.js
-const street110=(()=>{
+const street115=(()=>{
 const {meshBuilder,addBox:box,addQuad:quad,addTaperedBlock:plinth,addTriangle:tri,mergePlaced,beam}=street13;
-const {sculptGantry}=street109;
+const {sculptGantry}=street114;
 const {ridgeWidth}=street49;
-const {courtGlass}=street68;
+const {courtGlass}=street73;
 
 // The city and the circuit share a crest. The overhead version faces the
 // returning crew. Two independent standards face the departing walker.
@@ -23294,7 +24728,7 @@ function watchEntrance(groups,plan,paint,track,terrain,spacing,rise,east,south){
 return {watchEntrance};
 })();
 // src/game/watch/lanternState.js
-const street111=(()=>{
+const street116=(()=>{
 // The same rules select the movable parts in the game and in a GLB.
 function lightPart(when,state){
   if(!when)return true;
@@ -23311,10 +24745,10 @@ const switchPitch=-.55;
 return {lightPart,switchPitch,switchYaw};
 })();
 // src/game/watch/lanternArt.js
-const street112=(()=>{
+const street117=(()=>{
 const {addBox:box,addCylinder:cylinder,addTriangle:tri,addQuad:quad,beam}=street13;
-const {material,surface}=street106;
-const {switchYaw}=street111;
+const {material,surface}=street111;
+const {switchYaw}=street116;
 
 const warm=material('#ffae46',surface.lamp),cool=material('#59dbff',surface.lamp);
 const jewel=phase=>phase?cool:warm;
@@ -23408,9 +24842,9 @@ function lightBarrier(groups,plan,site,x,y,z,yaw){
 return {lampSwitch,lightBarrier};
 })();
 // src/game/watch/fittings.js
-const street113=(()=>{
+const street118=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:plinth,addTriangle:tri,beam}=street13;
-const {material,surface}=street106;
+const {material,surface}=street111;
 
 const tau=2*Math.PI;
 
@@ -23541,21 +24975,21 @@ function landing(mesh,slot,paint){
 return {fitting,landing};
 })();
 // src/game/watch/streets.js
-const street114=(()=>{
+const street119=(()=>{
 const manifest=street3;
 const {KART_CURATED_TRACK_DESIGNS,KART_THEME_PALETTES,KART_OC_THEME_BY_MOTIF}=street5;
 const {KART_COURSE_LAYOUTS,kartRoadWidth,getKartUniverseTrackId}=street6;
 const {kartTopography}=street11;
-const {buildLandmarkMesh}=street103;
-const {groveMesh}=street74;
-const {placeHouses}=street108;
+const {buildLandmarkMesh}=street108;
+const {groveMesh}=street79;
+const {placeHouses}=street113;
 const {colorRgba,tint}=street12;
 const {addBox:box,addCylinder:cylinder,addQuad:quad,addTaperedBlock:plinth,beam}=street13;
 const {ridgeX,ridgeY,ridgeWidth,ridgeHeight,ridgeTile}=street49;
-const {instanceMap,material,mixColor,surface,watchPaint}=street106;
-const {watchEntrance}=street110;
-const {lampSwitch,lightBarrier}=street112;
-const {fitting,landing}=street113;
+const {instanceMap,material,mixColor,surface,watchPaint}=street111;
+const {watchEntrance}=street115;
+const {lampSwitch,lightBarrier}=street117;
+const {fitting,landing}=street118;
 
 const spacing=4,rise=.88,waterLine=-3.6;
 const east=tile=>(ridgeX(tile)-22)*spacing;
@@ -23772,13 +25206,13 @@ function buildWatchStreet(plan){
 return {buildWatchStreet,east,rise,south,spacing,waterLine};
 })();
 // src/game/watch/view.js
-const street115=(()=>{
+const street120=(()=>{
 const {colorRgba,normalize3,lookAt4,multiply4,perspective4}=street12;
-const {frontageAtlas}=street69;
-const {racePanorama}=street71;
-const {sceneDaylight,localAir,raceWeather}=street72;
-const {materialTile}=street73;
-const {east,south,rise}=street114;
+const {frontageAtlas}=street74;
+const {racePanorama}=street76;
+const {sceneDaylight,localAir,raceWeather}=street77;
+const {materialTile}=street78;
+const {east,south,rise}=street119;
 
 const watchEyeHeight=1.665,near=.072,far=265;
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
@@ -23848,10 +25282,10 @@ function projectWatchPoint(view,x,y,z){
 return {cardinal,clamp,dialYaw,far,near,projectWatchPoint,saturate,tau,walkEye,watchEyeHeight,watchLight,watchTextures,watchView,wrapAngle};
 })();
 // src/game/watch/software.js
-const street116=(()=>{
-const {frontageMaps}=street69;
-const {placePoint,surface}=street106;
-const {near,far}=street115;
+const street121=(()=>{
+const {frontageMaps}=street74;
+const {placePoint,surface}=street111;
+const {near,far}=street120;
 
 // Perspective + Z test fallback. Only activate this path when WebGL is
 // unavailable or the context has been lost. The visible models, camera,
@@ -24017,10 +25451,10 @@ function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeight=null
 return {rasterWatch,watchFront,watchGBuffer,watchInstances};
 })();
 // src/game/watch/lighting.js
-const street117=(()=>{
+const street122=(()=>{
 const {colorRgba}=street12;
-const {east,south,rise}=street114;
-const {projectWatchPoint,saturate}=street115;
+const {east,south,rise}=street119;
+const {projectWatchPoint,saturate}=street120;
 
 const lightExtent=256;
 
@@ -24154,11 +25588,11 @@ function watchGlow(buf,view,zone,light){
 return {lightHeights,watchGlow,watchLamps,watchLightField,watchShadow};
 })();
 // src/game/watch/shading.js
-const street118=(()=>{
-const {AIR,BLOOM,REFLECTION,RELIEF}=street73;
-const {watchShadow,watchGlow}=street117;
-const {surface}=street106;
-const {saturate,tau}=street115;
+const street123=(()=>{
+const {AIR,BLOOM,REFLECTION,RELIEF}=street78;
+const {watchShadow,watchGlow}=street122;
+const {surface}=street111;
+const {saturate,tau}=street120;
 
 function backdropData(backdrop){
   if(!backdrop||backdrop.data)return backdrop;
@@ -24302,14 +25736,14 @@ function shadeWatch(buffer,view,light,textures,options){
 return {backdropData,shadeWatch};
 })();
 // scripts/bibleCite/roofPlate.js
-const street119=(()=>{
+const street124=(()=>{
 const {meshBuilder}=street13;
-const {watchHouse}=street108;
-const {bakeMesh}=street106;
-const {watchGBuffer,watchInstances,rasterWatch,watchFront}=street116;
-const {shadeWatch}=street118;
-const {watchView}=street115;
-const {materialTile,RELIEF}=street73;
+const {watchHouse}=street113;
+const {bakeMesh}=street111;
+const {watchGBuffer,watchInstances,rasterWatch,watchFront}=street121;
+const {shadeWatch}=street123;
+const {watchView}=street120;
+const {materialTile,RELIEF}=street78;
 
 const roofCell=384,roofPin=[192,305],roofCols=4,roofRows=2;
 const roofLayers=['structure','balconies','roof','windows'];
@@ -24395,7 +25829,7 @@ function roofPainter(atlas,light,mask,ratio=2){
 return {roofCamera,roofCell,roofCols,roofObject,roofPainter,roofPin,roofRows};
 })();
 // scripts/bibleCostumes/packPatterns.js
-const street120=(()=>{
+const street125=(()=>{
 // Store only. PNG is already compressed and this works on local file: pages
 // without streams, a worker, a CDN or a network request. All sizes are known.
 function packPatternArchive(entries) {
@@ -24445,7 +25879,7 @@ function packPatternArchive(entries) {
 return {packPatternArchive};
 })();
 // scripts/bibleCite/sheets.js
-const street121=(()=>{
+const street126=(()=>{
 function png(canvas){
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
     if(!blob){reject(Error('Missing image'));return;}
@@ -24462,8 +25896,8 @@ function sheet(doc,width,height){
 return {png,sheet};
 })();
 // src/game/watch/map.js
-const street122=(()=>{
-const {courtGlass}=street68;
+const street127=(()=>{
+const {courtGlass}=street73;
 const {ridgeX,ridgeY,ridgeTile,ridgeWidth,ridgeHeight}=street49;
 const {lanternClosed}=street52;
 const {watchRoute}=street53;
@@ -24663,8 +26097,8 @@ function watchMapPick(plan,u,v){
 return {paintWatchMap,watchCrest,watchMapPick};
 })();
 // src/game/watch/roomMap.js
-const street123=(()=>{
-const {roomWalkable}=street63;
+const street128=(()=>{
+const {roomWalkable}=street68;
 
 // Both the pocket chart and the export use a 12 x 12 drawing. The
 // half-cell border is reserved for the compass and never accepts input.
@@ -24782,9 +26216,9 @@ function paintRoomMap(c,room,visit,small=false){
 return {paintRoomMap,roomPick};
 })();
 // src/game/watch/roomSmith.js
-const street124=(()=>{
+const street129=(()=>{
 const {addBox:box,addCylinder:cylinder,addQuad:quad,addTriangle:tri,mergePlaced,meshBuilder,beam}=street13;
-const {material,mixColor,surface}=street106;
+const {material,mixColor,surface}=street111;
 
 const compassAngle=Math.PI/2;
 const around=(x,y,z,a,r)=>[x+Math.sin(a)*r,y+Math.cos(a)*r,z];
@@ -24870,10 +26304,10 @@ function radial(m,n,make){
 return {around,cog,compassAngle,lathe,radial,raisedNumber,ring,roomEnamel,star};
 })();
 // src/game/watch/roomExhibit.js
-const street125=(()=>{
+const street130=(()=>{
 const {addBox:box,addCylinder:cylinder,addQuad:quad,addTriangle:tri}=street13;
-const {instanceMap,material,mixColor,surface}=street106;
-const {radial,raisedNumber}=street124;
+const {instanceMap,material,mixColor,surface}=street111;
+const {radial,raisedNumber}=street129;
 
 const exhibitNames=['maquette','glass','gears'];
 
@@ -24970,7 +26404,7 @@ function exhibitView(scene,orbit){
 return {buildExhibit,exhibitNames,exhibitView};
 })();
 // scripts/bibleCite/glb.js
-const street126=(()=>{
+const street131=(()=>{
 const align=n=>(n+3)&~3;
 
 // GLB chunks and vertex data are little-endian. Keep attributes interleaved
@@ -25003,14 +26437,14 @@ function binary(gltf){
 return {binary};
 })();
 // scripts/bibleCite/watchModel.js
-const street127=(()=>{
-const {binary}=street126;
+const street132=(()=>{
+const {binary}=street131;
 const {colorRgba}=street12;
-const {lightPart}=street111;
-const {watchLamps}=street117;
-const {surface}=street106;
-const {east,south,rise,spacing}=street114;
-const {near,far,watchView}=street115;
+const {lightPart}=street116;
+const {watchLamps}=street122;
+const {surface}=street111;
+const {east,south,rise,spacing}=street119;
+const {near,far,watchView}=street120;
 const {ridgeWidth,ridgeHeight}=street49;
 const {watches}=street53;
 
@@ -25229,8 +26663,8 @@ function encodeWatchModel(scene,maps,frame){
 return {cameraRotation,encodeWatchModel,watchMaps,watchSurvey};
 })();
 // src/game/watch/roomMotion.js
-const street128=(()=>{
-const {compassAngle}=street124;
+const street133=(()=>{
+const {compassAngle}=street129;
 const {watchNeedles}=street53;
 
 // One identity pose for each articulated part. Keep a rest copy only for
@@ -25297,11 +26731,11 @@ function roomArticulate(scene,turns=watchNeedles(scene.room.post.start),selected
 return {jointPose,roomArticulate,roomJoint};
 })();
 // src/game/watch/roomConsole.js
-const street129=(()=>{
+const street134=(()=>{
 const {addBox:box,addCylinder:cylinder,addTaperedBlock:bevel,addTriangle:tri,beam}=street13;
 const {watchNeedles}=street53;
-const {roomJoint}=street128;
-const {compassAngle,ring,lathe,around,raisedNumber,star}=street124;
+const {roomJoint}=street133;
+const {compassAngle,ring,lathe,around,raisedNumber,star}=street129;
 
 const dialCentres=[-1.42,0,1.42];
 const faceHeight=1.526;
@@ -25410,10 +26844,10 @@ function roomConsole(groups,room,p){
 return {dialCentres,dialFace,faceHeight,roomConsole};
 })();
 // src/game/watch/roomView.js
-const street130=(()=>{
-const {roomX,roomZ,roomY}=street63;
-const {watchEyeHeight,watchView,projectWatchPoint,saturate}=street115;
-const {dialCentres,dialFace,faceHeight}=street129;
+const street135=(()=>{
+const {roomX,roomZ,roomY}=street68;
+const {watchEyeHeight,watchView,projectWatchPoint,saturate}=street120;
+const {dialCentres,dialFace,faceHeight}=street134;
 
 // Two steps of 17 cm occupy the last 29 cm before the high floor.
 // The camera follows the walkable surface in both directions.
@@ -25446,14 +26880,14 @@ function pickDial(room,width,height,x,y){
 return {deskCamera,pickDial,roomEye};
 })();
 // scripts/bibleCite/workshopClips.js
-const street131=(()=>{
-const {jointPose}=street128;
+const street136=(()=>{
+const {jointPose}=street133;
 const {watchTurns}=street53;
-const {tourStart,tourStep,tourAction}=street64;
-const {roomEye}=street130;
-const {roomX,roomZ}=street63;
-const {dialYaw,wrapAngle}=street115;
-const {cameraRotation}=street127;
+const {tourStart,tourStep,tourAction}=street69;
+const {roomEye}=street135;
+const {roomX,roomZ}=street68;
+const {dialYaw,wrapAngle}=street120;
+const {cameraRotation}=street132;
 
 const smooth=t=>t*t*(3-2*t);
 const same=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<1e-8);
@@ -25596,11 +27030,11 @@ function workshopClips(gltf,writer,room,data,joints,article){
 return {spindlePose,workshopClips};
 })();
 // scripts/bibleCite/workshopModel.js
-const street132=(()=>{
-const {surface}=street106;
-const {exhibitNames}=street125;
-const {encodeWatchModel}=street127;
-const {spindlePose,workshopClips}=street131;
+const street137=(()=>{
+const {surface}=street111;
+const {exhibitNames}=street130;
+const {encodeWatchModel}=street132;
+const {spindlePose,workshopClips}=street136;
 
 function needsFrontage(models){
   for(const {vertices} of models){
@@ -25662,7 +27096,7 @@ function encodeWorkshop(scene,maps,frame,data,isolate=false){
 return {encodeWorkshop,needsFrontage};
 })();
 // src/game/watch/roomStories.js
-const street133=(()=>{
+const street138=(()=>{
 // Notes left by the resident craft crews, in street order. Each object
 // has one small observation about the work needed before that round ends.
 const artisanNotes={
@@ -25871,9 +27305,9 @@ const artisanNotes={
 return {artisanNotes};
 })();
 // src/game/watch/roomLabels.js
-const street134=(()=>{
-const {courtGlass}=street68;
-const {artisanNotes}=street133;
+const street139=(()=>{
+const {courtGlass}=street73;
+const {artisanNotes}=street138;
 const {watches}=street53;
 
 const bayNames=[
@@ -25911,13 +27345,13 @@ function displayLabels(plan,room,k){
 return {displayLabels};
 })();
 // scripts/bibleCite/workshopData.js
-const street135=(()=>{
-const {roomWidth,roomStep,roomX,roomY,roomZ}=street63;
-const {tourGuide,tourStart}=street64;
+const street140=(()=>{
+const {roomWidth,roomStep,roomX,roomY,roomZ}=street68;
+const {tourGuide,tourStart}=street69;
 const {watchNeedles,watchSolution,watches}=street53;
-const {exhibitNames}=street125;
-const {displayLabels}=street134;
-const {courtGlass}=street68;
+const {exhibitNames}=street130;
+const {displayLabels}=street139;
+const {courtGlass}=street73;
 
 const legend={'#':'mechanism','~':'water',o:'column',c:'cabinet',p:'planter',k:'shelf',
   S:'maquette',L:'glass',R:'gears','.':'aisle','+':'landing','@':'desk'};
@@ -25962,13 +27396,13 @@ function workshopVisit(data){
 return {workshopSurvey,workshopVisit};
 })();
 // scripts/bibleCite/workshopKit.js
-const street136=(()=>{
-const {png,sheet}=street121;
-const {watchCrest}=street122;
-const {paintRoomMap}=street123;
-const {encodeWorkshop,needsFrontage}=street132;
-const {workshopSurvey,workshopVisit}=street135;
-const {packPatternArchive}=street120;
+const street141=(()=>{
+const {png,sheet}=street126;
+const {watchCrest}=street127;
+const {paintRoomMap}=street128;
+const {encodeWorkshop,needsFrontage}=street137;
+const {workshopSurvey,workshopVisit}=street140;
+const {packPatternArchive}=street125;
 
 const stock={
   urn:['amphores tournées','turned amphorae'],lens:['lentilles montées','mounted lenses'],
@@ -26057,15 +27491,15 @@ async function workshopKit(scene,snap,frame,canvas,lang,archive,doc,surfaces){
 return {workshopKit};
 })();
 // scripts/bibleCite/watchKit.js
-const street137=(()=>{
-const {png,sheet}=street121;
-const {workshopKit}=street136;
-const {frontageAtlas,frontageMaps,facadeWidth,facadeHeight}=street69;
-const {racePanorama}=street71;
-const {watchLight}=street115;
-const {paintWatchMap,watchCrest}=street122;
-const {encodeWatchModel,watchSurvey,watchMaps}=street127;
-const {packPatternArchive}=street120;
+const street142=(()=>{
+const {png,sheet}=street126;
+const {workshopKit}=street141;
+const {frontageAtlas,frontageMaps,facadeWidth,facadeHeight}=street74;
+const {racePanorama}=street76;
+const {watchLight}=street120;
+const {paintWatchMap,watchCrest}=street127;
+const {encodeWatchModel,watchSurvey,watchMaps}=street132;
+const {packPatternArchive}=street125;
 
 
 
@@ -26182,11 +27616,11 @@ async function watchPackage(game,preferences,lang,archive,doc=document){
 return {png,sheet,watchPackage,watchSurfaces};
 })();
 // scripts/bibleCite/roofExport.js
-const street138=(()=>{
-const {packPatternArchive}=street120;
-const {png,sheet,watchSurfaces}=street137;
-const {encodeWatchModel}=street127;
-const {roofCell,roofPin,roofCols,roofRows,roofObject,roofCamera}=street119;
+const street143=(()=>{
+const {packPatternArchive}=street125;
+const {png,sheet,watchSurfaces}=street142;
+const {encodeWatchModel}=street132;
+const {roofCell,roofPin,roofCols,roofRows,roofObject,roofCamera}=street124;
 
 const fileCode=i=>'secteur-'+String(i).padStart(2,'0');
 
@@ -26280,11 +27714,11 @@ async function exportRoofs(job,kind,step=async()=>{},doc=document){
 return {exportRoofs,printRoofFrame};
 })();
 // scripts/bibleCite/roofRoom.js
-const street139=(()=>{
-const {frontageAtlas}=street69;
-const {watchLight}=street115;
-const {roofPainter,roofObject}=street119;
-const {printRoofFrame,exportRoofs}=street138;
+const street144=(()=>{
+const {frontageAtlas}=street74;
+const {watchLight}=street120;
+const {roofPainter,roofObject}=street124;
+const {printRoofFrame,exportRoofs}=street143;
 
 function roofRoom({by,t,lang,prefs,query,project,link}){
   const button=by('roofs'),room=by('roof-room'),sector=by('roof-sector'),preview=by('roof-preview');
@@ -26449,8 +27883,8 @@ function roofRoom({by,t,lang,prefs,query,project,link}){
 return {roofRoom};
 })();
 // src/game/watch/roomNotebook.js
-const street140=(()=>{
-const {tourRecord}=street64;
+const street145=(()=>{
+const {tourRecord}=street69;
 
 // The two rounds can lead to the same building. A second window may
 // improve the record while another player is still walking. Never replace
@@ -26483,11 +27917,11 @@ function roomNotebook(win,book=false){
 return {roomNotebook};
 })();
 // src/game/watch/roomStudy.js
-const street141=(()=>{
-const {roomRoute,roomX,roomZ}=street63;
-const {tourStart,tourStep,tourAction,tourReplay,tourGuide,tourSave,tourRecord,tourLimit}=street64;
-const {roomEye}=street130;
-const {cardinal,dialYaw,wrapAngle,clamp}=street115;
+const street146=(()=>{
+const {roomRoute,roomX,roomZ}=street68;
+const {tourStart,tourStep,tourAction,tourReplay,tourGuide,tourSave,tourRecord,tourLimit}=street69;
+const {roomEye}=street135;
+const {cardinal,dialYaw,wrapAngle,clamp}=street120;
 
 const keys='URDL',steps=['forward','right','back','left'];
 const ease=t=>t*t*(3-2*t);
@@ -26725,9 +28159,9 @@ function roomStudy(room,notebook,notify=()=>{},cue=()=>{}){
 return {roomStudy};
 })();
 // src/game/watch/roomDesk.js
-const street142=(()=>{
-const {roomStudy}=street141;
-const {roomPlan}=street63;
+const street147=(()=>{
+const {roomStudy}=street146;
+const {roomPlan}=street68;
 const {watchNeedles,watchTurns,watches}=street53;
 
 // The puzzle state commits immediately. Only the visible shafts take time
@@ -26767,12 +28201,12 @@ function roomDesk(plan,post,dials,events={},notify){
 return {roomDesk};
 })();
 // src/game/watch/session.js
-const street143=(()=>{
+const street148=(()=>{
 const {watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,watchLimit,watchRoute,watchTurns,watchSolution,onLever}=street53;
-const {roomDesk}=street142;
-const {deskCamera}=street130;
-const {switchYaw,switchPitch}=street111;
-const {cardinal,dialYaw,wrapAngle,walkEye,clamp}=street115;
+const {roomDesk}=street147;
+const {deskCamera}=street135;
+const {switchYaw,switchPitch}=street116;
+const {cardinal,dialYaw,wrapAngle,walkEye,clamp}=street120;
 
 const directions='URDL',defaultPitch=-.086;
 const eased=t=>t*t*(3-2*t);
@@ -27070,11 +28504,11 @@ function watchKey(event,inside){
 return {watchKey,watchSession};
 })();
 // src/game/watch/controls.js
-const street144=(()=>{
-const {watchKey}=street143;
-const {roomPick}=street123;
-const {pickDial}=street130;
-const {watchMapPick}=street122;
+const street149=(()=>{
+const {watchKey}=street148;
+const {roomPick}=street128;
+const {pickDial}=street135;
+const {watchMapPick}=street127;
 
 const repeatable=new Set(['turnLeft','forward','turnRight','left','back','right']);
 const sticks=v=>Math.abs(v)>.19?Math.sign(v)*(Math.abs(v)-.19)/.81:0;
@@ -27232,9 +28666,9 @@ function watchControls(root,refs,plan,session,run){
 return {watchControls};
 })();
 // src/game/watch/roomHud.js
-const street145=(()=>{
-const {paintRoomMap}=street123;
-const {displayLabels}=street134;
+const street150=(()=>{
+const {paintRoomMap}=street128;
+const {displayLabels}=street139;
 
 function roomHud(plan,k,root,refs,controls,set,label){
   const t=(a,b)=>k?b:a;
@@ -27316,7 +28750,7 @@ function roomHud(plan,k,root,refs,controls,set,label){
 return {roomHud};
 })();
 // src/game/watch/markup.js
-const street146=(()=>{
+const street151=(()=>{
 // All HTML comes from these fixed strings. District names and journal
 // entries are assigned as text after the controls have been mounted.
 const marks={
@@ -27472,12 +28906,12 @@ function watchInterface(fr,lanterns=false){
 return {watchInterface};
 })();
 // src/game/watch/hud.js
-const street147=(()=>{
+const street152=(()=>{
 const {watchTurns,watches,watchNeedles}=street53;
-const {cardinal,dialYaw,wrapAngle}=street115;
-const {roomHud}=street145;
-const {watchInterface}=street146;
-const {watchCrest,paintWatchMap}=street122;
+const {cardinal,dialYaw,wrapAngle}=street120;
+const {roomHud}=street150;
+const {watchInterface}=street151;
+const {watchCrest,paintWatchMap}=street127;
 
 const panels=['walk','mechanism','gallery','exhibit','floor','retryTour','map','pause','reset','complete'];
 const messages={
@@ -27688,11 +29122,11 @@ function watchHud(root,plan,lang){
 return {watchHud};
 })();
 // src/game/watch/resolve.js
-const street148=(()=>{
+const street153=(()=>{
 const {colorRgba}=street12;
-const {precipitation,weatherVertices}=street72;
-const {AIR}=street73;
-const {projectWatchPoint,saturate}=street115;
+const {precipitation,weatherVertices}=street77;
+const {AIR}=street78;
+const {projectWatchPoint,saturate}=street120;
 
 const weatherScale=.089;
 const smooth=t=>t*t*(3-2*t);
@@ -27787,7 +29221,7 @@ function watchResolve(buffer,target,smoothEdges){
 return {watchPrecipitation,watchResolve,weatherScale};
 })();
 // src/game/graphicsProfile.js
-const street149=(()=>{
+const street154=(()=>{
 // Resolution is a renderer choice. No setting or adaptive decision may touch
 // simulation time, hit tests, input coordinates, camera FOV or the player's save.
 const graphicsDefaults=Object.freeze({
@@ -27862,9 +29296,9 @@ function rasterSize(width,height,profile,ratio=1){
 return {FrameBudget,edgeSmoothingEnabled,initialTier,rasterSize};
 })();
 // src/game/watch/roomFurnishings.js
-const street150=(()=>{
+const street155=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street13;
-const {lathe,ring,star}=street124;
+const {lathe,ring,star}=street129;
 
 // Each piece sits on the existing brass base at +.258 m. A display fits
 // a single 1.4 m tile from all four approaches, including the raised aisles.
@@ -28039,14 +29473,14 @@ const cabinetPieces={orrery,radio,stove,drafting,rack,aquarium,chimes,pump,baske
 return {cabinetPieces};
 })();
 // src/game/watch/roomCabinets.js
-const street151=(()=>{
+const street156=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street13;
-const {cabinetPieces}=street150;
-const {courtGlass}=street68;
+const {cabinetPieces}=street155;
+const {courtGlass}=street73;
 const {watches}=street53;
-const {roomJoint}=street128;
-const {roomX,roomZ,roomNext,roomWalkable}=street63;
-const {star,lathe,raisedNumber,cog,radial,compassAngle}=street124;
+const {roomJoint}=street133;
+const {roomX,roomZ,roomNext,roomWalkable}=street68;
+const {star,lathe,raisedNumber,cog,radial,compassAngle}=street129;
 
 function folio(m,p){
   box(m,0,.259,0,1.015,1.597,.409,p.brick);
@@ -28261,11 +29695,11 @@ function roomDisplays(groups,room,street,p,lights){
 return {roomCabinet,roomDisplays};
 })();
 // src/game/watch/roomWorks.js
-const street152=(()=>{
+const street157=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street13;
-const {roomJoint}=street128;
-const {cog,ring,star,lathe}=street124;
-const {dialCentres}=street129;
+const {roomJoint}=street133;
+const {cog,ring,star,lathe}=street129;
+const {dialCentres}=street134;
 
 // Every dial drives a different, visible axis above the console. Unless
 // noted otherwise the shafts turn clockwise when seen from the aisle.
@@ -28510,15 +29944,15 @@ function roomWorks(groups,room,p){
 return {roomWorks};
 })();
 // src/game/watch/roomHall.js
-const street153=(()=>{
+const street158=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,addQuad:quad,beam}=street13;
-const {instanceMap,material,mixColor,surface}=street106;
-const {roomY,roomX,roomZ,roomStep,roomNext,roomWalkable}=street63;
-const {compassAngle,roomEnamel,star,ring}=street124;
-const {roomCabinet,roomDisplays}=street151;
-const {roomConsole}=street129;
-const {roomWorks}=street152;
-const {roomArticulate,roomJoint}=street128;
+const {instanceMap,material,mixColor,surface}=street111;
+const {roomY,roomX,roomZ,roomStep,roomNext,roomWalkable}=street68;
+const {compassAngle,roomEnamel,star,ring}=street129;
+const {roomCabinet,roomDisplays}=street156;
+const {roomConsole}=street134;
+const {roomWorks}=street157;
+const {roomArticulate,roomJoint}=street133;
 
 const basin=-.312;
 
@@ -28891,13 +30325,13 @@ function buildWatchRoom(street,room){
 return {buildWatchRoom};
 })();
 // src/game/watch/reflection.js
-const street154=(()=>{
-const {REFLECTION}=street73;
-const {surface}=street106;
-const {waterLine}=street114;
-const {watchView}=street115;
-const {watchGBuffer,rasterWatch}=street116;
-const {shadeWatch}=street118;
+const street159=(()=>{
+const {REFLECTION}=street78;
+const {surface}=street111;
+const {waterLine}=street119;
+const {watchView}=street120;
+const {watchGBuffer,rasterWatch}=street121;
+const {shadeWatch}=street123;
 
 // Give the handheld fallback one small reflection target. It is local to
 // this street and contains only the light arriving from above the basin.
@@ -28925,7 +30359,7 @@ function watchReflection(){
 return {watchReflection};
 })();
 // src/game/planarReflection.js
-const street155=(()=>{
+const street160=(()=>{
 function surfaceTexture(gl) {
   const id=gl.createTexture();
   if(!id)throw Error('texture');
@@ -28959,7 +30393,7 @@ function makeMirror(gl,width,height,divisor=2){
 return {freeMirror,makeMirror,surfaceTexture};
 })();
 // src/game/lightBloom.js
-const street156=(()=>{
+const street161=(()=>{
 // Quarter-resolution bright pass and separable blur. The source is the
 // rendered world only, before UI and screen-space accessibility overlays.
 const vertex=`
@@ -29122,8 +30556,8 @@ class LightBloom {
 return {LightBloom};
 })();
 // src/game/watch/shaders.js
-const street157=(()=>{
-const {OPTICS}=street73;
+const street162=(()=>{
+const {OPTICS}=street78;
 
 // Materials come from mesh.surface. The same geometry is reused across
 // colour, the one-sided planar mirror and the dynamic sun depth pass.
@@ -29358,18 +30792,18 @@ void main(){
 return {watchDepth,watchFragment,watchSkyFragment,watchSkyVertex,watchVertex};
 })();
 // src/game/watch/gl.js
-const street158=(()=>{
-const {frontageMaps,facadeWidth}=street69;
+const street163=(()=>{
+const {frontageMaps,facadeWidth}=street74;
 const {colorRgba,multiply4,scale4}=street12;
-const {makeMirror,freeMirror,surfaceTexture}=street155;
-const {AIR,BLOOM,REFLECTION,RELIEF,effectUniforms}=street73;
-const {LightBloom}=street156;
-const {precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT}=street72;
-const {lightPart}=street111;
-const {waterLine}=street114;
-const {weatherScale}=street148;
-const {watchView}=street115;
-const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street157;
+const {makeMirror,freeMirror,surfaceTexture}=street160;
+const {AIR,BLOOM,REFLECTION,RELIEF,effectUniforms}=street78;
+const {LightBloom}=street161;
+const {precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT}=street77;
+const {lightPart}=street116;
+const {waterLine}=street119;
+const {weatherScale}=street153;
+const {watchView}=street120;
+const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street162;
 
 function program(gl,vertex,fragment,attributes){
   const id=gl.createProgram();
@@ -29675,21 +31109,21 @@ function buildWatchGL(gl,scene,textures){
 return {buildWatchGL};
 })();
 // src/game/watch/display.js
-const street159=(()=>{
-const {watchPrecipitation,watchResolve}=street148;
-const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street149;
-const {sceneEffects,RELIEF,AIR,REFLECTION}=street73;
-const {lightPart}=street111;
-const {buildWatchStreet}=street114;
-const {buildExhibit,exhibitView}=street125;
-const {buildWatchRoom}=street153;
-const {roomArticulate}=street128;
-const {watchTextures,watchView,watchLight}=street115;
-const {watchInstances,rasterWatch,watchGBuffer,watchFront}=street116;
-const {backdropData,shadeWatch}=street118;
-const {lightHeights,watchLightField}=street117;
-const {watchReflection}=street154;
-const {buildWatchGL}=street158;
+const street164=(()=>{
+const {watchPrecipitation,watchResolve}=street153;
+const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street154;
+const {sceneEffects,RELIEF,AIR,REFLECTION}=street78;
+const {lightPart}=street116;
+const {buildWatchStreet}=street119;
+const {buildExhibit,exhibitView}=street130;
+const {buildWatchRoom}=street158;
+const {roomArticulate}=street133;
+const {watchTextures,watchView,watchLight}=street120;
+const {watchInstances,rasterWatch,watchGBuffer,watchFront}=street121;
+const {backdropData,shadeWatch}=street123;
+const {lightHeights,watchLightField}=street122;
+const {watchReflection}=street159;
+const {buildWatchGL}=street163;
 
 function watchResolution(w,h,dpr,tier,software,smooth,moving,study=false){
   // Supersample a still exhibit or a desk on small screens. Stop when a
@@ -29876,12 +31310,12 @@ function mountWatchDisplay(host,plan,softOnly=false){
 return {mountWatchDisplay};
 })();
 // src/game/watch/mount.js
-const street160=(()=>{
-const {roomNotebook}=street140;
-const {watchSession}=street143;
-const {watchControls}=street144;
-const {watchHud}=street147;
-const {mountWatchDisplay}=street159;
+const street165=(()=>{
+const {roomNotebook}=street145;
+const {watchSession}=street148;
+const {watchControls}=street149;
+const {watchHud}=street152;
+const {mountWatchDisplay}=street164;
 
 function downloadWatch(canvas,world,done){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -29983,13 +31417,13 @@ function mountWatch(root,plan,options){
 return {mountWatch};
 })();
 // scripts/bibleCite/watchReader.js
-const street161=(()=>{
-const {workshopPass,linkPass,passQuery}=street65;
-const {roofRoom}=street139;
-const {watchPackage}=street137;
+const street166=(()=>{
+const {workshopPass,linkPass,passQuery}=street70;
+const {roofRoom}=street144;
+const {watchPackage}=street142;
 const {horizonWorlds}=street16;
 const {watchPlan,watchRecord,storeWatch}=street53;
-const {mountWatch}=street160;
+const {mountWatch}=street165;
 
 const by=key=>document.getElementById(key);
 const world=by('watch-world'),lang=by('lang'),root=by('watch'),dialog=by('optics');

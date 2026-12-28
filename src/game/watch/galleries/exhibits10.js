@@ -1,0 +1,278 @@
+// Street order. Display slots (model / glass / gears), furniture, window, notes.
+export const exhibits10={
+  "universe-le-donjon-de-naheulbeuk": [
+    ["645","folio","keyhole",
+      "Le plus gros des livres est creux. On y range le trousseau de la réserve, une fois la porte fermée.",
+      "The thickest book is hollow. It holds the keys to the storeroom once the door is locked."],
+    ["547","vault","horseshoe",
+      "Le contrepoids de la porte porte une poignée. Un petit escalier descend jusqu’à elle.",
+      "The gate counterweight has a handle. A tiny flight of stairs leads down to it."],
+    ["417","urn","port",
+      "Les fioles se vident dans un entonnoir commun. La dernière goutte traverse une tasse ébréchée.",
+      "The flasks drain into a shared funnel. The very last drop falls through a chipped cup."]
+  ],
+  "universe-left-4-dead": [
+    ["145","loom","truss",
+      "Les deux sangles grises de la civière viennent de ceintures de sécurité. Les boucles portent encore un numéro de siège.",
+      "The grey stretcher straps came from seat belts. The buckles still carry seat numbers."],
+    ["745","radio","blinds",
+      "Sous le capot de la balise, une pile de fortune attend le dernier tour de manivelle.",
+      "Under the beacon cover, a makeshift battery awaits the last turn of the crank."],
+    ["561","rack","comb",
+      "Le placard à balais a une sortie sur le toit. L’échelle rentre tout juste entre les seaux.",
+      "The broom closet has a roof exit. The ladder barely fits between the buckets."]
+  ],
+  "universe-legacy-of-kain": [
+    ["654","seed","leaf",
+      "Une racine fait éclater la base du pilier. Elle suit une ancienne veine de cuivre dans le dallage.",
+      "A root splits the foot of the pillar. It follows an old seam of copper in the paving."],
+    ["475","orrery","diamond",
+      "Le fil à plomb passe exactement entre les deux moitiés du socle brisé.",
+      "The plumb line drops exactly between the two halves of the broken plinth."],
+    ["762","chimes","lancet",
+      "Les éclats de pierre sont enfilés le long d’une tige de verre. Leur ombre reconstitue la colonne.",
+      "Stone splinters hang on a glass rod. Their shadows piece the column back together."]
+  ],
+  "universe-les-aventures-de-saturnin": [
+    ["765","aquarium","wave",
+      "Les aubes du moulin sont taillées dans des cuillères en bois. Une seule a encore son manche.",
+      "The mill paddles are carved from wooden spoons. Only one still has its handle."],
+    ["657","stove","gable",
+      "Les marteaux sèchent tête en bas. Au pied du râtelier, une boîte recueille les coins qui se déchaussent.",
+      "The hammers dry head down. A box at the foot of the rack catches loose wedges."],
+    ["472","basket","horseshoe",
+      "Le maçon a laissé une niche sous l’arche. Un nid de brindilles y tient à l’abri des crues.",
+      "The mason left a recess under the arch. A nest of twigs sits there above the flood line."]
+  ],
+  "universe-les-aventuriers-du-survivaure": [
+    ["564","rack","port",
+      "Le panneau coulissant a deux rails différents. Le plus court appartenait à un tiroir de la cambuse.",
+      "The sliding panel runs on mismatched rails. The shorter one came from a galley drawer."],
+    ["576","radio","radius",
+      "Une petite fourche au sommet de l’antenne retient un écrou oublié lors du premier réglage.",
+      "A tiny fork at the top of the antenna catches a nut left behind on the first adjustment."],
+    ["651","pump","comb",
+      "Les soupapes partagent une conduite en accordéon. L’équipage compte les plis pour surveiller la pression.",
+      "The valves share a bellows pipe. The crew counts its folds to check the pressure."]
+  ],
+  "universe-les-chevaliers-du-fiel": [
+    ["657","radio","gable",
+      "Sur le toit du fourgon, le gyrophare est vissé sur un couvercle de thermos.",
+      "On the van roof, the flashing beacon is screwed onto a flask lid."],
+    ["156","folio","blinds",
+      "La pile de bons d’intervention sert à caler le pied gauche du bureau.",
+      "The stack of work orders props up the left leg of the desk."],
+    ["571","rack","keyhole",
+      "La clé du cadenas se trouve au fond du double compartiment. Un fil bleu la relie au couvercle.",
+      "The padlock key sits at the bottom of the hidden compartment. A blue thread ties it to the lid."]
+  ],
+  "universe-les-inconnus": [
+    ["716","loom","screen",
+      "Les roues du canapé sont alignées sur les marques au sol. Un frein manque du côté du public.",
+      "The sofa wheels line up with the stage marks. A brake is missing on the audience side."],
+    ["465","radio","diamond",
+      "La mire est peinte sur une bande de papier. Deux boutons en bois la font défiler derrière la vitre.",
+      "The test pattern is painted on a paper strip. Two wooden knobs scroll it behind the glass."],
+    ["713","lens","radius",
+      "Les trois faisceaux se croisent sur une marque à la craie de la taille d’une pièce.",
+      "All three beams meet on a chalk mark the size of a coin."]
+  ],
+  "universe-les-kassos": [
+    ["674","clock","keyhole",
+      "Chaque siège possède un petit écriteau de réservation. Il ne reste que le tabouret du distributeur de tickets.",
+      "Every seat has a tiny reservation sign. Only the stool by the ticket machine is free."],
+    ["654","folio","blinds",
+      "Un dossier trop épais a poussé la cloison du fond jusque dans le bureau voisin.",
+      "An overstuffed folder has pushed the back partition into the next office."],
+    ["467","drafting","leaf",
+      "Le comptoir se prolonge par deux tablettes identiques. Une gomme a creusé un sillon entre les deux.",
+      "The counter ends in matching writing shelves. An eraser has worn a groove between them."]
+  ],
+  "universe-les-tuche": [
+    ["716","lens","gable",
+      "La haie suit le contour d’une ancienne piscine. Le plongeoir sert de marche au cabanon.",
+      "The hedge follows the outline of an old pool. Its diving board serves as a step to the shed."],
+    ["547","loom","truss",
+      "Le filet du but est rapiécé avec le cordon du store. Le nœud dépasse juste sous la barre.",
+      "The goal net is patched with an awning cord. The knot hangs just below the crossbar."],
+    ["675","basket","gable",
+      "Une rangée d’ardoises tient sur de petits crochets. Le couvreur la retire pour montrer le grenier.",
+      "A row of slates hangs from tiny hooks. The roofer lifts it off to show the attic."]
+  ],
+  "universe-les-visiteurs": [
+    ["645","stove","gable",
+      "Les chevrons noircis s’interrompent au-dessus du four. La fumée a marqué le bois plus haut encore.",
+      "The blackened rafters stop over the oven. Smoke has stained the wood even higher up."],
+    ["456","chimes","lancet",
+      "Une corde court tout le long de la table. Le dernier convive peut sonner le service depuis son banc.",
+      "A cord runs the length of the table. The last diner can ring for service from the bench."],
+    ["365","vault","horseshoe",
+      "La roue d’une grue dépasse du rempart. La pierre suspendue comble exactement la brèche sous la niche.",
+      "A crane wheel rises above the rampart. The hanging stone fits the gap beneath the recess exactly."]
+  ],
+  "universe-les-visiteurs-du-futur": [
+    ["764","clock","steps",
+      "Le socle de la balise est taillé dans un pavé. Une empreinte de pas traverse les chiffres gravés dessous.",
+      "The beacon base is cut from a paving stone. A footprint crosses the figures carved underneath."],
+    ["576","orrery","moon",
+      "La porte est fixée sur deux charnières de tailles différentes. Celle du haut attend encore son battant.",
+      "The gate hangs on two hinges of different sizes. The top one is still waiting for its door."],
+    ["365","rack","truss",
+      "Des bandes de signalisation recouvrent le barrage. Une flèche fanée indique le sens de l’ancienne route.",
+      "Strips of warning tape cover the barrier. A faded arrow points along the former road."]
+  ],
+  "universe-les-zinzins-de-l-espace": [
+    ["456","stove","gable",
+      "La cheminée débouche dans un coffre du grenier. La suie a dessiné un rectangle au fond du couvercle.",
+      "The chimney ends inside an attic trunk. Soot has drawn a rectangle inside the lid."],
+    ["574","radio","port",
+      "Le câble du relais passe sous trois lames du plancher avant de disparaître dans une boîte à biscuits.",
+      "The relay cable passes under three floorboards and disappears into a biscuit tin."],
+    ["651","orrery","radius",
+      "Un mobile de cuivre tourne sous les combles. La dernière orbite frôle toujours la même tuile.",
+      "A copper mobile spins in the roof space. Its outer orbit always grazes the same tile."]
+  ],
+  "universe-like-a-dragon": [
+    ["165","lens","diamond",
+      "Les reflets des enseignes se superposent dans une flaque. Le peintre en a décalé une lettre pour la rendre lisible.",
+      "The signs overlap in a puddle. The painter shifted one letter to make it legible."],
+    ["564","radio","gable",
+      "Un petit paratonnerre coiffe le pavillon. Son fil suit la couture du toit jusqu’au trottoir.",
+      "A tiny lightning rod tops the pavilion. Its wire follows the roof seam down to the pavement."],
+    ["654","chimes","blinds",
+      "Une cloche discrète pend sous la banquette. Le serveur du dernier étage reconnaît chaque table au son.",
+      "A small bell hangs under the bench. The top floor waiter knows each table by its sound."]
+  ],
+  "universe-lil-nas-x": [
+    ["156","urn","moon",
+      "Un liseré de nacre suit la coupole. Le jour passe entre les couches de coton qui cachent sa base.",
+      "A line of pearl rims the dome. Light slips through the cotton layers hiding its base."],
+    ["735","lens","radius",
+      "Les rayons de l’arcade sont montés sur un seul axe. Une poignée au revers règle la longueur du jour.",
+      "The arch rays share a single axle. A handle on the back sets the length of the day."],
+    ["452","vault","diamond",
+      "Un plateau circulaire porte le trône. Les marques sur le sol donnent la position des musiciens.",
+      "A round platform carries the throne. Marks on the floor show where the musicians stand."]
+  ],
+  "universe-lilo-stitch": [
+    ["675","loom","wave",
+      "La planche la plus courte a gardé son cordon de cheville. Il sert à fermer le portail du club.",
+      "The shortest board still has its ankle leash. It holds the club gate shut."],
+    ["537","basket","truss",
+      "Des coquilles vides coiffent les pilotis. Une seule fait office de boîte aux lettres.",
+      "Empty shells cap the stilts. One doubles as a letterbox."],
+    ["467","aquarium","wave",
+      "Une rigole ramène l’eau de pluie du toit vers les fougères. Un caillou en règle le débit.",
+      "A channel leads rainwater from the roof to the ferns. A pebble controls the flow."]
+  ],
+  "universe-linkin-park": [
+    ["564","orrery","radius",
+      "Le morceau de cercle tient debout sur la pointe de deux roches. Son ombre complète l’anneau à midi.",
+      "The curved fragment balances on two pointed rocks. Its shadow completes the ring at noon."],
+    ["245","folio","steps",
+      "La liste des tailleurs de pierre se lit au ras du sol. Le sable en cache le premier nom.",
+      "The list of stonecutters sits at ground level. Sand hides the first name."],
+    ["756","chimes","horseshoe",
+      "Un câble tendu sous l’arche vibre au vent. La fente de la gorge lui sert de caisse de résonance.",
+      "A taut cable hums in the wind under the arch. The gorge acts as its sound box."]
+  ],
+  "universe-little-big": [
+    ["457","radio","comb",
+      "Les caissons tiennent ensemble grâce à des sangles de bagage. Une boucle bat contre la grille des basses.",
+      "Luggage straps hold the cabinets together. One buckle taps against the bass grille."],
+    ["672","clock","blinds",
+      "Dix volets numérotés attendent de tomber. Une pince à linge retient le zéro pour la répétition.",
+      "Ten numbered shutters are ready to fall. A clothes peg holds back the zero for rehearsal."],
+    ["465","vault","radius",
+      "Les cases de la roue ont toutes la même largeur. Seul le gros lot a deux couches de peinture.",
+      "The wheel slots are equally wide. Only the jackpot has two coats of paint."]
+  ],
+  "universe-littlebigplanet": [
+    ["546","loom","diamond",
+      "Chaque aile du moulin garde un pli de sa première enveloppe. Un timbre dépasse encore de la plus basse.",
+      "Each sail keeps a fold from its first envelope. A stamp peeks out of the lowest one."],
+    ["746","chimes","gable",
+      "Le rideau se replie sur une aiguille à tricoter. Des boutons de manteau lestent les coins.",
+      "The curtain folds over a knitting needle. Coat buttons weigh down its corners."],
+    ["765","seed","leaf",
+      "Les fleurs cousues au parterre cachent une fermeture éclair. On change de saison en retournant la doublure.",
+      "Flowers sewn to the bed hide a zip. Turning the lining over changes the season."]
+  ],
+  "universe-lost-planet-2": [
+    ["325","rack","truss",
+      "Le câble du treuil laisse un trait roux sur sa poulie. La benne a gardé un gros éclat de minerai.",
+      "The winch cable leaves a rusty line on its pulley. A large chip of ore remains in the bucket."],
+    ["146","stove","comb",
+      "La locomotive porte un chasse-pierres en dents de scie. Deux dents neuves tranchent sur le métal usé.",
+      "A serrated stone guard fronts the engine. Two new teeth stand out against the worn metal."],
+    ["576","radio","gable",
+      "La lampe arrière se recharge à chaque freinage. Une petite courroie la relie au dernier essieu.",
+      "The tail lamp recharges with each stop. A little belt links it to the last axle."]
+  ],
+  "universe-m3gan": [
+    ["645","radio","blinds",
+      "Les touches de la console ont des profondeurs différentes. La barre d’arrêt dépasse de deux millimètres.",
+      "The console keys sit at different depths. The stop bar stands two millimetres proud."],
+    ["546","lens","radius",
+      "Un miroir double la profondeur de la vitrine. Le bord d’une fiche révèle où commence le reflet.",
+      "A mirror doubles the depth of the case. The edge of a card gives away the start of the reflection."],
+    ["547","drafting","comb",
+      "Le dossier coulisse entre deux règles graduées. Le dernier repère au crayon est plus bas que le premier.",
+      "The backrest slides between two rulers. The last pencil mark sits lower than the first."]
+  ],
+  "universe-mdk": [
+    ["415","orrery","radius",
+      "Le cercle rouge tourne autour d’un axe de laiton. Une vis latérale suffit à décaler son centre de gravité.",
+      "The red ring spins around a brass axle. A side screw shifts its centre of gravity."],
+    ["672","lens","port",
+      "Le verre du hublot est cintré en trois endroits. De profil, on distingue les raccords polis.",
+      "The viewport is curved in three places. Seen from the side, its polished joints show."],
+    ["745","radio","truss",
+      "Les haubans du mât font aussi office de conducteurs. De petits isolateurs séparent les deux circuits.",
+      "The mast stays double as wires. Tiny insulators keep the two circuits apart."]
+  ],
+  "universe-mad-max": [
+    ["674","rack","comb",
+      "Chaque pneu porte la trace d’un autre sol. Sur celui du haut, du sel blanc remplit les rainures.",
+      "Each tyre bears the marks of a different road. White salt fills the grooves on the top one."],
+    ["267","urn","blinds",
+      "La jauge de la citerne est presque effacée. Un trait net dans la poussière indique le dernier niveau connu.",
+      "The tank gauge has almost worn away. A clear line in the dust marks the last known level."],
+    ["746","pump","wave",
+      "Dans la descente, le tuyau de trop-plein passe sous la piste. Son extrémité vise un baquet de tôle.",
+      "Down the slope, the overflow pipe runs under the track. Its end points at a tin tub."]
+  ],
+  "universe-mad-max-fury-road": [
+    ["741","basket","truss",
+      "Des jerricans remplis de gravier soutiennent la butte. Un bouchon rouge dépasse à l’entrée du passage.",
+      "Gravel-filled cans brace the mound. One red cap sticks out at the mouth of the pass."],
+    ["547","pump","steps",
+      "La cuve de tête repose sur des lames de ressort dépareillées. Du cuir épais protège le robinet des secousses.",
+      "The lead tank rests on mismatched leaf springs. Thick leather protects the tap from jolts."],
+    ["526","rack","gable",
+      "Les roues avant ont deux tailles différentes. Une cale sous le siège remet le regard du pilote à niveau.",
+      "The front wheels are different sizes. A wedge under the seat levels the driver's view."]
+  ],
+  "universe-magic-jack": [
+    ["514","chimes","comb",
+      "Le marteau du jury frappe une plaque creuse. Sous le pupitre, une languette en prolonge la note.",
+      "The gavel strikes a hollow plate. A reed under the stand sustains its note."],
+    ["647","lens","diamond",
+      "Le banc est poli au centre. Un jeu de miroirs permet d’y voir les deux portes de la salle.",
+      "The bench is polished in the middle. Mirrors give the witness a view of both doors."],
+    ["567","folio","keyhole",
+      "Les parapheurs s’empilent par couleur. Le plus ancien contient le dessin du premier cachet du greffe.",
+      "The folders stack by colour. The oldest holds a drawing of the first court seal."]
+  ],
+  "universe-magicka": [
+    ["651","stove","moon",
+      "Un anneau de suie date le dernier solstice. La flamme passe au centre sans toucher les pierres.",
+      "A ring of soot marks the last solstice. The flame passes through the middle without touching the stones."],
+    ["247","orrery","lancet",
+      "La tour compte un étage de plus dans son reflet. Un mince disque d’étain se cache sous la corniche.",
+      "The tower has an extra storey in its reflection. A thin tin disc hides beneath the cornice."],
+    ["674","urn","horseshoe",
+      "Une anse est gainée de cuir, l’autre de laine. Les deux portent la marque de la même brûlure.",
+      "One handle is wrapped in leather, the other in wool. Both carry the mark of the same burn."]
+  ]
+};

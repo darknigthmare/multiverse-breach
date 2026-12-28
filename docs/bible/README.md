@@ -167,7 +167,7 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Cité | Plans du registre dans ses huit onglets, dont 1 588 salles et 2 100 terrains FPS | **6 838/6 838 · 100 %** |
 | Cité | Ateliers avec un parcours résolu et rejoué dans les deux rondes | **1 588/1 588 · 100 %** |
 | Cité | Vitrines accessibles et consultables en volume | **4 764/4 764 · 100 %** |
-| Cité | Ateliers avec placement des vitrines et récit de maquette réalisés à la main | **527/1 588 · 33,19 %** |
+| Cité | Ateliers avec placement des vitrines et récit de maquette réalisés à la main | **905/1 588 · 56,99 %** |
 | Cité | Salles et vitrines des 24 univers fondateurs importées dans Blender | **304/304 · 100 %** |
 | Cité | Commandes de la tournée comparées aux positions et aux aiguilles du jeu | **67 349/67 349 · 100 %** |
 | Cité | Plans avec ombres de rue et cycle de lumière local | **525/525 · 100 %** |
