@@ -12,7 +12,7 @@ Sur les six planches, les deux tenues d’un porteur occupent la même case à l
 
 Télécharge `gantelets.html` et ouvre-le dans le navigateur. Cherche un Passeur par son nom ou par son monde. Choisis sa tenue et sa tête d’action. Pendant la recharge, les images du milieu de la rangée montrent la deuxième main. Passe de **Vue FPS** à **Établi** pour voir la pièce en entier. **Insigne** cadre uniquement la broche. Glisse sur le modèle ou utilise les flèches. Avec le focus sur la vue, **Espace** anime les huit images du geste choisi.
 
-**Pièces et couleurs** reprend les trois numéros de l’atelier de couture. Le lien vers la pose conserve aussi les deux teintes, la lumière, l’angle, le cadrage, le geste, le calque et les réglages graphiques. Les retouches locales ne modifient aucune sauvegarde du jeu. Les têtes affichées pour étude sont signalées quand le porteur ne possède pas cette action.
+**Pièces et couleurs** reprend les trois numéros de l’atelier de couture. Le lien vers la pose conserve aussi les deux teintes, la lumière, l’angle, le cadrage, le geste, le calque et les réglages graphiques. Le lien **Tenue** ouvre le patron FPS sur la même case. Si les deux teintes sont libres, elles apparaissent dans la palette **Gantelet**. **Gantelet 3D** ramène cette pose et ces couleurs à l’atelier. Les retouches locales ne modifient aucune sauvegarde du jeu. Les têtes affichées pour étude sont signalées quand le porteur ne possède pas cette action.
 
 | Bouton | Résultat |
 | --- | --- |

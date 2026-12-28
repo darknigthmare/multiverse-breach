@@ -89,6 +89,7 @@ main{padding-top:12px}nav{gap:6px}header{padding:18px 0 14px;display:grid;grid-t
 <nav>
   <a id="back" href="index.html" data-en="Pattern guide">Guide des Trames</a>
   <a id="suit-link" href="passeurs.html" data-en="Ferrymen">Les Passeurs</a>
+  <a id="glove-link" href="gantelets.html" data-en="3D glove">Gantelet 3D</a>
   <button type="button" id="lang" lang="en">English</button>
 </nav>
 <header>
@@ -1779,6 +1780,14 @@ const int=(key,n,initial=0)=>{
 let hero=cast.find(a=>a.id===query.get('driver'))||original,guest=Number(query.get('suit')==='cross');
 const rigs=new Map();
 let lang=query.get('lang')==='en'?'en':'fr',dye=int('palette',colours.length+1),compare=false;
+const fromColour=key=>/^[0-9a-f]{6}$/i.test(query.get(key)||'')?'#'+query.get(key).toLowerCase():null;
+const ink=fromColour('ink'),cloth=fromColour('cloth');
+if(ink||cloth){
+  const found=colours.findIndex(s=>s.colors.primaryColor===ink&&s.colors.secondaryColor===cloth);
+  if(found>=0)dye=found+1;
+  else dye=colours.push({id:'local',name:{fr:'Gantelet',en:'Glove'},
+    colors:{primaryColor:ink,secondaryColor:cloth}});
+}
 const modeNames=['combat','kart','walk','fps'];
 let density=int('scale',5,1)||1;
 $('density').value=String(density);
@@ -1836,6 +1845,14 @@ function address(){
   if(density!==1)q.set('scale',String(density));
   const world=query.get('world')||hero.world;
   q.set('world',world);
+  const glove=new URLSearchParams({driver:hero.id,suit:variants[guest],lang,world,sky,
+    rig:rigCode(outfit().rig),mode:'fps',phase:mode==='fps'?bracerMotions[row]:'idle',frame:mode==='fps'?col:0});
+  const skin=getSkin();
+  for(const [key,value] of [['ink',skin?.colors.primaryColor],['cloth',skin?.colors.secondaryColor]]){
+    if(value)glove.set(key,value.slice(1));
+    if(value&&skin.id==='local')q.set(key,value.slice(1));
+  }
+  $('glove-link').href='gantelets.html?'+glove;
   $('back').href='index.html?'+new URLSearchParams({driver:hero.id,suit:variants[guest],lang,world})+'#escale';
   try{history.replaceState(null,'','?'+q);}catch{/* Reading the local file may disallow replacing its URL. */}
 }
@@ -1896,6 +1913,7 @@ function fittings(){
   }));
   paintWovenBadge($('pass').getContext('2d'),item.mark,pigment);
   controls.forEach((key,i)=>$(key).value=String(item.rig[i]));
+  $('dye').value=String(dye);
   $('rig').value=rigCode(item.rig);
   $('reset').disabled=!rigs.has(item.id)&&dye===0;
   $('compare').disabled=!rigs.has(item.id);

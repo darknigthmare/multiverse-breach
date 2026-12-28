@@ -22,6 +22,9 @@ failures = []
 
 
 def local(route):
+    if route.request.url.split('?')[0] == 'http://127.0.0.1/patrons.html':
+        route.fulfill(path=page_file.with_name('patrons.html'), content_type='text/html; charset=utf-8')
+        return
     if route.request.url.split('?')[0] != base:
         failures.append(route.request.url)
         route.abort()
@@ -147,6 +150,30 @@ with sync_playwright() as pw:
         page.evaluate("document.getElementById('motion').click(); document.getElementById('cancel').click()")
         expect(page.locator('#status')).to_have_text('Export annulé')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        if width in (320, 1280):
+            page.goto(base + '?driver=neris_vale&lang=fr&suit=cross&sky=dusk&phase=reload&frame=3&rig=12-04-3&aa=0&ink=f60757&cloth=08131b')
+            page.locator('#patterns').tap()
+            expect(page.locator('#rig')).to_have_value('12-04-3')
+            expect(page.locator('#dye option:checked')).to_have_text('Gantelet')
+            expect(page.locator('#pose')).to_have_value('3')
+            expect(page.locator('#tick')).to_have_value('3')
+            page.locator('#glove-link').tap()
+            expect(page.locator('#primary')).to_have_value('#f60757')
+            expect(page.locator('#secondary')).to_have_value('#08131b')
+            expect(page.locator('#f3')).to_have_attribute('aria-pressed', 'true')
+            page.locator('#patterns').tap()
+            page.select_option('#dye', '2')
+            page.select_option('#pose', '1')
+            page.locator('#glove-link').tap()
+            expect(page.locator('#primary')).to_have_value('#ff5547')
+            expect(page.locator('#secondary')).to_have_value('#4b142a')
+            expect(page.locator('#phase')).to_have_value('attack')
+            expect(page.locator('#sky')).to_have_value('dusk')
+            page.locator('#patterns').tap()
+            expect(page.locator('#dye')).to_have_value('2')
+            page.locator('#reset').tap()
+            expect(page.locator('#dye')).to_have_value('0')
+            assert 'ink=' not in page.locator('#glove-link').get_attribute('href')
         page.close()
     browser.close()
 assert not failures, failures

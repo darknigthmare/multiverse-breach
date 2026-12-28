@@ -124,7 +124,6 @@ function updateLabels(){
     'Eight views use up to 640 × 560 per cell. All 40 poses use 320 × 280 cells. Sizes ×3 and ×4 use their native resolution.');
   const link={driver:member.id,world:contextWorld,suit:guest?'cross':'home',lang};
   $('index').href='index.html?'+new URLSearchParams(link)+'#escale';
-  $('patterns').href='patrons.html?'+new URLSearchParams({...link,rig:rigCode(item.rig),mode:'fps',sky});
   $('classic').href='passeurs.html?'+new URLSearchParams(link)+'&fps#'+member.id;
 }
 
@@ -144,6 +143,10 @@ function stageURL(){
     aa:Number(data.smooth),checker:Number(checker)});
   if(primary)params.set('ink',primary.slice(1));
   if(secondary)params.set('cloth',secondary.slice(1));
+  const outfit=new URLSearchParams({driver:member.id,world:contextWorld,suit:guest?'cross':'home',
+    rig:rigCode(item.rig),lang,mode:'fps',sky,pose:bracerMotions.indexOf(phase),frame});
+  for(const key of ['ink','cloth'])if(params.has(key))outfit.set(key,params.get(key));
+  $('patterns').href='patrons.html?'+outfit;
   $('share').href='gantelets.html?'+params;
   if(!playing)try{history.replaceState(null,'','?'+params);}catch{ /* Local file URL is still available on the link. */ }
 }
