@@ -113,15 +113,15 @@
 }
 .race-mode-shell .race-cache-card > strong { overflow-wrap: anywhere; }
 .kart-visual-status { position: absolute; left: 12px; bottom: 128px; z-index: 6; max-width: 260px; padding: 8px 12px; color: #ffe8bd; background: #211b13ed; font-size: 12px; }
-.race-mode-shell.race-world-3d .race-mode-canvas { position: absolute; inset: 0; background: transparent; box-shadow: none; object-fit: fill; }
-.race-world-3d .race-world-hud { flex-wrap: wrap; top: max(68px, env(safe-area-inset-top)); gap: 8px; }
-.race-world-3d .race-world-hud > div:first-child { max-width: 48%; }
-.race-mode-shell.race-world-3d .race-stat-grid { position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: flex; gap: 18px; }
-.race-world-3d .race-stat-grid > div { display: grid; gap: 3px; }
-.race-world-3d .race-stat-grid span { font-size: 10px; color: #b5cfd7; }
-.race-world-3d .race-stat-grid strong { font: 700 21px ui-monospace, monospace; color: #f0fff7; }
-.race-world-3d .race-world-hud > .race-telemetry { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin-left: auto; }
-.race-world-3d .race-world-hud small { max-width: 48ch; overflow-wrap: anywhere; }
+.race-mode-shell.race-world-view .race-mode-canvas { position: absolute; inset: 0; background: transparent; box-shadow: none; object-fit: fill; }
+.race-world-view .race-world-hud { flex-wrap: wrap; top: max(68px, env(safe-area-inset-top)); gap: 8px; }
+.race-world-view .race-world-hud > div:first-child { max-width: 48%; }
+.race-mode-shell.race-world-view .race-stat-grid { position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: flex; gap: 18px; }
+.race-world-view .race-stat-grid > div { display: grid; gap: 3px; }
+.race-world-view .race-stat-grid span { font-size: 10px; color: #b5cfd7; }
+.race-world-view .race-stat-grid strong { font: 700 21px ui-monospace, monospace; color: #f0fff7; }
+.race-world-view .race-world-hud > .race-telemetry { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin-left: auto; }
+.race-world-view .race-world-hud small { max-width: 48ch; overflow-wrap: anywhere; }
 .race-preflight-shell .race-preflight-grid { grid-template-columns: minmax(0, 1.5fr) minmax(230px, .8fr); }
 .race-preflight-shell .race-preflight-karts { max-height: 550px; overflow-y: auto; }
 .race-preflight-shell .race-preflight-tracks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -158,41 +158,41 @@
 @media (max-width: 860px) {
   .race-preflight-shell .race-preflight-grid { grid-template-columns: minmax(0, 1fr); }
   .race-preflight-shell .race-preflight-tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .race-world-3d .race-world-hud > div:first-child { max-width: 56%; padding: 7px 9px; }
-  .race-world-3d .race-world-hud > div:first-child strong { font-size: 12px; }
-  .race-mode-shell.race-world-3d .race-stat-grid { gap: 12px; }
+  .race-world-view .race-world-hud > div:first-child { max-width: 56%; padding: 7px 9px; }
+  .race-world-view .race-world-hud > div:first-child strong { font-size: 12px; }
+  .race-mode-shell.race-world-view .race-stat-grid { gap: 12px; }
 }
 @media (max-width: 480px) {
   .kart-objective-progress button, .kart-track-empty button { width: 100%; }
   .kart-driver-grid, .race-preflight-shell .race-preflight-tracks { grid-template-columns: minmax(0, 1fr); }
-  .race-world-3d .race-world-hud small { display: none; }
-  .race-world-3d .race-world-hud .btn-retro { font-size: 10px; min-height: 42px; padding: 7px; }
-  .race-world-3d .race-world-hud > .race-telemetry { margin-left: 0; }
-  .race-mode-shell.race-world-3d .race-cache-card { right: 10px; width: 116px; bottom: 142px; }
+  .race-world-view .race-world-hud small { display: none; }
+  .race-world-view .race-world-hud .btn-retro { font-size: 10px; min-height: 42px; padding: 7px; }
+  .race-world-view .race-world-hud > .race-telemetry { margin-left: 0; }
+  .race-mode-shell.race-world-view .race-cache-card { right: 10px; width: 116px; bottom: 142px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  .race-world-3d .race-world-hud { top: 58px; }
-  .race-world-3d .race-world-hud > div:first-child { max-width: 32%; }
-  .race-world-3d .race-world-hud small { display: none; }
-  .race-mode-shell.race-world-3d .race-stat-grid { gap: 8px; }
-  .race-world-3d .race-stat-grid strong { font-size: 16px; }
+  .race-world-view .race-world-hud { top: 58px; }
+  .race-world-view .race-world-hud > div:first-child { max-width: 32%; }
+  .race-world-view .race-world-hud small { display: none; }
+  .race-mode-shell.race-world-view .race-stat-grid { gap: 8px; }
+  .race-world-view .race-stat-grid strong { font-size: 16px; }
 }
 
 /* Keep telemetry in one compact block so the overlay can reserve its true footprint. */
-.race-mode-shell.race-world-3d .race-telemetry {
+.race-mode-shell.race-world-view .race-telemetry {
   background: #021326e8; padding: 6px 8px; gap: 6px; border: 1px solid #88eaff4d; border-radius: 6px;
 }
-.race-mode-shell.race-world-3d .race-stat-grid {
+.race-mode-shell.race-world-view .race-stat-grid {
   display: grid; grid-template-columns: repeat(3, minmax(62px, 1fr)) minmax(100px, auto); gap: 0;
 }
-.race-mode-shell.race-world-3d .race-stat-grid > div {
+.race-mode-shell.race-world-view .race-stat-grid > div {
   padding: 3px 10px; border: none; border-right: 1px solid #8aadbb55; border-radius: 0; background: transparent;
 }
-.race-mode-shell.race-world-3d .race-stat-grid > div:last-child { border-right: 0; }
-.race-mode-shell.race-world-3d .race-stat-grid span { color: #bad9eb; font: 600 11px system-ui, sans-serif; letter-spacing: .02em; }
-.race-mode-shell.race-world-3d .race-stat-grid strong { margin: 0; font-variant-numeric: tabular-nums; }
-.race-mode-shell.race-world-3d .kart-trial-gap strong { color: #80ffd9; }
-.race-mode-shell.race-world-3d .kart-trial-gap strong[data-behind="true"] { color: #ffc478; }
+.race-mode-shell.race-world-view .race-stat-grid > div:last-child { border-right: 0; }
+.race-mode-shell.race-world-view .race-stat-grid span { color: #bad9eb; font: 600 11px system-ui, sans-serif; letter-spacing: .02em; }
+.race-mode-shell.race-world-view .race-stat-grid strong { margin: 0; font-variant-numeric: tabular-nums; }
+.race-mode-shell.race-world-view .kart-trial-gap strong { color: #80ffd9; }
+.race-mode-shell.race-world-view .kart-trial-gap strong[data-behind="true"] { color: #ffc478; }
 .kart-lap-bar {
   display: flex; gap: 7px; align-items: center; color: #d9edfb; padding: 0 8px 2px;
   font: 12px/1.2 ui-monospace, monospace; font-variant-numeric: tabular-nums;
@@ -205,19 +205,19 @@
 .race-mode-shell .race-hud-dock .race-touch-controls { background: transparent; border: none; padding: 0; }
 .race-mode-shell .race-touch-controls button.btn-retro { font-weight: 700; min-width: 48px; }
 @media (max-width: 860px), (max-height: 500px) {
-  .race-mode-shell.race-world-3d .race-stat-grid {
+  .race-mode-shell.race-world-view .race-stat-grid {
     grid-template-columns: minmax(62px, 1.2fr) minmax(45px, .8fr) minmax(58px, 1fr) minmax(80px, 1.3fr);
   }
-  .race-mode-shell.race-world-3d .race-stat-grid > div { padding: 0 5px; }
-  .race-mode-shell.race-world-3d .race-stat-grid span { font-size: 10px; letter-spacing: 0; }
-  .race-mode-shell.race-world-3d .race-stat-grid strong { font-size: 16px; }
-  .race-mode-shell.race-world-3d .race-telemetry { padding: 4px 6px; }
-  .race-mode-shell.race-world-3d .race-world-hud .race-objective-card { display: none; }
+  .race-mode-shell.race-world-view .race-stat-grid > div { padding: 0 5px; }
+  .race-mode-shell.race-world-view .race-stat-grid span { font-size: 10px; letter-spacing: 0; }
+  .race-mode-shell.race-world-view .race-stat-grid strong { font-size: 16px; }
+  .race-mode-shell.race-world-view .race-telemetry { padding: 4px 6px; }
+  .race-mode-shell.race-world-view .race-world-hud .race-objective-card { display: none; }
   .kart-lap-bar { padding-inline: 4px; font-size: 11px; }
   .race-mode-shell .race-touch-controls button.btn-retro { padding-inline: 6px; min-width: 44px; font-size: 10px; }
 }
 @media (max-width: 515px) {
-  .race-mode-shell.race-world-3d .race-telemetry { width: 100%; box-sizing: border-box; }
+  .race-mode-shell.race-world-view .race-telemetry { width: 100%; box-sizing: border-box; }
   .race-mode-shell .race-hud-dock .race-touch-controls { display: grid; grid-template-columns: 0.8fr 1fr 1fr 1fr 0.9fr 1.3fr; }
   .race-mode-shell .race-touch-controls button.btn-retro { padding: 5px 1px; font-size: clamp(9px, 2.5vw, 11px); }
   .race-mode-shell .race-touch-controls button.btn-retro small { display: block; }
@@ -353,4 +353,61 @@
 .kart-precision strong, .kart-precision-result, .race-world-hud strong[data-passage="true"] { color: #fff59e; }
 @media (max-width: 640px) {
   .kart-identity-brief.kart-precision { grid-template-columns: 1fr; }
+}
+
+/* The item occupies one touch target and yields the corner to the gauge.
+   The same dock is measured by the sprite and WebGL cameras. */
+.race-mode-shell.race-world-view .race-hud-dock .race-cache-card.kart-pocket {
+  width: min(158px, 36%); padding: 0; gap: 0; border: 0; background: transparent;
+}
+.race-world-view .kart-pocket button.btn-retro {
+  display: grid; align-items: center; justify-items: center; align-content: center;
+  min-height: 46px; gap: 2px; padding: 4px 6px; border: 1px solid #78f7eb;
+  background: #04182aee; border-radius: 6px; width: 100%; color: #7ff2ef;
+  font: 700 11px/1.1 ui-monospace, monospace; touch-action: manipulation;
+}
+.race-world-view .kart-pocket button:disabled {
+  color: #b7cfda; background: #031423cb; border-color: #9babba6b; opacity: 1;
+}
+.race-world-view .kart-pocket[data-ready=true] button { grid-template-columns: 31px minmax(0, 1fr); }
+.race-world-view .kart-pocket button b {
+  font: 600 12px/1.1 system-ui, sans-serif; color: white; text-transform: none;
+  overflow-wrap: anywhere; min-width: 0;
+}
+.race-world-view .kart-pocket button i {
+  grid-row: 1/3; background-repeat: no-repeat; width: 30px; height: 30px;
+}
+.race-world-view .kart-pocket button:enabled:active { background: #154e60; }
+.race-mode-shell.race-world-view .race-touch-controls button.btn-retro,
+.race-world-view .race-world-hud .btn-retro { min-height: max(44px, calc(44px * var(--game-hud-scale, 1))); }
+@media (max-width: 760px) and (orientation: landscape) {
+  .race-mode-shell.race-world-view .race-world-hud {
+    flex-wrap: nowrap; gap: 5px;
+  }
+  .race-world-view .race-world-hud > div:first-child {
+    min-width: 0; flex: 1 1 0; padding: 6px; overflow: hidden;
+  }
+  .race-world-view .race-world-hud > div:first-child strong {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px;
+  }
+  .race-world-view .race-world-hud .btn-retro { flex: 0 0 auto; padding: 5px; font-size: 10px; }
+  .race-mode-shell.race-world-view .race-telemetry { flex: 0 0 260px; max-width: 260px; }
+  .race-mode-shell.race-world-view .race-stat-grid {
+    grid-template-columns: 1fr .75fr .96fr 1.25fr; gap: 0;
+  }
+  .race-mode-shell.race-world-view .race-stat-grid > div { padding: 0 3px; }
+  .race-world-view .kart-lap-bar { white-space: nowrap; font-size: 10px; gap: 3px; }
+  .race-mode-shell.race-world-view .race-cache-card.kart-trial-clock {
+    padding: 3px 6px; gap: 2px; grid-template-columns: 1fr 1fr;
+    font-variant-numeric: tabular-nums;
+  }
+  .race-mode-shell.race-world-view .kart-trial-clock span { display: none; }
+  .race-mode-shell.race-world-view .kart-trial-clock strong { font-size: 12px; }
+  .race-mode-shell.race-world-view .kart-trial-clock small { font-size: 10px; }
+  .race-mode-shell.race-world-view .kart-trial-clock > div { grid-area: 2/1/3/3; }
+}
+@media (max-width: 380px) {
+  .race-world-view .kart-pocket button b { font-size: 10px; }
+  .race-world-view .kart-pocket[data-ready=true] button { grid-template-columns: 23px minmax(0, 1fr); padding: 3px; }
+  .race-world-view .kart-pocket button i { width: 22px; height: 22px; }
 }

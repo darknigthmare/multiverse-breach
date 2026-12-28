@@ -14,7 +14,7 @@ export function relativeDistance(a,b,length){
 export function cameraDepth(engine){
   const horizon=engine.getRaceCameraHorizon();
   const range=engine.height+32-horizon;
-  return {horizon,range,eye:((engine.height-92-horizon)/range)**(1/1.65)};
+  return {horizon,range,eye:((engine.height-(engine.rearClearance??92)-horizon)/range)**(1/1.65)};
 }
 
 export function roadSections(engine){
@@ -360,7 +360,13 @@ export function paintRetroWorks(ctx,scene,environment,from=0,to=scene.ornaments.
     const {span,p,slot,gantry,signal}=stamp;
     if(stamp.paint)stamp.paint(ctx,stamp);
     else if(gantry){
+      // Once the rear axle clears the beam, it passes overhead. A tall
+      // phone would otherwise keep this sprite over the apex up to 100
+      // road units behind the kart. The stripe stays on its own scanline.
+      if(stamp.gap<=-42)continue;
       ctx.save();
+      const f=Math.min(1,(stamp.gap+42)/36);
+      ctx.globalAlpha*=f*f*(3-2*f);
       ctx.translate(p.x,p.y);
       // A sprite cannot pass over the camera. Let the beam clear the
       // top of the view as the chase camera reaches the chequered line.

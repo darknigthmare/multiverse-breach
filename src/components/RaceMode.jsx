@@ -11,6 +11,7 @@ import KartPilotStudio from './KartPilotStudio.jsx';
 import { applyDriverPalettes,gridUniform,readGridUniform,saveGridUniform } from '../game/kart/kartDriverPalette.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EngineRace, KART_GARAGE_UPGRADES, RACE_ASSETS, RACE_TRACKS } from '../game/engineRace';
+import { cardStyle } from '../game/kart/kartItemAtlas.js';
 import { fitRaceHud } from '../game/kart/kartViewport.js';
 import { COMBAT_STEP_MS, createFixedStepClock } from '../game/fixedStepClock';
 import { createRaceKeyboardState, createRaceRunGuard, createRaceTouchState } from '../game/raceSessionControls.js';
@@ -506,6 +507,7 @@ export default function RaceMode({
     sessionPausedRef.current = sessionPaused || raceMenuOpen;
     simulationClockRef.current?.reset();
     engineRef.current?.renderer3D?.budget.interrupt();
+    engineRef.current?.pauseRearFrame?.();
     if (sessionPaused || raceMenuOpen) {
       engineRef.current?.setInput({}, { cancel: true });
       keyboardStateRef.current.clear();
@@ -621,12 +623,14 @@ export default function RaceMode({
         }, { gamepads: readBrowserGamepads() });
         for (let step = 0; step < steps; step += 1) engine.update(COMBAT_STEP_MS / 1000);
         const ctx = canvas.getContext('2d');
-        if (engine.renderer3D && snapshotTimer === 0) {
+        if (snapshotTimer === 0) {
           const viewport = canvas.getBoundingClientRect();
           fitRaceHud(canvas,ctx,engine,viewport,window.devicePixelRatio);
           const hud = worldHudRef.current?.getBoundingClientRect();
           const controls = touchControlsRef.current?.getBoundingClientRect();
+          const item = touchControlsRef.current?.previousElementSibling?.getBoundingClientRect();
           engine.overlayViewport = {
+            item: item && { x: item.left - viewport.left, y: item.top - viewport.top, width: item.width, height: item.height },
             width: viewport.width,
             height: viewport.height,
             top: Math.max(12, (hud?.bottom || viewport.top) - viewport.top + 12),
@@ -746,6 +750,7 @@ export default function RaceMode({
     const onVisibilityChange = () => {
       simulationClockRef.current?.reset();
       engineRef.current?.renderer3D?.budget.interrupt();
+      engineRef.current?.pauseRearFrame?.();
       if (document.hidden) clearInputs();
     };
     window.addEventListener('keydown', onKeyDown, { passive: false });
@@ -1274,7 +1279,7 @@ export default function RaceMode({
   }
 
   return (
-    <div className={`race-mode-shell ${renderMode === '3d' ? 'race-world-3d' : ''} ${activeHudTheme ? 'game-hud-themed-interface' : ''}`}>
+    <div className={`race-mode-shell race-world-view ${renderMode === '3d' ? 'race-world-3d' : 'race-world-2d'} ${activeHudTheme ? 'game-hud-themed-interface' : ''}`}>
       <GameHudThemeLayer theme={activeHudTheme} mode="kart" />
       {raceSystemPanel}
       <div ref={worldHudRef} className="race-world-hud" inert={Boolean(summary || runtimeError)}>
@@ -1292,7 +1297,7 @@ export default function RaceMode({
             <div><span>{lang === 'fr' ? 'Vitesse' : 'Speed'}</span><strong>{snapshot.speed}</strong></div>
             <div><span>{lang === 'fr' ? 'Temps' : 'Time'}</span><strong>{formatRaceTime(timeTrial ? snapshot.trial?.time : snapshot.time)}</strong></div>
           </div>
-          {renderMode === '3d' && <div className="kart-lap-bar">
+          <div className="kart-lap-bar">
             {!timeTrial && !rally && <RaceGoal objective={track.objective} snapshot={snapshot} lang={lang} />}
             {rally && <span>{rallyFork == null ? rallyName : 'F' + (rallyFork + 1) + ' · ' + rallyTerrain}</span>}
             <div className="kart-lap-track" aria-hidden="true"><i style={{ width: `${snapshot.progress || 0}%` }} /></div>
@@ -1306,7 +1311,7 @@ export default function RaceMode({
               P{snapshot.rival.rank} · {snapshot.rival.metres} m {snapshot.rank === 1
                 ? (lang === 'fr' ? 'derrière' : 'behind') : (lang === 'fr' ? 'devant' : 'ahead')}
             </span>}
-          </div>}
+          </div>
           <div className="race-objective-card">
             <span>{lang === 'fr' ? 'Objectif A.R.C.A.' : 'A.R.C.A. objective'}</span>
             <strong>{snapshot.objective || (track.objective?.type || 'podium')}</strong>
@@ -1416,16 +1421,16 @@ export default function RaceMode({
               {split?.sectorDelta != null && <small data-behind={split.sectorDelta > 0.005}>
                 S{split.gate} {splitString(split.sectorDelta)} s
               </small>}
-            </div> : <div className="race-cache-card">
-              <span>{lang === 'fr' ? 'Cache active' : 'Active cache'}</span>
-              <strong>{snapshot.itemName || (lang === 'fr' ? 'vide' : 'empty')}</strong>
-              <img className="race-cache-strip" src={RACE_ASSETS.kartItems} alt={lang === 'fr' ? 'Plaquette objets kart de Mirelle' : 'Mirelle kart item sheet'} />
+            </div> : <div className="race-cache-card kart-pocket" data-ready={Boolean(snapshot.item)}>
               <button
                 type="button"
                 className="btn-retro"
                 onClick={triggerItem}
+                aria-label={snapshot.item ? `${lang === 'fr' ? 'Utiliser' : 'Use'} ${snapshot.itemName}` : lang === 'fr' ? 'Cache vide' : 'Empty cache'}
                 disabled={!snapshot.item || snapshot.raceState !== 'running'}
               >
+                {snapshot.item && <i aria-hidden="true" style={cardStyle(RACE_ASSETS.kartItems,snapshot.item)} />}
+                {snapshot.item && <b>{snapshot.itemName}</b>}
                 {snapshot.item ? (lang === 'fr' ? 'UTILISER' : 'USE') : (lang === 'fr' ? 'CACHE VIDE' : 'EMPTY CACHE')}
               </button>
             </div>}

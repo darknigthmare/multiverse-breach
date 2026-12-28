@@ -108,7 +108,7 @@ export function retroCoach(session) {
         mirror.clearRect(0,0,mirrorCanvas.width,mirrorCanvas.height);
         const reflected=driver?.rider?seatedDriver(engine,doc,kart,spec,facing,frame.mirror):driver;
         composeCoach(mirror,frame.mirror,reflected,signal);
-        const ground = engine.height - 92;
+        const ground = engine.height - (engine.rearClearance ?? 92);
         coachMirror(c,mirrorCanvas,x,ground,size*factor,time,ground-bottom+.217*height);
       }
     }

@@ -1,4 +1,6 @@
 import { catchLaunch,inLaunchWindow,launchPanel,launchSignal,startTime } from './kart/kartLaunch.js';
+import { raceCards,drawPickupCard,paintCell,shotCell } from './kart/kartItemAtlas.js';
+import { drawRearFrame,pauseRearFrame,raceOverlay } from './kart/kartViewport.js';
 import { cameraDepth, paintRetroTrack, paintRetroWorks, paintRetroSky, relativeDistance, retroAir, roadSections } from './kart/kartRetroRoad.js';
 import { startingRivals } from './kart/kartStartingGrid.js';
 import { roadsideSprite } from './kart/kartPropSprite.js';
@@ -46,16 +48,6 @@ const mixRaceEnvironmentColor = (color, other, amount) => {
     .toString(16).padStart(2, '0')).join('')}`;
 };
 
-const KART_ITEM_FRAMES = {
-  boost: { col: 0, row: 0 },
-  projectile: { col: 6, row: 1 },
-  shield: { col: 3, row: 0 },
-  trap: { col: 4, row: 2 },
-  anchor: { col: 5, row: 0 },
-  mirror: { col: 0, row: 4 },
-  pulse: { col: 5, row: 2 },
-  cache: { col: 0, row: 0 }
-};
 
 // The same earned tier drives the gauge, sparks and one-shot release.
 const DRIFT_TIERS = [
@@ -1970,6 +1962,11 @@ export class EngineRace {
       this.draw3DOverlay(ctx, guide);
       return;
     }
+    if(this.overlayViewport){
+      drawRearFrame(ctx,this,guide);
+      this.draw3DOverlay(ctx,guide);
+      return;
+    }
     this.drawRaceCameraBackdrop(ctx);
     this.drawRearRoad(ctx,true,guide);
     this.drawRearPlayerKart(ctx);
@@ -2032,15 +2029,7 @@ export class EngineRace {
     const height = this.overlayViewport?.height || this.height;
     const top = this.overlayViewport?.top ?? 88;
     const bottom = this.overlayViewport?.bottom ?? 80;
-    const compact = height <= 500 || height - top - bottom < 265;
-    const minimap = {
-      x: width - (width <= 480 ? 128 : 150) - 12,
-      y: top,
-      width: width <= 480 ? 128 : 150,
-      height: compact ? 72 : 94
-    };
-    const boost = { x: 12, y: Math.max(top, height - bottom - 36), width: Math.min(180, width - 154), height: 36 };
-    const fullMap = guide && !compact ? { ...minimap, height: minimap.height + 38 } : minimap;
+    const {compact,minimap,fullMap,boost,signWidth} = raceOverlay({width,height,top,bottom,item:this.overlayViewport?.item},guide);
     this.overlayLayout = { width, height, minimap: fullMap, boost };
     ctx.save();
     ctx.scale(this.width / width, this.height / height);
@@ -2049,14 +2038,14 @@ export class EngineRace {
     ctx.fillRect(boost.x, boost.y, boost.width, boost.height);
     this.drawDriftGauge(ctx, boost.x + 10, boost.y + 7, boost.width - 20);
     const signal = this.getRouteGuidance();
-    drawRouteSign(ctx, signal, this.lang, 12, top, Math.min(270, minimap.x - 22));
-    if(this.glassLanes)drawGlassLane(this,ctx,signal,12,top,Math.min(270,minimap.x-22));
+    drawRouteSign(ctx, signal, this.lang, 12, top, signWidth);
+    if(this.glassLanes)drawGlassLane(this,ctx,signal,12,top,signWidth);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     if (this.countdown > 0) {
       this.drawCountdown(ctx, width, height, top + Math.max(0, height - top - bottom) * .45);
     } else if (this.messageTimer > 0) {
-      const messageWidth = Math.min(300, minimap.x - 24);
+      const messageWidth = signWidth;
       const messageY = signal ? top + 40 : top;
       ctx.font = 'bold 13px sans-serif';
       const lines = [''];
@@ -2430,8 +2419,12 @@ export class EngineRace {
     ctx.restore();
   }
 
+  pauseRearFrame() {
+    pauseRearFrame(this);
+  }
+
   getRaceCameraHorizon() {
-    return this.height * 0.34;
+    return this.skyline ?? this.height * 0.34;
   }
 
   getRoadCurveOffset(depthT) {
@@ -2824,8 +2817,8 @@ export class EngineRace {
     ctx.save();
     ctx.translate(p.x, p.y - 20 * p.scale);
     ctx.scale(p.scale * pulse, p.scale * pulse);
-    const frame = Math.floor(this.time * 6) % 4;
-    if (!drawSheetFrame(ctx, this.images.kartItems, 7, 6, frame, 0, -24, -24, 48, 48)) {
+    const frame = Math.floor(this.time * 6) % 7;
+    if (!drawPickupCard(ctx, this.images.kartItems, frame, -24, -24, 48)) {
       ctx.rotate(this.time * 1.3);
       ctx.fillStyle = 'rgba(255,235,59,0.22)';
       ctx.strokeStyle = '#ffeb3b';
@@ -2895,7 +2888,7 @@ export class EngineRace {
     ctx.translate(p.x, p.y - 18 * p.scale);
     ctx.scale(p.scale, p.scale);
     ctx.rotate(Math.atan2(projectile.vy, projectile.vx));
-    if (!drawSheetFrame(ctx, this.images.kartItems, 7, 6, 6, 1, -30, -12, 60, 24)) {
+    if (!paintCell(ctx, this.images.kartItems, shotCell, -30, -11, 60, 22)) {
       ctx.fillStyle = projectile.color;
       ctx.beginPath();
       ctx.arc(0, 0, 6, 0, TAU);
@@ -2966,7 +2959,7 @@ export class EngineRace {
       const offset = (this.player.y - road.y) * Math.cos(road.angle) - (this.player.x - road.x) * Math.sin(road.angle);
       centerX = clamp(this.projectRallyRoad(0, offset / this.track.roadWidth).x, 109, this.width - 109);
     }
-    const groundY = this.height - 92;
+    const groundY = this.height - (this.rearClearance ?? 92);
     const lift = kartJumpHeight(this.player.air) + (this.rally ? rallyLift(this.rally.forks, this.player) : 0);
     const baseY = groundY - lift * 2;
     ctx.fillStyle=lift>0?'#09142b48':'#04132761';
@@ -3393,8 +3386,8 @@ export class EngineRace {
       ctx.save();
       ctx.translate(box.x, box.y);
       ctx.scale(pulse, pulse);
-      const frame = Math.floor(this.time * 6) % 4;
-      if (!drawSheetFrame(ctx, this.images.kartItems, 7, 6, frame, 0, -18, -18, 36, 36)) {
+      const frame = Math.floor(this.time * 6) % 7;
+      if (!drawPickupCard(ctx, this.images.kartItems, frame, -18, -18, 36)) {
         ctx.rotate(this.time * 1.6);
         ctx.fillStyle = 'rgba(255,235,59,0.18)';
         ctx.strokeStyle = '#ffeb3b';
@@ -3422,7 +3415,7 @@ export class EngineRace {
       ctx.save();
       ctx.translate(projectile.x, projectile.y);
       ctx.rotate(Math.atan2(projectile.vy, projectile.vx));
-      if (!drawSheetFrame(ctx, this.images.kartItems, 7, 6, 6, 1, -22, -9, 44, 18)) {
+      if (!paintCell(ctx, this.images.kartItems, shotCell, -22, -8, 44, 16)) {
         ctx.fillStyle = projectile.color;
         ctx.beginPath();
         ctx.arc(0, 0, 5, 0, TAU);
@@ -3598,8 +3591,8 @@ export class EngineRace {
       ctx.fillText(`Fragments ${this.fragmentsCollected}/${this.track.fragmentPickups.length}`, hudX + 50, hudY + 106);
     }
     if (player.item) {
-      const itemFrame = KART_ITEM_FRAMES[player.item] || KART_ITEM_FRAMES.cache;
-      drawSheetFrame(ctx, this.images.kartItems, 7, 6, itemFrame.col, itemFrame.row, hudX + 204, hudY + 62, 34, 34);
+      const itemFrame = raceCards[player.item] || raceCards.cache;
+      paintCell(ctx, this.images.kartItems, itemFrame, hudX + 204, hudY + 62, 34, 34);
     } else if (!this.trial && !this.rally) {
       drawSheetFrame(ctx, this.images.hudIcons, 5, 7, 1, 6, hudX + 204, hudY + 62, 34, 34);
     }
