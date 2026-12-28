@@ -77,6 +77,7 @@ function display(update=true){
   by('post').href=url('promenades')+'&traverse=1';
   by('race').href=url('pilotage');
   by('coach').href=url('carrosseries');
+  by('tournee').href=url('tournee');
   by('patterns').href=url('patrons');
   by('wardrobe').href=url('passeurs')+'#'+guide.id;
   by('pilot').href=url('passeurs')+'&pilot#'+guide.id;

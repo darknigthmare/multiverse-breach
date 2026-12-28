@@ -91,6 +91,7 @@ footer{padding:18px 0;color:var(--sky);font-size:14px}
   <nav aria-label="Multiverse Breach">
     <a id="home" href="index.html#escale" data-en="← Travel desk">← Escale</a>
     <a id="school" href="pilotage.html" data-en="Driving school">École de pilotage</a>
+    <a id="balcony" href="tournee.html" data-en="Head to the grid">Prendre le départ</a>
     <a id="patterns" href="patrons.html" data-en="Fittings">Retouches</a>
   </nav>
   <select id="lang" aria-label="Langue / Language"><option value="fr">Français</option><option value="en">English</option></select>
@@ -5012,6 +5013,7 @@ function updateLinks() {
   params.set('grid',+$('grid').checked); params.set('finish',+$('finish').checked);
   params.set('size',$('size').value);
   for (const name of paints) params.set(name,$(name).value.slice(1));
+  $('balcony').href = 'tournee.html?'+params;
   try { history.replaceState(null,'','?'+params); } catch { /* local file links still work */ }
 }
 

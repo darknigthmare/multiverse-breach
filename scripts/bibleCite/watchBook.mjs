@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 // The walking engine has no network imports and does not use React.
 // Inline its closed graph of named, relative imports as ordinary script
 // scopes. file: pages need neither a module server nor dynamic evaluation.
-// Only the two declaration forms used by this graph are accepted.
+// Named imports and re-exports only. The game graph is acyclic.
 export function watchScript(read,entry='scripts/bibleCite/watchReader.js'){
   const scopes=new Map(),pending=new Set();
   const workshop=new Set([
@@ -16,12 +16,24 @@ export function watchScript(read,entry='scripts/bibleCite/watchReader.js'){
     if(pending.has(path))throw Error('Circular watch dependency '+path);
     if(scopes.has(path))return scopes.get(path);
     if(path!==entry&&!workshop.has(path)&&!/^src\/game\/[A-Za-z0-9_/-]+\.(js|json)$/.test(path))throw Error('Unexpected dependency '+path);
-    const unit={name:'street'+scopes.size,names:new Set(),path,body:''};
+    const unit={name:'street'+scopes.size,names:new Set(),via:new Map(),path,body:''};
     pending.add(path);
     let source=read(path);
     if(path.endsWith('.json')){
       unit.json=JSON.stringify(JSON.parse(source)).replaceAll('<','\\u003c');
     }else{
+      // A kart module can expose a sibling's mesh or sky functions while
+      // importing some of the same names for its own use. Give each
+      // re-export a private local alias to avoid shadowing those imports.
+      source=source.replace(/^export\s+\{([^}]+)\}\s+from\s+['"]([^'"]+)['"];[ \t]*$/gm,(_line,names,file)=>{
+        const list=names.split(',').map(s=>s.trim()).filter(Boolean).map(name=>{
+          if(!/^\w+$/.test(name)||unit.via.has(name))throw Error('Unsupported re-export '+name);
+          const alias='__via_'+name;
+          unit.via.set(name,alias);
+          return name+' as '+alias;
+        });
+        return 'import { '+list.join(', ')+" } from '"+file+"';";
+      });
       source=source.replace(/^import\s+([^;]*?)\s+from\s+['"]([^'"]+)['"](?:\s+with\s+\{[^}]*\})?\s*;[ \t]*$/gm,(_line,bindings,request)=>{
         if(!request.startsWith('.'))throw Error('External import '+request);
         const child=visit(posix.normalize(posix.join(posix.dirname(path),request)));
@@ -49,8 +61,8 @@ export function watchScript(read,entry='scripts/bibleCite/watchReader.js'){
   }
   visit(entry);
   const blocks=['(function(){','"use strict";'];
-  for(const {path,name,names,body,json} of scopes.values()){
-    const output=[...names].sort().join(',');
+  for(const {path,name,names,via,body,json} of scopes.values()){
+    const output=[...names].sort().map(key=>via.has(key)?key+':'+via.get(key):key).join(',');
     blocks.push('// '+path,json?'const '+name+'='+json+';':
       'const '+name+'=(()=>{\n'+body+'\nreturn {'+output+'};\n})();');
   }

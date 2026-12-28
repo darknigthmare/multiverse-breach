@@ -1,5 +1,7 @@
 # Les neuf balcons
 
+[Ouvrir la tournée hors ligne](../tournee.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&suit=cross&sky=dusk&camera=2d) · [Choisir la carrosserie](../carrosseries.html?world=Thalassa%20Mn%C3%A9mique&driver=neris_vale&suit=cross&sky=dusk)
+
 Pars du **Terminal de la Cité → Quartier → Les neuf balcons** ou du **Kart → grille de départ → Brevet de précision**, avec un pilote disponible et le circuit d'un quartier sélectionné. Dans la Cité, une tenue originale choisie dans La relève accompagne le départ. Mirelle assure le service quand aucune de ces tenues n'est équipée. Dans le garage, tu gardes ton pilote et sa livrée.
 
 Les neuf étapes suivent les neuf façades de la Grande Traverse. La rangée de sceaux donne l'ordre complet avant le départ. En course, lis le prochain symbole, la distance et la consigne suivante. Chaque repère s'éteint au franchissement, même si tu l'as manqué. Après le neuvième, passe encore la ligne d'arrivée. Tu as 45 secondes.

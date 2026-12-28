@@ -52,6 +52,18 @@ Une frappe et une parade rendent chacune un point d’énergie, jusqu’à cinq.
 
 ## Kart
 
+### Les neuf balcons
+
+[Prendre le départ](tournee.html) · [Guide des commandes et des timbres](terrasses/balcons.md) · [Index et tours de référence](terrasses/timbres.zip)
+
+Dans le jeu, entre par **Cité → Terminal → Quartier** ou par le **Brevet de précision** de la grille du kart. Dans la Bible, choisis un quartier dans **Escale** puis suis **Les neuf balcons**. Tu peux aussi passer par **Carrosseries → Prendre le départ**. Les trois couleurs, le casque, le paquetage et l’outil voyagent avec le pilote. L’outil reste au râtelier pendant la course. Le bouton **Stand** met la conduite sur pause. **Retour** annule les changements. **Appliquer sur la grille** lance une nouvelle préparation.
+
+Le même circuit sert aux trois vues. Les bâtiments sont optionnels, les neuf portes restent en place. Chaque tour de 45 secondes au maximum comporte trois passages à gauche, trois au centre et trois à droite. Les 525 temps du courrier ont été rejoués dans la version autonome avec un DOM simulé, soit 552 911 pas à 60 Hz. Les 1 575 timbres sont atteignables avec les commandes ordinaires. Le ZIP contient 525 démonstrations supplémentaires qui le vérifient. Une relecture seule ne donne pas de timbre.
+
+Le fichier `tournee.html` contient le code, les plans et les modèles nécessaires au pilotage. Conserve les autres pages à côté pour accéder aux ateliers. La Bible garde ses propres temps sur cet appareil dans la limite des autorisations de stockage du navigateur. Pour échanger un tour entre le jeu et la Bible, utilise **Exporter le record** puis **Ouvrir un défi** sur le même circuit.
+
+Pour régénérer la page, lance `node scripts/bibleCite/balconyBook.mjs`. L’option `--check` vérifie la copie du dépôt. Le scénario Chromium se lance séparément avec `python3 scripts/bibleCite/checkBalcony.py --out captures`. Il vérifie le passage au stand, les commandes tactiles, le chargement d’un défi et le maintien du record dans quatre formats d’écran.
+
 ### Atelier des carrosseries
 
 [Choisir un véhicule](carrosseries.html) · [81 modèles 3D réunis en ZIP](terrasses/flotte.zip) · [Exemple complet pour Néris](terrasses/neris.zip)

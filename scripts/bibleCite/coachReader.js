@@ -77,6 +77,7 @@ function updateLinks() {
   params.set('grid',+$('grid').checked); params.set('finish',+$('finish').checked);
   params.set('size',$('size').value);
   for (const name of paints) params.set(name,$(name).value.slice(1));
+  $('balcony').href = 'tournee.html?'+params;
   try { history.replaceState(null,'','?'+params); } catch { /* local file links still work */ }
 }
 

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061624">
+<title>Les neuf balcons · Multiverse Breach</title>
+<style>
+@@style@@
+:root{color-scheme:dark;--aqua:#8cebec;--folk:#f9cc7c;--paper:#f9f4df;--line:#415f71;--nav:#0d2435}
+*{box-sizing:border-box}
+body{margin:0;width:100%;height:100vh;height:100dvh;background:#061624;color:var(--paper);font:500 15px/1.38 system-ui,sans-serif;
+display:grid;grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body>header,dialog header,dialog footer,.handle,.garment{display:flex;align-items:center;gap:12px}
+body>header{font-weight:680;min-width:0;padding:5px clamp(8px,2vw,32px);border-bottom:1px solid var(--line);background:var(--nav)}
+body>header strong{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body>header strong span{color:var(--aqua)}
+#to-book,dialog a{color:var(--aqua);text-underline-offset:4px;text-decoration-thickness:1px}
+#to-book,dialog a,#pit,dialog button,#full{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+#full[hidden],dialog [hidden]{display:none}
+#pit,dialog button,#full{font:650 14px/1.21 system-ui;color:inherit;cursor:pointer;background:#204056;
+padding:6px 16px;border:1px solid #7092a6;border-radius:6px}
+#pit,dialog button[type=submit]{background:var(--folk);color:#0a2335;border-color:#ffc65f}
+#full{padding:0;width:44px}
+#full svg{width:24px;stroke:currentColor;fill:none;stroke-width:1.75}
+dialog button:hover,#pit:hover,#full:hover{filter:brightness(1.15)}
+dialog :focus-visible,body>header :focus-visible{outline:3px solid var(--aqua);outline-offset:3px}
+dialog{background:linear-gradient(112deg,#0d2639,#071928);color:inherit;width:min(1000px,96vw);
+max-width:100%;max-height:94vh;max-height:94dvh;padding:0;overflow:auto;overscroll-behavior:contain;
+border:1px solid #7096ac;border-radius:12px;box-shadow:0 12px 70px #0008}
+dialog::backdrop{background:#010a15c4}
+dialog header,dialog footer{background:var(--nav);justify-content:space-between;flex-wrap:wrap;padding:12px 22px}
+dialog header{border-bottom:1px solid var(--line)}
+dialog footer{border-top:1px solid var(--line)}
+dialog footer small{color:#c3d7e1;flex:1 1 260px}
+dialog h1{margin:0;color:var(--paper);font-size:clamp(20px,2vw,28px);line-height:1.2}
+dialog #lang{width:auto;margin:0;font-size:14px}
+.pitcols{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));padding:20px}
+.pitcols fieldset{margin:0;padding:0;min-width:0;border:0}
+.pitcols legend{width:100%;font-weight:680;text-transform:uppercase;letter-spacing:.14em;font-size:13px;
+color:var(--folk);padding:0 0 7px;margin:0 0 10px;border-bottom:1px solid var(--line)}
+.pitcols label{display:block;color:#cae2ee;font-size:14px;min-width:0;margin:6px 0 9px}
+dialog select,dialog input:not([type=checkbox]){background:#061523;color:var(--paper);font:inherit;font-size:16px;
+width:100%;min-width:0;display:block;margin:4px 0;padding:6px;border:1px solid #64869a;border-radius:4px;min-height:42px}
+dialog input[type=color]{cursor:pointer}
+.garment{gap:7px}.garment label{flex:1 0 0;font-size:13px}
+.pitcols .switch{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:35px;margin:0}
+.switch input{flex:0 0 auto;width:19px;height:19px;margin:0;accent-color:var(--aqua)}
+.pitcols small,dialog p{display:block;color:#b9d1de;font-size:13px;margin:10px 0}
+.pitcols strong{display:block;overflow-wrap:anywhere;color:var(--aqua);font-weight:655}
+#route-line{color:var(--paper);font-variant-numeric:tabular-nums}
+nav{display:flex;flex-wrap:wrap;column-gap:12px;font-size:14px}
+#workbench{display:grid;align-content:center;justify-items:center;border-radius:7px;border:1px solid #416074;
+margin:12px 0;padding:0 6px 14px;text-align:center;background:radial-gradient(ellipse at 50% 62%,#295366,#03111f)}
+#workbench canvas{width:min(218px,100%);height:auto;display:block;margin-bottom:-5px}
+#workbench small{margin:3px 0}
+#workbench output{font:700 13px ui-monospace,monospace;color:var(--folk);letter-spacing:.09em}
+#found{margin:2px 0 12px;color:var(--folk);min-height:1.35em}
+@media(max-width:850px){.pitcols{grid-template-columns:1fr 1fr}.pitcols fieldset:last-child{grid-column:span 2}.switches{display:grid;grid-template-columns:1fr 1fr;gap:4px}}
+@media(max-width:590px){
+  body>header{font-size:14px;gap:8px;padding:3px 8px}#pit{padding:0 10px}
+  dialog header,dialog footer,.pitcols{padding:12px}
+  .pitcols{grid-template-columns:minmax(0,1fr);gap:20px}
+  .pitcols fieldset:last-child{grid-column:1}.switches{display:block}.handle{gap:6px}
+  #workbench canvas{width:155px}dialog footer button{flex:1}
+}
+@media(max-width:430px){body>header strong span{display:none}dialog h1{font-size:18px}}
+@media(max-height:500px){body>header{padding-block:0}#workbench canvas{width:145px}dialog header,dialog footer{padding-block:6px}}
+</style>
+</head>
+<body>
+<header>
+  <a id="to-book" href="index.html#escale" data-en="Guide">Bible</a>
+  <strong><span id="route"></span><b id="crew"></b></strong>
+  <button type="button" id="full" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg></button>
+  <button type="button" id="pit" aria-haspopup="dialog" aria-controls="garage" data-en="Pit">Stand</button>
+</header>
+<main id="ride" class="balcons" tabindex="-1"></main>
+<dialog id="garage" aria-labelledby="garage-title">
+<form id="settings">
+  <header>
+    <h1 id="garage-title" data-en="Nine balconies">Les neuf balcons</h1>
+    <div class="handle">
+      <select id="lang" aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option></select>
+      <button type="button" id="cancel" data-en="Back">Retour</button>
+    </div>
+  </header>
+  <div class="pitcols">
+    <fieldset>
+      <legend data-en="01   /   Route">01   /   Tournée</legend>
+      <label><span data-en="Find a district or course">Chercher un quartier ou circuit</span>
+      <input id="find" type="search" autocomplete="off" maxlength="160" autofocus></label>
+      <label><span data-en="District">Quartier</span><select id="world" required></select></label>
+      <small id="found" role="status"></small>
+      <strong id="course"></strong>
+      <small id="route-line"></small>
+      <label><span data-en="Driver">Pilote</span><select id="driver"></select></label>
+      <label><span data-en="Suit">Combinaison</span><select id="suit"></select></label>
+      <div id="workbench">
+        <canvas id="sample" width="256" height="256" role="img"></canvas>
+        <strong id="model"></strong><small id="finish"></small><output id="code"></output>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend data-en="02   /   Equipment">02   /   Équipement</legend>
+      <label><span data-en="Helmet">Casque</span><select id="helm"></select></label>
+      <label><span data-en="Pack">Dos</span><select id="pack"></select></label>
+      <label><span data-en="Tool">Outil</span><select id="tool"></select></label>
+      <small data-en="The tool stays in its rack while driving. Open Patterns to see the whole suit.">L’outil reste au râtelier en course. Ouvre Patrons pour voir la tenue complète.</small>
+      <div class="garment">
+        <label><span data-en="Body">Coque</span><input type="color" id="color"></label>
+        <label><span data-en="Trim">Filets</span><input type="color" id="accent"></label>
+        <label><span data-en="Detail">Détails</span><input type="color" id="detailColor"></label>
+      </div>
+      <button type="button" id="restore" data-en="Original equipment">Équipement d’origine</button>
+      <nav>
+        <a id="works" href="carrosseries.html" data-en="Coachworks">Carrosseries</a>
+        <a id="patterns" href="patrons.html" data-en="Patterns">Patrons</a>
+        <a id="school" href="pilotage.html" data-en="Lessons">Pilotage</a>
+        <a id="mail" href="terrasses/timbres.zip" download data-en="1,050 laps · ZIP">1 050 tours · ZIP</a>
+      </nav>
+      <p data-en="These links open other pages in the guide. Best laps stay on this device when browser storage is available.">Ces liens ouvrent les autres pages de la Bible. Tes records restent sur cet appareil si le navigateur autorise le stockage.</p>
+    </fieldset>
+    <fieldset>
+      <legend data-en="03   /   Rendering">03   /   Rendu</legend>
+      <label><span data-en="Starting view">Vue au départ</span><select id="camera"></select></label>
+      <label><span data-en="Quality">Qualité</span><select id="quality"></select></label>
+      <label><span data-en="Sky">Ciel</span><select id="sky"></select></label>
+      <div class="switches">
+        <label class="switch"><input id="quarters" type="checkbox"><span data-en="Trackside houses">Façades du quartier</span></label>
+        <label class="switch"><input id="coachwork" type="checkbox"><span data-en="Custom bodywork">Carrosserie personnalisée</span></label>
+        <label class="switch"><input id="relief" type="checkbox"><span data-en="Surface relief and shadows">Relief et ombres</span></label>
+        <label class="switch"><input id="mirror" type="checkbox"><span data-en="Reflections">Reflets</span></label>
+        <label class="switch"><input id="air" type="checkbox"><span data-en="Mist and rays">Brume et rayons</span></label>
+        <label class="switch"><input id="bloom" type="checkbox"><span data-en="Glow and filmic curve">Halo et courbe filmique</span></label>
+        <label class="switch"><input id="weather" type="checkbox"><span data-en="Weather">Météo</span></label>
+        <label class="switch"><input id="edges" type="checkbox"><span data-en="Edge smoothing">Anticrénelage</span></label>
+        <label class="switch"><input id="still" type="checkbox"><span data-en="Reduce motion">Mouvement réduit</span></label>
+      </div>
+      <small data-en="3D uses WebGL. The 2D view takes over if unavailable. Effects depend on the scene and renderer.">La 3D utilise WebGL. La vue 2D prend le relais s’il manque. Les effets dépendent de la scène et du moteur de rendu.</small>
+    </fieldset>
+  </div>
+  <footer>
+    <small data-en="Applying starts a fresh lap. Back keeps the current lap on pause.">Appliquer prépare un nouveau départ. Retour garde le tour en cours sur pause.</small>
+    <button id="apply" type="submit" data-en="Apply to grid">Appliquer sur la grille</button>
+  </footer>
+</form>
+</dialog>
+<script>@@game@@</script>
+</body>
+</html>
