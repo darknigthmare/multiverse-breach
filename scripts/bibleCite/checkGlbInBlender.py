@@ -16,7 +16,7 @@ if not bpy.app.background:
 
 root = Path(__file__).resolve().parents[2] / 'docs/bible/terrasses'
 counts = {
-    'phare': 1, 'allumeurs-thalassa': 1, 'flotte': 81, 'neris': 1,
+    'phare': 1, 'allumeurs-thalassa': 1, 'atelier-thalassa': 4, 'flotte': 81, 'neris': 1,
     **{'gantelets-' + str(k): 18 for k in range(1, 10)},
     'gantelets-insignes': 24, 'neris-gestes': 1, 'neris-gantelet': 1
 }

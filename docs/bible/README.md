@@ -12,6 +12,12 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 ## Ajouts depuis `9a4f51b93`
 
+### Les ateliers des vigies
+
+[Entrer dans le Sas des Archives de Sel](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&sky=dusk) · [Dix machines en images](terrasses/ateliers.md) · [Modèles du sas et des trois vitrines](terrasses/atelier-thalassa.zip) · [1 588 plans et carnets](terrasses/plans-ateliers.zip)
+
+Dans l’une des deux rondes, entre avec **E** au pied d’une vigie. Choisis **Visiter l’atelier** ou appuie sur **V**. Observe les trois vitrines, signe au retour et reprends le réglage de la machine. Le [guide](CITE.md#les-ateliers-des-vigies) donne les commandes, les règles de sauvegarde et les étapes pour exporter une salle ou un objet. Le [registre des ateliers](progression.html?world=Thalassa%20Mn%C3%A9mique&map=rooms&atelier=2&step=6&cran=1) permet aussi d’essayer un passage à un geste précis.
+
 ### La ronde des allumeurs
 
 [Partir avec la lanterne](vigies.html?lanterns=1&world=Thalassa%20Mn%C3%A9mique&sky=night) · [Voir la rue et le levier dans les deux états](terrasses/allumeurs.md) · [Télécharger le quai en 3D](terrasses/allumeurs-thalassa.zip)
@@ -130,7 +136,11 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | --- | --- | ---: |
 | Cité | Vitraux nommés avec grille individuelle et trois calques vectoriels | **525/525 · 100 %** |
 | Cité | Circulations distinctes dans les deux salles de chaque atrium | **1 050/1 050 · 100 %** |
-| Cité | Six plans exportables par quartier dans le registre | **3 150/3 150 · 100 %** |
+| Cité | Plans du registre dans ses sept onglets, dont 1 588 salles | **4 738/4 738 · 100 %** |
+| Cité | Ateliers avec un parcours résolu et rejoué dans les deux rondes | **1 588/1 588 · 100 %** |
+| Cité | Vitrines accessibles et consultables en volume | **4 764/4 764 · 100 %** |
+| Cité | Ateliers avec placement des vitrines et récit de maquette réalisés à la main | **76/1 588 · 4,79 %** |
+| Cité | Salles et vitrines des 24 univers fondateurs importées dans Blender | **304/304 · 100 %** |
 | Cité | Commandes de la tournée comparées aux positions et aux aiguilles du jeu | **67 349/67 349 · 100 %** |
 | Cité | Plans avec ombres de rue et cycle de lumière local | **525/525 · 100 %** |
 | Cité | Décors avec une silhouette effectivement projetée parmi les éléments en élévation échantillonnés | **17 872/17 872 · 100 %** |

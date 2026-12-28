@@ -2,6 +2,29 @@
 
 [Explorer l’atlas hors ligne](cite.html) · [Konoha](cite.html#universe-naruto) · [Avant-poste UNSC](cite.html#universe-halo) · [Raccoon City](cite.html#universe-resident-evil) · [Essayer les intérieurs](interieurs.html) · [Retour à la bible](index.html)
 
+## Les ateliers des vigies
+
+[Essayer la vanne](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&sky=dusk) · [Voir la maquette](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&vitrine=1) · [Dix machines en images](terrasses/ateliers.md) · [Sas et pièces en 3D](terrasses/atelier-thalassa.zip)
+
+Ouvre **Cité → Terminal (M) → Quartier**. Pars dans une ronde, avance jusqu’au premier signal avec **G** et entre avec **E**. Les trois cadrans se commandent par pression sur le verre ou avec les touches **1**, **2** et **3**. Une même rotation peut entraîner plusieurs aiguilles. Maintiens **Maj** pour tourner dans l’autre sens. Quand les trois pointes blanches coïncident avec les triangles d’or, **E** remet la machine en service.
+
+Avant de valider, choisis **Visiter l’atelier**. Inspecte la maquette, le vitrail et la transmission dans l’ordre que tu veux, puis signe le carnet sur le losange bleu. Chaque salle conserve sa visite en cours et son meilleur résultat dans ce navigateur. Les deux rondes partagent cette visite et gardent leurs propres scores. Le temps passé à regarder les pièces et les pas dans la salle ne coûtent rien dans la rue.
+
+| Commande | Dans l’atelier |
+| --- | --- |
+| V | Passer du pupitre à la visite ou revenir aux cadrans. |
+| M | Lire le plan et choisir une case ou une vitrine à rejoindre. |
+| G | Marcher vers la prochaine action du meilleur parcours encore possible. |
+| E | Examiner une pièce depuis une case voisine, la reposer ou signer au retour. |
+| Glisser ou utiliser les flèches | Faire tourner la pièce. Les flèches haut et bas règlent le zoom. |
+| X ou R | Annuler le dernier geste ou recommencer la visite. |
+
+Le [registre de l’atelier](progression.html?world=Thalassa%20Mn%C3%A9mique&map=rooms&atelier=2&step=6&cran=1) comporte deux curseurs indépendants. Choisis la position du visiteur et le cran de la machine, puis ouvre cet instant dans la vue 3D. Le numéro correspond à l’ordre des repères du quartier, même si la ronde les dessert dans un autre ordre. Les 1 588 plans distincts comptent 124 786 cases accessibles. Le parcours de référence de chaque salle prend de 24 à 48 gestes. Le total de 54 886 comprend les 4 764 examens et les 1 588 signatures.
+
+Pour essayer un autre atelier directement dans la Bible, ouvre **Affichage → Essayer un atelier**. Les essais gardent leurs progrès en mémoire. Le bouton **Essai** te ramène à ta véritable ronde. Depuis **Affichage**, le bouton **Atelier 3D · GLB** enregistre la salle avec ses mécanismes et caméras. En examinant une pièce, le bouton devient **Vitrine 3D · GLB**. Choisis le ZIP pour obtenir aussi le plan, les textures disponibles, l’image et les consignes.
+
+La première série réserve une implantation et un texte de maquette rédigés individuellement aux 76 ateliers des 24 univers fondateurs. Les 1 512 autres associent les dix plans de métiers aux obstacles, ouvertures et vitrines choisis par le générateur. Le registre permet de les vérifier avant de les retravailler un à un.
+
 ## La ronde des allumeurs
 
 [Jouer à Thalassa](vigies.html?world=Thalassa%20Mn%C3%A9mique&lanterns=1&sky=night) · [Quatre vues et le plan](terrasses/allumeurs.md) · [Modèle, matériaux et scène du quai](terrasses/allumeurs-thalassa.zip)
@@ -40,6 +63,7 @@ Le [registre](progression.html) relie les plans jouables d’un quartier. Chaque
 | Navette | Le tracé part de D et y revient. Il montre un service optimal sur la grille des venelles après les deux votes. La ligne à l’échelle de la ville reste consultable par le lien voisin. |
 | Hauteurs | Les numéros suivent l’ordre des vigies. Le disque est sur le monument et le point blanc sur la dalle d’intervention. Les couleurs indiquent les feux des hauts chemins. |
 | Allumeurs | A, B et C sont les leviers. Les numéros suivent la descente. Les pointillés montrent les pas déjà effectués, le trait plein mène au prochain geste. D marque le portail. |
+| Ateliers | Les trois vitrines entourent le pupitre. Avance les pas et les rotations séparément pour reprendre le geste de ton choix. |
 | Circuit | D repère la ligne. Les ronds montrent les neuf portes de la tournée et leurs voies. Le pont est jaune, le tunnel mauve. La largeur de la route suit le champ du circuit. |
 
 Les coordonnées de salle partent de zéro au coin nord-ouest. L’est est à droite, le sud en bas. Les emplacements viennent des données de collision et des passages. Les traits et les symboles sont agrandis pour la lecture. Chaque fiche livre aussi la grille JSON et les liens de conception disponibles. L’évaluation visuelle de chaque lieu par rapport aux références reste distincte de ces mesures.
@@ -56,12 +80,13 @@ Les 67 349 actions enregistrées sont comparées aux pas, aux changements de c
 
 - [2 625 plans en SVG](terrasses/plans.zip), cinq par quartier. Chaque plan de 960 × 640 unités comporte des groupes nommés. Le plan de l’atrium est au tour 0. Le registre permet d’enregistrer chacun des six états.
 - [1 050 cartes et 525 journaux des allumeurs](terrasses/plans-allumeurs.zip). Les deux cartes montrent le départ et le retour. Le journal JSON détaille les cases, les altitudes, les positions des leviers, les passages, les commandes et les orientations des trois aiguilles.
+- [1 588 plans et 1 588 carnets d’atelier](terrasses/plans-ateliers.zip). Chaque SVG est accompagné de ses commandes de visite et de réglage dans un fichier JSON.
 - [2 100 SVG de vitraux](terrasses/vitraux.zip), un assemblage et trois calques par quartier. Superpose **plomb**, **verre**, **éclats** dans cet ordre sur le même carré transparent de 450 unités. Le point central est (225, 225). Ces facettes reprennent les neuf rangées du dessin de jeu. Le petit vitrail de l’atrium conserve son format initial de 45 × 45.
-- Les trois archives contiennent un index CSV et une notice bilingue. Le préfixe de fichier est commun aux trois archives pour un même quartier.
+- Les quatre archives contiennent un index CSV et une notice bilingue. Le préfixe de fichier permet de retrouver le même quartier.
 
 Sur les 137 550 paires possibles de grilles, aucune n’est identique. Les 477 dessins de la seconde série diffèrent tous des autres d’au moins trois carreaux. Les 525 dessins totalisent 18 324 carreaux éclairés. Les 1 050 grilles d’intérieur ont aussi été comparées en distinguant les cases permanentes libres des autres.
 
-Pour reconstruire ce relevé, lance `node scripts/bibleCite/register.mjs`. L’option `--check` vérifie le HTML. Les commandes `node scripts/bibleCite/registerSheets.mjs maps plans.zip`, `node scripts/bibleCite/registerSheets.mjs lanterns plans-allumeurs.zip` et `node scripts/bibleCite/registerSheets.mjs glass vitraux.zip` reproduisent les documents en ZIP sans compression. Pour vérifier le curseur, les changements de langue et le téléchargement sur quatre formats, lance `python3 scripts/bibleCite/checkRegister.py` avec Chromium et Playwright.
+Pour reconstruire ce relevé, lance `node scripts/bibleCite/register.mjs`. L’option `--check` vérifie le HTML. Les commandes `node scripts/bibleCite/registerSheets.mjs maps plans.zip`, `node scripts/bibleCite/registerSheets.mjs lanterns plans-allumeurs.zip`, `node scripts/bibleCite/registerSheets.mjs rooms plans-ateliers.zip` et `node scripts/bibleCite/registerSheets.mjs glass vitraux.zip` reproduisent les documents en ZIP sans compression. Pour vérifier le curseur, les changements de langue et le téléchargement sur quatre formats, lance `python3 scripts/bibleCite/checkRegister.py` avec Chromium et Playwright.
 
 ## Ronde des vigies
 
