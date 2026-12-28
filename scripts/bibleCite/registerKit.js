@@ -92,6 +92,8 @@ const shopGuide=[
   'Le dernier chiffre désigne le bâtiment dans la rue, de 1 à 4.',
   'Une case mesure 1,4 m. Le nord est en haut. Les numéros partent de zéro,',
   'en haut à gauche, avec 11 colonnes. « + » désigne un palier de 34 cm.',
+  'Le champ monument indique la largeur, la hauteur et la profondeur en mètres',
+  'du bâtiment au-dessus du socle, dans la rue des vigies.',
   'Les couches dalles, bassins, mobilier, entree, instrument, parcours,',
   'vitrines, visiteur, vitrail et molettes sont indépendantes.',
   'Le trait ambre montre la première étape depuis le losange bleu.',
@@ -106,6 +108,8 @@ const shopGuide=[
   'prefix matches the other district sets. The last digit identifies the',
   'original street lot, from 1 to 4. North is up. Count from zero at the',
   'top left with 11 columns and 1.4 m per tile. A + is a 34 cm landing.',
+  'The monument field gives the width, height and depth in metres of the',
+  'street landmark above its plinth.',
   'The amber path leads from the blue diamond to the first display.',
   'U, R, D, L move north, east, south, west. E studies a case or signs in.',
   'Letters a, b and c turn shafts I, II and III. Capital letters reverse them.',
@@ -123,7 +127,7 @@ function* workshopSheets(rows){
     const link='vigies.html?world='+encodeURIComponent(row.name)+'&atelier='+w.lot;
     const record={district:row.name,world:row.id,name:p.name,tool:p.tool,lot:w.lot,level:p.level,
       width:11,spacing:1.4,rise:.34,grid:w.grid.match(/.{11}/g),glass:row.glass,palette:row.palette,
-      window:w.window,stock:w.stock,entry:w.start,tiles:w.cells,stops:w.stops,notes:w.notes,
+      monument:w.monument,window:w.window,stock:w.stock,entry:w.start,tiles:w.cells,stops:w.stops,notes:w.notes,
       visit:{walk:w.walk,par:w.walk.length,calls:w.calls},device:{parts:w.parts,gears:w.gears,
         solution:w.dials,arrows:w.poses.map(n=>[n&3,n>>2&3,n>>4&3]),note:w.note},
       links:{desk:link,plan:link+'&visite=plan',displays:w.stops.map((_,j)=>link+'&vitrine='+(j+1))}};

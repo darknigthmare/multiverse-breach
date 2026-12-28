@@ -1,3 +1,4 @@
+import { monumentSize } from '../../src/game/watch/monumentSize.js';
 import { roomWidth,roomStep,roomX,roomY,roomZ } from '../../src/game/watch/roomPlans.js';
 import { tourGuide,tourStart } from '../../src/game/watch/roomTour.js';
 import { watchNeedles,watchSolution,watches } from '../../src/game/watch/round.js';
@@ -29,7 +30,7 @@ export function workshopSurvey(scene,snap){
     examined:Boolean(seen>>i&1),label:labels.map(x=>x.names[i]),title:labels.map(x=>x.titles[i]),note:labels.map(x=>x.notes[i])}));
   return {
     version:1,world,district:plan.id,route:plan.slot,mode:plan.mode,course:scene.track.id,lot:post.index,
-    entry:{name:post.name,level:post.h,landing:post.at,centre:post.centre,phase:post.phase,index:s.index},
+    entry:{name:post.name,level:post.h,monument:monumentSize(post.prop),landing:post.at,centre:post.centre,phase:post.phase,index:s.index},
     card:{...room.card,cabinets:Array.from(room.map).flatMap((c,i)=>c==='c'||c==='k'?[i]:[])},
     grid,displays,glass:Array.from(courtGlass(world)),exhibit,orbit:visit?.orbit||null,
     machine:{code,...watches[code],start:watchNeedles(post.start),current:watchNeedles(s.dials),turns,

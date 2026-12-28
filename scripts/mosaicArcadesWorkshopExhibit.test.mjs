@@ -14,7 +14,7 @@ import { buildWatchStreet } from '../src/game/watch/streets.js';
 import { buildWatchRoom } from '../src/game/watch/roomHall.js';
 import { buildExhibit,exhibitView } from '../src/game/watch/roomExhibit.js';
 
-test('3 displays in two languages for 1,588 workshops and 76 bilingual crew notes for original sites',t=>{
+test('3 displays in two languages and a unique curatorial note for each of the 1,588 models',t=>{
   const readings=new Set();
   let labels=0,longest=0;
   for(const world of Object.keys(routes)){
@@ -30,17 +30,15 @@ test('3 displays in two languages for 1,588 workshops and 76 bilingual crew note
           longest=Math.max(longest,notice.length);
           labels++;
         }
-        if(!visitor){
-          assert.equal(v.notes[0],artisanNotes[key][post.index][k]);
-          readings.add(v.notes[0]);
-        }
+        if(!visitor)assert.equal(v.notes[0],artisanNotes[key][post.index][k]);
+        readings.add(v.notes[0]);
       }
       for(const i of room.tiles)assert.equal(roomPick((i%11+1)/12,(Math.floor(i/11)+1)/12),i);
     }
   }
   assert.equal(roomPick(.99,.52),null);
   assert.equal(roomPick(.45,0),null);
-  assert.deepEqual([labels,readings.size],[9528,152]);
+  assert.deepEqual([labels,readings.size],[9528,3176]);
   t.diagnostic(JSON.stringify({labels,notes:readings.size,longest}));
 });
 

@@ -1,3 +1,4 @@
+import { monumentSize } from '../../src/game/watch/monumentSize.js';
 import { roomPlan } from '../../src/game/watch/roomPlans.js';
 import { tourGuide,tourStart,tourAction,tourStep } from '../../src/game/watch/roomTour.js';
 import { watchStep,watchSolution,watches } from '../../src/game/watch/round.js';
@@ -24,7 +25,7 @@ export function surveyRooms(plan){
     const words=[0,1].map(lang=>displayLabels(plan,room,lang));
     return {
       lot:post.index+1,post:index,code:post.code,grid:room.map,cells:room.tiles.length,
-      start:room.start,stops:room.stops,stock:room.card.stock,window:room.card.opening,
+      monument:monumentSize(post.prop),start:room.start,stops:room.stops,stock:room.card.stock,window:room.card.opening,
       walk,calls,dials,poses,gears,parts,note,notes:room.stops.map((_,i)=>words.map(w=>w.notes[i]))
     };
   }).sort((a,b)=>a.lot-b.lot);

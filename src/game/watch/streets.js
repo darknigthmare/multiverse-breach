@@ -4,6 +4,7 @@ import { KART_COURSE_LAYOUTS,kartRoadWidth,getKartUniverseTrackId } from '../kar
 import { kartTopography } from '../kart/kartTopography.js';
 import { buildLandmarkMesh } from '../kart/kartLandmarkMesh.js';
 import { groveMesh } from '../kart/kartGrove.js';
+import { monumentScale } from './monumentSize.js';
 import { placeHouses } from './houses.js';
 import { colorRgba,tint } from '../kart/kart3DMath.js';
 import {
@@ -144,9 +145,7 @@ export function watchMonument(plan,terrain,post){
   const design=KART_CURATED_TRACK_DESIGNS[plan.world];
   if(design.cityCircuit)prop.accent=design.palette?.accent||KART_THEME_PALETTES[terrain.theme].accent;
   const mesh=buildLandmarkMesh(prop,plan.world,terrain);
-  const size=Math.max(prop.width,prop.depth);
-  const scale=Math.min(10.36/size,22/prop.height);
-  return {mesh,scale};
+  return {mesh,scale:monumentScale(prop)};
 }
 
 function landmarks(groups,plan,p,terrain){

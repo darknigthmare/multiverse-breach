@@ -1,3 +1,4 @@
+import { artisanNotes } from './roomStories.js';
 import { workshopExhibits } from './roomExhibits.js';
 import { ridgeWorks } from '../mosaicRidgeStories.js';
 
@@ -47,16 +48,6 @@ export const firstCabinets={
   parade:['4413 3002 4211','loom','screen']
 };
 
-const finishes={
-  metro:['clock','truss'],dream:['lens','leaf'],manor:['folio','lancet'],
-  ruins:['urn','arch'],neon:['vault','screen'],orbital:['lens','radius'],
-  forest:['seed','leaf'],foundry:['vault','truss'],lab:['lens','screen'],
-  frost:['loom','truss'],noir:['clock','lancet'],village:['loom','arch'],
-  citadel:['vault','lancet'],arena:['clock','radius'],harbor:['urn','port'],
-  stage:['loom','radius'],island:['loom','port'],shrine:['folio','screen'],
-  desert:['urn','steps'],highland:['seed','steps'],cavern:['lens','arch'],
-  volcanic:['vault','steps'],garden:['urn','leaf'],meadow:['seed','arch']
-};
 const number=word=>Number.parseInt(word,5);
 
 // Translate the four survey readings of the civic map into corner bays.
@@ -96,6 +87,7 @@ export function roomCard(view,post){
     const [order,stock,opening,fr,en]=record;
     return {spots,stock,opening,address:digits,order,note:[fr,en]};
   }
-  const family=firstCabinets[key]?.slice(1)||finishes[view.biome]||['folio','arch'];
-  return {spots,stock:family[0],opening:family[1],address:digits};
+  const family=firstCabinets[key],note=artisanNotes[key]?.[post.index];
+  if(!family||!note)throw Error('Missing workshop exhibit '+key+' / '+post.index);
+  return {spots,stock:family[1],opening:family[2],address:digits,note};
 }

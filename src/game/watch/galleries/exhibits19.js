@@ -1,0 +1,278 @@
+// Street order. Display slots (model / glass / gears), furniture, window, notes.
+export const exhibits19={
+  "universe-the-smurfs": [
+    ["154","chimes","leaf",
+      "Les clochettes du toit sont suspendues à des brins d’herbe. La rosée en alourdit le son au petit matin.",
+      "The roof bells hang from blades of grass. Dew deepens their sound in the early morning."],
+    ["624","basket","gable",
+      "Un treuil monte les paniers au grenier de la grande maison. Une écorce creuse sert de gouttière.",
+      "A hoist lifts baskets into the attic of the big house. A hollow strip of bark forms the gutter."],
+    ["746","seed","leaf",
+      "Dans la haie, les jardiniers ont tressé deux tiges de fleurs. Un petit passage s’ouvre sous la boucle.",
+      "Gardeners braided two flowering stems in the hedge. A little path opens under the loop."]
+  ],
+  "universe-the-surge": [
+    ["716","rack","truss",
+      "Des mâchoires garnies de caoutchouc terminent le bras de montage. L’une porte une empreinte de plaque usinée.",
+      "Rubber-lined jaws tip the assembly arm. One bears the imprint of a machined plate."],
+    ["574","clock","steps",
+      "Les rouleaux tournent à deux vitesses. Un trait peint à cheval sur le joint mesure leur décalage.",
+      "The rollers turn at two speeds. A painted line across their joint measures the offset."],
+    ["465","pump","comb",
+      "Les flexibles de la presse sont logés dans une chaîne articulée. Les maillons du centre ont gardé leur graisse.",
+      "The press hoses fit inside a hinged chain. The middle links still hold their grease."]
+  ],
+  "universe-the-texas-chain-saw-massacre": [
+    ["764","seed","screen",
+      "Les herbes sèches du talus ont pris la forme du grillage. Le soleil en projette la trame sur le chemin.",
+      "Dry grass has grown through the bank fence. The sun casts its mesh across the path."],
+    ["546","stove","gable",
+      "Une porte moustiquaire ferme la cuisine de la ferme. Un ressort distendu la laisse battre au vent chaud.",
+      "A screen door closes off the farmhouse kitchen. A stretched spring lets it swing in the hot wind."],
+    ["457","pump","lancet",
+      "Une traînée de rouille descend du château d’eau jusqu’au sol. Des insectes tournent autour du robinet humide.",
+      "A rust streak runs from the water tower to the ground. Insects circle the damp tap."]
+  ],
+  "universe-the-thing": [
+    ["675","rack","truss",
+      "La chenillette a perdu un patin dans la neige. Un maillon nu marque la piste à intervalles réguliers.",
+      "The snowcat lost a tread pad in the snow. A bare link marks the trail at regular intervals."],
+    ["654","stove","steps",
+      "Le poêle de la base a creusé une poche de chaleur sous les poutres. Les gants y sèchent par paires.",
+      "The station stove warms a pocket of air under the beams. Gloves dry there in pairs."],
+    ["514","folio","blinds",
+      "Des notes épinglées au mur se sont recourbées avec le froid. Une ligne d’encre a traversé deux feuillets.",
+      "Cold has curled the notes pinned to the wall. A line of ink has soaked through two sheets."]
+  ],
+  "universe-the-truman-show": [
+    ["756","chimes","gable",
+      "Chaque perron porte un carillon. Depuis le bout de la rue, on entend les portes s’ouvrir dans l’ordre.",
+      "Each porch has a chime. From the end of the street you can hear the doors open in order."],
+    ["543","lens","radius",
+      "Un rang de moniteurs suit la courbe de la régie. Un même coin de trottoir apparaît sur deux écrans.",
+      "A row of monitors follows the curve of the control room. The same street corner appears on two screens."],
+    ["754","aquarium","wave",
+      "Les pilotis du ponton descendent jusqu’au fond peint du bassin. Une ligne bleue marque le début de l’horizon.",
+      "The pier posts reach the painted bottom of the pool. A blue line marks the start of the horizon."]
+  ],
+  "universe-the-walking-dead-telltale": [
+    ["457","chimes","lancet",
+      "La cloche du virage est immobilisée par une corde. Le vent fait tout de même tinter l’anneau du bas.",
+      "A rope holds the bell still at the bend. The wind still makes the lower ring chime."],
+    ["674","rack","blinds",
+      "Les devantures sont fermées avec le bois des étagères. Une étiquette de prix tient encore à un clou.",
+      "Shelf boards seal the shopfronts. A price tag still hangs from a nail."],
+    ["745","clock","gable",
+      "Les pneus ont dégonflé sur place. L’horloge du tableau de bord se devine sous une couche de pollen.",
+      "The tyres went flat where the car stood. The dashboard clock shows faintly through a layer of pollen."]
+  ],
+  "universe-the-weeknd": [
+    ["465","lens","diamond",
+      "La verrière rouge de l’hôtel déteint sur le trottoir. Un carreau fêlé découpe une fine bande claire.",
+      "Light from the red hotel canopy spills onto the pavement. A cracked pane cuts out a pale stripe."],
+    ["754","vault","radius",
+      "Le tapis d’entrée finit sous un cercle de lumières. Un jeton isolé s’est glissé dans la rainure de la porte.",
+      "The entrance carpet ends under a ring of lights. A lone chip has slipped into the door groove."],
+    ["435","loom","blinds",
+      "Le rideau de la limousine est resté à demi tiré. Les reflets du boulevard roulent sur le tissu satiné.",
+      "The limousine curtain is half closed. Boulevard lights ripple across the satin."]
+  ],
+  "universe-the-wild-thornberrys": [
+    ["564","stove","gable",
+      "Un réchaud tient sur une caisse près de la tente. Un couvercle retourné recueille la rosée du matin.",
+      "A stove sits on a box beside the tent. An upturned lid collects the morning dew."],
+    ["657","radio","leaf",
+      "L’antenne de la halte est calée entre deux branches. Des fanes tressées protègent le câble du soleil.",
+      "The stopping point aerial rests between two branches. Braided stalks shade its cable from the sun."],
+    ["174","lens","screen",
+      "Une natte de roseaux cache la lunette de l’affût. Un seul brin s’écarte à hauteur des yeux.",
+      "A reed mat screens the hide telescope. A single stem parts at eye level."]
+  ],
+  "universe-them": [
+    ["125","clock","radius",
+      "Les traces du véhicule dessinent deux arcs dans la poussière. La roue de secours a rebondi au milieu.",
+      "The vehicle tracks draw two arcs in the dust. The spare wheel bounced between them."],
+    ["654","basket","horseshoe",
+      "Les déblais de l’entrée s’étalent en éventail. Une pierre plate de la taille d’un panier repose au sommet.",
+      "Spoil fans out from the entrance. A flat stone the size of a basket rests on top."],
+    ["147","radio","lancet",
+      "Des fils courent le long de la falaise est. Les isolateurs blancs se distinguent du grès à la tombée du jour.",
+      "Wires run along the east cliff. White insulators stand out from the sandstone at dusk."]
+  ],
+  "universe-tintin": [
+    ["651","seed","leaf",
+      "Les bordures de buis tracent une boucle autour de l’entrée. Un raccourci discret a usé les graviers.",
+      "Box hedges loop around the entrance. A discreet shortcut has worn down the gravel."],
+    ["456","chimes","arch",
+      "Les sonnettes des chambres aboutissent dans le corps de logis. Une plaquette de cuivre manque à l’appel.",
+      "The room bells all lead to the main house. One brass nameplate is missing."],
+    ["476","pump","wave",
+      "Un long tuyau court sous les bacs de l’orangerie. Une orange tombée masque le dernier robinet.",
+      "A long pipe runs beneath the orangery tubs. A fallen orange hides the final tap."]
+  ],
+  "universe-titanfall-2": [
+    ["263","rack","truss",
+      "La tête du bras ouest suit une glissière oblique. Son guide porte la couleur des plaques qu’elle dépose.",
+      "The west arm head follows a sloping rail. Its guide carries the colour of the plates it lays."],
+    ["745","pump","comb",
+      "Une lumière entre les mors indique la largeur de la prise. Elle s’efface lorsque les bords se touchent.",
+      "A light between the jaws shows the width of the grip. It disappears when the edges meet."],
+    ["561","vault","steps",
+      "Les pièces restent sur des chariots au croisement. Les quatre roues du premier pointent déjà vers l’atelier.",
+      "Parts wait on carts at the crossing. All four wheels of the first already point towards the workshop."]
+  ],
+  "universe-tokyo-ghoul": [
+    ["541","folio","gable",
+      "La librairie du passage range les livres d’occasion sous auvent. Les tranches y ont pris une teinte de thé.",
+      "The arcade shop keeps used books under an awning. Their edges have turned the colour of tea."],
+    ["764","stove","blinds",
+      "Le moulin à café est encore tiède. Un carré de lumière coupe le comptoir entre les deux tasses.",
+      "The coffee grinder is still warm. A square of light crosses the counter between two cups."],
+    ["473","chimes","wave",
+      "Un grelot pend au rideau de l’échoppe. Le bruissement de la pluie dans la cour couvre presque sa note.",
+      "A small bell hangs from the shop curtain. Rain in the yard almost drowns its note."]
+  ],
+  "universe-tom-clancy-s-splinter-cell": [
+    ["524","pump","blinds",
+      "La grille de l’échangeur est couverte de buée. Une bande nette indique le trajet de l’air chaud.",
+      "Mist coats the heat exchanger grille. A clean stripe shows the path of the warm air."],
+    ["345","lens","diamond",
+      "Les carreaux sombres de l’atrium reflètent les balcons du haut. Une ligne de veilleuses délimite leur contour.",
+      "Dark atrium tiles reflect the upper balconies. A line of night lights traces their outline."],
+    ["476","vault","keyhole",
+      "Un chariot d’archives est resté contre la porte. Une pochette vide ferme la dernière rangée.",
+      "A records cart stands against the door. An empty folder closes the last row."]
+  ],
+  "universe-tomb-raider": [
+    ["657","pump","wave",
+      "Une cuvette creusée dans l’escarpement divise la chute en deux. La branche étroite disparaît sous les fougères.",
+      "A hollow in the cliff splits the falls in two. The narrow branch disappears under the ferns."],
+    ["475","urn","horseshoe",
+      "Les urnes de la crypte sont enfoncées dans le mortier. Deux anses dépassent des dalles près de l’entrée.",
+      "The crypt urns are set into the mortar. Two handles rise above the slabs by the entrance."],
+    ["145","lens","leaf",
+      "Un bloc renversé au fond de la vallée reflète le ciel. La pluie a rempli son ancienne cavité.",
+      "A fallen block on the valley floor reflects the sky. Rain has filled its old recess."]
+  ],
+  "universe-tomba": [
+    ["164","radio","wave",
+      "La pointe du parasol sert de mât. Des rubans de couleur indiquent le vent aux embarcations de l’île.",
+      "The parasol tip doubles as a mast. Coloured ribbons show the wind to the island boats."],
+    ["647","basket","truss",
+      "Des paniers de galets servent de contrepoids à la passerelle. Le plus léger rebondit sous les pas.",
+      "Pebble baskets counterbalance the walkway. The lightest bounces with each step."],
+    ["645","seed","leaf",
+      "Une feuille à nervures épaisses tapisse le nid. Quelques coques de fruits en renforcent les bords.",
+      "A thick-veined leaf lines the nest. A few fruit shells brace the sides."]
+  ],
+  "universe-tommy-heavenly6": [
+    ["465","vault","lancet",
+      "Deux verrous de la grille sont dissimulés dans le motif des barreaux. Le troisième brille au centre de la nef.",
+      "Two grille bolts blend into the pattern of the bars. The third shines in the centre of the nave."],
+    ["453","orrery","radius",
+      "Chaque pétale de la rosace est tourné d’un cran. La lumière se déplace en spirale sur le mur de la chapelle.",
+      "Each petal of the rose window is turned one notch. Light spirals across the chapel wall."],
+    ["256","chimes","lancet",
+      "Trois cloches se cachent sous la flèche. Leurs cordes forment une tresse qui descend dans le cloître.",
+      "Three bells hide under the spire. Their ropes form a braid that descends into the cloister."]
+  ],
+  "universe-torbahead": [
+    ["657","chimes","comb",
+      "Un voyant blanc s’allume au bord du plateau. Les deux coups de cloche qui suivent annoncent l’ouverture.",
+      "A white light comes on at the edge of the set. Two chimes follow to announce the opening."],
+    ["164","clock","radius",
+      "Le générique est inscrit sur une bande continue. Le dernier nom rejoint le premier par une couture de fil fin.",
+      "The credits run on a continuous strip. A seam of fine thread joins the last name to the first."],
+    ["762","radio","truss",
+      "Un miroir de contrôle est fixé sous l’antenne. Du sol, le technicien y lit les voyants du relais.",
+      "A checking mirror hangs under the aerial. From the ground the technician reads the relay lights in it."]
+  ],
+  "universe-toxic-avenger": [
+    ["645","urn","port",
+      "Une mousse verte borde la cuve. Un gobelet en carton tourne lentement autour du tuyau d’arrivée.",
+      "Green foam rims the tank. A paper cup turns slowly round the inlet."],
+    ["154","chimes","blinds",
+      "La cloche du club est montée sur une barre de musculation. Un gant trop lourd la fait sonner à contretemps.",
+      "The club bell is mounted on a barbell. A heavy glove makes it ring off beat."],
+    ["546","rack","truss",
+      "La carrosserie du camion porte trois couches de peinture. Des lettres de la première livraison ressortent sous la rouille.",
+      "The truck body has three coats of paint. Letters from its first delivery show through the rust."]
+  ],
+  "universe-toy-soldiers": [
+    ["764","clock","keyhole",
+      "Le blindé miniature se remonte par le dessous. La clé fait un tour de trop et soulève le socle.",
+      "The miniature tank winds from below. One turn too many lifts the base."],
+    ["453","drafting","gable",
+      "Le hangar est découpé dans un couvercle de boîte. Le dessin du prix se lit encore à l’intérieur du toit.",
+      "The hangar is cut from a box lid. The printed price still shows inside the roof."],
+    ["456","folio","screen",
+      "La trappe est retenue par un bout de papier plié. Au dos, une ligne du catalogue donne l’échelle de la maquette.",
+      "A scrap of folded paper holds the hatch. A catalogue line on the back gives the model scale."]
+  ],
+  "universe-tremors": [
+    ["546","pump","port",
+      "Une jauge flotte dans le château d’eau. L’ombre du flotteur monte et descend sur les planches sèches.",
+      "A gauge floats in the water tower. Its shadow rises and falls on the dry boards."],
+    ["745","stove","blinds",
+      "La chaleur ramollit les étiquettes de l’épicerie. Une pince à linge maintient le prix du café sur le rayon.",
+      "Heat softens the shop labels. A clothes peg holds the coffee price to the shelf."],
+    ["364","clock","radius",
+      "L’éolienne entraîne une tige à chaque tour. Un disque de caoutchouc en amortit le choc au pied de la pompe.",
+      "Each turn of the windmill drives a rod. A rubber disc cushions the impact at the foot of the pump."]
+  ],
+  "universe-trololo": [
+    ["174","chimes","comb",
+      "La toile de l’enceinte frémit au premier souffle. Une rangée de petits boutons en dessine la courbe.",
+      "The speaker cloth stirs at the first breath. A row of little buttons outlines its curve."],
+    ["543","loom","steps",
+      "Le tapis de l’escalier est cousu marche par marche. Un fil doré marque le début de chaque palier.",
+      "The stair carpet is sewn one step at a time. A gold thread marks the start of each landing."],
+    ["762","radio","blinds",
+      "Un rideau isole la cabine de la régie. Par la fente, on distingue le cadran du niveau sonore.",
+      "A curtain screens the control booth. The sound level dial shows through the gap."]
+  ],
+  "universe-turok": [
+    ["246","seed","leaf",
+      "Une seconde liane s’est enroulée autour de l’arche. Au point de croisement, de petites racines cherchent le sol.",
+      "A second vine has wound round the arch. At the crossing little roots reach for the ground."],
+    ["574","pump","wave",
+      "L’eau du torrent frappe le battant de la porte. Une longue entaille détourne le courant vers la rive.",
+      "Torrent water strikes the gate. A long notch diverts the current towards the bank."],
+    ["543","basket","truss",
+      "Un tronc tombé traverse le gué. Le creux de l’écorce retient trois galets ronds à chaque crue.",
+      "A fallen trunk spans the ford. A pocket of bark catches three round stones with each flood."]
+  ],
+  "universe-twisted-metal": [
+    ["376","rack","truss",
+      "Une aile de la voiture est rabattue sur le capot. Le disque de frein nu réfléchit les lueurs de la piste.",
+      "A fender folds over the bonnet. The bare brake disc catches light from the track."],
+    ["253","drafting","steps",
+      "Les dalles du viaduc sont numérotées en sens inverse de la course. La dernière sert de ligne de départ.",
+      "Viaduct slabs are numbered against the race direction. The last one serves as the start line."],
+    ["416","radio","comb",
+      "Un avertisseur pend au barrage. Son support est taillé dans un ancien panneau de limitation.",
+      "A warning horn hangs from the roadblock. Its bracket is cut from an old speed limit sign."]
+  ],
+  "universe-t-l-chat": [
+    ["645","radio","wave",
+      "Le câble du micro s’enroule autour du pied de la lampe. Il garde assez de jeu pour suivre le cadreur.",
+      "The microphone cable coils round the lamp stand. It has just enough slack to follow the camera operator."],
+    ["471","folio","keyhole",
+      "Les fiches du journal sont classées sous la table. La dernière porte le dessin du plateau vu de dessus.",
+      "The news cards are filed under the desk. A drawing of the set from above covers the last one."],
+    ["614","chimes","comb",
+      "Une petite cloche en verre protège le micro entre les prises. Sa base laisse un rond sur le feutre.",
+      "A glass bell covers the microphone between takes. Its base leaves a ring on the felt."]
+  ],
+  "universe-ultra-vomit": [
+    ["574","chimes","radius",
+      "La batterie est montée sur des rondins. Le cercle du plus gros tambour épouse les anneaux du bois.",
+      "The drums stand on logs. The rim of the biggest drum follows the rings in the wood."],
+    ["245","rack","horseshoe",
+      "Une chaîne de levage forme le contour de l’arche. Son crochet retient une lampe de chantier.",
+      "A lifting chain outlines the arch. Its hook holds a work lamp."],
+    ["567","vault","blinds",
+      "Le fourgon est calé sur deux souches. Une caisse de matériel pleine de pommes de pin fait un siège d’appoint.",
+      "Two stumps steady the van. An equipment case full of pine cones doubles as a spare seat."]
+  ]
+};

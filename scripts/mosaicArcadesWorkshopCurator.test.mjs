@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { monumentSize } from '../src/game/watch/monumentSize.js';
 import { watchPlan } from '../src/game/watch/round.js';
 import { roomPlan } from '../src/game/watch/roomPlans.js';
 import { tourGuide,tourRecord,tourReplay,tourSave } from '../src/game/watch/roomTour.js';
@@ -20,7 +21,7 @@ test('Curated cases keep the original walking floor, stops, optimal actions and 
   };
   const books=[roomNotebook({localStorage:storage}),roomNotebook({localStorage:storage},true)];
   let rooms=0,changed=0,saved=0,prefixes=0,notes=0;
-  const lines=[new Set(),new Set()],checked=new Set();
+  const lines=[new Set(),new Set()],checked=new Set(),pairs=new Set();
   for(const world of horizonWorlds()){
     const plan=watchPlan(world),key=plan.street.view.key;
     const cases=workshopExhibits[key];
@@ -31,14 +32,17 @@ test('Curated cases keep the original walking floor, stops, optimal actions and 
     }
     for(const post of plan.posts){
       const room=roomPlan(plan,post),old=roomPlan(plan,post,places[key][post.index]);
-      if(cases||artisanNotes[key]){
-        for(const k of [0,1]){
-          const note=displayLabels(plan,room,k).notes[0];
-          assert.equal(note,cases?cases[post.index][3+k]:artisanNotes[key][post.index][k]);
-          assert.ok(!lines[k].has(note),note);lines[k].add(note);
-        }
-        notes++;
+      pairs.add(room.card.stock+'/'+room.card.opening);
+      const {width,depth,height}=monumentSize(post.prop);
+      assert.ok(Math.max(width,depth)<=10.360001&&height<=22.000001);
+      assert.ok(Math.abs(Math.max(width,depth)-10.36)<1e-6||Math.abs(height-22)<1e-6);
+      assert.ok(cases||artisanNotes[key]);
+      for(const k of [0,1]){
+        const note=displayLabels(plan,room,k).notes[0];
+        assert.equal(note,cases?cases[post.index][3+k]:artisanNotes[key][post.index][k]);
+        assert.ok(!lines[k].has(note),note);lines[k].add(note);
       }
+      notes++;
       if(!cases)assert.equal(room.map,old.map);
       if(room.map!==old.map){assert.equal(room.legacyMap,old.map);changed++;}
       else assert.equal(room.legacyMap,null);
@@ -78,6 +82,7 @@ test('Curated cases keep the original walking floor, stops, optimal actions and 
   }
   assert.equal(checked.size,Object.keys(workshopExhibits).length);
   assert.deepEqual([rooms,saved,prefixes],[1588,3176,54886]);
-  assert.ok(notes>=1282&&changed>50);
-  t.diagnostic(JSON.stringify({rooms,changed,saved,prefixes,notes,languages:lines.map(v=>v.size)}));
+  assert.deepEqual([checked.size,notes,pairs.size],[501,1588,256]);
+  assert.ok(changed>1100);
+  t.diagnostic(JSON.stringify({rooms,changed,saved,prefixes,notes,pairs:pairs.size,languages:lines.map(v=>v.size)}));
 });
