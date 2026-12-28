@@ -34415,8 +34415,43 @@ function raceLight(scene,track,seconds,still,active,data=globalThis.document?.do
 
 return {SKY_PARTICLE_FRAGMENT:__via_SKY_PARTICLE_FRAGMENT,SKY_PARTICLE_VERTEX:__via_SKY_PARTICLE_VERTEX,precipitation:__via_precipitation,raceLight,weatherVertices:__via_weatherVertices};
 })();
-// src/game/kart/kartBudget.js
+// src/game/kart/kartRoutePlate.js
 const street173=(()=>{
+// A live pad remains marked on the ground until it is crossed. Above it,
+// keep the hexagon facing the chase camera and limit its projected size.
+// Use CSS pixels even when the automatic profile reduces the WebGL target.
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+function routePlateSize(width,height){
+  return clamp(Math.min(width,height)*.0625,22,50);
+}
+
+function routePlate(vp,viewport,pad,player,yaw,level,bob=0){
+  const ahead=(pad.x-player.x)*Math.cos(yaw)+(pad.y-player.y)*Math.sin(yaw);
+  if(ahead<=-8)return null;
+  const x=pad.x,y=level+37+bob*1.35,z=pad.y;
+  const w=x*vp[3]+y*vp[7]+z*vp[11]+vp[15];
+  if(w<=2)return null;
+  const {width,height}=viewport;
+  const right=Math.hypot(vp[0],vp[4],vp[8]);
+  const up=Math.hypot(vp[1],vp[5],vp[9]);
+  // Opposite tips are 2.1 units apart and the raised enamel is .032
+  // units thick. Leave enough depth for that lip on the closest approach.
+  const limit=routePlateSize(width,height);
+  const r=Math.min(12.5,limit*w/(1.05*Math.max(width*right,height*up)+.032*limit));
+  const transform=new Float32Array([
+    r*vp[0]/right,r*vp[4]/right,r*vp[8]/right,0,
+    r*vp[1]/up,r*vp[5]/up,r*vp[9]/up,0,
+    -r*vp[3],-r*vp[7],-r*vp[11],0,
+    x,y,z,1
+  ]);
+  const t=clamp((ahead+8)/28,0,1);
+  return {transform,opacity:t*t*(3-2*t)};
+}
+
+return {routePlate};
+})();
+// src/game/kart/kartBudget.js
+const street174=(()=>{
 const {FrameBudget,initialTier}=street155;
 
 // A frame may take seconds on software WebGL. In particular every sample
@@ -34465,7 +34500,7 @@ class KartBudget extends FrameBudget {
 return {KartBudget};
 })();
 // src/game/planarReflection.js
-const street174=(()=>{
+const street175=(()=>{
 function surfaceTexture(gl) {
   const id=gl.createTexture();
   if(!id)throw Error('texture');
@@ -34499,7 +34534,7 @@ function makeMirror(gl,width,height,divisor=2){
 return {freeMirror,makeMirror};
 })();
 // src/game/lightBloom.js
-const street175=(()=>{
+const street176=(()=>{
 // Quarter-resolution bright pass and separable blur. The source is the
 // rendered world only, before UI and screen-space accessibility overlays.
 const vertex=`
@@ -34662,12 +34697,12 @@ class LightBloom {
 return {LightBloom};
 })();
 // src/game/spriteAssets.js
-const street176=(()=>{
+const street177=(()=>{
 const MIRELLE_COMPLETE_SPRITES={"kartDirections":"/sprites/generated/heroes/nexus-de-convergence/arca-mirelle-complete/arca-mirelle-kart-directions.png"}
 return {MIRELLE_COMPLETE_SPRITES};
 })();
 // src/game/kart/kartSignals3D.js
-const street177=(()=>{
+const street178=(()=>{
 const {addBox,addQuad,addTriangle}=street169;
 const {transformPoint4}=street13;
 
@@ -34834,7 +34869,7 @@ function addBoostJet(mesh) {
 return {KART_CHOICE_COLOR,addBoostJet,addContactShadow,addItemCrate,addLinkLight,addObjectivePin,addPassageMark,addRouteSignal,addScoutArrow,addTimingGate,addWarningRing,timingPostMask};
 })();
 // src/game/kart/kartMaterials3D.js
-const street178=(()=>{
+const street179=(()=>{
 const {KART_SHOP_MATERIAL}=street138;
 const {LIGHT_HALF,LIGHT_DISTANCE}=street171;
 const {OPTICS}=street60;
@@ -35355,7 +35390,7 @@ void main() {
 return {KART_MATERIAL,KART_MESH_FRAGMENT,KART_SKY_FRAGMENT,makeKartSurfaceGrain};
 })();
 // src/game/kart/kartRenderer3D.js
-const street179=(()=>{
+const street180=(()=>{
 const {sceneryBatches}=street170;
 const {launchSignal}=street1;
 const {facadeWidth,frontageAtlas,frontageMaps}=street14;
@@ -35365,17 +35400,18 @@ const {loadingSuit}=street93;
 const {pilotAction}=street68;
 const {makeCrossingDriver,crossingDriverDirection}=street70;
 const {raceLight,precipitation,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT,weatherVertices}=street172;
-const {KartBudget}=street173;
+const {routePlate}=street173;
+const {KartBudget}=street174;
 const {initialTier,rasterSize,edgeSmoothingEnabled}=street155;
-const {makeMirror,freeMirror}=street174;
+const {makeMirror,freeMirror}=street175;
 const {AIR,BLOOM,REFLECTION,detailTexture,effectUniforms,sceneEffects}=street60;
-const {LightBloom}=street175;
+const {LightBloom}=street176;
 const {SHADOW_SIZE,makeShadow,freeShadow,WIND_VERTEX,DEPTH_VERTEX,DEPTH_FRAGMENT,lightMatrix,MAX_PARTICLES,writeKartParticles,PARTICLE_VERTEX,PARTICLE_FRAGMENT}=street171;
 const {paletteSpriteImage}=street98;
-const {MIRELLE_COMPLETE_SPRITES}=street176;
+const {MIRELLE_COMPLETE_SPRITES}=street177;
 const {rallyLift}=street103;
-const {addPassageMark,addBoostJet,addContactShadow,addItemCrate,addLinkLight,addObjectivePin,addRouteSignal,addScoutArrow,addTimingGate,addWarningRing,KART_CHOICE_COLOR,timingPostMask}=street177;
-const {KART_MATERIAL,KART_MESH_FRAGMENT,KART_SKY_FRAGMENT,makeKartSurfaceGrain}=street178;
+const {addPassageMark,addBoostJet,addContactShadow,addItemCrate,addLinkLight,addObjectivePin,addRouteSignal,addScoutArrow,addTimingGate,addWarningRing,KART_CHOICE_COLOR,timingPostMask}=street178;
+const {KART_MATERIAL,KART_MESH_FRAGMENT,KART_SKY_FRAGMENT,makeKartSurfaceGrain}=street179;
 const {buildKartMesh,KART_MODEL_SCALE}=street75;
 const {addDisc,addSphere,addTriangle,buildKartEnvironmentMesh,buildRoadRibbon,meshBuilder,toMeshData}=street169;
 const {clamp,colorRgba,cross3,identity4,kartJumpHeight,kartSurfaceMatrix,kartWorldMatrix,lookAt4,multiply4,normalize3,perspective4,rotationX4,rotationY4,scale4,transformPoint4,translation4}=street13;
@@ -36059,6 +36095,7 @@ class KartRenderer3D {
       }
     }
     this.renderSize = size;
+    this.routeViewport={width:native.width/native.pixelRatio,height:native.height/native.pixelRatio};
     this.gl.viewport(0, 0, size.width, size.height);
   }
 
@@ -36274,8 +36311,13 @@ class KartRenderer3D {
         }
       }
       if (this.cameraMode === 'overview') continue;
-      const badge = multiply4(place(pad, 34 + Math.sin(time * 3) * 1.8), rotationY4(-pad.angle - Math.PI / 2));
-      this._drawMesh(this._primitive('route-' + pad.kind + '-badge'), multiply4(badge, scale4(12.5)), [1, 1, 1, 1], 0);
+      const still=this.reducedMotion||this.canvas.ownerDocument?.documentElement?.dataset?.gameMotion==='reduced';
+      const badge=routePlate(this.viewProjection,this.routeViewport,pad,player,this.camera.yaw,
+        terrain(pad.x,pad.y),still?0:Math.sin(time*3));
+      if(!badge)continue;
+      if(badge.opacity<1)this.gl.depthMask(false);
+      this._drawMesh(this._primitive('route-' + pad.kind + '-badge'),badge.transform,[1,1,1,badge.opacity],0);
+      if(badge.opacity<1)this.gl.depthMask(true);
     }
     for (const box of engine.track.itemBoxes || []) {
       if (box.respawn > 0) continue;
@@ -36825,12 +36867,12 @@ class KartRenderer3D {
 return {KartRenderer3D};
 })();
 // src/game/kart/balconyArch.js
-const street180=(()=>{
+const street181=(()=>{
 const {BLOOM,sceneEffects}=street60;
 const {beam,meshBuilder}=street15;
 const {toMeshData}=street169;
 const {kartSurfaceMatrix,multiply4,scale4}=street13;
-const {KartRenderer3D}=street179;
+const {KartRenderer3D}=street180;
 
 const balconyInk=['#ffb545','#76ffbc','#59d9ff'];
 const dark='#0b1c33',brass='#a67a4d',white='#fffbda';
@@ -36924,11 +36966,11 @@ function balconyArch(c,engine){
 return {BalconyRenderer,balconyArch,balconyInk};
 })();
 // src/game/kart/balconyDisplay.js
-const street181=(()=>{
+const street182=(()=>{
 const {FrameBudget,initialTier}=street155;
 const {retroCoach}=street159;
 const {buildCoachMesh}=street157;
-const {BalconyRenderer,balconyArch,balconyInk}=street180;
+const {BalconyRenderer,balconyArch,balconyInk}=street181;
 
 function balconyMap(c,lap){
   const {track,player}=lap.engine;
@@ -37033,7 +37075,7 @@ function balconyDisplay(refs,lap,options,lost){
 return {balconyDisplay,balconyMap};
 })();
 // src/game/browserGamepads.js
-const street182=(()=>{
+const street183=(()=>{
 /** Optional gamepad access must not interrupt keyboard or touch gameplay. */
 function readBrowserGamepads() {
   try {
@@ -37048,9 +37090,9 @@ function readBrowserGamepads() {
 return {readBrowserGamepads};
 })();
 // src/game/kart/balconyControls.js
-const street183=(()=>{
+const street184=(()=>{
 const {createRaceGamepadState,createRaceKeyboardState,createRaceTouchState}=street105;
-const {readBrowserGamepads}=street182;
+const {readBrowserGamepads}=street183;
 
 const motion={
   arrowleft:'left',a:'left',q:'left',arrowright:'right',d:'right',
@@ -37165,7 +37207,7 @@ function balconyControls(root,refs,active,run){
 return {balconyControls};
 })();
 // src/game/kart/balconyPanel.js
-const street184=(()=>{
+const street185=(()=>{
 const glyph={
   left:'M20 5l-7 7 7 7M11 5l-7 7 7 7',
   right:'M4 5l7 7-7 7M13 5l7 7-7 7',
@@ -37248,12 +37290,12 @@ function balconyPanel(fr){
 return {balconyPanel};
 })();
 // src/game/kart/balconyHud.js
-const street185=(()=>{
+const street186=(()=>{
 const {KART_MODEL_SCALE}=street75;
 const {balconyLimit}=street150;
-const {balconyPanel}=street184;
+const {balconyPanel}=street185;
 const {postStamps,postTime}=street153;
-const {balconyMap}=street181;
+const {balconyMap}=street182;
 
 function balconyHud(root,lap,lang){
   const fr=lang==='fr';
@@ -37407,15 +37449,15 @@ function balconyHud(root,lap,lang){
 return {balconyHud};
 })();
 // src/game/kart/balconyMount.js
-const street186=(()=>{
+const street187=(()=>{
 const {createFixedStepClock}=street0;
 const {BalconyLap}=street150;
 const {balconyBook}=street151;
 const {postLap}=street153;
 const {balconyEcho,readBalconyLap,exportEcho}=street154;
-const {balconyDisplay}=street181;
-const {balconyControls}=street183;
-const {balconyHud}=street185;
+const {balconyDisplay}=street182;
+const {balconyControls}=street184;
+const {balconyHud}=street186;
 
 function savePhoto(canvas,name,report){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -37609,7 +37651,7 @@ function mountBalcony(root,id,spec,options={}){
 return {mountBalcony};
 })();
 // src/game/crossingParts.js
-const street187=(()=>{
+const street188=(()=>{
 const crossingParts=[
   [
     ['Balises droites','Upright antennae'],['Nageoires','Fins'],['Calotte de fonderie','Foundry cap'],
@@ -37690,7 +37732,7 @@ function paintWovenBadge(c,mark,colours){
 return {crossingParts,fitRig,rigCode};
 })();
 // scripts/bibleCostumes/packPatterns.js
-const street188=(()=>{
+const street189=(()=>{
 // Store only. PNG is already compressed and this works on local file: pages
 // without streams, a worker, a CDN or a network request. All sizes are known.
 function packPatternArchive(entries) {
@@ -37740,7 +37782,7 @@ function packPatternArchive(entries) {
 return {packPatternArchive};
 })();
 // scripts/bibleCite/glb.js
-const street189=(()=>{
+const street190=(()=>{
 const align=n=>(n+3)&~3;
 
 // GLB chunks and vertex data are little-endian. Keep attributes interleaved
@@ -37773,8 +37815,8 @@ function binary(gltf){
 return {binary};
 })();
 // scripts/bibleCite/coachModel.js
-const street190=(()=>{
-const {binary}=street189;
+const street191=(()=>{
+const {binary}=street190;
 const {coachPlan}=street65;
 
 const linear = v => v <= .04045 ? Math.max(v,0)/12.92 : ((Math.min(v,1)+.055)/1.055)**2.4;
@@ -37918,7 +37960,7 @@ function coachModel(spec, mesh, signal = 0) {
 return {coachModel};
 })();
 // scripts/bibleCite/sheets.js
-const street191=(()=>{
+const street192=(()=>{
 function png(canvas){
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
     if(!blob){reject(Error('Missing image'));return;}
@@ -37935,17 +37977,17 @@ function sheet(doc,width,height){
 return {png,sheet};
 })();
 // scripts/bibleCite/coachKit.js
-const street192=(()=>{
+const street193=(()=>{
 const {pilotActions,pilotCell,paintSeatedPilot}=street68;
 const {coachPlan}=street65;
 const {buildCoachMesh}=street157;
 const {coachCamera,projectCoach}=street90;
 const {paintCoach,coachMaps}=street88;
 const {coachFrame,coachPlane,composeCoach,driverRect}=street89;
-const {rigCode}=street187;
-const {packPatternArchive}=street188;
-const {coachModel}=street190;
-const {png,sheet}=street191;
+const {rigCode}=street188;
+const {packPatternArchive}=street189;
+const {coachModel}=street191;
+const {png,sheet}=street192;
 
 const coachLayers = ['all','back','backLight','driver','front','frontLight',...coachMaps];
 const coachSignal = action => action===6 ? -1 : action===5 ? 1 : 0;
@@ -38092,18 +38134,18 @@ async function kartArchive({doc, spec, mesh, suit, action, mask, night, size}, p
 return {coachPlate,paintModel};
 })();
 // scripts/bibleCite/balconyReader.js
-const street193=(()=>{
-const {mountBalcony}=street186;
+const street194=(()=>{
+const {mountBalcony}=street187;
 const {getKartUniverseTracks}=street101;
 const {KART_ROSTER,getKartHero}=street63;
 const {gridUniform}=street70;
 const {crossingSuits}=street64;
-const {crossingParts,fitRig,rigCode}=street187;
+const {crossingParts,fitRig,rigCode}=street188;
 const {qualityModes,skyModes}=street155;
 const {buildKartMesh}=street75;
 const {buildCoachMesh}=street157;
 const {coachPlan}=street65;
-const {coachPlate,paintModel}=street192;
+const {coachPlate,paintModel}=street193;
 const {postTime}=street153;
 
 const $=id=>document.getElementById(id);

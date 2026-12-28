@@ -11,6 +11,7 @@ import KartPilotStudio from './KartPilotStudio.jsx';
 import { applyDriverPalettes,gridUniform,readGridUniform,saveGridUniform } from '../game/kart/kartDriverPalette.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EngineRace, KART_GARAGE_UPGRADES, RACE_ASSETS, RACE_TRACKS } from '../game/engineRace';
+import { fitRaceHud } from '../game/kart/kartViewport.js';
 import { COMBAT_STEP_MS, createFixedStepClock } from '../game/fixedStepClock';
 import { createRaceKeyboardState, createRaceRunGuard, createRaceTouchState } from '../game/raceSessionControls.js';
 import { readBrowserGamepads } from '../game/browserGamepads.js';
@@ -622,6 +623,7 @@ export default function RaceMode({
         const ctx = canvas.getContext('2d');
         if (engine.renderer3D && snapshotTimer === 0) {
           const viewport = canvas.getBoundingClientRect();
+          fitRaceHud(canvas,ctx,engine,viewport,window.devicePixelRatio);
           const hud = worldHudRef.current?.getBoundingClientRect();
           const controls = touchControlsRef.current?.getBoundingClientRect();
           engine.overlayViewport = {

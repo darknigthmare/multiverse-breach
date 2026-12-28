@@ -7,6 +7,7 @@ import { loadingSuit } from './kartDriverSeat.js';
 import { pilotAction } from './kartPilotArt.js';
 import { makeCrossingDriver,crossingDriverDirection } from './kartDriverPalette.js';
 import { raceLight, precipitation, SKY_PARTICLE_VERTEX, SKY_PARTICLE_FRAGMENT, weatherVertices } from './kartSky.js';
+import { routePlate } from './kartRoutePlate.js';
 import { KartBudget } from './kartBudget.js';
 import { initialTier, rasterSize, edgeSmoothingEnabled } from '../graphicsProfile.js';
 import { makeMirror, freeMirror } from '../planarReflection.js';
@@ -709,6 +710,7 @@ export class KartRenderer3D {
       }
     }
     this.renderSize = size;
+    this.routeViewport={width:native.width/native.pixelRatio,height:native.height/native.pixelRatio};
     this.gl.viewport(0, 0, size.width, size.height);
   }
 
@@ -924,8 +926,13 @@ export class KartRenderer3D {
         }
       }
       if (this.cameraMode === 'overview') continue;
-      const badge = multiply4(place(pad, 34 + Math.sin(time * 3) * 1.8), rotationY4(-pad.angle - Math.PI / 2));
-      this._drawMesh(this._primitive('route-' + pad.kind + '-badge'), multiply4(badge, scale4(12.5)), [1, 1, 1, 1], 0);
+      const still=this.reducedMotion||this.canvas.ownerDocument?.documentElement?.dataset?.gameMotion==='reduced';
+      const badge=routePlate(this.viewProjection,this.routeViewport,pad,player,this.camera.yaw,
+        terrain(pad.x,pad.y),still?0:Math.sin(time*3));
+      if(!badge)continue;
+      if(badge.opacity<1)this.gl.depthMask(false);
+      this._drawMesh(this._primitive('route-' + pad.kind + '-badge'),badge.transform,[1,1,1,badge.opacity],0);
+      if(badge.opacity<1)this.gl.depthMask(true);
     }
     for (const box of engine.track.itemBoxes || []) {
       if (box.respawn > 0) continue;
