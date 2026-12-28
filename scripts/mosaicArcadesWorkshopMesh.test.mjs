@@ -13,7 +13,8 @@ function finite(m){
   let length=0,far=0;
   for(let i=0;i<v.length;i+=10){
     const norm=v[i+3]**2+v[i+4]**2+v[i+5]**2;
-    length=Math.max(length,Math.abs(norm-1),0*(v[i+6]+v[i+7]+v[i+8]+v[i+9]));
+    length=Math.max(length,Math.abs(norm-1));
+    if(!Number.isFinite(v[i+6]+v[i+7]+v[i+8]+v[i+9]))return assert.fail(m.name+' vertex colour');
     const d=(v[i]-m.centre[0])**2+(v[i+1]-m.centre[1])**2+(v[i+2]-m.centre[2])**2;
     far=Math.max(far,d);
   }

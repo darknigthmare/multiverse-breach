@@ -1,10 +1,12 @@
 import { watchKey } from './session.js';
+import { roomPick } from './roomMap.js';
 import { pickDial } from './roomView.js';
 import { watchMapPick } from './map.js';
 
 const repeatable=new Set(['turnLeft','forward','turnRight','left','back','right']);
 const sticks=v=>Math.abs(v)>.19?Math.sign(v)*(Math.abs(v)-.19)/.81:0;
-const menuKeys=new Set(['pause','map','reset','complete']);
+const menuKeys=new Set(['pause','map','reset','complete','floor','retryTour']);
+const walking=panel=>panel==='walk'||panel==='gallery';
 
 export function watchControls(root,refs,plan,session,run){
   const doc=root.ownerDocument,win=doc.defaultView;
@@ -35,7 +37,7 @@ export function watchControls(root,refs,plan,session,run){
     if(menuKeys.has(snap.panel)&&repeatable.has(action))return;
     event.preventDefault();event.stopPropagation();
     if(event.repeat)return;
-    if(repeatable.has(action)&&snap.panel==='walk')press(event.code||event.key,action);
+    if(repeatable.has(action)&&walking(snap.panel))press(event.code||event.key,action);
     else run(action);
   }
   on(root,'keydown',keydown);
@@ -46,6 +48,11 @@ export function watchControls(root,refs,plan,session,run){
     if(button.dataset.destination){session.guide(Number(button.dataset.destination));return;}
     const action=button.dataset.via;
     if(!action||(event.detail&&repeatable.has(action)))return;
+    if(/^bay[0-3]$/.test(action)){
+      const station=session.snapshot().station;
+      if(station?.visit)session.guide(station.room.stops[Number(action[3])]??station.room.start);
+      return;
+    }
     run(action);
   });
   on(root,'pointerdown',event=>{
@@ -56,7 +63,7 @@ export function watchControls(root,refs,plan,session,run){
       button.setPointerCapture?.(event.pointerId);
       root.focus({preventScroll:true});
       press(event.pointerId,action);
-    }else if(!button&&session.snapshot().panel==='walk'){
+    }else if(!button&&walking(session.snapshot().panel)){
       event.preventDefault();
       root.focus({preventScroll:true});
       root.setPointerCapture?.(event.pointerId);
@@ -78,6 +85,11 @@ export function watchControls(root,refs,plan,session,run){
     const {width,height,left,top}=refs.scene.getBoundingClientRect();
     const k=pickDial(station.room,width,height,event.clientX-left,event.clientY-top);
     if(k>=0)run((event.shiftKey?'ABC':'abc')[k]);
+  });
+  on(refs.floorMap,'click',event=>{
+    const {width,height,left,top}=refs.floorMap.getBoundingClientRect();
+    const tile=roomPick((event.clientX-left)/width,(event.clientY-top)/height);
+    if(tile!=null)session.guide(tile);
   });
   on(refs.chart,'click',event=>{
     const bounds=refs.chart.getBoundingClientRect();
@@ -101,7 +113,7 @@ export function watchControls(root,refs,plan,session,run){
     const axes=pad.axes;
     const tap=i=>keys[i]&&!previous[i];
     if(!previous){previous=keys;return;}
-    const {panel}=session.snapshot();
+    const {panel,station}=session.snapshot();
     const menu=menuKeys.has(panel);
     const up=keys[12]||axes[1]<-.56,down=keys[13]||axes[1]>.56;
     const left=keys[14]||axes[0]<-.56,right=keys[15]||axes[0]>.56;
@@ -109,6 +121,8 @@ export function watchControls(root,refs,plan,session,run){
     if(tap(9))run('pause');
     else if(tap(1))run('cancel');
     else if(tap(8))run('map');
+    else if(!menu&&tap(10))run('aim');
+    else if(panel==='gallery'&&station?.visit?.state.finish&&tap(3))run('reset');
     else if(tap(3))run('guide');
     else if(tap(2))run('undo');
     else if(tap(0)){
@@ -122,7 +136,7 @@ export function watchControls(root,refs,plan,session,run){
       if(menu)selectButton(panel,up||left?-1:1);
       else run(move);
       padRepeat=move===padMove?232:352;
-    }else if(panel==='walk'){
+    }else if(walking(panel)){
       const u=sticks(axes[2]),v=sticks(axes[3]);
       if(u||v)session.look(u*dt*.00294,-v*dt*.00169);
     }
@@ -131,7 +145,7 @@ export function watchControls(root,refs,plan,session,run){
   function tick(dt){
     const {panel,frozen}=session.snapshot();
     if(frozen)return;
-    if(held&&panel!=='walk')held=null;
+    if(held&&!walking(panel))held=null;
     if(held&&(held.ms-=dt)<=0){
       const what=held.action;
       held.ms=what.startsWith('turn')?184:229;

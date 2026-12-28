@@ -106,7 +106,7 @@ function open(){
   by('fault').hidden=true;
   try{
     current=mountWatch(root,plan,{
-      lang:lang.value,software:renderer==='cpu',preferences:prefs,record:read(plan),
+      lang:lang.value,book:true,software:renderer==='cpu',preferences:prefs,record:read(plan),
       save:(before,walk)=>save(plan,before,walk),
       exit:()=>by('home').click()
     });

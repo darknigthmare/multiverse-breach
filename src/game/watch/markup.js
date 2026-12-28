@@ -52,6 +52,36 @@ export function watchInterface(fr,lanterns=false){
     '● Amber · ◆ Blue. Crosses mark closed bridges. Go to switch A, B or C to change flame.'):
     t('Choisis une rue ou une vigie pour y marcher. Le tracé doré mène au prochain réglage.',
       'Choose a street or a post to walk there. The gold line leads to your next stop.');
+  const gallery='<div class="vig-walk vig-gallery" data-watch-ref="gallery" hidden>'+
+    '<header><div class="vig-hero"><div>'+box('visitWorld','small')+box('visitTitle','strong')+
+      box('visitCount','span')+'</div></div><div class="vig-actions">'+
+      tip('aim',t('Pupitre','Console'),'V',false,'exit')+tip('pause','Pause','P',true)+'</div></header>'+
+    '<button type="button" class="vig-radar vig-planlet" data-via="map" aria-label="'+t('Plan de la salle','Room map')+'">'+
+      '<canvas width="336" height="336" data-watch-ref="planlet"></canvas></button>'+
+    '<div class="vig-caption" data-watch-ref="caption" role="status" hidden>'+
+      box('captionName','b')+box('captionText','span')+'</div>'+
+    '<div class="vig-dock"><div class="vig-pad">'+dpad+'</div>'+
+      '<div class="vig-step">'+box('tourTarget','b')+box('tourHelp')+'</div>'+
+      '<div class="vig-direct">'+use+'<div>'+undo+guide+'</div></div></div>'+
+    '<div class="vig-end" data-watch-ref="tourEnd" hidden role="status">'+
+      box('tourBadge','small')+box('tourScore','b')+'<div>'+tip('reset',t('Rejouer','Retry'),'R')+
+      tip('aim',t('Pupitre','Console'),'V',false,'exit')+'</div></div>'+
+    '<button type="button" data-via="map" class="vig-icon vig-map-key" aria-label="'+t('Plan','Map')+'">'+svg('map')+'</button></div>';
+  const chartRoom='<section class="vig-sheet vig-floor" data-watch-ref="floor" hidden>'+
+    '<div class="vig-head"><div>'+box('floorTitle','small')+'<h2>'+t('Les trois vitrines','Three displays')+'</h2></div>'+close+'</div>'+
+    '<div class="vig-floor-cols"><canvas data-watch-ref="floorMap" width="600" height="600" aria-label="'+
+    t('Plan de l’atelier et chemin vers la prochaine vitrine','Workshop map and path to the next display')+'"></canvas>'+
+    '<div class="vig-bays">'+box('bayScore','small')+
+    [t('Maquette','Model'),t('Vitrail','Stained glass'),t('Transmission','Gear train'),t('Retour au pupitre','Return to the console')].map((name,i)=>
+      '<button type="button" data-via="bay'+i+'"><b>'+['I','II','III','◆'][i]+'</b><span>'+name+'</span></button>').join('')+
+    '<p>'+t('Choisis une destination. Examine les trois vitrines avec E, puis valide ton passage au losange bleu.',
+      'Pick a destination. Press E to study each display, then check in at the blue diamond.')+'</p>'+
+    '<div class="vig-options">'+guide+tip('reset',t('Rejouer','Restart'),'R')+'</div></div></div></section>'+
+    '<section class="vig-sheet" data-watch-ref="retryTour" hidden><small>'+t('Carnet local','Local notebook')+'</small>'+
+      '<h2>'+t('Reprendre la visite au début ?','Restart this visit?')+'</h2>'+
+      '<p>'+t('Ton record et le réglage de la machine sont conservés.','Your best and the machine settings will be kept.')+
+      '</p><div class="vig-options">'+tip('cancel',t('Continuer','Continue'))+
+      tip('newTour',t('Recommencer','Restart'),'R',false,'reset')+'</div></section>';
   const manual=lanterns?'<p>'+t(
     'Ta flamme est ambre au départ. Suis le tracé du plan. Sur un levier A, B ou C, appuie sur E pour changer de couleur. Le feu doit correspondre à la vigie et aux passerelles que tu empruntes. Une vigie réparée garde ses passages ouverts.',
     'Start with an amber flame. Follow the line on the map. Press E at switch A, B or C to change colour. Match the flame to the post and each bridge you cross. A repaired post keeps its crossings open.')+'</p>':'';
@@ -68,13 +98,13 @@ export function watchInterface(fr,lanterns=false){
       '<div class="vig-dock"><div class="vig-pad">'+dpad+'</div>'+
         '<div class="vig-step">'+box('location','b')+box('status')+'</div>'+
         '<div class="vig-direct">'+use+'<div>'+undo+guide+'</div></div></div></div>'+
-    '<div class="vig-cover" data-watch-ref="cover" hidden>'+
+    gallery+'<div class="vig-cover" data-watch-ref="cover" hidden>'+chartRoom+
       '<section class="vig-sheet vig-machine" data-watch-ref="mechanism" hidden>'+
         '<div class="vig-head"><div>'+box('machine','small')+box('site','h2')+'</div>'+close+'</div>'+
         box('note','p')+'<div class="vig-gears">'+dials+'</div>'+
         box('hint','p')+'<div class="vig-options">'+undo+
         tip('guide',t('Indice','Hint'),'G')+tip('use',t('Valider','Confirm'),'E')+'</div>'+
-        '<div class="vig-tools"><small>'+t('Touche un cadran pour le tourner.','Tap a dial to turn it.')+'</small>'+
+        '<div class="vig-tools">'+tip('aim',t('Visiter l’atelier','Explore workshop'),'V',false,'map')+
         tip('photo',t('Photo sans interface','Photo without HUD'),'F',true)+tip('pause','Pause','P',true)+'</div></section>'+
       '<section class="vig-sheet vig-survey" data-watch-ref="map" hidden>'+
         '<div class="vig-head"><div>'+box('mapMeta','small')+box('mapTitle','h2')+'</div>'+close+'</div>'+
@@ -92,6 +122,7 @@ export function watchInterface(fr,lanterns=false){
         '<dt>'+kbd('M')+' '+kbd('G')+'</dt><dd>'+t('Plan et guidage jusqu’au prochain arrêt','Map and guide to the next stop')+'</dd>'+
         '<dt>'+kbd('E')+' '+kbd('X')+'</dt><dd>'+t('Action et annulation','Use and undo')+'</dd>'+
         '<dt>'+kbd('1 2 3')+'</dt><dd>'+t('Tourner une molette. Maj inverse le sens.','Turn a dial. Shift reverses it.')+'</dd>'+
+        '<dt>'+kbd('V')+' '+kbd('L3')+'</dt><dd>'+t('Au pupitre, ouvre ou ferme la visite des trois vitrines.','At a console, start or leave the three-display tour.')+'</dd>'+
         '</dl><p>'+t('Glisse sur le paysage pour regarder autour de toi. À la manette, utilise les deux sticks, A pour agir, Y pour guider et B pour revenir.',
         'Drag the view to look around. On a controller use both sticks, A to interact, Y to guide and B to go back.')+'</p></div>'+
         '<div class="vig-options">'+play+photo+again+leave+'</div></section>'+

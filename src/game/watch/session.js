@@ -19,7 +19,7 @@ export function watchSession(plan,entry,events={}){
   let record=watchRecord(plan,entry),walk=record?.walk||'';
   let s=watchReplay(plan,walk),previous=walk;
   const restoredLever=onLever(plan,s);
-  const openDesk=()=>s.inside?roomDesk(plan,plan.posts[s.index],s.dials):null;
+  const openDesk=()=>s.inside?roomDesk(plan,plan.posts[s.index],s.dials,events,notify):null;
   let desk=openDesk();
   let yaw=restoredLever?switchYaw:0,pitch=restoredLever?switchPitch:defaultPitch;
   let tween=null,queue='',pending='',waiting=0;
@@ -33,7 +33,9 @@ export function watchSession(plan,entry,events={}){
     queue='';pending='';waiting=0;guideTo=null;
   }
   function flush(){
-    if(previous===walk||disposed)return;
+    if(disposed)return;
+    desk?.study.flush();
+    if(previous===walk)return;
     const next=watchSave(plan,record,walk);
     if(!next)return;
     // The city journal only receives the old record and the input log.
@@ -47,8 +49,8 @@ export function watchSession(plan,entry,events={}){
   const routeNow=()=>route??(route=watchRoute(plan,s));
   const target=()=>watchTarget(plan,s);
   function snapshot(){
-    const station=desk?.snapshot();
-    return {s,walk,record,revision,time,panel:panel||layer(s),queue,guideTo,frozen,station,
+    const station=desk?.snapshot(),visit=station?.visit;
+    return {s,walk,record,revision,time,panel:panel||visit?.panel||layer(s),queue:visit?.queue??queue,guideTo,frozen,station,
       hint,selected,notice,moving:Boolean(tween||station?.moving),yaw,pitch,route:routeNow(),
       atTarget:!s.finish&&s.at===target(),post:plan.posts[s.index],target:target()};
   }
@@ -61,6 +63,7 @@ export function watchSession(plan,entry,events={}){
     revision++;
   }
   function camera(){
+    if(desk?.study.active)return desk.study.camera();
     if(desk)return deskCamera(desk.room);
     if(!tween)return {eye:walkEye(plan,s.at),yaw,pitch};
     return {eye:walkEye(plan,s.at,tween.from,eased(tween.t)),yaw,pitch};
@@ -82,7 +85,7 @@ export function watchSession(plan,entry,events={}){
     }
     walk+=key;
     s=next;route=null;hint='';
-    if(before.inside!==s.inside)desk=openDesk();
+    if(before.inside!==s.inside){desk?.study.suspend();desk=openDesk();}
     if(before.at!==s.at){
       const angle=auto?dialYaw(directions.indexOf(key)):yaw;
       if(s.at===target()&&auto&&onLever(plan,s)){
@@ -109,7 +112,7 @@ export function watchSession(plan,entry,events={}){
   }
   function reset(){
     stop();tween=null;panel='';hint='';selected=0;
-    desk=null;
+    desk?.study.suspend();desk=null;
     s=watchStart(plan);walk='';route=null;pitch=defaultPitch;yaw=0;
     notify('new');flush();
   }
@@ -118,12 +121,18 @@ export function watchSession(plan,entry,events={}){
     stop();tween=null;hint='';
     walk=walk.slice(0,-1);
     s=watchReplay(plan,walk);route=null;
-    desk=openDesk();
+    desk?.study.suspend();desk=openDesk();
     if(s.inside){yaw=0;pitch=defaultPitch;}
     notify('undo');
   }
-  function guide(tile=target()){
-    if(frozen||disposed||s.finish||s.inside)return;
+  function guide(tile){
+    if(frozen||disposed||s.finish)return;
+    if(desk?.study.active){
+      if(!panel)desk.study.guide(tile);
+      return;
+    }
+    if(s.inside)return;
+    tile??=target();
     stop();finishMotion();panel='';
     const path=watchRoute(plan,s,tile);
     if(path==null){notify('blocked');return;}
@@ -139,6 +148,9 @@ export function watchSession(plan,entry,events={}){
     if(action==='exit'){
       stop();flush();events.exit?.();return;
     }
+    if(!panel&&desk?.study.active&&action!=='pause'){
+      desk.study.send(action);return;
+    }
     if(action==='cancel'){
       if(panel){closePanel();return;}
       if(s.finish){send('exit');return;}
@@ -147,6 +159,9 @@ export function watchSession(plan,entry,events={}){
       action='pause';
     }
     if(action==='resume'){closePanel();return;}
+    if(action==='reset'&&panel==='pause'&&desk?.study.active){
+      panel='';desk.study.send(action);return;
+    }
     if(action==='reset'){
       if(s.finish||!walk){reset();return;}
       stop();finishMotion();panel='reset';notify();return;
@@ -156,7 +171,7 @@ export function watchSession(plan,entry,events={}){
     if(action==='pause'){
       stop();finishMotion();
       if(panel)closePanel();
-      else{panel='pause';desk?.settle();notify();flush();}
+      else{panel='pause';desk?.settle();desk?.study.suspend();notify();flush();}
       return;
     }
     if(action==='map'&&!s.inside&&(!panel||panel==='map')){
@@ -167,6 +182,12 @@ export function watchSession(plan,entry,events={}){
     if(panel)return;
     if(action==='undo'){undo();return;}
     if(s.inside){
+      if(action==='aim'||action==='map'){
+        desk.settle();
+        desk.study.toggle();
+        if(action==='map')desk.study.send('map');
+        return;
+      }
       const i=watchTurns.indexOf(action);
       if(action.length===1&&i>=0)command(action);
       else if(action==='use')command('E');
@@ -216,7 +237,9 @@ export function watchSession(plan,entry,events={}){
   }
 
   function look(dx,dy){
-    if(disposed||frozen||panel||s.finish||s.inside||!Number.isFinite(dx+dy))return;
+    if(disposed||frozen||panel||s.finish||!Number.isFinite(dx+dy))return;
+    if(desk?.study.active){desk.study.look(dx,dy);return;}
+    if(s.inside)return;
     stop();finishMotion();
     yaw=wrapAngle(yaw+dx);
     pitch=clamp(pitch+dy,-1.057,.94);
@@ -225,7 +248,10 @@ export function watchSession(plan,entry,events={}){
   function tick(elapsed,still=false){
     if(frozen||disposed||panel||s.finish)return;
     const ms=clamp(elapsed||0,0,110);
-    if(desk){desk.tick(ms,still);return;}
+    if(desk){
+      if(desk.study.active&&!still)time+=ms*.001;
+      desk.tick(ms,still);return;
+    }
     if(!still)time+=ms*.001;
     if(tween){
       const move=tween;
@@ -250,7 +276,7 @@ export function watchSession(plan,entry,events={}){
     const next=Boolean(value);
     if(frozen===next||disposed)return;
     frozen=next;
-    if(frozen){stop();finishMotion();desk?.settle();flush();}
+    if(frozen){stop();finishMotion();desk?.settle();desk?.study.suspend();flush();}
     revision++;
   }
   function dispose(){

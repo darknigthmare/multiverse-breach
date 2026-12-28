@@ -367,6 +367,105 @@
   .vig-machine .vig-options{margin-top:5px}
 }
 
+/* Three-case tour and its large, clickable floor plan. */
+.vig-gallery .vig-hero [data-watch-ref=visitCount]{font-size:.87em;color:#d9e7ee}
+.vig-gallery .vig-hero strong{margin-bottom:2px}
+.vig-gallery .vig-actions [data-via=aim]{color:#ffdc94;border-color:#bc9659}
+.vig-gallery button.vig-planlet{width:clamp(124px,14cqw,208px)}
+.vig-gallery button.vig-map-key{position:absolute;display:none}
+.vig-gallery .vig-caption,.vig-gallery .vig-end{
+  position:absolute;display:grid;gap:7px;line-height:1.41;overflow-wrap:anywhere;overscroll-behavior:contain;
+  max-width:min(431px,calc(100% - var(--vg-pad)*2));padding:16px 21px;color:#e3f1f5;
+  background:linear-gradient(130deg,#0b2f3afa,#051625fa);border:1px solid #6b899b;
+  box-shadow:0 10px 24px #0005;border-radius:4px 16px 5px 16px;
+}
+.vig-gallery .vig-caption{
+  left:var(--vg-pad);bottom:calc(var(--vg-pad) + var(--vg-size)*2 + 23px);
+  border-left:3px solid #ffd78c;max-height:calc(100% - 255px);overflow:auto;
+  pointer-events:none;max-width:min(370px,39cqw);
+}
+.vig-gallery .vig-caption b{color:#ffda8b;font-size:1.04em}
+.vig-gallery .vig-end{
+  top:50%;left:50%;transform:translate(-50%,-50%);border-top:3px solid #ffdc8a;
+  text-align:center;justify-items:center;width:366px;padding:24px;
+}
+.vig-end b{font-size:clamp(18px,2.1cqw,31px);color:#fff7e2}
+.vig-end small{font-weight:770;font-size:1.07em;color:#ffdd91}
+.vig-end div{display:flex;gap:9px;margin-top:8px;max-width:100%}
+.vig-end button{flex:1}
+.vigies[data-tour-done=true] .vig-gallery :is(.vig-dock,.vig-planlet,.vig-map-key){display:none}
+.vig-sheet.vig-floor{width:min(100%,839px)}
+.vig-floor-cols{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(221px,1fr);align-items:center;margin-top:13px;gap:16px}
+.vig-floor-cols canvas{border:1px solid #55818a;cursor:crosshair;touch-action:manipulation}
+.vig-bays{display:grid;gap:7px;min-width:0}
+.vig-bays button{justify-content:flex-start;padding:7px 9px;text-align:left}
+.vig-bays button[data-status=done]{color:var(--vg-jade)}
+.vig-bays button b{width:2em;text-align:center}
+.vig-bays small{color:var(--vg-gold);font-size:1em;font-weight:690}
+.vig-bays p{font-size:.92em;margin:4px 0}
+.vig-bays .vig-options{margin:0;gap:6px;flex-wrap:wrap}
+.vig-bays .vig-options button{justify-content:center;flex:1;padding-inline:8px}
+.vig-bays .vig-options kbd{display:none}
+@container(max-width:700px){
+  .vigies .vig-gallery .vig-hero{max-width:calc(100% - 178px)}
+  .vig-gallery .vig-caption{
+    max-width:calc(100% - 2*var(--vg-pad));padding:11px 15px;z-index:3;
+    bottom:calc(var(--vg-pad) + var(--vg-size)*2 + 21px);line-height:1.34;
+  }
+  .vig-sheet.vig-floor{width:min(100%,481px);padding:11px}
+  .vig-floor-cols{grid-template-columns:1fr;gap:10px;margin-top:8px}
+  .vig-floor-cols canvas{max-width:min(365px,48cqh);justify-self:center}
+  .vig-bays{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .vig-bays p,.vig-bays small,.vig-bays .vig-options{grid-column:span 2}
+  .vig-bays button{padding:5px 7px;gap:4px;font-size:.94em}
+  .vig-bays button b{flex:none;width:1.1em}
+  .vig-end button{padding:7px}
+}
+@container(max-width:472px){
+  .vig-gallery .vig-actions [data-via=aim] span{display:none}
+  .vigies .vig-gallery .vig-hero{max-width:calc(100% - 101px)}
+  .vig-gallery button.vig-planlet{width:99px;top:97px}
+  .vig-gallery .vig-hero small{font-size:.74em;letter-spacing:0}
+  .vig-gallery .vig-hero strong{font-size:15px}
+  .vig-gallery .vig-step{bottom:calc(var(--vg-size)*2 + 28px)}
+  .vig-gallery .vig-direct [data-via=use] svg{display:none}
+  .vig-gallery .vig-end{padding:17px 9px}
+}
+@container(max-height:500px){
+  .vigies .vig-gallery button.vig-planlet,.vig-gallery .vig-hero [data-watch-ref=visitCount]{display:none}
+  .vig-gallery button.vig-map-key{display:flex;right:var(--vg-pad);top:65px}
+  .vig-gallery .vig-caption{
+    left:var(--vg-pad);max-width:calc(100% - 86px);bottom:auto;top:70px;
+    max-height:calc(100% - var(--vg-size)*2 - 107px);padding:7px 12px;font-size:.91em;line-height:1.26;gap:4px;
+  }
+  .vig-gallery .vig-end{padding:14px;max-width:300px}
+  .vig-gallery .vig-end kbd,.vig-bays p{display:none}
+  .vig-floor-cols{grid-template-columns:1fr minmax(239px,1fr);gap:10px}
+  .vig-bays{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .vig-bays .vig-options,.vig-bays small{grid-column:span 2}
+  .vig-bays button{gap:4px;padding:6px;font-size:.94em}
+  .vig-bays button b{width:1em}
+  .vig-sheet.vig-floor{width:min(692px,100%);padding:8px 11px}
+  .vig-floor-cols canvas{max-width:calc(100cqh - 101px);justify-self:center}
+  .vigies .vig-floor .vig-head h2{font-size:16px}
+}
+@container(max-height:302px){
+  .vig-machine .vig-tools>button:not(.vig-icon){width:44px;min-width:44px;padding:9px}
+  .vig-machine .vig-tools>button:not(.vig-icon)>span{display:none}
+  .vig-machine .vig-head{padding-right:146px}
+  .vig-machine .vig-tools button[data-via=photo]{display:none}
+}
+@container(max-width:426px) and (max-height:500px){
+  .vig-floor-cols{grid-template-columns:1fr}
+  .vig-gallery .vig-caption{max-height:86px}
+}
+@container(max-width:700px) and (min-height:501px) and (max-height:673px){
+  .vig-sheet.vig-floor{padding:9px}
+  .vig-floor-cols canvas{max-width:max(179px,calc(100cqh - 349px))}
+  .vig-floor-cols{gap:7px;margin-top:6px}
+  .vig-bays p{margin-block:0;line-height:1.28}
+}
+
 html,body{height:100%;margin:0;overscroll-behavior:none}
 body{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;background:#071929;color:#fef8e6;font:500 15px/1.45 system-ui,sans-serif}
 body,body *{box-sizing:border-box}
@@ -23186,46 +23285,160 @@ function roomRoute(room,from,destination){
   return null;
 }
 
-return {roomNext,roomPlan,roomStep,roomWalkable,roomX,roomY,roomZ};
+return {roomNext,roomPlan,roomRoute,roomStep,roomWalkable,roomX,roomY,roomZ};
 })();
-// src/game/watch/roomDesk.js
+// src/game/watch/roomTour.js
 const street119=(()=>{
-const {roomPlan}=street118;
-const {watchNeedles,watchTurns,watches}=street109;
+const {roomWalkable}=street118;
 
-// The puzzle state commits immediately. Only the visible shafts take time
-// to move. Signed transmission ratios disambiguate a reverse half-turn
-// and the 3 -> 0 crossing. Consecutive taps retarget the running motion.
-function roomDesk(plan,post,dials){
-  const room=roomPlan(plan,post);
-  let turns=watchNeedles(dials),motion=null;
-  function settle(){
-    if(!motion)return;
-    turns=watchNeedles(motion.end);
-    motion=null;
-  }
-  function turn(key,end){
-    const k=watchTurns.indexOf(key);
-    const from=turns;
-    const target=motion?.target||turns;
-    const delta=watches[room.code].gears[k%3];
-    motion={from,target:target.map((n,i)=>n+(k<3?1:-1)*delta[i]),end,t:0};
-  }
-  function tick(ms,still){
-    if(!motion)return;
-    motion.t=Math.min(1,motion.t+ms/221);
-    if(still||motion.t>=1){settle();return;}
-    const {from,target,t}=motion,u=t*t*(3-2*t);
-    turns=from.map((n,i)=>n+(target[i]-n)*u);
-  }
-  function snapshot(){return {room,turns,moving:Boolean(motion)};}
-  return {room,turn,tick,settle,snapshot};
+const size=121,keys='URDL',directions=[2,3,0,1];
+const tourLimit=384;
+const tourStart=room=>({at:room.start,lit:0,finish:false});
+function tourAction(room,state){
+  if(state.finish)return -1;
+  if(state.at===room.start&&state.lit===7)return 3;
+  const i=room.nearby[state.at];
+  return i>=0&&!(state.lit&(1<<i))?i:-1;
 }
 
-return {roomDesk};
+function tourStep(room,state,key) {
+  if(!state||state.finish||typeof key!=='string'||key.length!==1)return null;
+  const d=keys.indexOf(key);
+  if(d>=0){
+    const at=room.steps[state.at*4+d];
+    return at>=0?{...state,at}:null;
+  }
+  if(key!=='E')return null;
+  const i=tourAction(room,state);
+  if(i<0)return null;
+  return i===3?{...state,finish:true}:{...state,lit:state.lit|(1<<i)};
+}
+
+function tourReplay(room,walk){
+  if(typeof walk!=='string'||walk.length>tourLimit)return null;
+  let state=tourStart(room);
+  for(const key of walk){
+    state=tourStep(room,state,key);
+    if(!state)return null;
+  }
+  return state.finish||walk.length<tourLimit?state:null;
+}
+
+// Walk backwards through (tile, seen cases). A case has several approach
+// tiles, so independently choosing the nearest side need not be optimal.
+const solutions=new WeakMap();
+function distances(room){
+  if(solutions.has(room))return solutions.get(room);
+  const target=room.start+size*7;
+  const distance=new Int16Array(size*8);
+  const queue=new Int16Array(size*8);
+  let length=1;
+  distance[target]=1;
+  queue[0]=target;
+  for(let i=0;i<length;i++){
+    const n=queue[i],at=n%size,offset=n-at;
+    const visible=room.nearby[at];
+    const bit=1<<visible;
+    if(visible>=0&&((offset/size)&bit)){
+      const previous=n-bit*size;
+      if(!distance[previous]){
+        distance[previous]=distance[n]+1;
+        queue[length++]=previous;
+      }
+    }
+    for(const d of directions){
+      const other=room.steps[at*4+d];
+      if(other<0)continue;
+      const previous=other+offset;
+      if(!distance[previous]){
+        distance[previous]=distance[n]+1;
+        queue[length++]=previous;
+      }
+    }
+  }
+  solutions.set(room,distance);
+  return distance;
+}
+
+function tourGuide(room,initial=tourStart(room)){
+  if(initial.finish)return '';
+  if(!roomWalkable(room.map[initial.at]))return null;
+  const best=distances(room);
+  let n=initial.at+initial.lit*size,actions='';
+  while(best[n]>1){
+    const at=n%size,k=room.nearby[at],goal=best[n]-1;
+    if(k>=0&&!((Math.floor(n/size)>>k)&1)&&best[n+(1<<k)*size]===goal){
+      actions+='E';n+=(1<<k)*size;continue;
+    }
+    let d=0;
+    for(;d<4;d++){
+      const to=room.steps[at*4+d];
+      if(to>=0&&best[n-at+to]===goal){
+        actions+=keys[d];n+=to-at;break;
+      }
+    }
+    if(d===4)return null;
+  }
+  return best[n]===1?actions+'E':null;
+}
+
+// The building is shared by the two rounds. This notebook is local to
+// its host, distinct from the city's seal, rewards and replay log.
+function tourRecord(room,entry){
+  if(entry?.version!==1||entry.world!==room.world||entry.lot!==room.post.index||
+    entry.map!==room.map||typeof entry.walk!=='string'||typeof entry.best!=='string')return null;
+  const history=tourReplay(room,entry.walk);
+  if(!history||history.finish)return null;
+  if(entry.best&&!tourReplay(room,entry.best)?.finish)return null;
+  return {version:1,world:room.world,lot:room.post.index,map:room.map,walk:entry.walk,best:entry.best};
+}
+
+function tourSave(room,record,walk){
+  const next=tourReplay(room,walk);
+  if(!next)return null;
+  const best=tourRecord(room,record)?.best||'';
+  return {version:1,world:room.world,lot:room.post.index,map:room.map,
+    walk:next.finish?'':walk,best:next.finish&&(!best||walk.length<best.length)?walk:best};
+}
+
+return {tourAction,tourGuide,tourLimit,tourRecord,tourReplay,tourSave,tourStart,tourStep};
+})();
+// src/game/watch/roomNotebook.js
+const street120=(()=>{
+const {tourRecord}=street119;
+
+// The two rounds can lead to the same building. A second window may
+// improve the record while another player is still walking. Never replace
+// their more recent unfinished walk when merging a late personal best.
+function roomNotebook(win,book=false){
+  const prefix=book?'multiverse-bible-ateliers-v1.':'multiverse-city-ateliers-v1.';
+  const key=room=>prefix+encodeURIComponent(room.world)+'.'+room.post.index;
+  function read(room){
+    try{
+      const data=win.localStorage.getItem(key(room));
+      return data&&data.length<=1536?tourRecord(room,JSON.parse(data)):null;
+    }catch{return null;}
+  }
+  function save(room,before,next){
+    const checked=tourRecord(room,next);
+    if(!checked)return false;
+    const latest=read(room);
+    const stale=(latest?.walk||'')!==(before?.walk||'');
+    const improved=checked.best&&(!latest?.best||checked.best.length<latest.best.length);
+    if(stale&&!improved)return false;
+    const best=improved?checked.best:latest?.best||'';
+    const merged={...checked,walk:stale?latest?.walk||'':checked.walk,best};
+    try{win.localStorage.setItem(key(room),JSON.stringify(merged));}
+    catch{return false;}
+    return merged;
+  }
+  return {read,save};
+}
+
+return {roomNotebook};
 })();
 // src/game/watch/roomSmith.js
-const street120=(()=>{
+const street121=(()=>{
 const {addBox:box,addCylinder:cylinder,addQuad:quad,addTriangle:tri,mergePlaced,meshBuilder,beam}=street24;
 const {material,mixColor,surface}=street88;
 
@@ -23313,8 +23526,8 @@ function radial(m,n,make){
 return {around,cog,compassAngle,lathe,radial,raisedNumber,ring,roomEnamel,star};
 })();
 // src/game/watch/roomMotion.js
-const street121=(()=>{
-const {compassAngle}=street120;
+const street122=(()=>{
+const {compassAngle}=street121;
 const {watchNeedles}=street109;
 
 // One identity pose for each articulated part. Keep a rest copy only for
@@ -23381,11 +23594,11 @@ function roomArticulate(scene,turns=watchNeedles(scene.room.post.start),selected
 return {roomArticulate,roomJoint};
 })();
 // src/game/watch/roomConsole.js
-const street122=(()=>{
+const street123=(()=>{
 const {addBox:box,addCylinder:cylinder,addTaperedBlock:bevel,addTriangle:tri,beam}=street24;
 const {watchNeedles}=street109;
-const {roomJoint}=street121;
-const {compassAngle,ring,lathe,around,raisedNumber,star}=street120;
+const {roomJoint}=street122;
+const {compassAngle,ring,lathe,around,raisedNumber,star}=street121;
 
 const dialCentres=[-1.42,0,1.42];
 const faceHeight=1.526;
@@ -23494,10 +23707,10 @@ function roomConsole(groups,room,p){
 return {dialCentres,dialFace,faceHeight,roomConsole};
 })();
 // src/game/watch/roomView.js
-const street123=(()=>{
+const street124=(()=>{
 const {roomX,roomZ,roomY}=street118;
 const {watchEyeHeight,watchView,projectWatchPoint,saturate}=street99;
-const {dialCentres,dialFace,faceHeight}=street122;
+const {dialCentres,dialFace,faceHeight}=street123;
 
 // Two steps of 17 cm occupy the last 29 cm before the high floor.
 // The camera follows the walkable surface in both directions.
@@ -23527,13 +23740,276 @@ function pickDial(room,width,height,x,y){
   return dialCircles(room,width,height).findIndex(p=>(p.x-x)**2+(p.y-y)**2<=p.r*p.r);
 }
 
-return {deskCamera,pickDial};
+return {deskCamera,pickDial,roomEye};
+})();
+// src/game/watch/roomStudy.js
+const street125=(()=>{
+const {roomRoute,roomX,roomZ}=street118;
+const {tourStart,tourStep,tourAction,tourReplay,tourGuide,tourSave,tourRecord,tourLimit}=street119;
+const {roomEye}=street124;
+const {cardinal,dialYaw,wrapAngle,clamp}=street99;
+
+const keys='URDL',steps=['forward','right','back','left'];
+const ease=t=>t*t*(3-2*t);
+const rest=-.141;
+
+// The gallery runs while the street log is parked at the console. It
+// never issues repair, switch or return commands to the outer simulation.
+function roomStudy(room,notebook,notify=()=>{},cue=()=>{}){
+  let record=tourRecord(room,notebook?.read(room));
+  let walk=record?.walk||'',state=tourReplay(room,walk);
+  let page='',open=false,dirty=false,delay=0,waiting=0;
+  let queue='',pending='',move=null,yaw=0,pitch=rest;
+  let plaque=-1,marker=null,path=null,goal=null,unsaved=false;
+  const par=tourGuide(room).length;
+  function flush(){
+    if(!dirty)return;
+    const updated=tourSave(room,record,walk);
+    if(!updated)return;
+    const saved=notebook?notebook.save(room,record,updated):updated;
+    unsaved=!saved;
+    if(saved){
+      record=saved;
+      dirty=false;
+    }else notify('unsaved');
+  }
+  function finish(){
+    if(!move)return;
+    yaw=wrapAngle(move.yaw);pitch=move.pitch;
+    move=null;notify();
+  }
+  function stop(){
+    finish();
+    queue=pending='';waiting=0;marker=null;
+  }
+  function suspend(){
+    stop();flush();
+  }
+  const action=()=>tourAction(room,state);
+  const route=()=>{
+    if(path==null){
+      const full=tourGuide(room,state);
+      path=full.split('E')[0];
+      goal=state.at;
+      for(const key of path)goal=room.steps[goal*4+keys.indexOf(key)];
+    }
+    return path;
+  };
+  function face(at=state.at){
+    const i=room.nearby[at];
+    if(i===-1)return null;
+    const destination=room.stops[i];
+    return {yaw:Math.atan2(roomX(destination)-roomX(at),roomZ(at)-roomZ(destination)),
+      pitch:room.map[at]==='+'?-.304:-.104};
+  }
+  function startMove(from,heading,tilt,ms){
+    move={from,fromYaw:yaw,fromPitch:pitch,yaw:yaw+wrapAngle(heading-yaw),pitch:tilt,t:0,ms};
+    notify();
+  }
+  function faceCase(){
+    const facing=face();
+    if(facing)startMove(state.at,facing.yaw,facing.pitch,145);
+  }
+  function pointToNext(){
+    const next=keys.indexOf(route()[0]);
+    if(next>=0)startMove(state.at,dialYaw(next),rest,142);
+    else if(action()===3)startMove(state.at,0,-.074,142);
+    else faceCase();
+  }
+  function toggle(){
+    suspend();page='';plaque=-1;
+    open=!open;
+    if(open){
+      if(state.finish){walk='';state=tourStart(room);path=null;}
+      const next=keys.indexOf(route()[0]);
+      const facing=next<0?face():null;
+      yaw=next>=0?dialYaw(next):facing?.yaw||0;
+      pitch=facing?.pitch??rest;
+    }
+    notify(unsaved?'unsaved':'');
+  }
+  function saveLater(){
+    dirty=true;delay=537;
+  }
+  function command(key,auto=false){
+    const next=tourStep(room,state,key);
+    if(!next){notify('furniture');return false;}
+    if(walk.length>=tourLimit-1&&!next.finish){notify('galleryFull');return false;}
+    const at=state.at;
+    walk+=key;state=next;path=null;plaque=-1;
+    saveLater();
+    if(key==='E'){
+      if(!state.finish){
+        plaque=room.nearby[at];faceCase();
+      }else{yaw=0;pitch=.158;}
+      cue(state.finish?'confirm':'click');
+      notify();flush();
+    }else{
+      const orient=auto&&!queue&&room.nearby[next.at]!==-1?face():null;
+      startMove(at,orient?.yaw??(auto?dialYaw(keys.indexOf(key)):yaw),
+        orient?.pitch??(auto?rest:pitch),auto?167:193);
+    }
+    return true;
+  }
+  function guide(tile=null){
+    if(!open||state.finish)return;
+    stop();
+    const path=tile===null?route():roomRoute(room,state.at,tile);
+    if(path==null){notify('furniture');return;}
+    page='';plaque=-1;
+    if(path.length){
+      marker=tile??goal;
+      queue=path;
+    }else if(tile==null)pointToNext();
+    else if(room.stops.includes(tile))faceCase();
+    notify();
+  }
+  function send(key){
+    if(key==='cancel'){
+      if(page){page='';notify();}
+      else if(queue){stop();notify('stopped');}
+      else if(plaque!==-1){plaque=-1;notify();}
+      else toggle();
+      return;
+    }
+    if(key==='aim'){toggle();return;}
+    if(key==='map'&&page!=='retryTour'&&!state.finish){
+      suspend();plaque=-1;page=page?'':'floor';notify();return;
+    }
+    if(key==='reset'){
+      if(page==='retryTour'||!walk||state.finish)key='newTour';
+      else{suspend();page='retryTour';notify();return;}
+    }
+    if(key==='newTour'&&(page==='retryTour'||!walk||state.finish)){
+      stop();state=tourStart(room);walk='';path=null;page='';plaque=-1;pitch=rest;
+      yaw=dialYaw(keys.indexOf(route()[0]));
+      saveLater();notify();flush();return;
+    }
+    if(state.finish){
+      if(key==='use')toggle();
+      return;
+    }
+    if(key==='guide'&&page!=='retryTour'){
+      if(queue){stop();notify('stopped');}
+      else guide();
+      return;
+    }
+    if(page)return;
+    if(key==='undo'){
+      if(!walk)return;
+      stop();plaque=-1;
+      walk=walk.slice(0,-1);
+      state=tourReplay(room,walk);path=null;
+      saveLater();notify('undo');
+      return;
+    }
+    if(key==='use'){
+      stop();
+      if(plaque!==-1){plaque=-1;notify();return;}
+      if(action()!==-1)command('E');
+      else if(room.nearby[state.at]!==-1){plaque=room.nearby[state.at];faceCase();}
+      else{pointToNext();notify('approachCase');}
+      return;
+    }
+    const turn=key==='turnLeft'||key==='turnRight';
+    if(!turn&&!steps.includes(key))return;
+    if(queue)stop();
+    if(move){pending=key;return;}
+    plaque=-1;
+    if(turn)startMove(state.at,dialYaw(cardinal(yaw)+(key==='turnLeft'?-1:1)),pitch,144);
+    else command(keys[(cardinal(yaw)+steps.indexOf(key))%4]);
+  }
+  function tick(ms,still){
+    if(!open||page)return;
+    if(dirty&&delay>0){
+      delay=Math.max(0,delay-ms);
+      if(!delay)flush();
+    }
+    if(move){
+      move.t=still?1:Math.min(1,move.t+ms/move.ms);
+      const u=ease(move.t);
+      yaw=move.fromYaw+(move.yaw-move.fromYaw)*u;
+      pitch=move.fromPitch+(move.pitch-move.fromPitch)*u;
+      if(move.t>=1)finish();
+    }
+    waiting=Math.max(0,waiting-ms);
+    if(!move&&pending){
+      const key=pending;pending='';send(key);
+    }else if(!move&&!waiting&&queue){
+      const key=queue[0];queue=queue.slice(1);
+      if(!command(key,true))stop();
+      if(!queue)marker=null;
+      if(still)waiting=174;
+    }
+  }
+  function look(dx,dy){
+    if(!open||page||state.finish)return;
+    stop();
+    yaw=wrapAngle(yaw+dx);
+    pitch=clamp(pitch+dy,-1.23,1.119);
+    notify();
+  }
+  function camera(){
+    return {eye:roomEye(room,state.at,move?.from??state.at,move?ease(move.t):1),yaw,pitch};
+  }
+  function snapshot(){
+    const best=record?.best?.length||(state.finish?walk.length:0);
+    const visit=open?{state,walk,panel:page||'gallery',plaque,queue,marker,unsaved,
+      yaw,pitch,route:route(),goal,action:action(),nearby:room.nearby[state.at]}:null;
+    return {visit,par,best,resume:state.finish?0:walk.length,seen:state.lit,solved:Boolean(best),walking:Boolean(move)};
+  }
+  return {toggle,send,guide,flush,suspend,camera,look,tick,snapshot,get active(){return open;}};
+}
+
+return {roomStudy};
+})();
+// src/game/watch/roomDesk.js
+const street126=(()=>{
+const {roomStudy}=street125;
+const {roomPlan}=street118;
+const {watchNeedles,watchTurns,watches}=street109;
+
+// The puzzle state commits immediately. Only the visible shafts take time
+// to move. Signed transmission ratios disambiguate a reverse half-turn
+// and the 3 -> 0 crossing. Consecutive taps retarget the running motion.
+function roomDesk(plan,post,dials,events={},notify){
+  const room=roomPlan(plan,post);
+  const study=roomStudy(room,events.notebook,notify,events.cue);
+  let turns=watchNeedles(dials),motion=null;
+  function settle(){
+    if(!motion)return;
+    turns=watchNeedles(motion.end);
+    motion=null;
+  }
+  function turn(key,end){
+    const k=watchTurns.indexOf(key);
+    const from=turns;
+    const target=motion?.target||turns;
+    const delta=watches[room.code].gears[k%3];
+    motion={from,target:target.map((n,i)=>n+(k<3?1:-1)*delta[i]),end,t:0};
+  }
+  function tick(ms,still){
+    study.tick(ms,still);
+    if(!motion)return;
+    motion.t=Math.min(1,motion.t+ms/221);
+    if(still||motion.t>=1){settle();return;}
+    const {from,target,t}=motion,u=t*t*(3-2*t);
+    turns=from.map((n,i)=>n+(target[i]-n)*u);
+  }
+  function snapshot(){
+    const visit=study.snapshot();
+    return {room,turns,moving:Boolean(motion||visit.walking),...visit};
+  }
+  return {room,study,turn,tick,settle,snapshot};
+}
+
+return {roomDesk};
 })();
 // src/game/watch/session.js
-const street124=(()=>{
+const street127=(()=>{
 const {watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,watchLimit,watchRoute,watchTurns,watchSolution,onLever}=street109;
-const {roomDesk}=street119;
-const {deskCamera}=street123;
+const {roomDesk}=street126;
+const {deskCamera}=street124;
 const {switchYaw,switchPitch}=street95;
 const {cardinal,dialYaw,wrapAngle,walkEye,clamp}=street99;
 
@@ -23549,7 +24025,7 @@ function watchSession(plan,entry,events={}){
   let record=watchRecord(plan,entry),walk=record?.walk||'';
   let s=watchReplay(plan,walk),previous=walk;
   const restoredLever=onLever(plan,s);
-  const openDesk=()=>s.inside?roomDesk(plan,plan.posts[s.index],s.dials):null;
+  const openDesk=()=>s.inside?roomDesk(plan,plan.posts[s.index],s.dials,events,notify):null;
   let desk=openDesk();
   let yaw=restoredLever?switchYaw:0,pitch=restoredLever?switchPitch:defaultPitch;
   let tween=null,queue='',pending='',waiting=0;
@@ -23563,7 +24039,9 @@ function watchSession(plan,entry,events={}){
     queue='';pending='';waiting=0;guideTo=null;
   }
   function flush(){
-    if(previous===walk||disposed)return;
+    if(disposed)return;
+    desk?.study.flush();
+    if(previous===walk)return;
     const next=watchSave(plan,record,walk);
     if(!next)return;
     // The city journal only receives the old record and the input log.
@@ -23577,8 +24055,8 @@ function watchSession(plan,entry,events={}){
   const routeNow=()=>route??(route=watchRoute(plan,s));
   const target=()=>watchTarget(plan,s);
   function snapshot(){
-    const station=desk?.snapshot();
-    return {s,walk,record,revision,time,panel:panel||layer(s),queue,guideTo,frozen,station,
+    const station=desk?.snapshot(),visit=station?.visit;
+    return {s,walk,record,revision,time,panel:panel||visit?.panel||layer(s),queue:visit?.queue??queue,guideTo,frozen,station,
       hint,selected,notice,moving:Boolean(tween||station?.moving),yaw,pitch,route:routeNow(),
       atTarget:!s.finish&&s.at===target(),post:plan.posts[s.index],target:target()};
   }
@@ -23591,6 +24069,7 @@ function watchSession(plan,entry,events={}){
     revision++;
   }
   function camera(){
+    if(desk?.study.active)return desk.study.camera();
     if(desk)return deskCamera(desk.room);
     if(!tween)return {eye:walkEye(plan,s.at),yaw,pitch};
     return {eye:walkEye(plan,s.at,tween.from,eased(tween.t)),yaw,pitch};
@@ -23612,7 +24091,7 @@ function watchSession(plan,entry,events={}){
     }
     walk+=key;
     s=next;route=null;hint='';
-    if(before.inside!==s.inside)desk=openDesk();
+    if(before.inside!==s.inside){desk?.study.suspend();desk=openDesk();}
     if(before.at!==s.at){
       const angle=auto?dialYaw(directions.indexOf(key)):yaw;
       if(s.at===target()&&auto&&onLever(plan,s)){
@@ -23639,7 +24118,7 @@ function watchSession(plan,entry,events={}){
   }
   function reset(){
     stop();tween=null;panel='';hint='';selected=0;
-    desk=null;
+    desk?.study.suspend();desk=null;
     s=watchStart(plan);walk='';route=null;pitch=defaultPitch;yaw=0;
     notify('new');flush();
   }
@@ -23648,12 +24127,18 @@ function watchSession(plan,entry,events={}){
     stop();tween=null;hint='';
     walk=walk.slice(0,-1);
     s=watchReplay(plan,walk);route=null;
-    desk=openDesk();
+    desk?.study.suspend();desk=openDesk();
     if(s.inside){yaw=0;pitch=defaultPitch;}
     notify('undo');
   }
-  function guide(tile=target()){
-    if(frozen||disposed||s.finish||s.inside)return;
+  function guide(tile){
+    if(frozen||disposed||s.finish)return;
+    if(desk?.study.active){
+      if(!panel)desk.study.guide(tile);
+      return;
+    }
+    if(s.inside)return;
+    tile??=target();
     stop();finishMotion();panel='';
     const path=watchRoute(plan,s,tile);
     if(path==null){notify('blocked');return;}
@@ -23669,6 +24154,9 @@ function watchSession(plan,entry,events={}){
     if(action==='exit'){
       stop();flush();events.exit?.();return;
     }
+    if(!panel&&desk?.study.active&&action!=='pause'){
+      desk.study.send(action);return;
+    }
     if(action==='cancel'){
       if(panel){closePanel();return;}
       if(s.finish){send('exit');return;}
@@ -23677,6 +24165,9 @@ function watchSession(plan,entry,events={}){
       action='pause';
     }
     if(action==='resume'){closePanel();return;}
+    if(action==='reset'&&panel==='pause'&&desk?.study.active){
+      panel='';desk.study.send(action);return;
+    }
     if(action==='reset'){
       if(s.finish||!walk){reset();return;}
       stop();finishMotion();panel='reset';notify();return;
@@ -23686,7 +24177,7 @@ function watchSession(plan,entry,events={}){
     if(action==='pause'){
       stop();finishMotion();
       if(panel)closePanel();
-      else{panel='pause';desk?.settle();notify();flush();}
+      else{panel='pause';desk?.settle();desk?.study.suspend();notify();flush();}
       return;
     }
     if(action==='map'&&!s.inside&&(!panel||panel==='map')){
@@ -23697,6 +24188,12 @@ function watchSession(plan,entry,events={}){
     if(panel)return;
     if(action==='undo'){undo();return;}
     if(s.inside){
+      if(action==='aim'||action==='map'){
+        desk.settle();
+        desk.study.toggle();
+        if(action==='map')desk.study.send('map');
+        return;
+      }
       const i=watchTurns.indexOf(action);
       if(action.length===1&&i>=0)command(action);
       else if(action==='use')command('E');
@@ -23746,7 +24243,9 @@ function watchSession(plan,entry,events={}){
   }
 
   function look(dx,dy){
-    if(disposed||frozen||panel||s.finish||s.inside||!Number.isFinite(dx+dy))return;
+    if(disposed||frozen||panel||s.finish||!Number.isFinite(dx+dy))return;
+    if(desk?.study.active){desk.study.look(dx,dy);return;}
+    if(s.inside)return;
     stop();finishMotion();
     yaw=wrapAngle(yaw+dx);
     pitch=clamp(pitch+dy,-1.057,.94);
@@ -23755,7 +24254,10 @@ function watchSession(plan,entry,events={}){
   function tick(elapsed,still=false){
     if(frozen||disposed||panel||s.finish)return;
     const ms=clamp(elapsed||0,0,110);
-    if(desk){desk.tick(ms,still);return;}
+    if(desk){
+      if(desk.study.active&&!still)time+=ms*.001;
+      desk.tick(ms,still);return;
+    }
     if(!still)time+=ms*.001;
     if(tween){
       const move=tween;
@@ -23780,7 +24282,7 @@ function watchSession(plan,entry,events={}){
     const next=Boolean(value);
     if(frozen===next||disposed)return;
     frozen=next;
-    if(frozen){stop();finishMotion();desk?.settle();flush();}
+    if(frozen){stop();finishMotion();desk?.settle();desk?.study.suspend();flush();}
     revision++;
   }
   function dispose(){
@@ -23806,15 +24308,136 @@ function watchKey(event,inside){
 
 return {watchKey,watchSession};
 })();
+// src/game/watch/roomMap.js
+const street128=(()=>{
+const {roomWalkable}=street118;
+
+// Both the pocket chart and the export use a 12 x 12 drawing. The
+// half-cell border is reserved for the compass and never accepts input.
+function roomPick(x,y){
+  const u=Math.floor(x*12-.5),v=Math.floor(y*12-.5);
+  return u>=0&&v>=0&&u<11&&v<11?u+v*11:null;
+}
+
+const point=tile=>[tile%11+1,Math.floor(tile/11)+1];
+function line(ctx,points,color,w){
+  ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();
+  points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.stroke();
+}
+function polygon(ctx,points,color){
+  ctx.fillStyle=color;ctx.beginPath();
+  points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.closePath();ctx.fill();
+}
+function circle(ctx,x,y,r,color){
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+
+function relief(c,x,y,cell){
+  c.fillStyle=cell==='~'?'#224c65':cell==='+'?'#587686':roomWalkable(cell)?'#335064':'#122636';
+  c.fillRect(x-.484,y-.484,.968,.968);
+  if(cell==='~'){
+    for(const d of [-.169,.126]){
+      const points=[-.358,-.179,0,.179,.358].map((h,i)=>[x+h,y+d+(i%2?.054:-.054)]);
+      line(c,points,'#80ccea',.053);
+    }
+  }else if(cell==='+'){
+    for(const d of [-.193,0,.193])line(c,[[x-.31,y+d],[x+.31,y+d]],'#87adbe',.043);
+  }else if(cell==='o'){
+    circle(c,x,y,.285,'#806945');circle(c,x,y,.183,'#b19b7c');
+  }else if(cell==='p'){
+    polygon(c,[[x-.29,y+.15],[x-.144,y-.248],[x+.297,y-.284],[x+.234,y+.218],[x,y+.291]],'#74bd98');
+    line(c,[[x-.27,y+.267],[x+.166,y-.133]],'#1b4e43',.044);
+  }else if(cell==='c'||cell==='k'){
+    c.fillStyle='#715643';c.fillRect(x-.315,y-.321,.63,.639);
+    for(const d of [-.201,0,.201])line(c,[[x-.236,y+d],[x+.236,y+d]],'#d79d61',.044);
+  }
+}
+
+function operator(c){
+  c.fillStyle='#244055';c.fillRect(3.622,3.588,4.76,2.822);
+  c.fillStyle='#b69250';c.fillRect(3.679,5.683,4.642,.532);
+  for(const [j,x] of [4.507,6,7.493].entries()){
+    circle(c,x,4.762,.581,'#ab8654');
+    circle(c,x,4.762,.502,'#0a1a29');
+    const a=j*.893-.744;
+    line(c,[[x,4.762],[x+Math.sin(a)*.341,4.762-Math.cos(a)*.341]],'#65e6d3',.092);
+    circle(c,x,4.762,.092,'#fff0c1');
+    for(let i=0;i<=j;i++){
+      c.fillStyle='#153144';c.fillRect(x-.051+(i-j*.5)*.178,5.764,.102,.362);
+    }
+  }
+}
+
+function paintRoomMap(c,room,visit,small=false){
+  const {width:w,height:h}=c.canvas;
+  const {state,yaw=0}=visit;
+  c.save();c.scale(w/12,h/12);
+  c.fillStyle='#071727';c.fillRect(0,0,12,12);
+  c.lineCap='round';c.lineJoin='round';
+  for(let n=0;n<room.map.length;n++)relief(c,...point(n),room.map[n]);
+  operator(c);
+  const marker=visit.marker??-1;
+  const path=visit.queue||visit.route||'';
+  if(path){
+    let t=state.at;
+    const points=[point(t)];
+    for(const key of path){
+      t=room.steps[t*4+'URDL'.indexOf(key)];
+      if(t<0)break;
+      points.push(point(t));
+    }
+    line(c,points,'#122333',small?.317:.245);
+    line(c,points,'#ffdb85',small?.161:.101);
+  }
+  for(const [i,tile] of [...room.stops,room.start].entries()){
+    const [x,y]=point(tile),done=i===3?state.finish:state.lit&(1<<i);
+    const color=done?'#65f2cf':i===3?'#a6d7fd':'#ffd584';
+    const r=small?.477:.435;
+    if(tile===marker)circle(c,x,y,.582,'#fff5d5');
+    circle(c,x,y,r,color);
+    if(i===3)polygon(c,[[x,y-.297],[x+.233,y],[x,y+.297],[x-.233,y]],'#0b1c2b');
+    else if(done)line(c,[[x-.24,y],[x-.067,y+.156],[x+.224,y-.172]],'#132b35',.12);
+    else if(small){
+      for(let j=0;j<=i;j++){
+        c.fillStyle='#132133';
+        c.fillRect(x-.056+(j-i*.5)*.201,y-.213,.112,.426);
+      }
+    }else{
+      c.font='800 .632px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+      c.fillStyle='#0c2436';c.fillText(String(i+1),x,y);
+    }
+  }
+  if(marker>=0&&roomWalkable(room.map[marker])){
+    const [x,y]=point(marker);
+    circle(c,x,y,.193,'#feeba6');
+  }
+  if(!small){
+    line(c,[[.651,.243],[5.611,.243]],'#436175',.024);
+    line(c,[[6.389,.243],[11.349,.243]],'#436175',.024);
+    polygon(c,[[5.805,.344],[6,.073],[6.195,.344],[6,.274]],'#ffe0a2');
+  }
+  c.translate(...point(state.at));c.rotate(yaw);
+  const arrow=(r,col)=>polygon(c,[[0,-r],[r*.7,r*.73],[0,r*.454],[-r*.7,r*.73]],col);
+  arrow(small?.684:.554,'#04182a');
+  arrow(small?.532:.416,'#fffef1');
+  c.restore();
+}
+
+return {paintRoomMap,roomPick};
+})();
 // src/game/watch/controls.js
-const street125=(()=>{
-const {watchKey}=street124;
-const {pickDial}=street123;
+const street129=(()=>{
+const {watchKey}=street127;
+const {roomPick}=street128;
+const {pickDial}=street124;
 const {watchMapPick}=street110;
 
 const repeatable=new Set(['turnLeft','forward','turnRight','left','back','right']);
 const sticks=v=>Math.abs(v)>.19?Math.sign(v)*(Math.abs(v)-.19)/.81:0;
-const menuKeys=new Set(['pause','map','reset','complete']);
+const menuKeys=new Set(['pause','map','reset','complete','floor','retryTour']);
+const walking=panel=>panel==='walk'||panel==='gallery';
 
 function watchControls(root,refs,plan,session,run){
   const doc=root.ownerDocument,win=doc.defaultView;
@@ -23845,7 +24468,7 @@ function watchControls(root,refs,plan,session,run){
     if(menuKeys.has(snap.panel)&&repeatable.has(action))return;
     event.preventDefault();event.stopPropagation();
     if(event.repeat)return;
-    if(repeatable.has(action)&&snap.panel==='walk')press(event.code||event.key,action);
+    if(repeatable.has(action)&&walking(snap.panel))press(event.code||event.key,action);
     else run(action);
   }
   on(root,'keydown',keydown);
@@ -23856,6 +24479,11 @@ function watchControls(root,refs,plan,session,run){
     if(button.dataset.destination){session.guide(Number(button.dataset.destination));return;}
     const action=button.dataset.via;
     if(!action||(event.detail&&repeatable.has(action)))return;
+    if(/^bay[0-3]$/.test(action)){
+      const station=session.snapshot().station;
+      if(station?.visit)session.guide(station.room.stops[Number(action[3])]??station.room.start);
+      return;
+    }
     run(action);
   });
   on(root,'pointerdown',event=>{
@@ -23866,7 +24494,7 @@ function watchControls(root,refs,plan,session,run){
       button.setPointerCapture?.(event.pointerId);
       root.focus({preventScroll:true});
       press(event.pointerId,action);
-    }else if(!button&&session.snapshot().panel==='walk'){
+    }else if(!button&&walking(session.snapshot().panel)){
       event.preventDefault();
       root.focus({preventScroll:true});
       root.setPointerCapture?.(event.pointerId);
@@ -23888,6 +24516,11 @@ function watchControls(root,refs,plan,session,run){
     const {width,height,left,top}=refs.scene.getBoundingClientRect();
     const k=pickDial(station.room,width,height,event.clientX-left,event.clientY-top);
     if(k>=0)run((event.shiftKey?'ABC':'abc')[k]);
+  });
+  on(refs.floorMap,'click',event=>{
+    const {width,height,left,top}=refs.floorMap.getBoundingClientRect();
+    const tile=roomPick((event.clientX-left)/width,(event.clientY-top)/height);
+    if(tile!=null)session.guide(tile);
   });
   on(refs.chart,'click',event=>{
     const bounds=refs.chart.getBoundingClientRect();
@@ -23911,7 +24544,7 @@ function watchControls(root,refs,plan,session,run){
     const axes=pad.axes;
     const tap=i=>keys[i]&&!previous[i];
     if(!previous){previous=keys;return;}
-    const {panel}=session.snapshot();
+    const {panel,station}=session.snapshot();
     const menu=menuKeys.has(panel);
     const up=keys[12]||axes[1]<-.56,down=keys[13]||axes[1]>.56;
     const left=keys[14]||axes[0]<-.56,right=keys[15]||axes[0]>.56;
@@ -23919,6 +24552,8 @@ function watchControls(root,refs,plan,session,run){
     if(tap(9))run('pause');
     else if(tap(1))run('cancel');
     else if(tap(8))run('map');
+    else if(!menu&&tap(10))run('aim');
+    else if(panel==='gallery'&&station?.visit?.state.finish&&tap(3))run('reset');
     else if(tap(3))run('guide');
     else if(tap(2))run('undo');
     else if(tap(0)){
@@ -23932,7 +24567,7 @@ function watchControls(root,refs,plan,session,run){
       if(menu)selectButton(panel,up||left?-1:1);
       else run(move);
       padRepeat=move===padMove?232:352;
-    }else if(panel==='walk'){
+    }else if(walking(panel)){
       const u=sticks(axes[2]),v=sticks(axes[3]);
       if(u||v)session.look(u*dt*.00294,-v*dt*.00169);
     }
@@ -23941,7 +24576,7 @@ function watchControls(root,refs,plan,session,run){
   function tick(dt){
     const {panel,frozen}=session.snapshot();
     if(frozen)return;
-    if(held&&panel!=='walk')held=null;
+    if(held&&!walking(panel))held=null;
     if(held&&(held.ms-=dt)<=0){
       const what=held.action;
       held.ms=what.startsWith('turn')?184:229;
@@ -23954,8 +24589,129 @@ function watchControls(root,refs,plan,session,run){
 
 return {watchControls};
 })();
+// src/game/watch/roomLabels.js
+const street130=(()=>{
+const {courtGlass}=street9;
+const {watches}=street109;
+
+const bayNames=[
+  ['Maquette','Vitrail','Transmission','Pupitre'],
+  ['Scale model','Stained glass','Gear train','Console']
+];
+
+function displayLabels(plan,room,k){
+  const {post}=room,fr=!k,t=(a,b)=>fr?a:b;
+  const {notes}=plan.street.view;
+  const note=notes?.[post.index];
+  const art=courtGlass(plan.world);
+  let glass=0;
+  for(const row of art)for(let bit=1;bit<512;bit*=2)if(bit&row)glass++;
+  const device=watches[post.code];
+  const rules=device.gears.map((row,i)=>{
+    const drivers=row.flatMap((n,j)=>n?[device.parts[j][k]+' '+(n>0?'+':'−')+Math.abs(n)]:[]);
+    return ['I','II','III'][i]+' → '+drivers.join(', ');
+  });
+  const locale=note?t(note.fr,note.en)+'. '+t(note.noteFr,note.noteEn):plan.street.final[k];
+  const height=Math.min(22,post.prop.height*10.36/Math.max(post.prop.width,post.prop.depth));
+  const size=height.toFixed(1).replace('.',fr?',':'.');
+  return {
+    names:bayNames[k],
+    titles:[post.name[k],plan.world,device.name[k]],
+    notes:[
+      t('À l’extérieur, le monument mesure '+size+' m au-dessus du socle. Palier '+post.h+'.',
+        'Outside, the monument stands '+size+' m above its base. Look for it on level '+post.h+'.'),
+      t(glass+' éclats éclairés. ',glass+' lit panes. ')+locale,
+      t('Un cran à droite par molette. ','One clockwise notch per dial. ')+rules.join(' · ')
+    ]
+  };
+}
+
+return {displayLabels};
+})();
+// src/game/watch/roomHud.js
+const street131=(()=>{
+const {paintRoomMap}=street128;
+const {displayLabels}=street130;
+
+function roomHud(plan,k,root,refs,controls,set,label){
+  const t=(a,b)=>k?b:a;
+  const {gallery:pad,floor}=controls;
+  let previous='',text,lastRoom;
+  function paint(snap){
+    const station=snap.station,v=station?.visit;
+    if(lastRoom!==station?.room){
+      lastRoom=station?.room;
+      previous='';
+      text=lastRoom&&displayLabels(plan,lastRoom,k);
+    }
+    if(!v)return;
+    const {room}=station;
+    const {yaw,state,marker}=v;
+    const q=[snap.panel,state.at,state.lit,Math.round(yaw*21),marker,state.finish].join();
+    if(q===previous)return;
+    if(snap.panel==='gallery')paintRoomMap(refs.planlet.getContext('2d'),room,v,true);
+    if(snap.panel==='floor')paintRoomMap(refs.floorMap.getContext('2d'),room,v);
+    previous=q;
+  }
+
+  function sync(snap){
+    const station=snap.station,v=station?.visit;
+    if(!v&&root.dataset.roomAt!==undefined){
+      for(const key of ['roomAt','seen','visitCount','visitBest','inspection','tourDone','tourPar'])delete root.dataset[key];
+    }
+    if(!station)return;
+    const {room,best,resume,par}=station;
+    const title=room.post.name[k];
+    const explore=resume?t('Reprendre','Resume tour'):best?t('Visiter · ★ ','Explore · ★ ')+best:t('Visiter l’atelier','Explore workshop');
+    label(controls.mechanism.aim,explore);
+    controls.mechanism.aim.setAttribute('aria-label',explore);
+    if(!v)return;
+    const {walk,state,action,nearby,plaque,queue,route,goal,unsaved}=v;
+    const lit=[0,1,2].filter(i=>(state.lit>>i)&1).length;
+    const completed=state.finish;
+    Object.assign(root.dataset,{roomAt:String(state.at),seen:String(state.lit),visitCount:String(walk.length),
+      visitBest:String(best),inspection:String(plaque),tourDone:String(completed),tourPar:String(par)});
+    const score=walk.length+' / '+par+t(' gestes',' moves');
+    const summary=score+(best?' · ★ '+best:'');
+    const target=state.lit===7?3:room.nearby[goal];
+    set('visitWorld',lit+' / 3 · '+summary);
+    set('visitTitle',title);
+    set('visitCount',unsaved?t('Sans sauvegarde','Not saved'):t('Carnet local','Local notebook'));
+    set('floorTitle',title);
+    set('bayScore',summary);
+    set('tourTarget',text.names[target]);
+    set('tourHelp',queue?t('Guidage en cours','Following route'):
+      action!==-1?t('Appuie sur E','Press E'):route.length+t(' pas · M pour le plan',' steps · M for map'));
+    refs.caption.hidden=plaque<0;
+    if(plaque>=0){
+      set('captionName',text.names[plaque]+' · '+text.titles[plaque]);
+      set('captionText',text.notes[plaque]);
+    }
+    refs.tourEnd.hidden=!completed;
+    if(completed){
+      const perfect=walk.length===par;
+      set('tourBadge',perfect?t('★ Parcours parfait','★ Perfect tour'):t('★ Atelier visité','★ Tour complete'));
+      set('tourScore',summary);
+    }
+    const use=plaque>=0?t('Fermer','Close'):action===3?t('Signer','Sign in'):
+      action>=0?t('Examiner','Study'):nearby>=0?t('Relire','Reread'):t('Orienter','Face route');
+    label(pad.use,use);
+    label(pad.guide,queue?t('Arrêter','Stop'):t('Guider','Guide'));
+    pad.use.dataset.ready=String(action!==-1||plaque!==-1);
+    pad.undo.disabled=!walk.length;
+    pad.guide.disabled=action!==-1&&!queue;
+    for(let i=0;i<4;i++){
+      floor['bay'+i].dataset.status=i<3&&(state.lit&(1<<i))?'done':target===i?'now':'later';
+    }
+    if(snap.panel==='pause')set('score',t('Visite de l’atelier · ','Workshop tour · ')+summary);
+  }
+  return {paint,sync};
+}
+
+return {roomHud};
+})();
 // src/game/watch/markup.js
-const street126=(()=>{
+const street132=(()=>{
 // All HTML comes from these fixed strings. District names and journal
 // entries are assigned as text after the controls have been mounted.
 const marks={
@@ -24010,6 +24766,36 @@ function watchInterface(fr,lanterns=false){
     '● Amber · ◆ Blue. Crosses mark closed bridges. Go to switch A, B or C to change flame.'):
     t('Choisis une rue ou une vigie pour y marcher. Le tracé doré mène au prochain réglage.',
       'Choose a street or a post to walk there. The gold line leads to your next stop.');
+  const gallery='<div class="vig-walk vig-gallery" data-watch-ref="gallery" hidden>'+
+    '<header><div class="vig-hero"><div>'+box('visitWorld','small')+box('visitTitle','strong')+
+      box('visitCount','span')+'</div></div><div class="vig-actions">'+
+      tip('aim',t('Pupitre','Console'),'V',false,'exit')+tip('pause','Pause','P',true)+'</div></header>'+
+    '<button type="button" class="vig-radar vig-planlet" data-via="map" aria-label="'+t('Plan de la salle','Room map')+'">'+
+      '<canvas width="336" height="336" data-watch-ref="planlet"></canvas></button>'+
+    '<div class="vig-caption" data-watch-ref="caption" role="status" hidden>'+
+      box('captionName','b')+box('captionText','span')+'</div>'+
+    '<div class="vig-dock"><div class="vig-pad">'+dpad+'</div>'+
+      '<div class="vig-step">'+box('tourTarget','b')+box('tourHelp')+'</div>'+
+      '<div class="vig-direct">'+use+'<div>'+undo+guide+'</div></div></div>'+
+    '<div class="vig-end" data-watch-ref="tourEnd" hidden role="status">'+
+      box('tourBadge','small')+box('tourScore','b')+'<div>'+tip('reset',t('Rejouer','Retry'),'R')+
+      tip('aim',t('Pupitre','Console'),'V',false,'exit')+'</div></div>'+
+    '<button type="button" data-via="map" class="vig-icon vig-map-key" aria-label="'+t('Plan','Map')+'">'+svg('map')+'</button></div>';
+  const chartRoom='<section class="vig-sheet vig-floor" data-watch-ref="floor" hidden>'+
+    '<div class="vig-head"><div>'+box('floorTitle','small')+'<h2>'+t('Les trois vitrines','Three displays')+'</h2></div>'+close+'</div>'+
+    '<div class="vig-floor-cols"><canvas data-watch-ref="floorMap" width="600" height="600" aria-label="'+
+    t('Plan de l’atelier et chemin vers la prochaine vitrine','Workshop map and path to the next display')+'"></canvas>'+
+    '<div class="vig-bays">'+box('bayScore','small')+
+    [t('Maquette','Model'),t('Vitrail','Stained glass'),t('Transmission','Gear train'),t('Retour au pupitre','Return to the console')].map((name,i)=>
+      '<button type="button" data-via="bay'+i+'"><b>'+['I','II','III','◆'][i]+'</b><span>'+name+'</span></button>').join('')+
+    '<p>'+t('Choisis une destination. Examine les trois vitrines avec E, puis valide ton passage au losange bleu.',
+      'Pick a destination. Press E to study each display, then check in at the blue diamond.')+'</p>'+
+    '<div class="vig-options">'+guide+tip('reset',t('Rejouer','Restart'),'R')+'</div></div></div></section>'+
+    '<section class="vig-sheet" data-watch-ref="retryTour" hidden><small>'+t('Carnet local','Local notebook')+'</small>'+
+      '<h2>'+t('Reprendre la visite au début ?','Restart this visit?')+'</h2>'+
+      '<p>'+t('Ton record et le réglage de la machine sont conservés.','Your best and the machine settings will be kept.')+
+      '</p><div class="vig-options">'+tip('cancel',t('Continuer','Continue'))+
+      tip('newTour',t('Recommencer','Restart'),'R',false,'reset')+'</div></section>';
   const manual=lanterns?'<p>'+t(
     'Ta flamme est ambre au départ. Suis le tracé du plan. Sur un levier A, B ou C, appuie sur E pour changer de couleur. Le feu doit correspondre à la vigie et aux passerelles que tu empruntes. Une vigie réparée garde ses passages ouverts.',
     'Start with an amber flame. Follow the line on the map. Press E at switch A, B or C to change colour. Match the flame to the post and each bridge you cross. A repaired post keeps its crossings open.')+'</p>':'';
@@ -24026,13 +24812,13 @@ function watchInterface(fr,lanterns=false){
       '<div class="vig-dock"><div class="vig-pad">'+dpad+'</div>'+
         '<div class="vig-step">'+box('location','b')+box('status')+'</div>'+
         '<div class="vig-direct">'+use+'<div>'+undo+guide+'</div></div></div></div>'+
-    '<div class="vig-cover" data-watch-ref="cover" hidden>'+
+    gallery+'<div class="vig-cover" data-watch-ref="cover" hidden>'+chartRoom+
       '<section class="vig-sheet vig-machine" data-watch-ref="mechanism" hidden>'+
         '<div class="vig-head"><div>'+box('machine','small')+box('site','h2')+'</div>'+close+'</div>'+
         box('note','p')+'<div class="vig-gears">'+dials+'</div>'+
         box('hint','p')+'<div class="vig-options">'+undo+
         tip('guide',t('Indice','Hint'),'G')+tip('use',t('Valider','Confirm'),'E')+'</div>'+
-        '<div class="vig-tools"><small>'+t('Touche un cadran pour le tourner.','Tap a dial to turn it.')+'</small>'+
+        '<div class="vig-tools">'+tip('aim',t('Visiter l’atelier','Explore workshop'),'V',false,'map')+
         tip('photo',t('Photo sans interface','Photo without HUD'),'F',true)+tip('pause','Pause','P',true)+'</div></section>'+
       '<section class="vig-sheet vig-survey" data-watch-ref="map" hidden>'+
         '<div class="vig-head"><div>'+box('mapMeta','small')+box('mapTitle','h2')+'</div>'+close+'</div>'+
@@ -24050,6 +24836,7 @@ function watchInterface(fr,lanterns=false){
         '<dt>'+kbd('M')+' '+kbd('G')+'</dt><dd>'+t('Plan et guidage jusqu’au prochain arrêt','Map and guide to the next stop')+'</dd>'+
         '<dt>'+kbd('E')+' '+kbd('X')+'</dt><dd>'+t('Action et annulation','Use and undo')+'</dd>'+
         '<dt>'+kbd('1 2 3')+'</dt><dd>'+t('Tourner une molette. Maj inverse le sens.','Turn a dial. Shift reverses it.')+'</dd>'+
+        '<dt>'+kbd('V')+' '+kbd('L3')+'</dt><dd>'+t('Au pupitre, ouvre ou ferme la visite des trois vitrines.','At a console, start or leave the three-display tour.')+'</dd>'+
         '</dl><p>'+t('Glisse sur le paysage pour regarder autour de toi. À la manette, utilise les deux sticks, A pour agir, Y pour guider et B pour revenir.',
         'Drag the view to look around. On a controller use both sticks, A to interact, Y to guide and B to go back.')+'</p></div>'+
         '<div class="vig-options">'+play+photo+again+leave+'</div></section>'+
@@ -24067,14 +24854,18 @@ function watchInterface(fr,lanterns=false){
 return {watchInterface};
 })();
 // src/game/watch/hud.js
-const street127=(()=>{
+const street133=(()=>{
 const {watchTurns,watches,watchNeedles}=street109;
 const {cardinal,dialYaw,wrapAngle}=street99;
-const {watchInterface}=street126;
+const {roomHud}=street131;
+const {watchInterface}=street132;
 const {watchCrest,paintWatchMap}=street110;
 
-const panels=['walk','mechanism','map','pause','reset','complete'];
+const panels=['walk','mechanism','gallery','floor','retryTour','map','pause','reset','complete'];
 const messages={
+  furniture:['Allée fermée. Consulte le plan.','Blocked aisle. Check the map.'],
+  galleryFull:['Carnet plein. Annule une action ou reprends la visite.','Notebook full. Undo a move or restart the tour.'],
+  approachCase:['Suis le chemin doré. G te guide.','Follow the gold path. Press G for guidance.'],
   blocked:['Passage fermé. Essaie une autre rue.','No passage. Try another street.'],
   stopped:['Guidage interrompu','Guide stopped'],
   registered:['Vigie en service','Post restored'],
@@ -24114,6 +24905,7 @@ function watchHud(root,plan,lang){
   let lastPanel='',revision=-1,lastBearing='',lastNav='',timer;
   const set=(key,value)=>{if(refs[key].textContent!==value)refs[key].textContent=value;};
   const label=(b,value)=>{b.querySelector('span').textContent=value;};
+  const gallery=roomHud(plan,k,root,refs,controls,set,label);
   const dirs=['N','E','S',fr?'O':'W'];
   watchCrest(refs.crest.getContext('2d'),plan.world);
   set('district',plan.world);
@@ -24186,7 +24978,7 @@ function watchHud(root,plan,lang){
   function changePanel(panel){
     if(panel===lastPanel)return;
     for(const key of panels)refs[key].hidden=key!==panel;
-    refs.cover.hidden=panel==='walk';
+    refs.cover.hidden=panel==='walk'||panel==='gallery';
     root.dataset.panel=panel;
     if(lastPanel&&root.contains(doc.activeElement)){
       if(panel==='pause')controls.pause.resume.focus({preventScroll:true});
@@ -24215,6 +25007,7 @@ function watchHud(root,plan,lang){
       if(panel==='map')paintWatchMap(refs.chart.getContext('2d'),plan,snap);
       lastNav=nav;
     }
+    gallery.paint(snap);
     if(revision===snap.revision)return;
     revision=snap.revision;
     changePanel(panel);
@@ -24262,6 +25055,7 @@ function watchHud(root,plan,lang){
       stations[i].dataset.status=value==='now'&&nextSwitch>=0?'later':value;
     }
     if(panel==='mechanism')needles(snap);
+    gallery.sync(snap);
     if(notice&&notice!=='ready')toast(notice);
   }
   return {refs,sync,toast,dispose(){clearTimeout(timer);root.replaceChildren();}};
@@ -24270,7 +25064,7 @@ function watchHud(root,plan,lang){
 return {watchHud};
 })();
 // src/game/watch/resolve.js
-const street128=(()=>{
+const street134=(()=>{
 const {colorRgba}=street11;
 const {precipitation,weatherVertices}=street15;
 const {AIR}=street16;
@@ -24369,7 +25163,7 @@ function watchResolve(buffer,target,smoothEdges){
 return {watchPrecipitation,watchResolve,weatherScale};
 })();
 // src/game/graphicsProfile.js
-const street129=(()=>{
+const street135=(()=>{
 // Resolution is a renderer choice. No setting or adaptive decision may touch
 // simulation time, hit tests, input coordinates, camera FOV or the player's save.
 const graphicsDefaults=Object.freeze({
@@ -24444,13 +25238,13 @@ function rasterSize(width,height,profile,ratio=1){
 return {FrameBudget,edgeSmoothingEnabled,initialTier,rasterSize};
 })();
 // src/game/watch/roomCabinets.js
-const street130=(()=>{
+const street136=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street24;
 const {courtGlass}=street9;
 const {watches}=street109;
-const {roomJoint}=street121;
+const {roomJoint}=street122;
 const {roomX,roomZ,roomNext,roomWalkable}=street118;
-const {star,lathe,raisedNumber,cog,radial,compassAngle}=street120;
+const {star,lathe,raisedNumber,cog,radial,compassAngle}=street121;
 
 function folio(m,p){
   box(m,0,.259,0,1.015,1.597,.409,p.brick);
@@ -24665,11 +25459,11 @@ function roomDisplays(groups,room,street,p,lights){
 return {roomCabinet,roomDisplays};
 })();
 // src/game/watch/roomWorks.js
-const street131=(()=>{
+const street137=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street24;
-const {roomJoint}=street121;
-const {cog,ring,star,lathe}=street120;
-const {dialCentres}=street122;
+const {roomJoint}=street122;
+const {cog,ring,star,lathe}=street121;
+const {dialCentres}=street123;
 
 // Every dial drives a different, visible axis above the console. Unless
 // noted otherwise the shafts turn clockwise when seen from the aisle.
@@ -24914,15 +25708,15 @@ function roomWorks(groups,room,p){
 return {roomWorks};
 })();
 // src/game/watch/roomHall.js
-const street132=(()=>{
+const street138=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,addQuad:quad,beam}=street24;
 const {instanceMap,material,mixColor,surface}=street88;
 const {roomY,roomX,roomZ,roomStep,roomNext,roomWalkable}=street118;
-const {compassAngle,roomEnamel,star,ring}=street120;
-const {roomCabinet,roomDisplays}=street130;
-const {roomConsole}=street122;
-const {roomWorks}=street131;
-const {roomArticulate,roomJoint}=street121;
+const {compassAngle,roomEnamel,star,ring}=street121;
+const {roomCabinet,roomDisplays}=street136;
+const {roomConsole}=street123;
+const {roomWorks}=street137;
+const {roomArticulate,roomJoint}=street122;
 
 const basin=-.312;
 
@@ -25187,7 +25981,7 @@ function buildWatchRoom(street,room){
 return {buildWatchRoom};
 })();
 // src/game/watch/reflection.js
-const street133=(()=>{
+const street139=(()=>{
 const {REFLECTION}=street16;
 const {surface}=street88;
 const {waterLine}=street98;
@@ -25221,7 +26015,7 @@ function watchReflection(){
 return {watchReflection};
 })();
 // src/game/planarReflection.js
-const street134=(()=>{
+const street140=(()=>{
 function surfaceTexture(gl) {
   const id=gl.createTexture();
   if(!id)throw Error('texture');
@@ -25255,7 +26049,7 @@ function makeMirror(gl,width,height,divisor=2){
 return {freeMirror,makeMirror,surfaceTexture};
 })();
 // src/game/lightBloom.js
-const street135=(()=>{
+const street141=(()=>{
 // Quarter-resolution bright pass and separable blur. The source is the
 // rendered world only, before UI and screen-space accessibility overlays.
 const vertex=`
@@ -25418,7 +26212,7 @@ class LightBloom {
 return {LightBloom};
 })();
 // src/game/watch/shaders.js
-const street136=(()=>{
+const street142=(()=>{
 const {OPTICS}=street16;
 
 // Materials come from mesh.surface. The same geometry is reused across
@@ -25654,18 +26448,18 @@ void main(){
 return {watchDepth,watchFragment,watchSkyFragment,watchSkyVertex,watchVertex};
 })();
 // src/game/watch/gl.js
-const street137=(()=>{
+const street143=(()=>{
 const {frontageMaps,facadeWidth}=street12;
 const {colorRgba,multiply4,scale4}=street11;
-const {makeMirror,freeMirror,surfaceTexture}=street134;
+const {makeMirror,freeMirror,surfaceTexture}=street140;
 const {AIR,BLOOM,REFLECTION,RELIEF,effectUniforms}=street16;
-const {LightBloom}=street135;
+const {LightBloom}=street141;
 const {precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT}=street15;
 const {lightPart}=street95;
 const {waterLine}=street98;
-const {weatherScale}=street128;
+const {weatherScale}=street134;
 const {watchView}=street99;
-const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street136;
+const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street142;
 
 function program(gl,vertex,fragment,attributes){
   const id=gl.createProgram();
@@ -25971,20 +26765,20 @@ function buildWatchGL(gl,scene,textures){
 return {buildWatchGL};
 })();
 // src/game/watch/display.js
-const street138=(()=>{
-const {watchPrecipitation,watchResolve}=street128;
-const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street129;
+const street144=(()=>{
+const {watchPrecipitation,watchResolve}=street134;
+const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street135;
 const {sceneEffects,RELIEF,AIR,REFLECTION}=street16;
 const {lightPart}=street95;
 const {buildWatchStreet}=street98;
-const {buildWatchRoom}=street132;
-const {roomArticulate}=street121;
+const {buildWatchRoom}=street138;
+const {roomArticulate}=street122;
 const {watchTextures,watchView,watchLight}=street99;
 const {watchInstances,rasterWatch,watchGBuffer,watchFront}=street100;
 const {backdropData,shadeWatch}=street102;
 const {lightHeights,watchLightField}=street101;
-const {watchReflection}=street133;
-const {buildWatchGL}=street137;
+const {watchReflection}=street139;
+const {buildWatchGL}=street143;
 
 function watchResolution(w,h,dpr,tier,software,smooth,moving){
   const limit=software?(moving?396:smooth?832:674):2048;
@@ -26149,11 +26943,12 @@ function mountWatchDisplay(host,plan,softOnly=false){
 return {mountWatchDisplay};
 })();
 // src/game/watch/mount.js
-const street139=(()=>{
-const {watchSession}=street124;
-const {watchControls}=street125;
-const {watchHud}=street127;
-const {mountWatchDisplay}=street138;
+const street145=(()=>{
+const {roomNotebook}=street120;
+const {watchSession}=street127;
+const {watchControls}=street129;
+const {watchHud}=street133;
+const {mountWatchDisplay}=street144;
 
 function downloadWatch(canvas,world,done){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -26171,7 +26966,8 @@ function downloadWatch(canvas,world,done){
 // The live journal is a callback. Only the book has its own local slot.
 function mountWatch(root,plan,options){
   const doc=root.ownerDocument,win=doc.defaultView;
-  const session=watchSession(plan,options.record,options);
+  const notebook=options.notebook||roomNotebook(win,options.book);
+  const session=watchSession(plan,options.record,{...options,notebook});
   const hud=watchHud(root,plan,options.lang);
   let display;
   try{display=mountWatchDisplay(hud.refs.scene,plan,options.software);}
@@ -26182,10 +26978,10 @@ function mountWatch(root,plan,options){
   function paint(now,photo=false){
     const snap=session.snapshot(),data=preferences();
     const still=data.gameMotion==='reduced'||Boolean(media?.matches);
-    const stopped=snap.frozen||snap.panel!=='walk';
+    const stopped=snap.frozen||(snap.panel!=='walk'&&snap.panel!=='gallery');
     const station=snap.station;
     const canvas=display.draw(session.camera(),{
-      room:station?.room,turns:station?.turns,selected:snap.selected,
+      room:station?.room,turns:station?.turns,selected:snap.selected,seen:station?.seen,solved:station?.solved,
       index:snap.s.index,phase:snap.s.phase,finish:snap.s.finish,seconds:snap.time,paused:stopped,moving:snap.moving,still
     },data,now,photo);
     hud.sync(snap);
@@ -26252,12 +27048,12 @@ function mountWatch(root,plan,options){
 return {mountWatch};
 })();
 // scripts/bibleCite/watchReader.js
-const street140=(()=>{
+const street146=(()=>{
 const {roofRoom}=street115;
 const {watchPackage}=street113;
 const {horizonWorlds}=street6;
 const {watchPlan,watchRecord,storeWatch}=street109;
-const {mountWatch}=street139;
+const {mountWatch}=street145;
 
 const by=key=>document.getElementById(key);
 const world=by('watch-world'),lang=by('lang'),root=by('watch'),dialog=by('optics');
@@ -26361,7 +27157,7 @@ function open(){
   by('fault').hidden=true;
   try{
     current=mountWatch(root,plan,{
-      lang:lang.value,software:renderer==='cpu',preferences:prefs,record:read(plan),
+      lang:lang.value,book:true,software:renderer==='cpu',preferences:prefs,record:read(plan),
       save:(before,walk)=>save(plan,before,walk),
       exit:()=>by('home').click()
     });

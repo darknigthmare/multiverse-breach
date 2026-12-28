@@ -1,10 +1,14 @@
 import { watchTurns,watches,watchNeedles } from './round.js';
 import { cardinal,dialYaw,wrapAngle } from './view.js';
+import { roomHud } from './roomHud.js';
 import { watchInterface } from './markup.js';
 import { watchCrest,paintWatchMap } from './map.js';
 
-const panels=['walk','mechanism','map','pause','reset','complete'];
+const panels=['walk','mechanism','gallery','floor','retryTour','map','pause','reset','complete'];
 const messages={
+  furniture:['Allée fermée. Consulte le plan.','Blocked aisle. Check the map.'],
+  galleryFull:['Carnet plein. Annule une action ou reprends la visite.','Notebook full. Undo a move or restart the tour.'],
+  approachCase:['Suis le chemin doré. G te guide.','Follow the gold path. Press G for guidance.'],
   blocked:['Passage fermé. Essaie une autre rue.','No passage. Try another street.'],
   stopped:['Guidage interrompu','Guide stopped'],
   registered:['Vigie en service','Post restored'],
@@ -44,6 +48,7 @@ export function watchHud(root,plan,lang){
   let lastPanel='',revision=-1,lastBearing='',lastNav='',timer;
   const set=(key,value)=>{if(refs[key].textContent!==value)refs[key].textContent=value;};
   const label=(b,value)=>{b.querySelector('span').textContent=value;};
+  const gallery=roomHud(plan,k,root,refs,controls,set,label);
   const dirs=['N','E','S',fr?'O':'W'];
   watchCrest(refs.crest.getContext('2d'),plan.world);
   set('district',plan.world);
@@ -116,7 +121,7 @@ export function watchHud(root,plan,lang){
   function changePanel(panel){
     if(panel===lastPanel)return;
     for(const key of panels)refs[key].hidden=key!==panel;
-    refs.cover.hidden=panel==='walk';
+    refs.cover.hidden=panel==='walk'||panel==='gallery';
     root.dataset.panel=panel;
     if(lastPanel&&root.contains(doc.activeElement)){
       if(panel==='pause')controls.pause.resume.focus({preventScroll:true});
@@ -145,6 +150,7 @@ export function watchHud(root,plan,lang){
       if(panel==='map')paintWatchMap(refs.chart.getContext('2d'),plan,snap);
       lastNav=nav;
     }
+    gallery.paint(snap);
     if(revision===snap.revision)return;
     revision=snap.revision;
     changePanel(panel);
@@ -192,6 +198,7 @@ export function watchHud(root,plan,lang){
       stations[i].dataset.status=value==='now'&&nextSwitch>=0?'later':value;
     }
     if(panel==='mechanism')needles(snap);
+    gallery.sync(snap);
     if(notice&&notice!=='ready')toast(notice);
   }
   return {refs,sync,toast,dispose(){clearTimeout(timer);root.replaceChildren();}};

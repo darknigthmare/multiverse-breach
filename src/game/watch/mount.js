@@ -1,3 +1,4 @@
+import { roomNotebook } from './roomNotebook.js';
 import { watchSession } from './session.js';
 import { watchControls } from './controls.js';
 import { watchHud } from './hud.js';
@@ -19,7 +20,8 @@ export function downloadWatch(canvas,world,done){
 // The live journal is a callback. Only the book has its own local slot.
 export function mountWatch(root,plan,options){
   const doc=root.ownerDocument,win=doc.defaultView;
-  const session=watchSession(plan,options.record,options);
+  const notebook=options.notebook||roomNotebook(win,options.book);
+  const session=watchSession(plan,options.record,{...options,notebook});
   const hud=watchHud(root,plan,options.lang);
   let display;
   try{display=mountWatchDisplay(hud.refs.scene,plan,options.software);}
@@ -30,10 +32,10 @@ export function mountWatch(root,plan,options){
   function paint(now,photo=false){
     const snap=session.snapshot(),data=preferences();
     const still=data.gameMotion==='reduced'||Boolean(media?.matches);
-    const stopped=snap.frozen||snap.panel!=='walk';
+    const stopped=snap.frozen||(snap.panel!=='walk'&&snap.panel!=='gallery');
     const station=snap.station;
     const canvas=display.draw(session.camera(),{
-      room:station?.room,turns:station?.turns,selected:snap.selected,
+      room:station?.room,turns:station?.turns,selected:snap.selected,seen:station?.seen,solved:station?.solved,
       index:snap.s.index,phase:snap.s.phase,finish:snap.s.finish,seconds:snap.time,paused:stopped,moving:snap.moving,still
     },data,now,photo);
     hud.sync(snap);

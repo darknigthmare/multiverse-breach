@@ -357,3 +357,102 @@
   .vig-machine .vig-dial small{margin-block:1px}
   .vig-machine .vig-options{margin-top:5px}
 }
+
+/* Three-case tour and its large, clickable floor plan. */
+.vig-gallery .vig-hero [data-watch-ref=visitCount]{font-size:.87em;color:#d9e7ee}
+.vig-gallery .vig-hero strong{margin-bottom:2px}
+.vig-gallery .vig-actions [data-via=aim]{color:#ffdc94;border-color:#bc9659}
+.vig-gallery button.vig-planlet{width:clamp(124px,14cqw,208px)}
+.vig-gallery button.vig-map-key{position:absolute;display:none}
+.vig-gallery .vig-caption,.vig-gallery .vig-end{
+  position:absolute;display:grid;gap:7px;line-height:1.41;overflow-wrap:anywhere;overscroll-behavior:contain;
+  max-width:min(431px,calc(100% - var(--vg-pad)*2));padding:16px 21px;color:#e3f1f5;
+  background:linear-gradient(130deg,#0b2f3afa,#051625fa);border:1px solid #6b899b;
+  box-shadow:0 10px 24px #0005;border-radius:4px 16px 5px 16px;
+}
+.vig-gallery .vig-caption{
+  left:var(--vg-pad);bottom:calc(var(--vg-pad) + var(--vg-size)*2 + 23px);
+  border-left:3px solid #ffd78c;max-height:calc(100% - 255px);overflow:auto;
+  pointer-events:none;max-width:min(370px,39cqw);
+}
+.vig-gallery .vig-caption b{color:#ffda8b;font-size:1.04em}
+.vig-gallery .vig-end{
+  top:50%;left:50%;transform:translate(-50%,-50%);border-top:3px solid #ffdc8a;
+  text-align:center;justify-items:center;width:366px;padding:24px;
+}
+.vig-end b{font-size:clamp(18px,2.1cqw,31px);color:#fff7e2}
+.vig-end small{font-weight:770;font-size:1.07em;color:#ffdd91}
+.vig-end div{display:flex;gap:9px;margin-top:8px;max-width:100%}
+.vig-end button{flex:1}
+.vigies[data-tour-done=true] .vig-gallery :is(.vig-dock,.vig-planlet,.vig-map-key){display:none}
+.vig-sheet.vig-floor{width:min(100%,839px)}
+.vig-floor-cols{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(221px,1fr);align-items:center;margin-top:13px;gap:16px}
+.vig-floor-cols canvas{border:1px solid #55818a;cursor:crosshair;touch-action:manipulation}
+.vig-bays{display:grid;gap:7px;min-width:0}
+.vig-bays button{justify-content:flex-start;padding:7px 9px;text-align:left}
+.vig-bays button[data-status=done]{color:var(--vg-jade)}
+.vig-bays button b{width:2em;text-align:center}
+.vig-bays small{color:var(--vg-gold);font-size:1em;font-weight:690}
+.vig-bays p{font-size:.92em;margin:4px 0}
+.vig-bays .vig-options{margin:0;gap:6px;flex-wrap:wrap}
+.vig-bays .vig-options button{justify-content:center;flex:1;padding-inline:8px}
+.vig-bays .vig-options kbd{display:none}
+@container(max-width:700px){
+  .vigies .vig-gallery .vig-hero{max-width:calc(100% - 178px)}
+  .vig-gallery .vig-caption{
+    max-width:calc(100% - 2*var(--vg-pad));padding:11px 15px;z-index:3;
+    bottom:calc(var(--vg-pad) + var(--vg-size)*2 + 21px);line-height:1.34;
+  }
+  .vig-sheet.vig-floor{width:min(100%,481px);padding:11px}
+  .vig-floor-cols{grid-template-columns:1fr;gap:10px;margin-top:8px}
+  .vig-floor-cols canvas{max-width:min(365px,48cqh);justify-self:center}
+  .vig-bays{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .vig-bays p,.vig-bays small,.vig-bays .vig-options{grid-column:span 2}
+  .vig-bays button{padding:5px 7px;gap:4px;font-size:.94em}
+  .vig-bays button b{flex:none;width:1.1em}
+  .vig-end button{padding:7px}
+}
+@container(max-width:472px){
+  .vig-gallery .vig-actions [data-via=aim] span{display:none}
+  .vigies .vig-gallery .vig-hero{max-width:calc(100% - 101px)}
+  .vig-gallery button.vig-planlet{width:99px;top:97px}
+  .vig-gallery .vig-hero small{font-size:.74em;letter-spacing:0}
+  .vig-gallery .vig-hero strong{font-size:15px}
+  .vig-gallery .vig-step{bottom:calc(var(--vg-size)*2 + 28px)}
+  .vig-gallery .vig-direct [data-via=use] svg{display:none}
+  .vig-gallery .vig-end{padding:17px 9px}
+}
+@container(max-height:500px){
+  .vigies .vig-gallery button.vig-planlet,.vig-gallery .vig-hero [data-watch-ref=visitCount]{display:none}
+  .vig-gallery button.vig-map-key{display:flex;right:var(--vg-pad);top:65px}
+  .vig-gallery .vig-caption{
+    left:var(--vg-pad);max-width:calc(100% - 86px);bottom:auto;top:70px;
+    max-height:calc(100% - var(--vg-size)*2 - 107px);padding:7px 12px;font-size:.91em;line-height:1.26;gap:4px;
+  }
+  .vig-gallery .vig-end{padding:14px;max-width:300px}
+  .vig-gallery .vig-end kbd,.vig-bays p{display:none}
+  .vig-floor-cols{grid-template-columns:1fr minmax(239px,1fr);gap:10px}
+  .vig-bays{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .vig-bays .vig-options,.vig-bays small{grid-column:span 2}
+  .vig-bays button{gap:4px;padding:6px;font-size:.94em}
+  .vig-bays button b{width:1em}
+  .vig-sheet.vig-floor{width:min(692px,100%);padding:8px 11px}
+  .vig-floor-cols canvas{max-width:calc(100cqh - 101px);justify-self:center}
+  .vigies .vig-floor .vig-head h2{font-size:16px}
+}
+@container(max-height:302px){
+  .vig-machine .vig-tools>button:not(.vig-icon){width:44px;min-width:44px;padding:9px}
+  .vig-machine .vig-tools>button:not(.vig-icon)>span{display:none}
+  .vig-machine .vig-head{padding-right:146px}
+  .vig-machine .vig-tools button[data-via=photo]{display:none}
+}
+@container(max-width:426px) and (max-height:500px){
+  .vig-floor-cols{grid-template-columns:1fr}
+  .vig-gallery .vig-caption{max-height:86px}
+}
+@container(max-width:700px) and (min-height:501px) and (max-height:673px){
+  .vig-sheet.vig-floor{padding:9px}
+  .vig-floor-cols canvas{max-width:max(179px,calc(100cqh - 349px))}
+  .vig-floor-cols{gap:7px;margin-top:6px}
+  .vig-bays p{margin-block:0;line-height:1.28}
+}
