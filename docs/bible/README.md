@@ -148,7 +148,7 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | --- | --- | ---: |
 | FPS | Configurations avec une rue locale, quatre variantes par monde | **2 100/2 100 · 100 %** |
 | FPS | Adresses extérieures avec un cadrage 3D vérifié | **7 350/7 350 · 100 %** |
-| FPS | Implantations de la rue choisies individuellement pour le FPS | **24/525 · 4,57 %** |
+| FPS | Implantations de la rue choisies individuellement pour le FPS | **525/525 · 100 %** |
 | FPS | Rendus classiques contrôlés par comparaison de pixels | **525/525 · 100 %** |
 | FPS | Kits complets des univers originaux téléchargés et relus | **24/24 · 100 %** |
 | FPS | Configurations testées dans Chromium avec viseur libre et touches d’au moins 44 px | **96/96 · 100 %** |

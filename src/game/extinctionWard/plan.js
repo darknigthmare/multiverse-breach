@@ -1,5 +1,5 @@
 import { districtHorizon } from '../architecturalHorizons.js';
-import { relays } from '../watch/lanternCharts.js';
+import { outerCourts } from './streets.js';
 import { ridgeWorks } from '../mosaicRidgeStories.js';
 import { roofDistrict } from '../watch/houses.js';
 
@@ -40,14 +40,6 @@ export const stands={
   station: ['gear',    '037b','a', -9, 2]
 };
 
-const surroundings={
-  metro:['signal',1],manor:['thread',1.8],ruins:['flute',3],neon:['lens',.8],
-  orbital:['lens',2.2],forest:['bough',3.3],foundry:['gear',1.2],lab:['signal',1.35],
-  frost:['shard',3.6],noir:['lantern',.95],village:['lantern',2.6],citadel:['spire',1.2],
-  arena:['sun',2.7],harbor:['sail',2.6],stage:['thread',1.65],island:['sail',3.2],
-  dream:['thread',3.1],shrine:['lantern',2.4],desert:['sun',3.5],highland:['spire',3.4],
-  cavern:['shard',1.7],volcanic:['vent',2.45],garden:['bough',2.1],meadow:['bough',3.6]
-};
 const quarter=Math.PI/2;
 const digit=i=>i.toString(14);
 
@@ -62,45 +54,13 @@ function sockets({minX:x0,minY:y0,maxX:x1,maxY:y1}){
   ];
 }
 
-// Match each actual allumeur address to an outer lot on the same bearing.
-// The closest northern address marks the axis of arrival. Leave at least
-// one roof or planting between any two markers, even on a narrow inlet.
-function fromChart(view,sites,points){
-  const [trim,depth]=surroundings[view.biome],poles=relays[view.key];
-  const a=poles.map(([u,v])=>Math.atan2(u-22,16-v));
-  const mid=(points[0][1]+points[7][1])/2;
-  const bearings=points.map(([x,z])=>Math.atan2(x,mid-z));
-  const delta=(i,j)=>1-Math.cos(bearings[i]-a[j]);
-  const start=a.reduce((n,_,k)=>delta(0,k)<delta(0,n)?k:n,0);
-  const lots=Array(a.length);
-  const free=new Set(Array.from({length:14},(_,i)=>i));
-  for(let i=0;i<a.length;i++){
-    const j=(i+start)%a.length;
-    const k=!i?0:[...free].reduce((n,t)=>delta(t,j)<delta(n,j)?t:n);
-    lots[j]=digit(k);
-    for(const d of [13,0,1])free.delete((k+d)%14);
-  }
-  const gardens=[];
-  for(let j=0;j<5-lots.length;j++){
-    // Widest remaining gap, with the favour going to the low bank.
-    let best=-1,score=-Infinity;
-    for(let i=1;i<14;i++){
-      const d=Math.min(...lots.concat(gardens).map(p=>Math.abs(parseInt(p,14)-i)).map(n=>Math.min(n,14-n)));
-      const s=d*20+Math.abs(i-7)*(poles[j][2]?1:-1);
-      if(d&&s>score){best=i;score=s;}
-    }
-    gardens.push(digit(best));
-  }
-  const sector=1+(poles[start][0]+poles[start][1]+sites[start][2])%9;
-  return [trim,lots.join(''),gardens.join(''),poles[start][2]?-sector:sector,depth];
-}
-
 export function quarterPlan(arena,world){
   const view=districtHorizon(world);
   const sites=ridgeWorks[view?.key]?.[0];
-  if(!sites)return null;
+  const chart=stands[view?.key]||outerCourts[view?.key];
+  if(!sites||!chart)return null;
   const points=sockets(arena),blocks=roofDistrict(world);
-  const [trim,placements,courts,first,depth]=stands[view.key]||fromChart(view,sites,points);
+  const [trim,placements,courts,first,depth]=chart;
   const middle=-(arena.minY+arena.maxY)*.5;
   let sector=Math.abs(first)-1;
   const lots=points.map(([x,z,yaw],index)=>{

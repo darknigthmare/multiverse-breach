@@ -23,10 +23,10 @@ La rue se trouve au-delà des murs. Les quatorze adresses n’ajoutent aucun obs
 | Monuments | 1 588 |
 | Jardins | 1 037 |
 | Cadrages de maquette vérifiés sur les sommets | 7 350/7 350 · 100 % |
-| Quartiers avec une implantation FPS choisie individuellement | 24/525 · 4,57 % |
+| Quartiers avec une implantation FPS choisie individuellement | 525/525 · 100 % |
 | Kits originaux téléchargés puis relus | 24/24 · 100 % |
 
-Pour cette édition, les 501 autres implantations reprennent les directions de la ronde des allumeurs et les matériaux locaux. Le décompte des adresses couvre le placement, la géométrie et les caméras. Plusieurs adresses peuvent partager une famille de toits.
+Les [24 implantations d’origine](../../../src/game/extinctionWard/plan.js) et les [501 autres](../../../src/game/extinctionWard/streets.js) fixent individuellement le monument dans l’axe, le côté de chaque repère, l’emplacement des jardins, le premier secteur, le sens de la rue, les lampes et le recul des toits. Les quatorze parcelles, les douze modèles de lampes et les familles de façades servent à plusieurs quartiers. Ce taux mesure le travail d’implantation. La correspondance avec les références visuelles de chaque lieu reste à examiner.
 
 ## Emporter la rue
 
@@ -57,7 +57,7 @@ Le [comparateur](arene/index.html?vue=tide-night&mode=both) superpose deux captu
 
 Les fichiers suffixés `-old` montrent le même exécutable avec l’option Quartiers coupée. Les dix angles proviennent de neuf univers, au même instant de la mission Extraction, sans ennemis ni interface. Les essais WebGL ont tourné dans Chromium avec SwiftShader. Ils ne mesurent pas la vitesse d’une carte graphique physique.
 
-Le relevé nocturne en rendu classique compare aussi les 525 univers à 448 × 266 px. L’activation de la rue change au minimum 34 428 pixels. Aucun pixel entièrement transparent ne subsiste. Il s’agit d’une vérification automatique. Le détail des contrôles par monde figure dans [le relevé](arene/rapport.json).
+Le relevé nocturne en rendu classique compare aussi les 525 univers à 448 × 266 px. L’activation de la rue change au minimum 31 561 pixels. Aucun pixel entièrement transparent ne subsiste. Il s’agit d’une vérification automatique. Le détail des contrôles par monde figure dans [le relevé](arene/rapport.json).
 
 ### Reproduire les contrôles
 

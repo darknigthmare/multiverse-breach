@@ -6,9 +6,41 @@ import { createExtinctionResonance } from '../src/game/extinctionResonance.js';
 import { horizonWorlds } from '../src/game/architecturalHorizons.js';
 import { surface } from '../src/game/watch/mesh.js';
 import { watchInstances } from '../src/game/watch/software.js';
+import { outerCourts } from '../src/game/extinctionWard/streets.js';
 import { stands,quarterPlan } from '../src/game/extinctionWard/plan.js';
 import { quarterStreet } from '../src/game/extinctionWard/street.js';
 import { quarterGeometry } from '../src/game/extinctionWard/geometry.js';
+
+test('The 525 authored elevations put an actual landmark on axis and keep a clear interval between monuments',()=>{
+  const charts={...stands,...outerCourts},layouts=new Map();
+  assert.equal(Object.keys(outerCourts).length,501);
+  assert.equal(Object.keys(charts).length,525);
+  for(const world of horizonWorlds()){
+    const street=quarterPlan(arena,world);
+    const key=street.view.key;
+    const [lamp,sites,parks,sector,depth]=charts[key];
+    assert.equal(street.trim,lamp);
+    assert.ok(sites.includes('0')&&sites.length>=3&&sites.length<=4);
+    assert.equal(sites.length+parks.length,5);
+    assert.equal(new Set(sites+parks).size,5);
+    assert.ok(depth>=.5&&depth<=3.6&&sector&&Math.abs(sector)<=9);
+    const word=[sites,parks,sector].join('/');
+    assert.ok(!layouts.has(word),key+' and '+layouts.get(word));
+    layouts.set(word,key);
+    for(const [i,s] of [...sites].entries()){
+      const n=parseInt(s,14);
+      assert.equal(street.lots[n].monument,i,key);
+      assert.equal(street.lots[(n+1)%14].monument,-1,key);
+    }
+    for(const [i,s] of [...parks].entries())assert.equal(street.lots[parseInt(s,14)].garden,i);
+    let next=Math.abs(sector);
+    for(const lot of street.lots)if(lot.block){
+      assert.equal(lot.block.sector,next,key);
+      next=((next-1+Math.sign(sector)+9)%9)+1;
+    }
+  }
+  assert.equal(layouts.size,525);
+});
 
 test('Each of the four missions retains all fourteen addresses and a northern landmark',t=>{
   const worlds=horizonWorlds(),roads=new Set(),styles=new Set();
