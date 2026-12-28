@@ -5,7 +5,7 @@ import {districtHorizon} from '../architecturalHorizons.js';
 // The frontages form one contiguous draw range. Their vertex colour channels
 // carry UVs and exposure instead of RGB, so the existing 40-byte stride works
 // on WebGL 1 as well. A three-pixel guard limits bleed on lower mip levels.
-function panel(face,id,a,b,c,d,light=1){
+export function panel(face,id,a,b,c,d,light=1){
   const first=face.colors.length;
   addQuad(face,a,b,c,d);
   if(face.colors.length-first!==24)throw Error('Degenerate frontage '+id);

@@ -76,6 +76,8 @@ with sync_playwright() as pw:
       };
     }""")
     def capture(name):
+        if not args.driver_assets:
+            name+='-scene'
         data=page.evaluate("canvas.toDataURL()")
         (args.output/(name+'.png')).write_bytes(base64.b64decode(data.split(',')[1]))
     def measure(name,mask,settings=None):
@@ -87,7 +89,10 @@ with sync_playwright() as pw:
         assert not data['stats']['qualityFallback'],data['stats']
         assert data['stats']['streetSectors']==9,data['stats']
         data.update(submit=median(t[0] for t in data['times']),sync=median(t[1] for t in data['times']))
-        capture(name)
+        # Timings retain the driver-free fixture across revisions. With
+        # --driver-assets those shots never masquerade as gameplay.
+        data['drivers']=False
+        capture(name+'-scene' if args.driver_assets else name)
         print(name,data['stats']['drawCalls'],data['stats']['triangles'],round(data['submit'],2),round(data['sync'],2),flush=True)
         return data
     report={}
@@ -107,17 +112,36 @@ with sync_playwright() as pw:
             page.evaluate("document.documentElement.dataset.gameQuality='quality'")
         else:
             page.evaluate("document.documentElement.dataset.gameEffects='15';sample()")
-            capture(key+'-max')
+            capture(key+('-max-scene' if args.driver_assets else '-max'))
         if args.driver_assets:
             page.evaluate("""world=>{
               race=new Fixture.EngineRace(960,540,()=>{},Fixture.getKartUniverseTrackId(world));
               Fixture.equipCircuit(race);
-              race.time=1.5;race.countdown=0;race.player.speed=184;
+              race.time=1.5;race.player.speed=184;
               if(!race.passages)throw Error('Missing passage challenge');
-              position(0,0);sample();
+              Object.assign(document.documentElement.dataset,{gameQuality:'quality',gameSky:'cycle',
+                gameWeather:'1',gameEdges:'0',gameEffects:'15'});
+              renderer.camera=null;
+              sample();
             }""",world)
-            page.wait_for_function("renderer.getTelemetry().drivers.some(d=>d.status==='ready'&&d.heroId===race.player.kartSpec.heroId)")
-            page.evaluate("sample()")
+            page.wait_for_function("""()=>{
+              const entries=renderer.getTelemetry().drivers;
+              return [race.player,...race.opponents].every(racer=>entries.some(d=>
+                d.status==='ready'&&!d.preview&&d.heroId===racer.kartSpec.heroId));
+            }""",timeout=60000)
+            profiles=[('standard',0,'quality'),('max',15,'quality'),
+                      ('balanced',15,'balanced'),('performance',15,'performance')]
+            for label,mask,tier in (profiles if key in ['nexus','sea'] else profiles[1:2]):
+                page.evaluate("""([mask,tier])=>{
+                  Object.assign(document.documentElement.dataset,
+                    {gameQuality:tier,gameEdges:tier==='quality'?'0':'1',gameEffects:mask});
+                  renderer.camera=null;sample();
+                }""",[mask,tier])
+                capture(key+'-'+label)
+            page.evaluate("""()=>{
+              Object.assign(document.documentElement.dataset,{gameQuality:'quality',gameEdges:'1'});
+              race.countdown=0;position(0,0);sample();
+            }""")
             capture(key+'-grid')
             page.evaluate("""()=>{
               for(const gate of race.passages.gates){

@@ -1,5 +1,5 @@
 import { traversePlan } from '../mosaicTraverse.js';
-import { front,sides } from '../kart/kartFrontageMesh.js';
+import { front,sides,panel } from '../kart/kartFrontageMesh.js';
 import { meshBuilder,addBox as box,addCylinder as drum,addTaperedBlock as plinth,mergePlaced,beam } from '../kart/kartMeshPrimitives.js';
 import { material,surface,mixColor } from './mesh.js';
 import { roofNames,roofProfiles } from './profiles.js';
@@ -24,6 +24,24 @@ const shellFor=kind=>'bq'.includes(kind)?'pier':'egiuvyz'.includes(kind)?'islet'
   'low'.includes(kind)?'drum':'hnt'.includes(kind)?'row':
     'cfpsx'.includes(kind)?'works':kind==='j'?'eaves':'portico';
 
+// Corner coordinates follow the same taper as the supporting wall. The
+// separation is measured normal to the plan, never from the widest rim.
+// Keep the original three-texel guard and choose the outward normal before
+// putting one atlas tile on each facet.
+function slopingBay(uv,id,x,z,nx,nz,y,depth,width,top,edge,cap,light=.93){
+  const at=(h,r,w)=>[x+nx*(r+.026)+nz*w*.5,h,z+nz*(r+.026)-nx*w*.5];
+  panel(uv,id,at(top,edge,-cap),at(y,depth,-width),at(y,depth,width),at(top,edge,cap),light);
+}
+
+function drumBays(uv,id,n,y,h,bottom,top){
+  const angle=Math.PI/n,c=Math.cos(angle),d=Math.sin(angle)*1.69;
+  const r=t=>bottom+(top-bottom)*t;
+  const lo=r(.135),hi=r(.88);
+  for(const s of both)for(const t of both){
+    slopingBay(uv,id,0,0,s*c,t*Math.sin(angle),y+.135*h,c*lo,d*lo,y+.88*h,c*hi,d*hi);
+  }
+}
+
 function shell(m,uv,b,p){
   const {kind,height:h,width:w,depth:d,panel:id}=b;
   const wall=material(mixColor(p.brick,p.stone,.55),surface.wall);
@@ -35,14 +53,20 @@ function shell(m,uv,b,p){
       const u=spread*s;
       plinth(m,u,0,0,1.341,h-.884,depth*2,.818,wall);
       box(m,u,h-.895,0,1.496,.616,depth*2+.166,p.brick);
+      const foot=.591,head=h-1.206;
+      const taper=y=>1-.182*y/(h-.884);
+      const a=taper(foot),b=taper(head);
       for(const k of both){
-        front(uv,4,u,.892,k*depth,.882,h-2.117,k);
+        slopingBay(uv,4,u,0,0,k,foot,depth*a,.91*a,head,depth*b,.91*b);
+        // Outward bays are workshops, the inside face carries the lifts.
+        slopingBay(uv,k===s?(bridge?0:1):4,u,0,k,0,foot,.6705*a,depth*1.72*a,
+          head,.6705*b,depth*1.72*b);
         beam(m,[u,h*.519,k*depth*.785],[u*.426,h-.286,k*depth*.733],.179,p.brass);
       }
     }
     const span=depth+.27;
     box(m,0,h-.409,0,w+.521,.409,span*2,p.base);
-    front(uv,7,0,h-.457,span+.025,w+.328,.451,1);
+    for(const k of both)front(uv,7,0,h-.393,k*(span+.025),w+.328,.382,k);
     return span;
   }
   case 'islet':{
@@ -51,6 +75,8 @@ function shell(m,uv,b,p){
     drum(m,0,0,0,3.994,h*.34,wall,8,radius-.428);
     drum(m,0,h*.337,0,radius-.38,h*.45,p.roof,8,radius-.713);
     drum(m,0,h*.776,0,radius-.712,h*.223,wall,8,3.854);
+    drumBays(uv,'egyu'.includes(kind)?0:4,8,h*.337,h*.45,radius-.38,radius-.713);
+    drumBays(uv,hill?7:2,8,0,h*.34,3.994,radius-.428);
     drum(m,0,h-.294,0,3.915,.294,hill?p.brick:kind==='z'?p.trim:p.leaf,8,3.71);
     for(const s of both){
       box(m,0,h*.368,s*2.819,3.353,h*.368,.79,p.base);
@@ -64,6 +90,8 @@ function shell(m,uv,b,p){
     drum(m,0,0,0,3.924,1.512,wall,12,3.443);
     drum(m,0,1.502,0,3.475,h-1.742,p.wall,12,r);
     drum(m,0,h-.359,0,r+.168,.359,p.roof,12,r+.46);
+    drumBays(uv,kind==='l'?0:4,12,1.502,h-1.742,3.475,r);
+    drumBays(uv,2,12,0,1.512,3.924,3.443);
     for(const s of both){
       box(m,0,1.451,s*2.353,2.273,h-1.86,2.22,p.brick);
       front(uv,id,0,1.707,s*3.48,1.969,h-2.412,s);
@@ -77,7 +105,13 @@ function shell(m,uv,b,p){
       box(m,u,0,v,2.283,h-.277,d-.479,i===1?p.base:wall);
       box(m,u,h-.288,v,2.35,.288,d-.208,p.roof);
       for(const s of both)front(uv,i===1?id:0,u,1.122,v+s*(z-.209),2.153,h-1.568,s);
-      sides(uv,id,u,1.122,v,2.327,h-1.568,d-.746);
+      if(i!==1){
+        // No windows between touching houses. Split the real end wall at
+        // the first floor instead of stretching a door over the full gable.
+        const nx=i===0?-1:1;
+        slopingBay(uv,1,u,v,nx,0,.119,1.1415,d-.92,h*.46,1.1415,d-.92);
+        slopingBay(uv,0,u,v,nx,0,h*.485,1.1415,d-.92,h-.365,1.1415,d-.92);
+      }
     }
     return z+.064;
   }

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { KART_ROSTER,getKartHero } from '../../src/game/kart/kartRoster.js';
 import { gridUniform,readGridUniform,saveGridUniform } from '../../src/game/kart/kartDriverPalette.js';
+import { loadingSuit } from '../../src/game/kart/kartDriverSeat.js';
 import { pilotAction,pilotActions } from '../../src/game/kart/kartPilotArt.js';
 import { startingRivals } from '../../src/game/kart/kartStartingGrid.js';
 import { lessonResolution } from '../../src/game/kart/kartClassroom.js';
@@ -84,4 +85,28 @@ test('The retro classroom renders to physical screen size without changing its 1
       assert.ok(x>=320&&x<=w&&x*9===y*16);
     }
   }
+});
+
+test('The loading pose is the same original pilot, never a substitute for an unresolved identity',()=>{
+  let provisional=0, guarded=0;
+  for (const spec of KART_ROSTER) {
+    const suit=loadingSuit(spec);
+    if (!suit) { guarded++; continue; }
+    provisional++;
+    assert.equal(suit.heroId,spec.heroId);
+    assert.equal(suit.universe,spec.universe);
+    assert.equal(suit.crossingDriver,'nexus-crossing-v1:'+spec.heroId+':home');
+    const {gridSuit,crossingDriver,...unchanged}=suit;
+    assert.equal(gridSuit,'home');
+    assert.ok(crossingDriver);
+    assert.deepEqual(unchanged,spec);
+    for(const invalid of [{heroId:'unknown'},{universe:'studio'},{sourceSceneId:'lock'},
+      {sourceLocked:true},{crossingDriver:suit.crossingDriver},{driverSprite:null},
+      {driverSprite:{identity:'someone-else'}},{vehicleIdentity:{...spec.vehicleIdentity,model:'other'}},
+      {vehicleIdentity:{...spec.vehicleIdentity,sourceKind:'other'}}]){
+      assert.equal(loadingSuit({...spec,...invalid}),null);
+    }
+  }
+  assert.equal(provisional,81);
+  assert.equal(guarded,1831);
 });

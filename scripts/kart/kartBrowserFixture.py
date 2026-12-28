@@ -22,7 +22,9 @@ def build_race_fixture():
     import {getKartForHero} from '/src/game/kart/kartRoster.js';
     import {crossingSuits} from '/src/game/crossingSuits.js';
     import {applyDriverPalettes} from '/src/game/kart/kartDriverPalette.js';
-    globalThis.Fixture={equipCircuit,courseArt,frontageAtlas,frontageMaps,propFrame,roadsideSprite,buildLandmarkMesh,vesselRole,originalHorizons,paintRacePanorama,getKartUniverseTracks,getKartTrackEnvironment,getKartForHero,EngineRace,KartRenderer3D,getKartUniverseTrackId,crossingSuits,applyDriverPalettes};`;
+    import {loadingSuit,seatedDriver} from '/src/game/kart/kartDriverSeat.js';
+    import {KART_ROSTER} from '/src/game/kart/kartRoster.js';
+    globalThis.Fixture={KART_ROSTER,loadingSuit,seatedDriver,equipCircuit,courseArt,frontageAtlas,frontageMaps,propFrame,roadsideSprite,buildLandmarkMesh,vesselRole,originalHorizons,paintRacePanorama,getKartUniverseTracks,getKartTrackEnvironment,getKartForHero,EngineRace,KartRenderer3D,getKartUniverseTrackId,crossingSuits,applyDriverPalettes};`;
   const result = await build({configFile:false,base:'/',publicDir:false,logLevel:'error',plugins:[{
     name:id, resolveId: key=>key===id?id:null, load:key=>key===id?source:null
   }],build:{write:false,assetsInlineLimit:0,rolldownOptions:{input:id,output:{format:'es'}}}});

@@ -3,8 +3,7 @@ import { cameraDepth, paintRetroTrack, paintRetroWorks, paintRetroSky, relativeD
 import { startingRivals } from './kart/kartStartingGrid.js';
 import { roadsideSprite } from './kart/kartPropSprite.js';
 import { racePanorama,projectPanorama,panoramaScale } from './kart/kartPanorama.js';
-import { pilotAction } from './kart/kartPilotArt.js';
-import { makeCrossingDriver } from './kart/kartDriverPalette.js';
+import { seatedDriver } from './kart/kartDriverSeat.js';
 import { makePassages, crossPassage, drawPassage, passageHint } from './kart/kartPassages.js';
 import { hazardOffset, rivalItem, rivalPlan } from './kart/kartRivals.js';
 import { crossGlassLane,drawGlassLane,glassPaths } from './glassChallenges.js';
@@ -3119,30 +3118,10 @@ export class EngineRace {
     const kartImage = this.kartLiveryImages.get(liveryKey) || image;
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    let helmet;
-    if(spec.crossingDriver){
-      const still=globalThis.document?.documentElement?.dataset?.gameMotion==='reduced' ||
-        globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      const action=pilotAction(kart,still);
-      const key=[spec.crossingDriver,spec.spritePalette?.id,direction,action].join('|');
-      if(!this.driverBusts.has(key)){
-        if(this.driverBusts.size>=64)this.driverBusts.delete(this.driverBusts.keys().next().value);
-        this.driverBusts.set(key,makeCrossingDriver(spec,ctx.canvas?.ownerDocument,direction,action));
-      }
-      helmet=this.driverBusts.get(key);
-      if(helmet) {
-        const seat=getKartDriver2DPlacement(helmet,x,bottom,width,height,direction,spec.driverAnchor);
-        ctx.drawImage(helmet,seat.x,seat.y,seat.width,seat.height);
-      }
-    }
-    if(!helmet)for (const source of spec.driverSprite?.sources || []) {
-      const driver = this.getCharacterImage(this.driverImages, source);
-      if (!driver) continue;
-      const bust = this.getCharacterDriverBust(spec, source, driver, ctx.canvas?.ownerDocument);
-      if (!bust) continue;
-      const seat = getKartDriver2DPlacement(bust, x, bottom, width, height, direction, spec.driverAnchor);
-      ctx.drawImage(bust.image, seat.x, seat.y, seat.width, seat.height);
-      break;
+    const pilot = seatedDriver(this,ctx.canvas?.ownerDocument,kart,spec,direction);
+    if (pilot) {
+      const seat = getKartDriver2DPlacement(pilot,x,bottom,width,height,direction,spec.driverAnchor);
+      ctx.drawImage(pilot.image,seat.x,seat.y,seat.width,seat.height);
     }
     const fw = fitted ? image.width : image.naturalWidth / 8;
     ctx.drawImage(kartImage, fitted ? 0 : (direction % 8) * fw, 0, fw, fitted ? image.height : image.naturalHeight, x - width / 2, bottom - height, width, height);

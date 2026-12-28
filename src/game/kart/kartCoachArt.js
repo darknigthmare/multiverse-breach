@@ -1,6 +1,5 @@
 import { REFLECTION, sceneEffects } from '../sceneOptics.js';
-import { pilotAction } from './kartPilotArt.js';
-import { makeCrossingDriver } from './kartDriverPalette.js';
+import { seatedDriver } from './kartDriverSeat.js';
 import { coachPlan } from './kartCoachPlans.js';
 import { buildCoachMesh } from './kartCoachwork.js';
 import { projectCoach } from './kartCoachCamera.js';
@@ -9,27 +8,6 @@ import { paintCoach } from './kartCoachLight.js';
 import { coachMirror, coachTrails } from './kartCoachRoad.js';
 import { retroAir } from './kartRetroRoad.js';
 
-function occupant(engine, doc, kart, spec, direction) {
-  const cache = engine.driverBusts;
-  if (spec.crossingDriver) {
-    const still = doc.documentElement?.dataset.gameMotion === 'reduced'
-      || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const action = pilotAction(kart,still);
-    const key = [spec.crossingDriver,spec.spritePalette?.id,direction,action].join('|');
-    if (!cache.has(key)) {
-      if (cache.size >= 64) cache.delete(cache.keys().next().value);
-      cache.set(key, makeCrossingDriver(spec,doc,direction,action));
-    }
-    if (cache.get(key)) return { helmet:true, image:cache.get(key) };
-  }
-  for (const source of spec.driverSprite?.sources || []) {
-    const texture = engine.getCharacterImage(engine.driverImages,source);
-    if (!texture) continue;
-    const bust = engine.getCharacterDriverBust(spec,source,texture,doc);
-    if (bust) return bust;
-  }
-  return null;
-}
 
 // Map the headlamps into the same local road tangent as the kart. A soft
 // distant pool and a shorter warm core keep the lane paint legible.
@@ -104,7 +82,7 @@ export function retroCoach(engine) {
       if (views.size >= 16) views.delete(views.keys().next().value);
     } else views.delete(key);
     views.set(key,frame);
-    const driver = occupant(engine,doc,kart,spec,facing);
+    const driver = seatedDriver(engine,doc,kart,spec,facing);
     const factor = width * 1.122 / size;
     const [px,py] = frame.camera.pin;
     const signal = kart.brakeInput ? -1 : kart.boost > 0 ? 1 : 0;

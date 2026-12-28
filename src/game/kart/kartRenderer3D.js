@@ -1,6 +1,7 @@
 import { launchSignal } from './kartLaunch.js';
 import { facadeWidth,frontageAtlas,frontageMaps } from './kartFrontageArt.js';
 import { racePanorama,panoramaScale,horizonWidth } from './kartPanorama.js';
+import { loadingSuit } from './kartDriverSeat.js';
 import { pilotAction } from './kartPilotArt.js';
 import { makeCrossingDriver,crossingDriverDirection } from './kartDriverPalette.js';
 import { raceLight, precipitation, SKY_PARTICLE_VERTEX, SKY_PARTICLE_FRAGMENT, weatherVertices } from './kartSky.js';
@@ -237,7 +238,10 @@ export class KartRenderer3D {
       event.preventDefault();
       this.contextLost = true;
       this.surfaceTexture = this.panorama = this.frontage = null;
-      for (const record of this.driverTextures.values()) record.texture = null;
+      for (const record of this.driverTextures.values()) {
+        record.texture = null;
+        record.preview = null;
+      }
       this.options.onContextLost?.();
     };
     this._onContextRestored = () => {
@@ -1010,10 +1014,11 @@ export class KartRenderer3D {
         const behind = clamp((-dx * c - dz * s - 4) / 14, 0, 1);
         const overlap = clamp((30 - Math.abs(dx * s - dz * c)) / 15, 0, 1);
         const opacity = this.cameraMode === 'overview' ? 1 : 1 - 0.58 * behind * overlap;
-        const direction=spec.crossingDriver?crossingDriverDirection(pose,this.camera.eye):0;
+        const heading = crossingDriverDirection(pose,this.camera.eye);
+        const direction = spec.crossingDriver ? heading : 0;
         const action=spec.crossingDriver?pilotAction(racer,this.reducedMotion ||
           globalThis.document?.documentElement?.dataset?.gameMotion==='reduced'):0;
-        drivers.push({ spec, direction, action, hologram, opacity: hologram ? opacity * 0.64 * fade : opacity, origin: transformPoint4(pose, mesh.driverAnchor) });
+        drivers.push({ spec, direction, action, heading, hologram, opacity: hologram ? opacity * 0.64 * fade : opacity, origin: transformPoint4(pose, mesh.driverAnchor) });
       }
     }
     return drivers;
@@ -1075,6 +1080,25 @@ export class KartRenderer3D {
     }
   }
 
+  _clearSeat(record) {
+    if (record.preview?.texture) this.gl.deleteTexture(record.preview.texture);
+    record.preview = null;
+  }
+
+  _seat(record, driver) {
+    if (record.status !== 'loading') return record;
+    if (record.preview && record.preview.direction === driver.heading) return record.preview;
+    this._clearSeat(record);
+    const crew = loadingSuit(driver.spec);
+    if (!crew) return record;
+    const bitmap = makeCrossingDriver(crew,this.canvas.ownerDocument,driver.heading,0);
+    if (!bitmap) return record;
+    const preview = { bitmap, racingSuit:true, aspect:bitmap.width/bitmap.height, direction:driver.heading };
+    this._uploadDriver(preview);
+    record.preview = preview;
+    return preview;
+  }
+
   _driver(spec,direction=0,action=0) {
     const driver = spec.driverSprite || {};
     const key = `${direction}:${action}:${spec.crossingDriver || ''}:${spec.inlay?.id || ''}:${spec.spritePalette?.id || ''}:${spec.heroId || spec.id}:${driver.candidates?.map(candidate => candidate.src).join('|') || driver.src}`;
@@ -1108,7 +1132,12 @@ export class KartRenderer3D {
     const candidates = spec.driverSprite ? getKartDriverCandidates3D(spec) : [];
     const trySource = index => {
       if (this.disposed) return;
-      if (index >= candidates.length) { record.status = 'missing'; return; }
+      if (index >= candidates.length) {
+        this._clearSeat(record);
+        record.status = 'missing';
+        record.source = null;
+        return;
+      }
       const descriptor = candidates[index];
       if (!descriptor.src) { trySource(index + 1); return; }
       const image = this.options.imageFactory?.() || new Image();
@@ -1121,6 +1150,7 @@ export class KartRenderer3D {
           record.source = descriptor.src;
           record.aspect = record.bitmap.width / record.bitmap.height;
           this._uploadDriver(record);
+          this._clearSeat(record);
         } catch {
           record.failedSources.push(descriptor.src);
           record.bitmap = null;
@@ -1148,7 +1178,8 @@ export class KartRenderer3D {
     gl.activeTexture(gl.TEXTURE0);
     drivers.sort((a, b) => Math.hypot(...b.origin.map((value, index) => value - eye[index])) - Math.hypot(...a.origin.map((value, index) => value - eye[index])));
     for (const driver of drivers) {
-      const texture = this._driver(driver.spec,driver.direction,driver.action);
+      const record = this._driver(driver.spec,driver.direction,driver.action);
+      const texture = this._seat(record,driver);
       if (texture.status !== 'ready' || !texture.texture) continue;
       const dx = eye[0] - driver.origin[0], dz = eye[2] - driver.origin[2], length = Math.hypot(dx, dz) || 1;
       const height = texture.racingSuit?23:Math.min(18, 21 / texture.aspect), width = height * texture.aspect;
@@ -1265,7 +1296,8 @@ export class KartRenderer3D {
       layers: (this.scene?.layers || []).map(layer => layer.material),
       landmarks: this.scene?.landmarkCount || 0, unhandledLandmarks: this.scene?.unhandledLandmarks || [],
       backingWidth: this.canvas.width, backingHeight: this.canvas.height, frameCpuMs: this.lastCpuMs || 0,
-      drivers: [...this.driverTextures.values()].map(({ heroId, status, source, failedSources, direction, action }) => ({ heroId, status, source,
+      drivers: [...this.driverTextures.values()].map(({ heroId, status, source, failedSources, direction, action, preview }) => ({ heroId, status, source,
+        preview: !!preview?.texture,
         ...(action!=null?{direction,action}:{}),failedSources: [...failedSources] })),
       camera: this.camera ? { eye: [...this.camera.eye], target: [...this.camera.target], fov: this.camera.fov } : null
     };
@@ -1297,7 +1329,10 @@ export class KartRenderer3D {
     if (this.surfaceTexture) this.gl.deleteTexture(this.surfaceTexture);
     for (const buffer of this.buffers) this.gl.deleteBuffer(buffer);
     for (const program of this.programs) this.gl.deleteProgram(program);
-    for (const record of this.driverTextures.values()) if (record.texture) this.gl.deleteTexture(record.texture);
+    for (const record of this.driverTextures.values()) {
+      if (record.texture) this.gl.deleteTexture(record.texture);
+      this._clearSeat(record);
+    }
     this._dropInvalidResources();
   }
 
