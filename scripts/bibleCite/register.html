@@ -79,6 +79,23 @@ figcaption,#key{font-size:.94em}
 #tour #visit{accent-color:var(--sky)}
 #reading{color:var(--light)}
 @media(max-width:610px){#tour{grid-template-columns:100%}}
+#plate [data-address]{cursor:pointer}
+#plate [data-address]:hover{filter:brightness(1.42)}
+#field-panel{display:grid;grid-template-columns:100%;margin-top:12px;gap:7px}
+#field-panel label{display:grid;gap:2px;min-width:0;font-size:.93rem}
+#field-panel select{width:100%;text-overflow:ellipsis;min-width:0}
+#field-panel output{font-variant-numeric:tabular-nums;color:var(--honey);font-size:.92em;line-height:1.55}
+.field-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.field-run{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+.field-run input{width:100%;min-width:0;margin:0;height:44px;accent-color:var(--honey)}
+#field-zoom,#field-launch{gap:4px}
+#field-zoom button,.field-run button{min-height:44px;flex:1;padding:6px;font-size:.9em}
+#field-launch a{display:inline-flex;align-items:center;min-height:44px;margin-right:10px;font-weight:650}
+@media(max-width:500px){
+  .field-pair{grid-template-columns:100%}
+  #field-launch a{font-size:.89em}
+  #field-zoom button{font-size:.83em}
+}
 #walkthrough{display:grid;gap:8px;margin:6px 0 12px}
 #walkthrough .cluster{gap:6px}
 #walkthrough button{padding:7px;min-width:42px}
@@ -120,7 +137,7 @@ footer{padding-top:16px;border-top:1px solid var(--line);margin-top:18px}
   .filter label:first-child{flex-basis:100%}
   #modes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
   #modes button{padding:7px;font-size:.87em;grid-column:span 2}
-  #modes button:nth-child(n+4){grid-column:span 3}
+  #modes button:nth-child(n+7){grid-column:span 3}
   nav{margin-bottom:14px;gap:8px}nav b{font-size:11px;letter-spacing:.09em}
   #progress table{font-size:14px}#progress th,td{padding:8px 3px}
 }
@@ -193,12 +210,36 @@ footer{padding-top:16px;border-top:1px solid var(--line);margin-top:18px}
     <button type="button" data-map="walk" data-en="Heights">Hauteurs</button>
     <button type="button" data-map="lanterns" data-en="Lamplighters">Allumeurs</button>
     <button type="button" data-map="rooms" data-en="Workshops">Ateliers</button>
+    <button type="button" data-map="arena" data-en="FPS">FPS</button>
     <button type="button" data-map="kart" data-en="Circuit">Circuit</button>
   </div>
   <div class="sheet">
     <figure>
       <div id="plate"></div>
       <figcaption>
+        <div id="field-panel" hidden>
+          <div class="field-pair">
+            <label><span data-en="Mission">Mission</span><select id="field-mission"></select></label>
+            <label><span data-en="Approach on foot">Accès à pied</span><select id="field-goal"></select></label>
+          </div>
+          <label for="field-distance" id="field-range" data-en="Distance walked">Distance parcourue</label>
+          <div class="field-run">
+            <button type="button" id="field-start" data-en="Start">Départ</button>
+            <input id="field-distance" min="0" max="100" step="1" value="0" type="range">
+            <button type="button" id="field-end" data-en="Finish">Arrivée</button>
+          </div>
+          <output id="field-location" for="field-distance"></output>
+          <div class="cluster" id="field-zoom">
+            <button type="button" data-side="all" data-en="Both maps">Ensemble</button>
+            <button type="button" data-side="street" data-en="District">Quartier</button>
+            <button type="button" data-side="floor" data-en="Field">Terrain</button>
+          </div>
+          <label><span data-en="Address in the 3D model">Adresse du modèle 3D</span><select id="field-lot"></select></label>
+          <div class="cluster" id="field-launch">
+            <a id="field-link" data-en="Open the 3D kit">Ouvrir le kit 3D</a>
+            <a id="field-walk" data-en="Follow the route">Suivre le trajet</a>
+          </div>
+        </div>
         <div id="tour" hidden>
           <label for="workshop" data-en="Workshop">Atelier</label>
           <select id="workshop"></select>
@@ -265,6 +306,7 @@ footer{padding-top:16px;border-top:1px solid var(--line);margin-top:18px}
 <footer>
   <div class="cluster">
     <a href="terrasses/vitraux.zip" download data-en="All stained glass · ZIP">Tous les vitraux · ZIP</a>
+    <a href="terrasses/plans-arenes.zip" download data-en="2,100 FPS maps · ZIP">2 100 plans FPS · ZIP</a>
     <a href="terrasses/plans-ateliers.zip" download data-en="1,588 workshops · ZIP">1 588 ateliers · ZIP</a>
     <a href="terrasses/plans.zip" download data-en="Five district maps · ZIP">Cinq plans par quartier · ZIP</a>
     <a href="terrasses/plans-allumeurs.zip" download data-en="Lamplighter routes · ZIP">Parcours des allumeurs · ZIP</a>

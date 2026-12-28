@@ -4,8 +4,8 @@ import { registerData } from './registerData.js';
 import { registerSheets } from './registerKit.js';
 
 const [, , type, file]=process.argv;
-if(!['glass','maps','lanterns','rooms'].includes(type)||!file?.endsWith('.zip')){
-  throw Error('node scripts/bibleCite/registerSheets.mjs glass|maps|lanterns|rooms output.zip');
+if(!['glass','maps','lanterns','arena','rooms'].includes(type)||!file?.endsWith('.zip')){
+  throw Error('node scripts/bibleCite/registerSheets.mjs glass|maps|lanterns|arena|rooms output.zip');
 }
 const {rows}=registerData();
 const kit=packPatternArchive(registerSheets(rows,type));

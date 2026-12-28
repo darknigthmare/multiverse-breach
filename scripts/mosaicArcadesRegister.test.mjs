@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerData } from './bibleCite/registerData.js';
 import { glassPlate,registerPlan,lightFrame } from './bibleCite/registerArt.js';
+import { approachPoint } from './bibleCite/registerArenaArt.js';
+import { getExtinctionArena,hasExtinctionWalkPath,advanceExtinctionPlayer } from '../src/game/extinctionArena.js';
+import { createExtinctionResonance } from '../src/game/extinctionResonance.js';
+import { quarterPlan } from '../src/game/extinctionWard/plan.js';
+import { briefingStride } from '../src/game/extinctionWard/footpaths.js';
 import { roomFrame,dialFrame } from './bibleCite/registerRoomArt.js';
 import { roomPlan } from '../src/game/watch/roomPlans.js';
 import { tourStart,tourStep } from '../src/game/watch/roomTour.js';
@@ -205,4 +210,71 @@ test('The workshop register mirrors each stop, raised aisle and coupled adjustme
   assert.equal(stamps,rooms+summary.displays);
   assert.equal(settings,summary.clicks);
   t.diagnostic(JSON.stringify({rooms,tiles,actions,stamps,settings}));
+});
+
+test('All four FPS fields draw their own district and 8,400 paths walk to each target with the player controller',t=>{
+  const {rows,summary}=register();
+  let total=0,samples=0,gates=0,pads=0,steps=0,least=Infinity,longest=0;
+  const ids=new Set();
+  for(const row of rows){
+    const site=row.arena;
+    assert.equal(site.lots.length,14);
+    assert.deepEqual(site.missions.map(m=>m.id),['extraction','last_signal','infestation','hunt']);
+    for(const [k,m] of site.missions.entries()){
+      const a=createExtinctionResonance(getExtinctionArena(m.id),row.name);
+      const points=[...a.circles,...a.gates];
+      assert.deepEqual(site.circles.map(c=>[...c.at,c.radius]),a.circles.map(c=>[c.wx,c.wy,c.radius]));
+      assert.deepEqual(site.circles.map(c=>c.call),a.circles.map(c=>[c.call.fr,c.call.en]));
+      assert.deepEqual(site.circles.map(c=>c.effect),a.circles.map(c=>[c.label.fr,c.label.en]));
+      assert.deepEqual(m.gates,a.gates.map(g=>[g.wx,g.wy]));
+      assert.deepEqual(m.pads,a.boostPads.map(p=>[p.x,p.y,p.w,p.h]));
+      assert.deepEqual(m.walls,a.obstacles.map(p=>[p.x,p.y,p.w,p.h,p.height,p.shutter?2:p.kind==='barrier'?0:1]));
+      const layout=quarterPlan(a,row.name);
+      assert.equal(site.lamp,layout.trim);
+      assert.deepEqual(site.lots.map(s=>s.centre),layout.lots.map(l=>[l.x,-l.z,l.level]));
+      for(const [i,l] of layout.lots.entries()){
+        const s=site.lots[i];
+        assert.equal(s.camera,i+1);
+        assert.equal(s.kind,l.block?'house':l.garden>=0?'garden':'monument');
+        assert.equal(s.number,l.block?.sector??1+Math.max(l.monument,l.garden));
+        assert.ok(s.title[0]&&s.title[1]);
+      }
+      const signature=JSON.stringify([site.lots.map(s=>[s.kind,s.number,s.centre]),m.walls]);
+      ids.add(signature);
+      const svg=registerPlan(row,'arena',k,k,1,77);
+      assert.equal((svg.match(/id="adresse-/g)||[]).length,14);
+      assert.ok(svg.includes('terrain-marcheur')&&svg.includes('terrain-approche')&&svg.includes('rue-tremplins'));
+      assert.doesNotMatch(svg,/\b(?:transform|d|x|y|cx|cy|r|width|height)="[^"]*(?:NaN|undefined|Infinity)/,row.name);
+      gates+=m.gates.length;pads+=m.pads.length;
+      assert.deepEqual(m.walks.map(w=>w.id),['1','2','A','B']);
+      for(const [i,w] of m.walks.entries()){
+        const target=points[i],first=approachPoint(w,0),last=approachPoint(w,100);
+        assert.deepEqual([first.x,first.y],[0,0]);
+        assert.ok(Math.hypot(last.x-target.wx,last.y-target.wy)<1e-8);
+        const player={arena:a,px:0,py:0,hp:100,phase:'running',jumpVelocity:0,jumpHeight:0,clearedPads:[]};
+        let walked=0;
+        for(const [x,y] of w.steps.slice(1)){
+          assert.ok(hasExtinctionWalkPath(player,x,y));
+          const d=Math.hypot(x-player.px,y-player.py),n=Math.ceil(d/briefingStride);
+          const vx=(x-player.px)/n,vy=(y-player.py)/n;
+          for(let j=1;j<=n;j++){
+            player.vx=vx;player.vy=vy;advanceExtinctionPlayer(player);
+            const view=approachPoint(w,100*(walked+d*j/n)/w.distance);
+            if(Math.hypot(player.px-view.x,player.py-view.y)>1e-7||player.jumpVelocity||player.jumpHeight)
+              assert.fail(row.name+' '+m.id+' '+w.id);
+            samples++;
+          }
+          walked+=d;
+          steps++;
+        }
+        assert.ok(Math.abs(walked-w.distance)<1e-7);
+        least=Math.min(least,walked);longest=Math.max(longest,walked);
+        total++;
+      }
+    }
+  }
+  assert.equal(ids.size,summary.fields);
+  assert.deepEqual([total,gates,pads],[8400,4200,6300]);
+  assert.equal(total,summary.approaches);
+  t.diagnostic(JSON.stringify({fields:ids.size,gates,pads,walks:total,samples,steps,least,longest}));
 });

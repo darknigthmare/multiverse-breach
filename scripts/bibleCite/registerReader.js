@@ -1,3 +1,4 @@
+import { approachPoint } from './registerArenaArt.js';
 import { roomFrame,dialFrame } from './registerRoomArt.js';
 import { glassPlate,registerPlan,lightFrame } from './registerArt.js';
 
@@ -20,7 +21,7 @@ const groups=[
 const parts=[['all','Assemblage','All layers'],['lead','Plomb','Lead'],['panes','Verre','Panes'],['light','Éclats','Glints']];
 const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const catalog=new Map(rows.map(r=>[r,fold([
-  r.name,r.title,r.motif,r.lanes.title,r.lanes.incident,r.lanes.line,r.lower.title,r.upper.title,
+  r.name,r.title,r.motif,r.arena.title,r.arena.lots.map(s=>s.title),r.arena.circles.map(s=>s.call),r.lanes.title,r.lanes.incident,r.lanes.line,r.lower.title,r.upper.title,
   r.lower.labels,r.upper.labels,r.walk.title,r.walk.posts.map(p=>[p.name,p.tool]),
   r.course.place,r.course.title,r.course.bridge[4],r.course.tunnel[4],r.course.sectors.map(g=>g.title)
 ].flat(5).join(' '))]));
@@ -60,6 +61,9 @@ function metrics(){
     [t('Arrêts de navette','Shuttle stops'),summary.stops,6*all],
     [t('Repères de piste avec pupitre dans la rue','Track landmarks with street controls'),summary.marks,1588],
     [t('Secteurs de rue sur la piste','Street sectors along the track'),summary.sectors,9*all],
+    [t('Arènes locales du FPS','Local FPS fields'),summary.fields,4*all],
+    [t('Adresses en bord d’arène','Perimeter addresses'),summary.perimeter,14*all],
+    [t('Accès à pied en FPS','FPS approaches on foot'),summary.approaches,16*all],
     [t('Tours du courrier','Courier laps'),summary.replays,all],
     [t('Plans des allumeurs avec feux placés à la main','Lamplighter charts with hand-placed signals'),summary.lightPlans,all],
     [t('Tournées des allumeurs rejouées','Lamplighter routes replayed'),summary.lightRoutes,all],
@@ -151,6 +155,81 @@ function moveSetting(n){
   draw();
 }
 
+let fieldWorld=null,fieldMission=0,fieldGoal=1,fieldLot=1,fieldPercent=0,fieldSide='all';
+const fieldData=()=>item.arena.missions[fieldMission];
+const fieldDrawing=()=>registerPlan(item,'arena',fieldLot-1,fieldMission,fieldGoal,fieldPercent,lang);
+function fieldSelect(n){
+  if(n<1||n>14||!Number.isInteger(n))return;
+  fieldLot=n;
+  highlight=fieldLot-1;
+  by('field-lot').value=String(n);
+  for(const [i,b] of [...by('points').querySelectorAll('button')].entries())b.setAttribute('aria-pressed',String(i===highlight));
+  draw();
+}
+function fieldTabs(row){
+  const a=row.arena;
+  if(fieldWorld===null){
+    const read=(key,max,base)=>{
+      const s=query.get(key);
+      return /^\d{1,3}$/.test(s)?Math.min(max,Math.max(base,Number(s))):base;
+    };
+    fieldMission=Math.max(0,a.missions.findIndex(g=>g.id===query.get('mission')));
+    fieldGoal=read('goal',4,1);fieldLot=read('lot',14,1);fieldPercent=read('at',100,0);
+    if(['street','floor'].includes(query.get('side')))fieldSide=query.get('side');
+  }
+  fieldWorld=row.name;
+  highlight=fieldLot-1;
+  by('field-mission').replaceChildren(...a.missions.map((m,i)=>new Option(L(m.title),i)));
+  by('field-mission').value=String(fieldMission);
+  const names=a.circles.map((c,i)=>(i+1)+' · '+L(c.call)+'   /   '+L(c.effect));
+  names.push(t('Passage A','Gate A'),t('Passage B','Gate B'));
+  by('field-goal').replaceChildren(...names.map((s,i)=>new Option(s,i+1)));
+  by('field-goal').value=String(fieldGoal);
+  by('field-lot').replaceChildren(...a.lots.map(s=>new Option(s.camera+' · '+L(s.title),s.camera)));
+  by('field-lot').value=String(fieldLot);
+  caption(L(a.title),t('Choisis un numéro sur le plan de gauche pour retrouver sa maquette dans le kit 3D. Sur la droite, le trait blanc contourne les obstacles et les tremplins. Le curseur suit le trajet depuis le départ.',
+      'Choose a number on the left map to find its model in the 3D kit. On the right the white line avoids cover and launch pads. The slider follows the path from the start.'),
+    t('Orange pour les monuments, bleu pour les façades et vert pour les jardins. Sur le terrain, les ronds verts indiquent les effets, le rose une porte de raccourci et les chevrons les tremplins.',
+      'Orange marks monuments, blue marks façades and green marks gardens. On the field, green circles mark buffs, pink marks a shortcut shutter and chevrons mark pads.'),
+    t('Chaque accès part du point initial au sol. Les ennemis et le chronomètre restent dans la mission.',
+      'Each walk starts at ground level at the spawn point. Enemies and the timer remain in the mission.'),
+    t('Ouvrir le kit 3D','Open the 3D kit'),'extinction.html?'+params(),
+    t('Rejoindre les vigies','Walk the streets'),'vigies.html?'+params());
+  const types={monument:t('Repère','Landmark'),house:t('Secteur','Sector'),garden:t('Jardin','Garden')};
+  points(a.lots.map(s=>[s.camera,L(s.title),types[s.kind]+' '+s.number+'   ·   R'+String(s.camera).padStart(2,'0')]));
+}
+function fieldRead(){
+  const m=fieldData(),w=m.walks[fieldGoal-1],s=approachPoint(w,fieldPercent);
+  const metres=n=>n.toFixed(2).replace('.',t(',','.'));
+  const axis=n=>metres(Math.abs(n)<.005?0:n);
+  const label=metres(s.travelled)+' / '+metres(w.distance)+' m    ·    X '+axis(s.x)+'    Y '+axis(s.y);
+  by('field-distance').value=String(fieldPercent);
+  by('field-distance').setAttribute('aria-valuetext',label);
+  say('field-location',label);
+  const svg=by('plate').querySelector('svg');
+  const [x,width]=fieldSide==='all'?[0,960]:fieldSide==='street'?[0,565]:[565,395];
+  svg.setAttribute('viewBox',x+' 0 '+width+' 640');
+  svg.setAttribute('width',String(width));
+  for(const b of by('field-zoom').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.side===fieldSide));
+  const link='extinction.html?'+params()+'&mission='+m.id;
+  by('play').href=by('field-link').href=link+'&lot='+fieldLot;
+  by('field-walk').href=link+'&walk='+fieldGoal;
+}
+function fieldJump(n){
+  fieldPercent=n;
+  draw();
+}
+by('field-start').onclick=()=>fieldJump(0);
+by('field-end').onclick=()=>fieldJump(100);
+by('field-distance').oninput=e=>fieldJump(Number(e.target.value));
+by('field-goal').onchange=e=>{fieldGoal=Number(e.target.value);fieldJump(0);};
+by('field-lot').onchange=e=>fieldSelect(Number(e.target.value));
+by('field-mission').onchange=e=>{fieldMission=Number(e.target.value);fieldJump(0);};
+for(const b of by('field-zoom').querySelectorAll('button'))b.onclick=()=>{fieldSide=b.dataset.side;draw();};
+by('plate').addEventListener('click',e=>{
+  if(mode==='arena')fieldSelect(Number(e.target.closest('[data-address]')?.dataset.address));
+});
+
 function address(){
   const p=params();
   by('home').href='index.html?'+p+'#escale';
@@ -163,12 +242,20 @@ function address(){
     if(visit)p.set('step',String(visit));
     if(rotation)p.set('cran',String(rotation));
   }
+  if(mode==='arena'){
+    p.set('mission',fieldData().id);
+    p.set('lot',String(fieldLot));p.set('goal',String(fieldGoal));
+    if(fieldPercent)p.set('at',String(fieldPercent));
+    if(fieldSide!=='all')p.set('side',fieldSide);
+  }
   if(mode==='lanterns'&&action)p.set('step',String(action));
   if(by('find').value)p.set('q',by('find').value);
   try{history.replaceState(null,'','?'+p);}catch{ /* Local links keep working. */ }
 }
 function draw(){
-  by('plate').innerHTML=registerPlan(item,mode,highlight,frame(),lot,rotation);
+  by('plate').innerHTML=mode==='arena'?fieldDrawing():registerPlan(item,mode,highlight,frame(),lot,rotation);
+  by('field-panel').hidden=mode!=='arena';
+  if(mode==='arena')fieldRead();
   by('tour').hidden=mode!=='rooms';
   if(mode==='rooms')visitNow();
   by('walkthrough').hidden=mode!=='lanterns';
@@ -191,6 +278,7 @@ function points(items){
     button.append(el('b',key),titleBox);
     button.setAttribute('aria-pressed',String(i===highlight));
     button.addEventListener('click',()=>{
+      if(mode==='arena'){fieldSelect(i+1);return;}
       highlight=highlight===i?-1:i;
       if(mode==='rooms')visit=selectedRoom().calls[i][0];
       if(mode==='lanterns')action=item.lanterns.calls[i][0];
@@ -330,6 +418,7 @@ function credits(r){
   const base='https://github.com/darknigthmare/multiverse-breach/blob/gameplay-continuation/src/game/';
   const extra=r.original?'originalUniversesManifest.json':'kart/kartTrackDesigns.js';
   const sources=[...new Set([base+extra,...r.sources,base+(r.newGlass?'mosaicCourtDrawings.js':'mosaicCourtGlass.js')])];
+  if(mode==='arena')sources.push(base+'extinctionWard/plan.js',base+'extinctionWard/streets.js',base+'extinctionWard/footpaths.js');
   if(mode==='rooms')sources.push(base+'watch/roomPlans.js',base+'watch/roomOrders.js',base+'watch/roomTour.js',base+'watch/roomWorks.js');
   if(mode==='lanterns')sources.push(base+'watch/lanternCharts.js',base+'watch/lanternPath.js');
   by('links').replaceChildren(...sources.map((href,i)=>{
@@ -351,6 +440,7 @@ function paint(){
   if(mode==='lanterns')lamps(item);
   if(mode==='kart')kart(item);
   if(mode==='rooms')workshops(item);
+  if(mode==='arena')fieldTabs(item);
   credits(item);draw();
 }
 function filter(){
@@ -394,7 +484,8 @@ function csv(){
     ['Temps en centièmes','Time in centiseconds'],['Cases des allumeurs','Lamplighter tiles'],
     ['Passages','Crossings'],['Bascules','Flips'],['Minimum allumeurs','Min. lamp route'],
     ['Ateliers','Workshops'],['Cases praticables en atelier','Workshop tiles'],['Vitrines','Displays'],
-    ['Gestes de visite','Tour actions'],['Crans','Notches'],['Vérification visuelle','Visual review'],['ID','ID']
+    ['Gestes de visite','Tour actions'],['Crans','Notches'],
+    ['Arènes','Fields'],['Adresses FPS','FPS addresses'],['Accès à pied','Walks on foot'],['Vérification visuelle','Visual review'],['ID','ID']
   ];
   const payload=[labels.map(L),...list.map(r=>[
     r.name,r.motif,L(r.title),L(r.lower.title),kind(r.lower.kind),L(r.upper.title),L(r.lanes.title),
@@ -404,6 +495,7 @@ function csv(){
     r.lanterns.calls.length-r.lanterns.posts.length-1,r.lanterns.walk.length,
     r.rooms.length,r.rooms.reduce((n,w)=>n+w.cells,0),3*r.rooms.length,
     r.rooms.reduce((n,w)=>n+w.walk.length,0),r.rooms.reduce((n,w)=>n+w.dials.length,0),
+    r.arena.missions.length,r.arena.lots.length,r.arena.missions.reduce((n,m)=>n+m.walks.length,0),
     t('À examiner','Pending'),r.id
   ])];
   file('quartiers-'+list.length+'-'+t('fr','en')+'.csv','\ufeff'+payload.map(row=>row.map(col).join(';')).join('\r\n')+'\r\n','text/csv');
@@ -437,6 +529,10 @@ for(const tab of tabs)tab.addEventListener('click',()=>{mode=tab.dataset.map;hig
 by('download').addEventListener('click',csv);
 by('glass').addEventListener('click',()=>file(item.id+'-vitrail-'+part+'.svg',glassPlate(item,part),'image/svg+xml'));
 by('save').addEventListener('click',()=>{
+  if(mode==='arena'){
+    const name=[item.id,fieldData().id,'r'+fieldLot,'p'+fieldGoal,fieldPercent].join('-');
+    file(name+'.svg',fieldDrawing(),'image/svg+xml');return;
+  }
   const suffix=mode==='rooms'?'-'+lot+'-'+visit+'-'+rotation:mode==='hall'||mode==='lanterns'?'-'+frame():'';
   file(item.id+'-'+mode+suffix+'.svg',registerPlan(item,mode,highlight,frame(),lot,rotation),'image/svg+xml');
 });

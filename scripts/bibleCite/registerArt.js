@@ -1,4 +1,5 @@
 import { ink,ice,mint,paper,sun,plum,number,attr,tag,group,rect,trail,polygon,spot,label,pin,xml } from './registerInk.js';
+import { arenaDiagram } from './registerArenaArt.js';
 import { roomDiagram } from './registerRoomArt.js';
 
 // The upper-left lead follows the same diagonal used by paintCourtGlass.
@@ -208,7 +209,8 @@ function track(row,selected){
   return group('circuit',surface+group('portiques',signs),{transform:'translate(0 50)'});
 }
 
-export function registerPlan(row,mode,focus=-1,turn=0,lot=1,setting=0){
+export function registerPlan(row,mode,focus=-1,turn=0,lot=1,setting=0,language=0){
+  if(mode==='arena')return arenaDiagram(row,focus,turn,lot,setting,language);
   if(mode==='rooms'){
     const room=row.rooms[lot-1]||row.rooms[0];
     const title=row.name+' · '+row.walk.posts[room.post].name[0];

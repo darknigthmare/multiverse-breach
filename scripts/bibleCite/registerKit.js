@@ -135,9 +135,54 @@ function* workshopSheets(rows){
   yield ['LIRE.txt',encoder.encode([...legend,...shopGuide].join('\n'))];
 }
 
+function* arenaSheets(rows){
+  const encoder=new TextEncoder();
+  const csv=[['Fichiers','Quartier','Mission','Lieu','Cercle 1','Cercle 2','Accès 1 (m)','Accès 2 (m)','Accès A (m)','Accès B (m)','Identifiant'].map(column).join(';')];
+  for(const [i,row] of rows.entries())for(const [k,m] of row.arena.missions.entries()){
+    const name=String(i+1).padStart(3,'0')+'-'+row.course.id.slice(5,-9)+'-'+m.id;
+    const search='?world='+encodeURIComponent(row.name)+'&mission='+m.id;
+    const play='extinction.html'+search;
+    const {title,lamp,limits,circles,lots}=row.arena;
+    const record={district:row.name,world:row.id,title,lamp,limits,circles,lots,mission:m,
+      links:{plan:'progression.html'+search+'&map=arena',models:lots.map(s=>play+'&lot='+s.camera),
+        walks:m.walks.map((_,j)=>play+'&walk='+(j+1))}};
+    csv.push([name,row.name,m.title[0],title[0],...circles.map(c=>c.call[0]),
+      ...m.walks.map(w=>w.distance.toFixed(2).replace('.',',')),row.id].map(column).join(';'));
+    yield [name+'.svg',encoder.encode(registerPlan(row,'arena',-1,k)+'\n')];
+    yield [name+'.json',encoder.encode(JSON.stringify(record)+'\n')];
+  }
+  const guide=[
+    'Arènes FPS · 2 100 cartes et 8 400 accès à pied',
+    '',
+    'Le dessin de gauche situe les caméras R01 à R14 du fichier GLB. Les numéros',
+    'suivent la rue depuis le nord. Les formes sont des symboles de lecture.',
+    'Le terrain de droite montre les obstacles et les tremplins à l’échelle.',
+    'Les groupes quartier, terrain, adresses et legende se séparent dans le SVG.',
+    'Le trait blanc conduit au cercle 1. Les quatre trajets au départ sont dans',
+    'mission.walks. Ouvre les liens du JSON depuis le dossier de la Bible.',
+    '',
+    'FPS arenas · 2,100 maps and 8,400 walking routes',
+    '',
+    'The left diagram locates cameras R01 to R14 in the GLB model, clockwise',
+    'from north. Building icons are schematic. On the right, field obstacles',
+    'and launch pads are drawn to scale. The white path leads to circle one.',
+    'See mission.walks for all four routes. Use JSON links from the guide folder.',
+    '',
+    'X = est / east · Y = nord / north · mètres / metres',
+    'lots.centre = [X, Y, hauteur / elevation]',
+    'limits = [min X, max X, min Y, max Y]',
+    'mission.walls = [X, Y, largeur / width, profondeur / depth, hauteur / height,',
+    '0 barrière / barrier, 1 obstacle, 2 volet / shutter]',
+    'mission.pads = [X, Y, largeur / width, profondeur / depth]',''
+  ];
+  yield ['index.csv',encoder.encode('\ufeff'+csv.join('\r\n')+'\r\n')];
+  yield ['LIRE.txt',encoder.encode([...legend,...guide].join('\n'))];
+}
+
 export function* registerSheets(rows,type){
+  if(type==='arena'){yield* arenaSheets(rows);return;}
   if(type==='rooms'){yield* workshopSheets(rows);return;}
-  if(type!=='maps'&&type!=='glass'&&type!=='lanterns')throw Error('Use maps, glass, lanterns or rooms');
+  if(type!=='maps'&&type!=='glass'&&type!=='lanterns')throw Error('Use maps, glass, lanterns, arena or rooms');
   const sheets=type==='maps'?modes:panes;
   const encoder=new TextEncoder();
   const lamps=type==='lanterns';
