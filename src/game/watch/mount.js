@@ -1,4 +1,4 @@
-import { roomNotebook } from './roomNotebook.js';
+import { roomNotebook,glassNotebook } from './roomNotebook.js';
 import { watchSession } from './session.js';
 import { watchControls } from './controls.js';
 import { watchHud } from './hud.js';
@@ -21,7 +21,8 @@ export function downloadWatch(canvas,world,done){
 export function mountWatch(root,plan,options){
   const doc=root.ownerDocument,win=doc.defaultView;
   const notebook=options.notebook||roomNotebook(win,options.book);
-  const session=watchSession(plan,options.record,{...options,notebook});
+  const artisanBook=options.artisanBook||(options.practice?null:glassNotebook(win,options.book));
+  const session=watchSession(plan,options.record,{...options,notebook,artisanBook});
   const hud=watchHud(root,plan,options.lang);
   let display;
   try{display=mountWatchDisplay(hud.refs.scene,plan,options.software);}
@@ -32,7 +33,8 @@ export function mountWatch(root,plan,options){
   function paint(now,photo=false){
     const snap=session.snapshot(),data=preferences();
     const still=data.gameMotion==='reduced'||Boolean(media?.matches);
-    const stopped=snap.frozen||(snap.panel!=='walk'&&snap.panel!=='gallery');
+    const inspecting=snap.panel==='exhibit'&&snap.station?.visit?.craft;
+    const stopped=snap.frozen||(!inspecting&&snap.panel!=='walk'&&snap.panel!=='gallery');
     const station=snap.station;
     const canvas=display.draw(session.camera(),{
       room:station?.room,turns:station?.turns,selected:snap.selected,seen:station?.seen,solved:station?.solved,
@@ -47,8 +49,9 @@ export function mountWatch(root,plan,options){
       const canvas=paint(win.performance.now(),true);
       const room=session.snapshot().station?.room;
       const name=plan.id+(plan.lanterns?'-allumeurs':'')+(room?'-atelier-'+(room.post.index+1):'');
-      const part=session.snapshot().station?.visit?.plaque??-1;
-      if(canvas)downloadWatch(canvas,name+(part>=0?'-vitrine-'+(part+1):''),ok=>{if(!dead)hud.toast(ok?'photo':'photoError');});
+      const visit=session.snapshot().station?.visit,part=visit?.plaque??-1;
+      const label=visit?.craft?'-etabli-':'-vitrine-';
+      if(canvas)downloadWatch(canvas,name+(part>=0?label+(part+1):''),ok=>{if(!dead)hud.toast(ok?'photo':'photoError');});
     }else session.send(action);
     if(!dead)hud.sync(session.snapshot());
   }

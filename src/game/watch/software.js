@@ -58,7 +58,7 @@ export function watchGBuffer(w,h){
     diffuse:new Float32Array(n),tags:new Int8Array(n),rgba:new Uint8ClampedArray(n*4)};
 }
 
-export function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeight=null){
+export function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeight=null,overlay=false){
   const {w,h,depth,color,diffuse,tags}=buffer;
   const {eye,up,forward,right,halfW,halfH,focus}=view;
   const ox=halfW-.5,oy=halfH-.5,ax=halfW/focus,ay=halfH/focus;
@@ -67,7 +67,7 @@ export function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeig
   const clip=clipHeight!==null,plane=clipHeight-eye[1];
   let tangent=0,lightness=0,tag=0,r=0,g=0,b=0,lightScale=1,submitted=0,drawn=0;
   const {sun}=light;
-  depth.fill(0);tags.fill(0);
+  if(!overlay){depth.fill(0);tags.fill(0);}
 
   function triangle(a1,a2,a3){
     const az=1/a1[2],bz=1/a2[2],cz=1/a3[2];

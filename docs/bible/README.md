@@ -30,6 +30,12 @@ Active **Quartiers autour des arènes FPS** dans les options graphiques. Chaque 
 
 Dans **Directive · Commandes**, choisis les boutons, le joystick ou le clavier. Le joystick permet de courir en diagonale avec le pouce gauche tout en orientant la visée avec le droit. La jauge de vie du champion et les alertes cherchent une place libre autour du viseur.
 
+### Les quatre artisans
+
+[Choisir un établi à Thalassa](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=plan) · [Examiner la lunette](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1) · [Lire les règles](CITE.md#les-quatre-artisans)
+
+Appuie sur **T** au pupitre pour retrouver les quatre fragments du vitrail du quartier. Chaque meuble porte quatre motifs. Tourne le socle, compare les carreaux et pose le bon fragment. Une restauration conserve son propre carnet, son nombre de gestes et son record.
+
 ### Les ateliers des vigies
 
 [Entrer dans le Sas des Archives de Sel](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&sky=dusk) · [Dix machines en images](terrasses/ateliers.md) · [Modèles du sas et des trois vitrines](terrasses/atelier-thalassa.zip) · [1 588 plans et carnets](terrasses/plans-ateliers.zip)
@@ -171,6 +177,10 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Cité | Agencements distincts de quatre meubles, comparés sans tenir compte de l’ordre de visite | **1 588/1 588 · 100 %** |
 | Cité | Établis orientés vers une case d’approche accessible et réservée dans leur salle | **6 352/6 352 · 100 %** |
 | Cité | Meubles séparés en socle, corps, garniture et pièce mobile | **16/16 · 100 %** |
+| Cité | Vitraux recomposés exactement à partir des fragments de leur salle | **1 588/1 588 · 100 %** |
+| Cité | Restaurations jouées jusqu’à la signature dans les deux rondes | **3 176/3 176 · 100 %** |
+| Cité | Faces vérifiées, dont 6 352 solutions et 19 056 leurres | **25 408/25 408 · 100 %** |
+| Cité | Exports animés relus dans Blender, avec et sans socle de présentation | **32/32 · 100 %** |
 | Cité | Associations d’un meuble et d’une baie présentes dans les salles | **256/256 · 100 %** |
 | Cité | Salles et vitrines des 24 univers fondateurs importées dans Blender | **304/304 · 100 %** |
 | Cité | Commandes de la tournée comparées aux positions et aux aiguilles du jeu | **67 349/67 349 · 100 %** |

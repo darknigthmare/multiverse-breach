@@ -46,10 +46,12 @@ function labelPass(plan){
   }
   for(const [key,label] of [
     ['desk',t('Pupitre','Console')],['libre',t('Visite','Tour')],['plan',t('Plan','Floor plan')],
-    ['piece1',t('Maquette','Scale model')],['piece2',t('Vitrail','Stained glass')],['piece3',t('Transmission','Gear train')]
+    ['piece1',t('Maquette','Scale model')],['piece2',t('Vitrail','Stained glass')],['piece3',t('Transmission','Gear train')],
+    ['glass',t('Les quatre artisans','Four artisans')],['glassMap',t('Plan des établis','Workbench map')],
+    ...[1,2,3,4].map(n=>['bench'+n,t('Établi ','Workbench ')+n])
   ])view.add(new Option(label,key));
   lot.value=String(requested?.lot||plan.posts[0].index+1);
-  view.value=requested?.view==='step'?'libre':requested?.view||'desk';
+  view.value=requested?.view==='step'?'libre':requested?.view==='glassStep'?'glass':requested?.view||'desk';
 }
 function trial(slot){
   requested=slot;
@@ -189,6 +191,7 @@ function exportView(project){
   if(!desk)return {name:t('Quartier','District'),suffix:''};
   const item=desk.visit?.plaque??-1;
   const index=desk.room.post.index+1;
+  if(desk.visit?.craft&&item>=0)return {name:t('Établi','Workbench'),suffix:'-atelier-'+index+'-etabli-'+(item+1)};
   return {name:item<0?t('Atelier','Workshop'):t('Vitrine','Display'),
     suffix:'-atelier-'+index+(item<0?'':'-vitrine-'+(item+1))};
 }

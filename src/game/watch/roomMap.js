@@ -79,13 +79,21 @@ export function paintRoomMap(c,room,visit,small=false){
     line(c,points,'#122333',small?.317:.245);
     line(c,points,'#ffdb85',small?.161:.101);
   }
-  for(const [i,tile] of [...room.stops,room.start].entries()){
-    const [x,y]=point(tile),done=i===3?state.finish:state.lit&(1<<i);
-    const color=done?'#65f2cf':i===3?'#a6d7fd':'#ffd584';
+  const stops=visit.pieces?.board.stops||room.stops;
+  if(visit.pieces)for(const {tile,at} of visit.pieces.panels){
+    const [x,y]=point(tile),[u,v]=point(at);
+    const a=x+(u-x)*.601,b=y+(v-y)*.601;
+    line(c,[[x,y],[a,b]],'#ffda89',.127);
+    circle(c,a,b,.141,'#071929');circle(c,a,b,.098,'#fff3c9');
+  }
+  for(const [i,tile] of [...stops,room.start].entries()){
+    const last=i===stops.length;
+    const [x,y]=point(tile),done=last?state.finish:state.lit&(1<<i);
+    const color=done?'#65f2cf':last?'#a6d7fd':'#ffd584';
     const r=small?.477:.435;
     if(tile===marker)circle(c,x,y,.582,'#fff5d5');
     circle(c,x,y,r,color);
-    if(i===3)polygon(c,[[x,y-.297],[x+.233,y],[x,y+.297],[x-.233,y]],'#0b1c2b');
+    if(last)polygon(c,[[x,y-.297],[x+.233,y],[x,y+.297],[x-.233,y]],'#0b1c2b');
     else if(done)line(c,[[x-.24,y],[x-.067,y+.156],[x+.224,y-.172]],'#132b35',.12);
     else if(small){
       for(let j=0;j<=i;j++){

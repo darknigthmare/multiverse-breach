@@ -123,19 +123,20 @@ export function buildWatchGL(gl,scene,textures){
     drops=link(SKY_PARTICLE_VERTEX,'precision mediump float;\n'+SKY_PARTICLE_FRAGMENT,['aOrigin','aCorner']);
     screen=vbo(new Float32Array([-1,-1,3,-1,-1,3]));
     rain=vbo(weatherVertices());
-    const mobile=m=>m.motion?{pivot:m,revision:m.revision}:{};
-    if(angle)groups=scene.models.map(m=>({when:m.when,...mobile(m),data:vbo(m.vertices,m.motion),
+    const dynamic=m=>m.motion||m.dynamic;
+    const mobile=m=>dynamic(m)?{pivot:m,revision:m.revision}:{};
+    if(angle)groups=scene.models.map(m=>({when:m.when,...mobile(m),data:vbo(m.vertices,dynamic(m)),
       poses:vbo(instanceData(m.poses)),n:m.count,copies:m.poses.length}));
     else{
       // Keep switch arms and retractable light gates out of the static
       // batch so that a change of flame never requires a new upload.
-      const fixed=scene.models.filter(m=>!m.when&&!m.motion);
+      const fixed=scene.models.filter(m=>!m.when&&!dynamic(m));
       const data=expandWatchModels(fixed);
       groups=[{data:vbo(data),n:data.length/10}];
-      for(const m of scene.models)if(m.when||m.motion){
+      for(const m of scene.models)if(m.when||dynamic(m)){
         // A joint has one world-space identity pose even without ANGLE.
-        const part=m.motion?m.vertices:expandWatchModels([m]);
-        groups.push({when:m.when,...mobile(m),data:vbo(part,m.motion),n:part.length/10});
+        const part=dynamic(m)?m.vertices:expandWatchModels([m]);
+        groups.push({when:m.when,...mobile(m),data:vbo(part,dynamic(m)),n:part.length/10});
       }
     }
     if(!atlas)throw Error('Watch frontage');
@@ -167,7 +168,9 @@ export function buildWatchGL(gl,scene,textures){
       if(!lightPart(group.when,options))continue;
       gl.bindBuffer(gl.ARRAY_BUFFER,group.data);
       if(group.pivot&&group.revision!==group.pivot.revision){
-        gl.bufferSubData(gl.ARRAY_BUFFER,0,group.pivot.vertices);
+        const m=group.pivot;
+        const offset=m.dynamic?m.craft.cuts[3]*10:0;
+        gl.bufferSubData(gl.ARRAY_BUFFER,offset*4,offset?m.vertices.subarray(offset):m.vertices);
         group.revision=group.pivot.revision;
       }
       attribute(0,3,40,0);attribute(1,3,40,12);attribute(2,4,40,24);

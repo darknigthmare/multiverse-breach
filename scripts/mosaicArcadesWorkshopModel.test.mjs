@@ -9,6 +9,9 @@ import { buildWatchStreet } from '../src/game/watch/streets.js';
 import { buildWatchRoom } from '../src/game/watch/roomHall.js';
 import { roomArticulate } from '../src/game/watch/roomMotion.js';
 import { buildExhibit,exhibitView } from '../src/game/watch/roomExhibit.js';
+import { craftName } from '../src/game/watch/shopFloor.js';
+import { tickStand } from '../src/game/watch/craftStand.js';
+import { craftPose } from '../src/game/watch/craftMotion.js';
 import { watchLight } from '../src/game/watch/view.js';
 import { watchMaps } from './bibleCite/watchModel.js';
 import { workshopSurvey,workshopVisit } from './bibleCite/workshopData.js';
@@ -211,4 +214,59 @@ test('All 1,588 animated routes stay over real walkable tiles and stop at three 
   }
   assert.equal(rooms,1588);
   t.diagnostic(JSON.stringify({rooms,frames}));
+});
+
+test('The four GLB pieces keep their pivot, scale, camera and complete gesture at every sample',t=>{
+  const plan=watchPlan('Thalassa Mnémique'),street=buildWatchStreet(plan);
+  let models=0,keys=0;
+  for(const stock of Object.keys(craftName)){
+    const room=roomPlan(plan,plan.posts[0]);
+    room.card.stock=stock;
+    const hall=buildWatchRoom(street,room),scene=buildExhibit(hall,3);
+    const {snap,frame}=modelFixture(hall);
+    tickStand(scene,.671,false);
+    frame.camera=exhibitView(scene,{yaw:Math.PI*.796,pitch:-.418,zoom:1.074});
+    const data=workshopSurvey(scene,snap);
+    for(const isolate of [true,false]){
+      const {g,read}=parse(encodeWorkshop(scene,null,frame,data,isolate));
+      const {source,scale,height,model}=scene.stand;
+      const link=isolate?source:model;
+      assert.deepEqual(g.animations.map(a=>a.name),['Geste','Plateau']);
+      assert.equal(g.meshes.length,isolate?4:6);
+      const root=g.scenes[0],plate=g.nodes[root.nodes[0]];
+      assert.equal(root.extras.item,stock);
+      assert.equal(root.extras.scale,isolate?1:scale);
+      assert.equal(root.extras.phase,model.phase);
+      assert.equal(plate.name,'Établi');
+      assert.deepEqual(plate.children.slice(0,4).map(n=>g.nodes[n].name),['socle','corps','garniture','mobile']);
+      const foot=g.meshes[0].primitives;
+      const low=Math.min(...foot.map(s=>g.accessors[s.attributes.POSITION].min[1]));
+      if(isolate)assert.equal(low,0);
+      else assert.ok(low>=height&&low<height+.002);
+      const mobile=plate.children[3],node=g.nodes[mobile],joint=node.extras.action;
+      const clip=g.animations[0];
+      assert.equal(clip.channels.length,1);
+      const track=clip.channels[0];
+      assert.equal(track.target.node,mobile);
+      const {input,output}=clip.samplers[track.sampler];
+      const p=link.craft.action.pivot;
+      assert.ok(Math.abs(joint.pivot[1]-p[1]+(isolate?.001:0))<1e-6);
+      assert.equal(g.accessors[input].count,121);
+      assert.deepEqual(g.accessors[input].max,[4]);
+      for(let i=0;i<=120;i++){
+        const [seconds]=read(input,i),v=read(output,i);
+        const {roll,yaw,rise,slide}=craftPose(link.craft.action,model.phase+seconds/4);
+        if(track.target.path==='rotation'){
+          assert.ok(near(rotate([1,0,0],v),[Math.cos(roll)*Math.cos(yaw),-Math.sin(roll),-Math.cos(roll)*Math.sin(yaw)]));
+        }else assert.ok(near(v,[p[0]+slide,joint.pivot[1]+rise,p[2]]));
+        keys++;
+      }
+      const camera=g.nodes.find(n=>n.camera===0);
+      const [x,y,z]=frame.camera.eye;
+      assert.ok(near(camera.translation,isolate?[x/scale,(y-height)/scale-.001,z/scale]:frame.camera.eye));
+      models++;
+    }
+  }
+  assert.equal(models,32);
+  t.diagnostic(JSON.stringify({models,keys}));
 });

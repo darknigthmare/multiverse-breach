@@ -6,6 +6,7 @@ const marks={
   turnLeft:'M8 3L2 9l6 6M3 9h11q7 0 7 7v5',
   turnRight:'M16 3l6 6-6 6M21 9H10q-7 0-7 7v5',
   undo:'M9 3L3 9l6 6M4 9h11a6 6 0 0 1 0 12h-2',
+  artisans:'M12 2l9 6v8l-9 6-9-6V8zM3 8l9 6 9-6M12 22v-8M7.5 5l9 6M16.5 5l-9 6',
   map:'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17',
   pause:'M7 4h3v16H7zM14 4h3v16h-3z',
   near:'M16 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0M14 14l8 8M9 5v8M5 9h8',
@@ -65,12 +66,18 @@ export function watchInterface(fr,lanterns=false){
       '<div class="vig-step">'+box('tourTarget','b')+box('tourHelp')+'</div>'+
       '<div class="vig-direct">'+use+'<div>'+undo+guide+'</div></div></div>'+
     '<div class="vig-end" data-watch-ref="tourEnd" hidden role="status">'+
-      box('tourBadge','small')+box('tourScore','b')+'<div>'+tip('reset',t('Rejouer','Retry'),'R')+
+      box('tourBadge','small')+'<canvas class="vig-finished-glass" width="270" height="270" data-watch-ref="restored" hidden></canvas>'+box('tourScore','b')+'<div>'+tip('reset',t('Rejouer','Retry'),'R')+
       tip('aim',t('Pupitre','Console'),'V',false,'exit')+'</div></div>'+
     '<button type="button" data-via="map" class="vig-icon vig-map-key" aria-label="'+t('Plan','Map')+'">'+svg('map')+'</button></div>';
   const reading='<section class="vig-sheet vig-exhibit" data-watch-ref="exhibit" hidden>'+
     '<div class="vig-head"><div>'+box('captionNumber','small')+box('captionName','h2')+'</div>'+
-      tip('photo',t('Photo de la pièce','Photograph the object'),'F',true)+'</div>'+
+      '<div class="vig-picture-tools">'+tip('photo',t('Photo de la pièce','Photograph the object'),'F',true)+close+'</div></div>'+
+    '<div class="vig-compare" data-watch-ref="comparison" hidden>'+
+      '<figure><canvas data-watch-ref="wanted" width="270" height="270"></canvas><figcaption>'+
+        t('Modèle','Pattern')+'</figcaption></figure>'+
+      '<figure><canvas data-watch-ref="shown" width="270" height="270"></canvas><figcaption data-watch-ref="faceName"></figcaption></figure>'+
+      '<figure><canvas data-watch-ref="fitted" width="270" height="270"></canvas><figcaption>'+
+        t('Vitrail','Window')+'</figcaption></figure></div>'+
     '<p role="status" data-watch-ref="captionText"></p><div class="vig-view-tools">'+
       tip('turnLeft',t('Tourner à gauche','Rotate left'),'←',true,'ccw')+
       tip('turnRight',t('Tourner à droite','Rotate right'),'→',true,'cw')+
@@ -81,14 +88,13 @@ export function watchInterface(fr,lanterns=false){
     '<div class="vig-options">'+tip('use',t('Ranger','Put back'),'E')+
       tip('guide',t('Continuer','Continue'),'G')+'</div></section>';
   const chartRoom='<section class="vig-sheet vig-floor" data-watch-ref="floor" hidden>'+
-    '<div class="vig-head"><div>'+box('floorTitle','small')+'<h2>'+t('Les trois vitrines','Three displays')+'</h2></div>'+close+'</div>'+
+    '<div class="vig-head"><div>'+box('floorTitle','small')+box('floorLabel','h2')+'</div>'+close+'</div>'+
     '<div class="vig-floor-cols"><canvas data-watch-ref="floorMap" width="600" height="600" aria-label="'+
     t('Plan de l’atelier et chemin vers la prochaine vitrine','Workshop map and path to the next display')+'"></canvas>'+
     '<div class="vig-bays">'+box('bayScore','small')+
-    [t('Maquette','Model'),t('Vitrail','Stained glass'),t('Transmission','Gear train'),t('Retour au pupitre','Return to the console')].map((name,i)=>
-      '<button type="button" data-via="bay'+i+'"><b>'+['I','II','III','◆'][i]+'</b><span>'+name+'</span></button>').join('')+
-    '<p>'+t('Choisis une destination. Examine les trois vitrines avec E, puis valide ton passage au losange bleu.',
-      'Pick a destination. Press E to study each display, then check in at the blue diamond.')+'</p>'+
+    Array.from({length:5},(_,i)=>
+      '<button type="button" data-via="bay'+i+'">'+box('number'+i,'b')+box('bayName'+i)+'</button>').join('')+
+    box('floorHelp','p')+
     '<div class="vig-options">'+guide+tip('reset',t('Rejouer','Restart'),'R')+'</div></div></div></section>'+
     '<section class="vig-sheet" data-watch-ref="retryTour" hidden><small>'+t('Carnet local','Local notebook')+'</small>'+
       '<h2>'+t('Reprendre la visite au début ?','Restart this visit?')+'</h2>'+
@@ -118,6 +124,7 @@ export function watchInterface(fr,lanterns=false){
         box('hint','p')+'<div class="vig-options">'+undo+
         tip('guide',t('Indice','Hint'),'G')+tip('use',t('Valider','Confirm'),'E')+'</div>'+
         '<div class="vig-tools">'+tip('aim',t('Visiter l’atelier','Explore workshop'),'V',false,'map')+
+        tip('artisans','Artisans','T')+
         tip('photo',t('Photo sans interface','Photo without HUD'),'F',true)+tip('pause','Pause','P',true)+'</div></section>'+
       '<section class="vig-sheet vig-survey" data-watch-ref="map" hidden>'+
         '<div class="vig-head"><div>'+box('mapMeta','small')+box('mapTitle','h2')+'</div>'+close+'</div>'+
@@ -136,6 +143,8 @@ export function watchInterface(fr,lanterns=false){
         '<dt>'+kbd('E')+' '+kbd('X')+'</dt><dd>'+t('Action et annulation','Use and undo')+'</dd>'+
         '<dt>'+kbd('1 2 3')+'</dt><dd>'+t('Tourner une molette. Maj inverse le sens.','Turn a dial. Shift reverses it.')+'</dd>'+
         '<dt>'+kbd('V')+' '+kbd('L3')+'</dt><dd>'+t('Au pupitre, ouvre ou ferme la visite des trois vitrines.','At a console, start or leave the three-display tour.')+'</dd>'+
+        '<dt>'+kbd('T')+' '+kbd('R3')+'</dt><dd>'+t('Au pupitre, restaure le vitrail. Tourne les établis pour reproduire le modèle.',
+          'At the console, restore the window. Turn each workbench to match the pattern.')+'</dd>'+
         '</dl><p>'+t('Glisse sur le paysage pour regarder autour de toi. À la manette, utilise les deux sticks, A pour agir, Y pour guider et B pour revenir.',
         'Drag the view to look around. On a controller use both sticks, A to interact, Y to guide and B to go back.')+'</p></div>'+
         '<div class="vig-options">'+play+photo+again+leave+'</div></section>'+

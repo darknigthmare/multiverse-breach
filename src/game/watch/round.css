@@ -485,3 +485,71 @@
   .vig-exhibit p{font-size:13px;margin:6px 0 9px}
   .vig-exhibit .vig-options>button svg{display:none}
 }
+
+/* Workshop glass. Both plates keep the exact row/column order of
+   the 3D stand, even if the phone has room for only two small charts. */
+.vig-picture-tools{display:flex;gap:6px;flex-shrink:0}
+.vig-machine .vig-tools [data-via=artisans]{border-color:#679590;color:var(--vg-jade)}
+.vig-machine .vig-tools button:not(.vig-icon){padding:8px;gap:5px;font-size:.95em}
+.vig-compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:17px 0 2px}
+.vig-compare figure{display:grid;gap:6px;min-width:0;margin:0;text-align:center;color:#78f3de;font-weight:720}
+.vig-compare figure:first-child{color:#ffd681}
+.vig-compare figure:last-child{color:#dbe5e8}
+.vig-compare canvas,.vig-finished-glass{
+  display:block;width:100%;height:auto;border-radius:4px;
+  padding:4%;box-shadow:0 6px 12px #030e184f;background:#061725;border:1px solid currentColor
+}
+.vig-gallery .vig-end .vig-finished-glass{width:clamp(83px,15cqh,158px);border-color:#81e7d4;padding:3px}
+.vigies[data-glass-feedback=miss] [data-watch-ref=captionText]{color:#ffb799}
+.vigies[data-glass-feedback=right] [data-watch-ref=captionText]{color:#85ffdb}
+.vigies[data-artisans=true] .vig-exhibit p{min-height:3em}
+.vigies[data-artisans=true] .vig-exhibit .vig-head{gap:4px}
+.vigies[data-artisans=true] .vig-head h2{overflow-wrap:anywhere}
+@container(max-width:1090px){
+  .vig-machine .vig-tools button:not(.vig-icon) svg,.vig-machine .vig-tools kbd{display:none}
+  .vig-machine .vig-tools button:not(.vig-icon){padding:5px}
+}
+@container(max-width:700px) and (min-height:486px){
+  .vigies[data-panel=exhibit][data-artisans=true] :is(.vig-scene,.vig-cover){--vg-strip:clamp(311px,47cqh,388px)}
+}
+@container(max-width:700px) or (max-height:620px){
+  .vig-compare{margin:7px auto 0;width:min(100%,324px);gap:7px}
+  .vig-compare figure{gap:3px;font-size:.87em}
+  .vigies[data-artisans=true] .vig-exhibit p{line-height:1.28;margin:6px 0;min-height:2.6em;font-size:14px}
+  .vigies[data-artisans=true] .vig-art-tip{display:none}
+  .vigies[data-artisans=true] .vig-exhibit .vig-options{margin:6px 0 0}
+  .vigies[data-artisans=true] .vig-exhibit .vig-options kbd{display:none}
+  .vigies[data-artisans=true] .vig-exhibit .vig-options button{flex:1}
+}
+@container(max-height:384px) or ((max-width:700px) and (max-height:649px)){
+  .vigies[data-artisans=true] .vig-exhibit{padding:7px 10px max(7px,env(safe-area-inset-bottom))}
+  .vig-compare{width:min(100%,268px)}
+  .vigies[data-artisans=true] .vig-exhibit .vig-head h2{font-size:16px;line-height:1.12}
+  .vigies[data-artisans=true] .vig-exhibit [data-watch-ref=captionNumber]{font-size:11px;letter-spacing:.04em}
+  .vigies[data-artisans=true] .vig-exhibit .vig-options button{padding:5px}
+  .vigies[data-artisans=true] .vig-gallery .vig-end{padding:10px}
+}
+@container(max-height:302px){
+  .vig-machine .vig-tools button:not(.vig-icon) svg{display:block}
+  .vig-machine .vig-tools>button:not(.vig-icon){padding:5px}
+  .vig-machine .vig-head{padding-right:192px}
+  .vig-compare{width:221px}
+}
+
+@container(max-width:700px) or (max-height:500px){
+  .vigies[data-artisans=true] .vig-bays .vig-options{grid-column:auto}
+  .vigies[data-artisans=true] .vig-bays .vig-options button{min-width:44px;padding:4px}
+  .vigies[data-artisans=true] .vig-bays .vig-options span{display:none}
+  .vigies[data-artisans=true] .vig-bays p{grid-row:5}
+}
+@container(max-width:700px) and (max-height:647px) and (min-height:486px){
+  .vigies[data-artisans=true] .vig-floor-cols canvas{max-width:max(142px,calc(100cqh - 344px))}
+  .vigies[data-artisans=true] .vig-compare{width:242px}
+}
+@container(max-height:322px){
+  .vigies[data-artisans=true] .vig-bays button{padding:4px 5px}
+  .vigies[data-artisans=true] .vig-bays button b{flex:none}
+  .vigies[data-artisans=true] .vig-exhibit p{font-size:13px;margin:2px 0}
+  .vigies[data-artisans=true] .vig-exhibit .vig-compare{margin-top:2px;width:184px}
+  .vigies[data-artisans=true] .vig-exhibit .vig-compare figure{gap:1px}
+}

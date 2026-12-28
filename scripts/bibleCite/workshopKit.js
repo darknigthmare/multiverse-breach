@@ -30,6 +30,14 @@ export function workshopNotes(data,lang){
     t('Chemin restant','Remaining route')+' · '+(tour.next||'✓'),''
   ];
   for(const d of data.displays)lines.push(d.label[k]+' · '+d.title[k]+' · '+d.position.join(' / ')+' m',d.note[k],'');
+  if(data.artisans){
+    const glass=data.artisans;
+    lines.push(t('Restauration du vitrail','Window restoration')+' · '+glass.par+' · '+glass.guide,
+      t('Aux établis, a, b, c et d désignent les faces I, II, III et IV. E signe au pupitre.',
+        'At the benches, a, b, c and d select faces I, II, III and IV. E signs at the console.'),
+      t('Fragments posés','Installed pieces')+' · '+glass.state.lit.toString(2).padStart(4,'0'),
+      t('Trajet restant','Remaining route')+' · '+(glass.next||'✓'),'');
+  }
   if(exhibit<0){
     lines.push(t('La première caméra conserve ton cadrage. La seconde suit le parcours complet avec l’animation « Parcours ».',
       'The first camera preserves your shot. Play “Parcours” with the second camera to follow a complete tour.'),
@@ -38,6 +46,14 @@ export function workshopNotes(data,lang){
     machine.solution?t('La séquence « Réglage » rejoint la cible en ','The “Réglage” sequence reaches the target in ')+machine.solution.length+' · '+machine.solution:
       t('Les aiguilles sont déjà en position.','The dials already match.'),
     t('État des trois repères','Dial positions')+' · '+machine.current.join(' / ')+' → '+machine.goal.join(' / '),'');
+  }else if(data.artisans?.bench>=0){
+    const {bench,measure}=data.artisans;
+    lines.push(card.benches[bench].name[k],
+      t('etabli.glb garde les quatre faces, le socle et le cadrage. objet.glb reprend la taille réelle du meuble de la salle, au sol, sans la galerie.',
+        'etabli.glb keeps all four faces, pedestal and framing. objet.glb has the full workshop size, at ground level, without the gallery.'),
+      t('Le clip Geste anime la pièce mobile. Plateau fait tourner le socle. Chacun dure quatre secondes.',
+        'Geste runs the moving part. Plateau spins the display. Each clip lasts four seconds.'),
+      t('Réduction dans la galerie','Display scale')+' · '+measure.scale,'');
   }else{
     lines.push(t('La vitrine conserve la caméra, le socle et la galerie circulaire. Le fichier objet.glb isole la pièce et place son point le plus bas à Y = 0.',
       'The display keeps the camera, pedestal and rotunda. The file objet.glb isolates the exhibit with its lowest point at Y = 0.'),
@@ -51,6 +67,8 @@ export function workshopNotes(data,lang){
       t(' face à la case ',' facing tile ')+b.at+' · '+b.position.join(' / ')+' m.'),
     t('Distingue les quatre établis « k » des réserves « c » et des plantes « p ».',
       'Keep the four workbenches (k), supplies (c) and plants (p) separate.'),
+    data.artisans?.bench>=0?t('Sépare le socle, le corps, la garniture et le mobile. Ne déplace pas le pivot du mobile.',
+      'Separate the foot, body, trim and moving part. Keep the pivot of the moving part fixed.'):
     exhibit>=0?t('Sépare le pied de la pièce et le support circulaire. Aligne les vues sur le centre du plateau.',
       'Keep the foot of the exhibit separate from the round base. Align the views on the turntable centre.'):
     t('Garde les axes et leurs aiguilles sur des calques transparents indépendants. Ancre chaque axe sur motion.pivot du JSON. Conserve le sens horaire du cadran.',
@@ -65,7 +83,7 @@ export function workshopNotes(data,lang){
 export async function workshopKit(scene,snap,frame,canvas,lang,archive,doc,surfaces){
   const entries=[],data=workshopSurvey(scene,snap);
   const {camera,width,height,light}=frame;
-  const name=data.exhibit===-1?'atelier':'vitrine';
+  const name=scene.stand?'etabli':data.exhibit===-1?'atelier':'vitrine';
   data.frame={camera,width,height,hour:light.hour};
   data.frontage=needsFrontage(scene.models);
   // Snapshot before yielding to the browser. The caller has stopped the clock.

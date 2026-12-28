@@ -48,9 +48,13 @@ export function watchControls(root,refs,plan,session,run){
     if(button.dataset.destination){session.guide(Number(button.dataset.destination));return;}
     const action=button.dataset.via;
     if(!action||(event.detail&&repeatable.has(action)))return;
-    if(/^bay[0-3]$/.test(action)){
+    if(/^bay[0-4]$/.test(action)){
       const station=session.snapshot().station;
-      if(station?.visit)session.guide(station.room.stops[Number(action[3])]??station.room.start);
+      if(station?.visit){
+        const {pieces}=station.visit;
+        const stops=pieces?pieces.board.stops:station.room.stops;
+        session.guide(stops[Number(action[3])]??station.room.start);
+      }
       return;
     }
     run(action);
@@ -98,7 +102,7 @@ export function watchControls(root,refs,plan,session,run){
   });
 
   function selectButton(panel,dir){
-    const choices=[...refs[panel].querySelectorAll('button:not(:disabled)')];
+    const choices=[...refs[panel].querySelectorAll('button:not(:disabled)')].filter(b=>!b.hidden);
     const current=choices.indexOf(doc.activeElement);
     const next=current<0?(dir<0?choices.length-1:0):(current+dir+choices.length)%choices.length;
     choices[next]?.focus({preventScroll:false});
@@ -122,6 +126,7 @@ export function watchControls(root,refs,plan,session,run){
     else if(tap(1))run('cancel');
     else if(tap(8))run('map');
     else if(!menu&&tap(10))run('aim');
+    else if(!menu&&tap(11))run('artisans');
     else if(panel==='gallery'&&station?.visit?.state.finish&&tap(3))run('reset');
     else if(tap(3))run('guide');
     else if(tap(2))run('undo');

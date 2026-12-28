@@ -12,7 +12,7 @@ const distance=n=>Math.abs(n-Math.round(n));
 
 // A single lighting pass after visibility. The software renderer never has
 // to shade fragments that were covered by a nearer house or handrail.
-export function shadeWatch(buffer,view,light,textures,options){
+export function shadeWatch(buffer,view,light,textures,options,spans=null){
   const {w,h,depth,tags,diffuse,color,rgba}=buffer;
   const {eye,up,right,forward,focus,halfW,halfH}=view;
   const {haze,sky,night,sun,light:tint}=light;
@@ -27,7 +27,9 @@ export function shadeWatch(buffer,view,light,textures,options){
   for(let j=0;j<h;j++){
     const u=(halfH-j-.5)/focus;
     const rx=forward[0]+up[0]*u,ry=forward[1]+up[1]*u,rz=forward[2]+up[2]*u;
-    for(let i=0;i<w;i++,p++){
+    const start=spans?spans[2*j]:0,end=spans?spans[2*j+1]:w;
+    p=j*w+start;
+    for(let i=start;i<end;i++,p++){
       const v=(i+.5-halfW)/focus,x=rx+v*right[0],z=rz+v*right[2],k=p*4;
       const inv=depth[p],tag=tags[p];
       let r,g,b;

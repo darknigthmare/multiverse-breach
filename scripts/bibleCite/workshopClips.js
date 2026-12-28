@@ -24,7 +24,7 @@ function sample(gltf,writer,values,type,bounds){
   return gltf.accessors.push({bufferView,type,count:values.length,componentType:5126,...bounds})-1;
 }
 
-function trackSet(gltf,writer,name,keys,extras){
+export function trackSet(gltf,writer,name,keys,extras){
   const input=sample(gltf,writer,keys,'SCALAR',{min:[0],max:[Math.fround(keys.at(-1))]});
   const samplers=[],channels=[],seen=new Map();
   gltf.animations.push({name,channels,samplers,extras});

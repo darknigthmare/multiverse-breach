@@ -1,5 +1,6 @@
 import { surface } from '../../src/game/watch/mesh.js';
 import { exhibitNames } from '../../src/game/watch/roomExhibit.js';
+import { encodeCraft } from './craftModel.js';
 import { encodeWatchModel } from './watchModel.js';
 import { spindlePose,workshopClips } from './workshopClips.js';
 
@@ -22,6 +23,7 @@ function atPivot(model){
 }
 
 export function encodeWorkshop(scene,maps,frame,data,isolate=false){
+  if(scene.stand)return encodeCraft(scene,frame,data,isolate);
   const {world,exhibit,lot,machine,tour,entry}=data;
   const item=data.displays[exhibit];
   const joints=new Map(),moving=new Map(scene.joints.map(m=>[m.name,m.motion]));

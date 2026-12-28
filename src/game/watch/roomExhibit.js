@@ -2,6 +2,7 @@ import {
   addBox as box,addCylinder as cylinder,addQuad as quad,addTriangle as tri
 } from '../kart/kartMeshPrimitives.js';
 import { instanceMap,material,mixColor,surface } from './mesh.js';
+import { craftStand } from './craftStand.js';
 import { radial,raisedNumber } from './roomSmith.js';
 
 export const exhibitNames=['maquette','glass','gears'];
@@ -71,18 +72,24 @@ function rotunda(m,p){
 }
 
 export function buildExhibit(hall,index){
-  const model=hall.models.find(m=>m.name===exhibitNames[index]);
-  if(!model)throw Error('Missing local exhibit');
-  const bounds=exhibitBounds(model);
   const {plan,track,terrain,paint,room,tint}=hall;
-  const groups=instanceMap(),[pose]=model.poses;
-  groups.items.set(model.name,{...model,poses:[[0,pose[1],0,0,pose[4]]]});
-  groups.place('turntable',m=>turntable(m,bounds,paint,index+1),0,0,0);
+  const groups=instanceMap();
+  let bounds,stand;
+  if(index>=exhibitNames.length){
+    ({bounds,stand}=craftStand(groups,hall,index-exhibitNames.length));
+  }else{
+    const model=hall.models.find(m=>m.name===exhibitNames[index]);
+    if(!model)throw Error('Missing local exhibit');
+    bounds=exhibitBounds(model);
+    const [pose]=model.poses;
+    groups.items.set(model.name,{...model,poses:[[0,pose[1],0,0,pose[4]]]});
+    groups.place('turntable',m=>turntable(m,bounds,paint,index+1),0,0,0);
+  }
   groups.place('rotunda',m=>rotunda(m,paint),0,0,0);
   const welcome=[
     [-.854,2.267,.623,2.11,0,0],[.754,1.86,-.745,1.732,1,0]
   ];
-  return {plan,room,exhibit:index,bounds,track,terrain,paint,models:groups.finish(),joints:[],
+  return {plan,room,exhibit:index,bounds,stand,track,terrain,paint,models:groups.finish(),joints:[],
     water:false,welcome,tint,extent:16,revision:0};
 }
 

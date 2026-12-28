@@ -182,9 +182,9 @@ export function watchSession(plan,entry,events={}){
     if(panel)return;
     if(action==='undo'){undo();return;}
     if(s.inside){
-      if(action==='aim'||action==='map'){
+      if(action==='aim'||action==='map'||action==='artisans'){
         desk.settle();
-        desk.study.toggle();
+        desk.visit(action==='artisans');
         if(action==='map')desk.study.send('map');
         return;
       }
@@ -249,7 +249,7 @@ export function watchSession(plan,entry,events={}){
     if(frozen||disposed||panel||s.finish)return;
     const ms=clamp(elapsed||0,0,110);
     if(desk){
-      if(desk.study.active&&!still)time+=ms*.001;
+      if(desk.study.active&&!desk.study.atStand&&!still)time+=ms*.001;
       desk.tick(ms,still);return;
     }
     if(!still)time+=ms*.001;
@@ -289,6 +289,7 @@ export function watchSession(plan,entry,events={}){
 export function watchKey(event,inside){
   const key=event.key?.toLowerCase();
   if(inside){
+    if(key==='t')return 'artisans';
     const k=Number(event.code?.match(/^(?:Digit|Numpad)([123])$/)?.[1]||key);
     if(Number.isInteger(k)&&k>=1&&k<=3)return watchTurns[k-1+(event.shiftKey?3:0)];
   }

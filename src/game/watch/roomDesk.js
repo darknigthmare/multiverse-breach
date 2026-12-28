@@ -7,7 +7,14 @@ import { watchNeedles,watchTurns,watches } from './round.js';
 // and the 3 -> 0 crossing. Consecutive taps retarget the running motion.
 export function roomDesk(plan,post,dials,events={},notify){
   const room=roomPlan(plan,post);
-  const study=roomStudy(room,events.notebook,notify,events.cue);
+  const gallery=roomStudy(room,events.notebook,notify,events.cue);
+  const artisans=roomStudy(room,events.artisanBook,notify,events.cue,true);
+  let study=gallery;
+  function visit(workshop=false){
+    if(study.active)return;
+    study=workshop?artisans:gallery;
+    study.toggle();
+  }
   let turns=watchNeedles(dials),motion=null;
   function settle(){
     if(!motion)return;
@@ -30,8 +37,12 @@ export function roomDesk(plan,post,dials,events={},notify){
     turns=from.map((n,i)=>n+(target[i]-n)*u);
   }
   function snapshot(){
-    const visit=study.snapshot();
-    return {room,turns,moving:Boolean(motion||visit.walking),...visit};
+    const tour=gallery.snapshot(),glass=artisans.snapshot();
+    // Display seals and machine movement belong to the initial tour even
+    // while the player is solving a glass panel on the other route.
+    const active=glass.visit?glass:tour;
+    return {room,turns,moving:Boolean(motion||active.walking),...tour,
+      visit:active.visit,glass,walking:active.walking};
   }
-  return {room,study,turn,tick,settle,snapshot};
+  return {room,visit,get study(){return study;},turn,tick,settle,snapshot};
 }

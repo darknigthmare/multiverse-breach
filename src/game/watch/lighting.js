@@ -7,9 +7,9 @@ export const lightExtent=256;
 // A top-down contact field and a directional height buffer share the
 // triangle scan converter. Both work in metres, including the actual
 // decorative overhangs. Objects below the light plane cannot cast upward.
-export function lightHeights(instances,size,sun=[0,1,0],extent=lightExtent){
+export function lightHeights(instances,size,sun=[0,1,0],extent=lightExtent,overlay=null){
   const sx=sun[0]/sun[1],sz=sun[2]/sun[1],scale=size/extent,off=(size-1)/2;
-  const data=new Float32Array(size*size).fill(-10);
+  const data=overlay||new Float32Array(size*size).fill(-10);
   const x=new Float64Array(3),y=x.slice(),z=x.slice();
   for(const item of instances){
     if(item.model.name==='basin')continue;

@@ -10,7 +10,7 @@ export function watchScript(read,entry='scripts/bibleCite/watchReader.js'){
   const scopes=new Map(),pending=new Set();
   const workshop=new Set([
     'scripts/bibleCite/workshopData.js','scripts/bibleCite/workshopClips.js','scripts/bibleCite/workshopModel.js',
-    'scripts/bibleCite/workshopKit.js','scripts/bibleCite/workshopPass.js',
+    'scripts/bibleCite/workshopKit.js','scripts/bibleCite/workshopPass.js','scripts/bibleCite/craftModel.js',
     'scripts/bibleCite/glb.js','scripts/bibleCite/sheets.js','scripts/bibleCite/coachModel.js',
     'scripts/bibleCite/coachKit.js','scripts/bibleCite/coachCatalogue.js',
     'scripts/bibleCite/gloveKit.js','scripts/bibleCite/gloveCatalogue.js','scripts/bibleCite/gloveModel.js',

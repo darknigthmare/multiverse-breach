@@ -8,6 +8,7 @@ const panels=['walk','mechanism','gallery','exhibit','floor','retryTour','map','
 const messages={
   furniture:['Allée fermée. Consulte le plan.','Blocked aisle. Check the map.'],
   galleryFull:['Carnet plein. Annule une action ou reprends la visite.','Notebook full. Undo a move or restart the tour.'],
+  approachBench:['Suis le chemin doré jusqu’à un établi.','Follow the gold path to a workbench.'],
   approachCase:['Suis le chemin doré. G te guide.','Follow the gold path. Press G for guidance.'],
   blocked:['Passage fermé. Essaie une autre rue.','No passage. Try another street.'],
   stopped:['Guidage interrompu','Guide stopped'],

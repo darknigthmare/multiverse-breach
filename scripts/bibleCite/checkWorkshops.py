@@ -14,6 +14,8 @@ from playwright.sync_api import sync_playwright, expect
 
 parser=ArgumentParser()
 parser.add_argument('--out',type=Path)
+parser.add_argument('--artisans',action='store_true',help='Check the four benches instead of the three-case visit')
+parser.add_argument('--only',help='One format, for example 320 or city')
 parser.add_argument('--kits',type=Path,help='Keep workshop archives')
 parser.add_argument('--city',help='City fixture URL')
 args=parser.parse_args()
@@ -33,16 +35,17 @@ console.log(JSON.stringify(['multiverse-bible-vigies-v1.'+p.id,{version:1,walk,b
 """],cwd=root))
 
 def export_view(page,target,part,lang):
-    name='atelier' if part<0 else 'vitrine'
+    name='atelier' if part<0 else 'etabli' if part>=3 else 'vitrine'
     page.locator('#options').tap()
-    expect(page.locator('#glb')).to_have_text(('Atelier' if part<0 else 'Vitrine')+' 3D · GLB' if lang=='fr'
-        else ('Workshop' if part<0 else 'Display')+' 3D · GLB')
+    expect(page.locator('#glb')).to_have_text(('Atelier' if part<0 else 'Établi' if part>=3 else 'Vitrine')+' 3D · GLB' if lang=='fr'
+        else ('Workshop' if part<0 else 'Workbench' if part>=3 else 'Display')+' 3D · GLB')
     with TemporaryDirectory() as work:
         for tool,ext in [('glb','glb'),('kit','zip')]:
             with page.expect_download(timeout=60000) as save:
                 page.locator('#'+tool).tap()
             filename=save.value.suggested_filename
-            assert '-atelier-' in filename and ('-vitrine-' in filename)==(part>=0)
+            assert '-atelier-' in filename and ('-vitrine-' in filename)==(0<=part<3)
+            assert ('-etabli-' in filename)==(part>=3)
             save.value.save_as(Path(work)/('scene.'+ext))
         page.locator('#apply').tap()
         with ZipFile(Path(work)/'scene.zip') as archive:
@@ -63,7 +66,7 @@ def export_view(page,target,part,lang):
             g=loads(primary[20:20+n])
             assert g['scenes'][0]['extras']['exhibit']==part
             assert next(node['translation'] for node in g['nodes'] if node.get('camera')==0)==data['frame']['camera']['eye']
-            assert len(g['animations'])==(1 if part>=0 else 7+bool(data['machine']['solution']))
+            assert len(g['animations'])==(2 if part>=3 else 1 if part>=0 else 7+bool(data['machine']['solution']))
             assert bool(g.get('images'))==data['frontage']
             for im in g.get('images',[]):
                 buffer=g['bufferViews'][im['bufferView']]
@@ -156,6 +159,94 @@ def run(browser,w,h,engine,lang,live=False,full=False):
         expect(ui).to_have_attribute('data-dials',start)
     click('b')
     dials,score=get('dials'),get('actions')
+    if args.artisans:
+        if w==320:
+            ui.focus()
+            gamepad(11)
+        else:
+            page.keyboard.press('t')
+        panel('gallery')
+        assert get('artisans')=='true' and get('seen')=='0' and get('tour-par')=='57'
+        click('map')
+        panel('floor')
+        shot('map')
+        assert button('bay4').count()==1
+        click('guide' if full else 'bay0')
+        panel('gallery')
+        for n in range(4 if full else 1):
+            rest()
+            click('use')
+            panel('exhibit')
+            which=int(get('inspection'))
+            expect(canvas).to_have_attribute('data-exhibit',str(3+which))
+            expected=[1,2,0,0][which]
+            if n==0:
+                zoom=ui.locator('[data-watch-ref=zoom]')
+                expect(zoom).to_have_text('100 %')
+                shot('compare')
+                click('forward')
+                expect(zoom).to_have_text('113 %')
+                click('centre')
+                expect(zoom).to_have_text('100 %')
+                if not live and full:
+                    export_view(page,args.kits/(key+'-bench.zip') if args.kits else None,3+which,lang)
+                click('guide')
+                expect(ui).to_have_attribute('data-glass-feedback','compare')
+                for _ in range((expected+1)%4):
+                    click('turnRight')
+                click('use')
+                expect(ui).to_have_attribute('data-glass-feedback','miss')
+                assert get('misses')=='1' and get('seen')=='0'
+                shot('miss')
+                page.keyboard.press('x')
+                panel('gallery')
+                assert get('misses')=='0'
+                click('use')
+                panel('exhibit')
+            for _ in range(expected):
+                if w==320:
+                    ui.focus()
+                    gamepad(5)
+                else:
+                    click('turnRight')
+            assert get('glass-face')==str(expected)
+            click('use')
+            expect(ui).to_have_attribute('data-glass-feedback','right')
+            assert int(get('seen')) & (1<<which)
+            if n==0:
+                shot('right')
+                before=[get('seen'),get('visit-count')]
+                if live:
+                    page.keyboard.press('b')
+                    expect(ui).to_have_count(0)
+                    page.locator('[data-watch-walk]').click()
+                else:
+                    page.reload()
+                panel('mechanism')
+                assert [get('dials'),get('actions')]==[dials,score]
+                click('aim')
+                assert get('visit-count')=='0' and get('seen')=='0'
+                click('aim')
+                click('artisans')
+                panel('gallery')
+                assert [get('seen'),get('visit-count')]==before
+            if full:
+                click('guide')
+                panel('gallery')
+        if full:
+            rest()
+            click('use')
+            expect(ui).to_have_attribute('data-tour-done','true')
+            assert get('visit-count')==get('visit-best')=='57'
+            assert get('seen')=='15'
+            shot('restored')
+        click('aim')
+        panel('mechanism')
+        assert [get('dials'),get('actions')]==[dials,score]
+        assert not errors,errors[:1]
+        page.close()
+        print(key,lang,'artisan, recovery, controls and saved book OK · full',full,flush=True)
+        return
     if w==320:
         ui.focus()
         gamepad(10)
@@ -251,7 +342,8 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=which('chromium'),args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     for row in [(320,620,'cpu','fr',True),(568,320,'cpu','en',False),(390,844,'cpu','en',False),
                 (844,390,'auto','en',False),(1280,800,'auto','fr',True)]:
-        run(browser,*row[:4],full=row[4])
-    if args.city:
+        if not args.only or args.only==str(row[0]):
+            run(browser,*row[:4],full=row[4])
+    if args.city and args.only in (None,'city'):
         run(browser,844,390,'auto','fr',True,True)
     browser.close()

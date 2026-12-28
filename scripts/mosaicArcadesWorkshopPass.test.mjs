@@ -94,3 +94,55 @@ test('Switching language or renderer keeps the trial in memory and rejects inval
     assert.deepEqual(passQuery(new URLSearchParams('atelier=1&'+bad)),{lot:1,view:'desk'});
   }
 });
+
+test('The four workbenches link to a legal first inspection on either street without stamping the real book',t=>{
+  let opened=0;
+  for(const world of Object.keys(routes))for(const mode of ['watch','lanterns']){
+    const plan=watchPlan(world,mode);
+    for(const post of plan.posts){
+      const lot=post.index+1;
+      for(let j=0;j<4;j++){
+        const face=(j+post.index)%4+1;
+        const {snap,pass,session}=study(plan,{lot,view:'bench'+(j+1),face});
+        const v=snap.station.visit;
+        assert.equal(snap.panel,'exhibit');
+        assert.equal(v.plaque,j);
+        assert.equal(v.orbit.index,3+j);
+        assert.equal(v.face,face-1);
+        assert.equal(v.state.lit,0);
+        const item=v.pieces.panels[j];
+        assert.equal(v.state.at,item.at);
+        assert.equal(pass.options().notebook.read(pass.room).walk,'');
+        assert.equal(pass.options().artisanBook.read(pass.room).walk,v.walk);
+        session.dispose();opened++;
+      }
+      const map=study(plan,{lot,view:'glassMap'});
+      assert.equal(map.snap.panel,'floor');
+      const end=study(plan,{lot,view:'glassStep',step:99});
+      assert.ok(end.snap.station.visit.state.finish);
+      assert.equal(end.snap.station.glass.best,end.snap.station.glass.par);
+      assert.equal(end.snap.station.best,0);
+    }
+  }
+  assert.equal(opened,12704);
+  t.diagnostic(JSON.stringify({opened}));
+});
+
+test('Switching language during an impression keeps the selected face and its own notebook',()=>{
+  const plan=watchPlan('Thalassa Mnémique');
+  const {pass,session}=study(plan,{lot:2,view:'bench1',face:2});
+  session.send('use');
+  session.send('turnRight');
+  const v=session.snapshot().station.visit;
+  assert.equal(v.face,2);
+  assert.equal(v.state.lit,1);
+  pass.park(session.snapshot());
+  session.dispose();
+  const options=pass.options(),next=watchSession(plan,options.record,options);
+  pass.show({run:next.send});
+  const resumed=next.snapshot().station.visit;
+  assert.equal(resumed.walk,v.walk);
+  assert.equal(resumed.face,v.face);
+  assert.equal(resumed.state.lit,v.state.lit);
+  next.dispose();
+});

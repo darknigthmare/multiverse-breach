@@ -23,7 +23,20 @@ Le [registre de l’atelier](progression.html?world=Thalassa%20Mn%C3%A9mique&map
 
 Pour essayer un autre atelier directement dans la Bible, ouvre **Affichage → Essayer un atelier**. Les essais gardent leurs progrès en mémoire. Le bouton **Essai** te ramène à ta véritable ronde. Depuis **Affichage**, le bouton **Atelier 3D · GLB** enregistre la salle avec ses mécanismes et caméras. En examinant une pièce, le bouton devient **Vitrine 3D · GLB**. Choisis le ZIP pour obtenir aussi le plan, les textures disponibles, l’image et les consignes.
 
-La première série réserve une implantation et un texte de maquette rédigés individuellement aux 76 ateliers des 24 univers fondateurs. Les 1 512 autres associent les dix plans de métiers aux obstacles, ouvertures et vitrines choisis par le générateur. Le registre permet de les vérifier avant de les retravailler un à un.
+Les 1 588 ateliers partagent dix plans de métiers. Les emplacements des trois vitrines, le meuble principal, la baie et le récit de maquette ont été choisis pour chaque lieu. Les 16 familles de meubles et les 16 ouvertures se croisent dans les 256 associations possibles.
+
+### Les quatre artisans
+
+[Choisir un établi](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=plan) · [Regarder la lunette](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1) · [Commencer au pupitre](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=libre)
+
+1. Au pupitre, choisis **Artisans** avec **T** ou un appui sur le stick droit. Sur le plan **M**, touche un meuble pour rejoindre la case face à son mécanisme. **G** s’arrête au prochain établi du plus court trajet.
+2. Appuie sur **E**. La grille dorée donne le modèle. La grille turquoise reprend la face du socle que tu regardes. La dernière grille montre le vitrail du quartier et les fragments déjà posés.
+3. Tourne le socle avec les flèches gauche et droite. **G** entoure les écarts. Appuie sur **E** pour poser le fragment. En cas d’erreur, le premier carreau différent s’allume en rouge. Les colonnes vont de A à I et les lignes de 1 à 9, en partant du coin supérieur gauche.
+4. Retrouve les quatre fragments puis signe avec **E** sur le losange bleu. Les déplacements, les essais de pose et la signature comptent. Tu peux examiner les quatre faces, comparer et zoomer librement. **X** annule un geste. **V** reprend le pupitre.
+
+Chaque salle possède un carnet local commun aux deux rondes. Le jeu et la Bible gardent des carnets séparés. Le mode **Essai** garde les manipulations en mémoire jusqu’au retour à la ronde. Les 1 588 trajets les plus courts prennent 29 à 73 gestes, soit 68 032 au total. Les quatre fragments restituent exactement la grille de 9 × 9 du quartier. Les 55 354 carreaux lumineux comptent une fois par atelier.
+
+Pendant un examen, ouvre **Affichage** et enregistre le ZIP. `etabli.glb` conserve le socle de présentation, ses quatre faces et la caméra. `objet.glb` place le meuble à sa taille réelle au sol, avec quatre pièces distinctes. Choisis l’animation **Geste** pour le mouvement du mécanisme ou **Plateau** pour examiner le meuble sous tous les angles.
 
 ## La ronde des allumeurs
 
