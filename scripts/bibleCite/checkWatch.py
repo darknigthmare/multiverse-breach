@@ -87,6 +87,11 @@ def workshop(p,lang):
             survey=loads(archive.read('quartier.json'))
             assert survey['world']==sea and len(survey['street'])==575
             assert len(survey['models'])==len(scene['meshes'])
+            if survey.get('mode')=='lanterns':
+                assert survey['phase']==1 and len(survey['switches'])==3
+                assert survey['bridges']==scene['scenes'][0]['extras']['bridges']
+                assert any(g['closed'] for g in survey['bridges'])
+                assert 'handle-1' in {m['name'] for m in survey['models']}
             assert all(len(s['neighbours'])==4 for s in survey['street'])
             assert survey['title'][lang] in archive.read('guide.txt').decode()
 
@@ -173,6 +178,76 @@ def round_trip(p,prefix,live=False,full=False):
         expect(scene).to_have_attribute('data-mirror','0')
         assert not errors,errors
 
+def lamplighters(p,prefix,full=False,live=False):
+    ui=p.locator('.vigies')
+    get=lambda key: ui.get_attribute('data-'+key)
+    def action(name):
+        return ui.locator('button[data-via="'+name+'"]:visible').first
+    def open_mode():
+        if live:
+            p.locator('[data-watch-lanterns]').click()
+        else:
+            p.locator('#lamps').tap()
+        expect(ui).to_have_attribute('data-round','lanterns')
+        expect(ui.locator('.vig-scene canvas')).to_be_visible(timeout=30000)
+    old=None if live else [get(k) for k in ['at','index','actions','best']]
+    open_mode()
+    action('map').tap()
+    expect(ui.locator('[data-watch-ref=switches] button')).to_have_count(3)
+    screen(p,prefix+'-feux')
+    action('guide').tap()
+    expect(ui).to_have_attribute('data-ready','true',timeout=65000)
+    expect(ui).to_have_attribute('data-switch','A')
+    expect(ui).to_have_attribute('data-flame','0')
+    action('use').tap()
+    expect(ui).to_have_attribute('data-flame','1')
+    before=[get(k) for k in ['at','actions','index','flame']]
+    screen(p,prefix+'-bleu')
+    if live:
+        p.keyboard.press('b')
+        expect(ui).to_have_count(0)
+        expect(p.locator('[data-watch-lanterns]')).to_be_focused()
+        expect(p.locator('[data-watch-walk]')).to_contain_text('★')
+    else:
+        assert 'lanterns=1' in p.url
+        p.reload()
+        expect(ui).to_have_attribute('data-flame','1',timeout=30000)
+        if full:
+            p.locator('#options').click()
+            workshop(p,1 if p.locator('#lang').input_value()=='en' else 0)
+            p.locator('#apply').click()
+        p.locator('#lamps').tap()
+        expect(ui).to_have_attribute('data-round','watch')
+        assert [get(k) for k in ['at','index','actions','best']]==old
+    open_mode()
+    assert [get(k) for k in ['at','actions','index','flame']]==before
+    if full:
+        for _ in range(32):
+            if get('panel')=='complete':
+                break
+            if get('panel')=='mechanism':
+                if action('use').get_attribute('data-ready')=='true':
+                    p.keyboard.press('e')
+                else:
+                    action('guide').tap()
+                    action(get('hint')).tap()
+            else:
+                p.keyboard.press('g')
+                expect(ui).to_have_attribute('data-ready','true',timeout=65000)
+                p.keyboard.press('e')
+        expect(ui).to_have_attribute('data-panel','complete')
+        assert get('actions')==get('best')==get('par')=='184'
+        screen(p,prefix+'-allumeurs')
+    if live:
+        p.keyboard.press('b')
+        expect(ui).to_have_count(0)
+        expect(p.locator('[data-watch-lanterns]')).to_contain_text('★')
+        assert p.evaluate("""()=>['',':lanterns'].every(t=>
+          !!__sceneQA.characterMissions.cityWatches[__sceneQA.saved.districtId+t]?.best)""")
+    else:
+        p.locator('#lamps').tap()
+        expect(ui).to_have_attribute('data-round','watch')
+
 def roofs(p,prefix,full=False):
     ui=p.locator('#watch')
     before=[ui.get_attribute('data-'+k) for k in ['at','actions','panel']]
@@ -249,6 +324,7 @@ def local_run(browser,w,h,engine):
     prefix=engine+'-'+str(w)
     roofs(p,prefix,full=w in [1280,320])
     round_trip(p,prefix,full=w in [1280,320])
+    lamplighters(p,prefix,full=w in [1280,320])
     p.locator('#watch-world').select_option('Neon Requiem')
     expect(scene.locator('canvas')).to_be_visible()
     expect(scene).to_have_attribute('data-mirror','0')
@@ -274,6 +350,7 @@ with sync_playwright() as pw:
         p.locator('[data-watch-walk]').click()
         round_trip(p,'cite',live=True,full=True)
         expect(p.locator('[data-watch-walk]')).to_contain_text('★')
+        lamplighters(p,'cite',full=True,live=True)
         p.keyboard.press('Escape')
         expect(p.locator('.mosaic-terminal-drawer')).to_have_count(0)
         p.close()

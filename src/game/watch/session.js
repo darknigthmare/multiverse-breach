@@ -16,7 +16,9 @@ const layer=s=>s.finish?'complete':s.inside?'mechanism':'walk';
 export function watchSession(plan,entry,events={}){
   let record=watchRecord(plan,entry),walk=record?.walk||'';
   let s=watchReplay(plan,walk),previous=walk;
-  let yaw=0,pitch=defaultPitch,tween=null,queue='',pending='',waiting=0;
+  const restoredLever=onLever(plan,s);
+  let yaw=restoredLever?switchYaw:0,pitch=restoredLever?switchPitch:defaultPitch;
+  let tween=null,queue='',pending='',waiting=0;
   let panel='',notice='',hint='',selected=0,frozen=false,disposed=false;
   let time=0,revision=1,route=null,guideTo=null;
   function notify(message=''){
@@ -30,7 +32,10 @@ export function watchSession(plan,entry,events={}){
     if(previous===walk||disposed)return;
     const next=watchSave(plan,record,walk);
     if(!next)return;
-    const result=events.save?.(record,walk,next);
+    // The city journal only receives the old record and the input log.
+    // Identify a new slot even on the first write or after a reset.
+    const before=record??{version:plan.version,world:plan.world,walk:'',best:''};
+    const result=events.save?.(before,walk,next);
     if(result===false){notify('unsaved');return;}
     record=next;
     previous=walk;

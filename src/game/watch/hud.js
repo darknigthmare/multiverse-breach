@@ -8,6 +8,9 @@ const messages={
   blocked:['Passage fermé. Essaie une autre rue.','No passage. Try another street.'],
   stopped:['Guidage interrompu','Guide stopped'],
   registered:['Vigie en service','Post restored'],
+  amber:['● Feu ambre','● Amber flame'],
+  blue:['◆ Feu bleu','◆ Blue flame'],
+  wrongFlame:['Change de feu sur un levier. G te guide.','Change flame at a switch. G shows the way.'],
   here:['Tu es déjà sur place.','You are already here.'],
   ready:['À portée du pupitre','At the console'],
   undo:['Dernière action annulée','Last move undone'],
@@ -22,10 +25,15 @@ export function watchHud(root,plan,lang){
   const doc=root.ownerDocument,fr=lang==='fr',k=fr?0:1,t=(a,b)=>fr?a:b;
   const dir=fr?['Nord','Est','Sud','Ouest']:['North','East','South','West'];
   const unit=t('pas','steps'),entry=t('Portique de départ','Entrance gate');
-  root.innerHTML=watchInterface(fr);
+  const flame=t(['● Ambre','◆ Bleu'],['● Amber','◆ Blue']);
+  const lever=t('Levier ','Switch ');
+  const call=t(['Passer à l’ambre','Passer au bleu'],['Switch to amber','Switch to blue']);
+  const round=plan.lanterns?t('Ronde des allumeurs','Lamplighter rounds'):t('Ronde des vigies','Watch rounds');
+  root.innerHTML=watchInterface(fr,plan.lanterns);
   root.classList.add('vigies');
   root.tabIndex=-1;
   root.dataset.vigies=plan.id;
+  root.dataset.round=plan.mode;
   const refs={};
   for(const el of root.querySelectorAll('[data-watch-ref]'))refs[el.dataset.watchRef]=el;
   const buttons=Array.from(root.querySelectorAll('button[data-via]'));
@@ -42,7 +50,7 @@ export function watchHud(root,plan,lang){
   set('mapTitle',plan.street.title[k]);
   set('endingTitle',plan.street.title[k]);
   set('ending',plan.street.final[k]);
-  const stages=[],stations=[];
+  const stages=[],stations=[],switches=[];
   for(const [i,p] of [...plan.posts,null].entries()){
     const mark=doc.createElement('i');
     stages.push(mark);refs.stages.append(mark);
@@ -51,9 +59,19 @@ export function watchHud(root,plan,lang){
     button.dataset.destination=String(p?.at??plan.street.initial);
     const key=doc.createElement('b'),name=doc.createElement('span');
     key.textContent=p?String(i+1):'◆';
-    name.textContent=p?p.name[k]:entry;
+    name.textContent=p?(plan.lanterns?flame[p.phase]+' · ':'')+p.name[k]:entry;
+    if(p&&plan.lanterns)button.dataset.tone=String(p.phase);
     button.append(key,name);
     refs.stops.append(button);stations.push(button);
+  }
+  for(const [i,tile] of (plan.switches||[]).entries()){
+    const b=doc.createElement('button');
+    b.type='button';
+    b.textContent='ABC'[i];
+    b.setAttribute('aria-label',lever+b.textContent);
+    b.dataset.destination=String(tile);
+    refs.switches.append(b);
+    switches.push(b);
   }
   function toast(message){
     clearTimeout(timer);
@@ -110,7 +128,9 @@ export function watchHud(root,plan,lang){
     const {s,yaw,post,route,panel,atTarget,record,walk,notice,queue}=snap;
     const count=plan.posts.length;
     const direction='URDL'.indexOf(route?.[0]);
-    const heading=cardinal(yaw),target=post?.name[k]||entry;
+    const nextSwitch=plan.switches?.indexOf(snap.target)??-1,here=plan.switches?.indexOf(s.at)??-1;
+    const heading=cardinal(yaw),target=nextSwitch<0?post?.name[k]||entry:
+      lever+'ABC'[nextSwitch]+' · '+call[1-s.phase];
     const angle=Math.round(wrapAngle(dialYaw(Math.max(0,direction))-yaw)*180/Math.PI);
     const bearing=[direction,heading,angle,route?.length].join();
     if(bearing!==lastBearing){
@@ -119,7 +139,7 @@ export function watchHud(root,plan,lang){
       set('bearing',atTarget?t('Sur place','Arrived'):dir[heading]+' · '+(route?.length||0)+' '+unit);
       lastBearing=bearing;
     }
-    const nav=[s.at,s.index,Math.round(yaw*18),snap.guideTo,panel].join();
+    const nav=[s.at,s.index,s.phase,Math.round(yaw*18),snap.guideTo,panel].join();
     if(nav!==lastNav){
       if(panel==='walk')paintWatchMap(refs.radar.getContext('2d'),plan,snap,true);
       if(panel==='map')paintWatchMap(refs.chart.getContext('2d'),plan,snap);
@@ -131,9 +151,19 @@ export function watchHud(root,plan,lang){
     Object.assign(root.dataset,{at:String(s.at),index:String(s.index),complete:String(s.finish),
       remaining:String(queue.length),actions:String(walk.length),ready:String(atTarget),
       par:String(plan.par),best:String(record?.best?.length||0),dials:String(s.dials),hint:snap.hint});
-    set('place',plan.world+' · '+s.index+' / '+count);
+    const meter=s.index+' / '+count;
+    if(plan.lanterns){
+      root.dataset.flame=String(s.phase);
+      root.dataset.switch=here<0?'':'ABC'[here];
+      for(const [j,b] of switches.entries())b.dataset.ready=String(j===nextSwitch);
+      set('place',flame[s.phase]+' · '+meter+' · '+plan.world);
+    }else{
+      delete root.dataset.flame;
+      delete root.dataset.switch;
+      set('place',plan.world+' · '+meter);
+    }
     set('objective',target);
-    set('mapMeta',t('Ronde des vigies','Watch rounds')+' · '+s.index+' / '+count);
+    set('mapMeta',round+' · '+meter+(plan.lanterns?' · '+flame[s.phase]:''));
     const score=walk.length+' '+t('actions','moves')+' · '+t('Objectif ','Target ')+plan.par+
       (record?.best?t(' · Record ',' · Best ')+record.best.length:'');
     set('score',score);
@@ -144,13 +174,22 @@ export function watchHud(root,plan,lang){
     set('status',atTarget?(post?t('Ouvre le pupitre','Open the console'):t('Scelle le carnet','Seal your journal')):
       queue?t('Déplace-toi pour reprendre la main','Move to take over'):t('Glisse pour regarder','Drag to look around'));
     label(controls.walk.use,atTarget?(post?t('Régler','Adjust'):t('Terminer','Finish')):t('Orienter','Face route'));
-    controls.walk.use.dataset.ready=String(atTarget);
+    if(here>=0){
+      set('location',lever+'ABC'[here]);
+      set('status',call[1-s.phase]);
+      label(controls.walk.use,s.phase?t('Feu ambre','Amber'):t('Feu bleu','Blue'));
+    }else if(plan.lanterns&&post&&!atTarget&&!queue){
+      set('location',flame[post.phase]+' · '+post.name[k]);
+      set('status',nextSwitch<0?t('Rejoins le pupitre','Reach the console'):t('Change de feu au levier','Switch the flame'));
+    }
+    controls.walk.use.dataset.ready=String(atTarget||here>=0);
     label(controls.walk.guide,queue?t('Arrêter','Stop'):t('Guider','Guide'));
     controls.walk.guide.disabled=atTarget&&!queue;
     for(const b of all('undo'))b.disabled=!walk;
     for(let i=0;i<=count;i++){
       const value=i<s.index||s.finish?'done':i===s.index?'now':'later';
-      stages[i].dataset.status=stations[i].dataset.status=value;
+      stages[i].dataset.status=value;
+      stations[i].dataset.status=value==='now'&&nextSwitch>=0?'later':value;
     }
     if(panel==='mechanism')needles(snap);
     if(notice&&notice!=='ready')toast(notice);

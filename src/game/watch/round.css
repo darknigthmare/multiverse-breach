@@ -238,3 +238,21 @@
 .mosaic-district-map .mosaic-watch-card button{border-color:#b69255;background:linear-gradient(112deg,#123b4b,#102030)}
 .mosaic-district-map .mosaic-watch-card b{color:#ffda87}
 .mosaic-district-map .mosaic-watch-card span:last-child{color:#89f1d2}
+.vigies[data-flame="1"]{--vg-flame:#8bddff}
+.vigies[data-flame="0"]{--vg-flame:#ffd188}
+.vigies[data-flame] .vig-hero{border-left-color:var(--vg-flame)}
+.vigies[data-flame] [data-watch-ref=place]{color:var(--vg-flame);letter-spacing:.045em}
+.vigies[data-flame] .vig-hero i[data-status=now]{background:var(--vg-flame)}
+.vigies[data-flame] .vig-stations button[data-tone="1"] b{color:#8bddff}
+.vigies[data-flame] .vig-stations button[data-tone="0"] b{color:#ffd188}
+.vigies[data-flame] [data-watch-ref=switches]{
+  margin-top:7px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+}
+.vig-stations [data-watch-ref=switches] button{justify-content:center;min-height:44px}
+.vigies[data-flame="0"]:not([data-switch=""]) .vig-direct [data-via=use]{
+  background:linear-gradient(160deg,#d9f5ff,#7dcaf6);color:#082238;border-color:#def9ff;
+}
+.mosaic-district-map .mosaic-watch-card [data-watch-lanterns]{
+  border-color:#68adc9;background:linear-gradient(112deg,#183855,#0b2132);
+}
+.mosaic-district-map .mosaic-watch-card [data-watch-lanterns] b{color:#b6edff}

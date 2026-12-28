@@ -30,7 +30,7 @@ export function watchControls(root,refs,plan,session,run){
     if(snap.frozen)return;
     const action=watchKey(event,snap.s.inside);
     if(!action)return;
-    if(action==='use'&&event.target.closest?.('button'))return;
+    if(action==='use'&&event.key?.toLowerCase()!=='e'&&event.target.closest?.('button'))return;
     if(menuKeys.has(snap.panel)&&repeatable.has(action))return;
     event.preventDefault();event.stopPropagation();
     if(event.repeat)return;

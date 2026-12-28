@@ -64,7 +64,10 @@ test('All 525 lamplighters can resume at the switches, restore every post and se
     assert.equal(watchRecord(plan,existing),null);
     const open=()=>watchSession(plan,journal.cityWatches[plan.slot],{
       save(before,walk,next){
-        journal=storeWatch(journal,world,before,walk,plan.mode);
+        // Same four arguments as the live city terminal, including
+        // the first save, before the second journal has a record.
+        assert.equal(before.version,2);
+        journal=storeWatch(journal,world,before,walk);
         assert.equal(journal.cityWatches[base.slot],existing);
         assert.deepEqual(journal.cityWatches[plan.slot],next);
         assert.equal(watchRecord(base,next),null);
@@ -158,7 +161,7 @@ test('The three street switches also work outside the guide, including an option
     const before=watchSave(plan,null,changed.walk);
     const latest=storeWatch({},world,null,at.walk,'lanterns');
     assert.equal(storeWatch(latest,world,before,'','lanterns'),latest);
-    assert.equal(storeWatch(latest,world,before,changed.walk),latest);
+    assert.equal(storeWatch(latest,world,before,changed.walk,'watch'),latest);
     game.dispose();
   }
 });

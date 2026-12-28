@@ -12,12 +12,18 @@ const memory=new Map();
 const channels=['relief','mirror','air','bloom'];
 const t=(a,b)=>lang.value==='fr'?a:b;
 const set=(key,text)=>{by(key).textContent=text;};
-let current,renderer;
+let current,renderer,lanterns=query.get('lanterns')==='1';
 const roofs=roofRoom({by,t,lang,prefs,query,project:()=>current,link});
 
 function labels(){
   roofs.labels();
-  const title=t('Ronde des vigies','Watch rounds');
+  const title=lanterns?t('Ronde des allumeurs','Lamplighter rounds'):t('Ronde des vigies','Watch rounds');
+  const mode=by('lamps');
+  mode.setAttribute('aria-pressed',String(lanterns));
+  mode.setAttribute('aria-label',t('Ronde des allumeurs','Lamplighter rounds'));
+  mode.title=lanterns?t('Retrouver la ronde des vigies','Return to watch rounds'):
+    t('Prendre la lanterne et changer de ronde','Carry the lantern and switch rounds');
+  mode.querySelector('span').textContent=t('Allumeurs','Lamplighters');
   document.title=title+' · Multiverse Breach';
   document.documentElement.lang=lang.value;
   by('logbar').setAttribute('aria-label',title);
@@ -60,6 +66,7 @@ function link(){
   p.set('world',world.value);
   p.set('lang',lang.value);
   by('home').setAttribute('href','index.html?'+p+'#escale');
+  if(lanterns)p.set('lanterns','1');
   roofs.params(p);
   const data=prefs();
   for(const [key,value] of Object.entries({sky:data.gameSky,effects:data.gameEffects,
@@ -71,9 +78,9 @@ function link(){
     history.replaceState(null,'',url);
   }catch{ /* Local file URLs can disallow changes to the query. */ }
 }
-function slot(plan){return 'multiverse-bible-vigies-v1.'+plan.id;}
+function slot(plan){return 'multiverse-bible-vigies-v'+plan.version+'.'+plan.slot;}
 function read(plan){
-  let entry=memory.get(plan.id)||null;
+  let entry=memory.get(plan.slot)||null;
   try{
     const raw=localStorage.getItem(slot(plan));
     if(raw&&raw.length<6000)entry=watchRecord(plan,JSON.parse(raw))||entry;
@@ -81,11 +88,11 @@ function read(plan){
   return entry;
 }
 function save(plan,before,walk){
-  const progress={cityWatches:{[plan.id]:read(plan)}};
+  const progress={cityWatches:{[plan.slot]:read(plan)}};
   const next=storeWatch(progress,plan.world,before,walk);
   if(next===progress)return;
-  const entry=next.cityWatches[plan.id];
-  memory.set(plan.id,entry);
+  const entry=next.cityWatches[plan.slot];
+  memory.set(plan.slot,entry);
   try{localStorage.setItem(slot(plan),JSON.stringify(entry));}
   catch{return false;}
 }
@@ -93,7 +100,7 @@ function open(){
   current?.dispose();
   current=null;
   labels();link();
-  const plan=watchPlan(world.value);
+  const plan=watchPlan(world.value,lanterns?'lanterns':'watch');
   renderer=by('engine').value;
   root.setAttribute('aria-label',plan.world+' · '+plan.street.title[lang.value==='fr'?0:1]);
   by('fault').hidden=true;
@@ -120,6 +127,7 @@ for(const name of names)world.add(new Option(name,name));
 world.value=names.includes(query.get('world'))?query.get('world'):'Thalassa Mnémique';
 lang.value=query.get('lang')==='en'?'en':'fr';
 world.addEventListener('change',open);
+by('lamps').addEventListener('click',()=>{lanterns=!lanterns;open();});
 lang.addEventListener('change',open);
 by('options').addEventListener('click',()=>{
   current?.pause(true);
@@ -148,7 +156,7 @@ async function saveScene(archive){
     const blob=await watchPackage(project,prefs(),lang.value,archive);
     if(project!==current)return;
     const url=URL.createObjectURL(blob),link=document.createElement('a');
-    link.download='vigies-'+project.scene.plan.id+(archive?'.zip':'.glb');
+    link.download=(project.scene.plan.lanterns?'allumeurs-':'vigies-')+project.scene.plan.id+(archive?'.zip':'.glb');
     link.href=url;dialog.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),4000);
     set('export-state',t('Fichier prêt','File ready')+' · '+Math.ceil(blob.size/1024)+' KiB');

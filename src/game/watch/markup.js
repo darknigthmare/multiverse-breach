@@ -19,7 +19,7 @@ const svg=key=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stro
 const box=(key,tag='span')=>'<'+tag+' data-watch-ref="'+key+'"></'+tag+'>';
 const kbd=key=>'<kbd>'+key+'</kbd>';
 
-export function watchInterface(fr){
+export function watchInterface(fr,lanterns=false){
   const t=(a,b)=>fr?a:b;
   const tip=(action,label,key='',compact=false,icon=action)=>
     '<button type="button" class="vig-key'+(compact?' vig-icon':'')+'" data-via="'+action+'"'+
@@ -47,6 +47,14 @@ export function watchInterface(fr){
   const photo=tip('photo',t('Photo sans interface','Photo without HUD'),'F');
   const map=tip('map',t('Plan','Map'),'M');
   const guide=tip('guide',t('Guider','Guide'),'G');
+  const journal=lanterns?t('Ronde des allumeurs','Lamplighter rounds'):t('Ronde des vigies','Watch rounds');
+  const route=lanterns?t('● Ambre · ◆ Bleu. Les croix ferment les passerelles. Rejoins un levier A, B ou C pour changer de feu.',
+    '● Amber · ◆ Blue. Crosses mark closed bridges. Go to switch A, B or C to change flame.'):
+    t('Choisis une rue ou une vigie pour y marcher. Le tracé doré mène au prochain réglage.',
+      'Choose a street or a post to walk there. The gold line leads to your next stop.');
+  const manual=lanterns?'<p>'+t(
+    'Ta flamme est ambre au départ. Suis le tracé du plan. Sur un levier A, B ou C, appuie sur E pour changer de couleur. Le feu doit correspondre à la vigie et aux passerelles que tu empruntes. Une vigie réparée garde ses passages ouverts.',
+    'Start with an amber flame. Follow the line on the map. Press E at switch A, B or C to change colour. Match the flame to the post and each bridge you cross. A repaired post keeps its crossings open.')+'</p>':'';
   const title='<div class="vig-hero"><canvas width="104" height="104" data-watch-ref="crest"></canvas><div>'+
     box('place','small')+box('objective','strong')+box('stages','span')+'</div></div>';
   return '<div class="vig-scene" data-watch-ref="scene" aria-hidden="true"></div>'+
@@ -70,17 +78,16 @@ export function watchInterface(fr){
         '<div class="vig-head"><div>'+box('mapMeta','small')+box('mapTitle','h2')+'</div>'+close+'</div>'+
         '<div class="vig-chart"><canvas width="900" height="660" data-watch-ref="chart" aria-label="'+
         t('Plan du quartier et tracé vers la vigie','District map and route to the post')+'"></canvas>'+
-        '<div class="vig-stations">'+box('stops','div')+'<p>'+t('Choisis une rue ou une vigie pour y marcher. Le tracé doré mène au prochain réglage.',
-        'Choose a street or a post to walk there. The gold line leads to your next stop.')+'</p>'+
+        '<div class="vig-stations">'+box('stops','div')+(lanterns?box('switches','div'):'')+'<p>'+route+'</p>'+
         '<div class="vig-options">'+guide+'</div></div></div></section>'+
       '<section class="vig-sheet vig-help" data-watch-ref="pause" hidden>'+
-        '<div class="vig-head"><div><small>'+t('Ronde des vigies','Watch rounds')+'</small>'+box('district','h2')+'</div>'+close+'</div>'+
-        box('score','p')+'<div class="vig-manual">'+
+        '<div class="vig-head"><div><small>'+journal+'</small>'+box('district','h2')+'</div>'+close+'</div>'+
+        box('score','p')+'<div class="vig-manual">'+manual+
         '<p>'+t('Rejoins les vigies de la plus haute à la plus basse. Aligne les trois aiguilles sur les repères dorés. Termine sous le portique.',
         'Reach the posts from highest to lowest. Match all three needles with the gold marks. Check in at the gate.')+'</p>'+
         '<dl><dt>'+kbd(t('ZQSD','WASD'))+' '+kbd('↑ ↓')+'</dt><dd>'+t('Marcher et reculer','Walk and step back')+'</dd>'+
         '<dt>'+kbd('← →')+' '+kbd('V')+'</dt><dd>'+t('Tourner ou viser le prochain pas','Turn or face the next step')+'</dd>'+
-        '<dt>'+kbd('M')+' '+kbd('G')+'</dt><dd>'+t('Plan et guidage jusqu’au pupitre','Map and guide to the console')+'</dd>'+
+        '<dt>'+kbd('M')+' '+kbd('G')+'</dt><dd>'+t('Plan et guidage jusqu’au prochain arrêt','Map and guide to the next stop')+'</dd>'+
         '<dt>'+kbd('E')+' '+kbd('X')+'</dt><dd>'+t('Action et annulation','Use and undo')+'</dd>'+
         '<dt>'+kbd('1 2 3')+'</dt><dd>'+t('Tourner une molette. Maj inverse le sens.','Turn a dial. Shift reverses it.')+'</dd>'+
         '</dl><p>'+t('Glisse sur le paysage pour regarder autour de toi. À la manette, utilise les deux sticks, A pour agir, Y pour guider et B pour revenir.',

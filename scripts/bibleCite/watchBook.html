@@ -23,6 +23,8 @@ body,body *{box-sizing:border-box}
 }
 #logbar :is(a,button):hover,#optics button:hover{border-color:#6bf3d5}
 #logbar :focus-visible,#optics :focus-visible{outline:2px solid #ffdc80;outline-offset:2px}
+#logbar #lamps{color:#a7e8ff;border-color:#487e9a}
+#logbar #lamps[aria-pressed=true]{color:#102633;background:#ffda87;border-color:#fff1b2}
 #logbar a{color:#8df9da;border-color:#487e81}
 #logbar #watch-world{flex:1 1 auto;min-width:0;max-width:510px;overflow:hidden;text-overflow:ellipsis}
 #logbar b{font-size:.77em;font-weight:740;letter-spacing:.1em;color:#9ebaca;text-transform:uppercase;white-space:nowrap;margin-right:auto}
@@ -47,7 +49,8 @@ body,body *{box-sizing:border-box}
 #optics output:empty{display:none}
 #optics #apply{background:#ffdf91;color:#071929}
 #fault{position:absolute;inset:30% 5% auto;margin:auto;padding:20px;text-align:center;background:#142639;border:1px solid #ee9b87}
-@media(max-width:850px){#logbar b{display:none}}
+@media(max-width:1020px){#logbar b{display:none}}
+@media(max-width:784px){#logbar #lamps .long{display:none}}
 @media(max-width:600px){
  #logbar .long{display:none}
  #logbar{gap:5px;padding-inline:7px}
@@ -123,6 +126,7 @@ body,body *{box-sizing:border-box}
 <a href="index.html#escale" id="home"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4l-8 8 8 8M2 12h20"/></svg><span class="long">Bible</span></a>
 <b id="name">Ronde des vigies</b>
 <select id="watch-world" aria-label="Quartier"></select>
+<button id="lamps" type="button" aria-pressed="false" aria-label="Ronde des allumeurs"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M5 8h14l-2 12H7L5 8l5-4h4l5 4M10 4V3a2 2 0 0 1 4 0v1M6 22h12M12 11l2 3-2 3-2-3z"/></svg><span class="long">Allumeurs</span></button>
 <button id="roofs" type="button" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12 12 3l10 9M6 9v12h12V9M10 21v-7h4v7"/></svg><span class="long">Toits</span></button>
 <button id="options" type="button" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M3 5h4m5 0h9M3 12h11m5 0h2M3 19h3m5 0h10"/><circle cx="9.5" cy="5" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="8.5" cy="19" r="2.5"/></svg><span class="long">Affichage</span></button>
 <select id="lang" aria-label="Langue"><option value="fr">FR</option><option value="en">EN</option></select>

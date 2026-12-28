@@ -169,7 +169,7 @@ export function watchSave(plan,entry,moves){
 
 // Share the existing city journal. A delayed close from an older terminal
 // may improve a record but cannot overwrite a more recent unfinished walk.
-export function storeWatch(progress,world,before,moves,mode){
+export function storeWatch(progress,world,before,moves,mode=before?.version===2?'lanterns':'watch'){
   const plan=watchPlan(world,mode);
   if(!plan||before&&(before.world!==world||before.version!==plan.version))return progress;
   const all=progress?.cityWatches,old=watchRecord(plan,all?.[plan.slot]);

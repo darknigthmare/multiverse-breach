@@ -247,6 +247,24 @@
 .mosaic-district-map .mosaic-watch-card button{border-color:#b69255;background:linear-gradient(112deg,#123b4b,#102030)}
 .mosaic-district-map .mosaic-watch-card b{color:#ffda87}
 .mosaic-district-map .mosaic-watch-card span:last-child{color:#89f1d2}
+.vigies[data-flame="1"]{--vg-flame:#8bddff}
+.vigies[data-flame="0"]{--vg-flame:#ffd188}
+.vigies[data-flame] .vig-hero{border-left-color:var(--vg-flame)}
+.vigies[data-flame] [data-watch-ref=place]{color:var(--vg-flame);letter-spacing:.045em}
+.vigies[data-flame] .vig-hero i[data-status=now]{background:var(--vg-flame)}
+.vigies[data-flame] .vig-stations button[data-tone="1"] b{color:#8bddff}
+.vigies[data-flame] .vig-stations button[data-tone="0"] b{color:#ffd188}
+.vigies[data-flame] [data-watch-ref=switches]{
+  margin-top:7px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+}
+.vig-stations [data-watch-ref=switches] button{justify-content:center;min-height:44px}
+.vigies[data-flame="0"]:not([data-switch=""]) .vig-direct [data-via=use]{
+  background:linear-gradient(160deg,#d9f5ff,#7dcaf6);color:#082238;border-color:#def9ff;
+}
+.mosaic-district-map .mosaic-watch-card [data-watch-lanterns]{
+  border-color:#68adc9;background:linear-gradient(112deg,#183855,#0b2132);
+}
+.mosaic-district-map .mosaic-watch-card [data-watch-lanterns] b{color:#b6edff}
 
 html,body{height:100%;margin:0;overscroll-behavior:none}
 body{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;background:#071929;color:#fef8e6;font:500 15px/1.45 system-ui,sans-serif}
@@ -263,6 +281,8 @@ body,body *{box-sizing:border-box}
 }
 #logbar :is(a,button):hover,#optics button:hover{border-color:#6bf3d5}
 #logbar :focus-visible,#optics :focus-visible{outline:2px solid #ffdc80;outline-offset:2px}
+#logbar #lamps{color:#a7e8ff;border-color:#487e9a}
+#logbar #lamps[aria-pressed=true]{color:#102633;background:#ffda87;border-color:#fff1b2}
 #logbar a{color:#8df9da;border-color:#487e81}
 #logbar #watch-world{flex:1 1 auto;min-width:0;max-width:510px;overflow:hidden;text-overflow:ellipsis}
 #logbar b{font-size:.77em;font-weight:740;letter-spacing:.1em;color:#9ebaca;text-transform:uppercase;white-space:nowrap;margin-right:auto}
@@ -287,7 +307,8 @@ body,body *{box-sizing:border-box}
 #optics output:empty{display:none}
 #optics #apply{background:#ffdf91;color:#071929}
 #fault{position:absolute;inset:30% 5% auto;margin:auto;padding:20px;text-align:center;background:#142639;border:1px solid #ee9b87}
-@media(max-width:850px){#logbar b{display:none}}
+@media(max-width:1020px){#logbar b{display:none}}
+@media(max-width:784px){#logbar #lamps .long{display:none}}
 @media(max-width:600px){
  #logbar .long{display:none}
  #logbar{gap:5px;padding-inline:7px}
@@ -363,6 +384,7 @@ body,body *{box-sizing:border-box}
 <a href="index.html#escale" id="home"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4l-8 8 8 8M2 12h20"/></svg><span class="long">Bible</span></a>
 <b id="name">Ronde des vigies</b>
 <select id="watch-world" aria-label="Quartier"></select>
+<button id="lamps" type="button" aria-pressed="false" aria-label="Ronde des allumeurs"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M5 8h14l-2 12H7L5 8l5-4h4l5 4M10 4V3a2 2 0 0 1 4 0v1M6 22h12M12 11l2 3-2 3-2-3z"/></svg><span class="long">Allumeurs</span></button>
 <button id="roofs" type="button" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12 12 3l10 9M6 9v12h12V9M10 21v-7h4v7"/></svg><span class="long">Toits</span></button>
 <button id="options" type="button" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M3 5h4m5 0h9M3 12h11m5 0h2M3 19h3m5 0h10"/><circle cx="9.5" cy="5" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="8.5" cy="19" r="2.5"/></svg><span class="long">Affichage</span></button>
 <select id="lang" aria-label="Langue"><option value="fr">FR</option><option value="en">EN</option></select>
@@ -18938,7 +18960,7 @@ function ridgeSave(plan,before,moves){
   return state.finish?{walk:'',best:!best||moves.length<best.length?moves:best}:{best,walk:moves};
 }
 
-return {ridgeHeight,ridgePlan,ridgeRoute,ridgeTile,ridgeWidth,ridgeX,ridgeY};
+return {paved,ridgeBlocked,ridgeHeight,ridgePlan,ridgeRoute,ridgeTile,ridgeWidth,ridgeX,ridgeY};
 })();
 // src/game/kart/kartGantryCrowns.js
 const street93=(()=>{
@@ -19348,8 +19370,122 @@ function watchEntrance(groups,plan,paint,track,terrain,spacing,rise,east,south){
 
 return {watchEntrance};
 })();
-// src/game/watch/fittings.js
+// src/game/watch/lanternState.js
 const street95=(()=>{
+// The same rules select the movable parts in the game and in a GLB.
+function lightPart(when,state){
+  if(!when)return true;
+  const phase=state.phase??0;
+  if(when.post==null)return phase===when.phase;
+  return !state.finish&&when.post>=(state.index??0)&&phase!==when.phase;
+}
+
+// Switch boxes occupy the NE corner of the flat central square.
+// A small clockwise turn puts the brass handle under the reticle.
+const switchYaw=Math.PI/4;
+const switchPitch=-.55;
+
+return {lightPart,switchPitch,switchYaw};
+})();
+// src/game/watch/lanternArt.js
+const street96=(()=>{
+const {addBox:box,addCylinder:cylinder,addTriangle:tri,addQuad:quad,beam}=street24;
+const {material,surface}=street88;
+const {switchYaw}=street95;
+
+const warm=material('#ffae46',surface.lamp),cool=material('#59dbff',surface.lamp);
+const jewel=phase=>phase?cool:warm;
+
+// The square plinth sits 80 cm away from the tile centre, diagonally
+// between the four paths. Even on stair tiles the foot stays on level stone.
+function pedestal(m,p){
+  const {brass,ink,base,trim}=p;
+  cylinder(m,0,.005,0,.59,.017,brass,12);
+  cylinder(m,0,.022,0,.537,.016,ink,12);
+  for(const d of [-1,1]){
+    const color=d<0?warm:cool;
+    tri(m,[d*.06,.042,.38],[d*.413,.042,0],[d*.06,.042,-.38],color);
+  }
+  const z=-.8;
+  cylinder(m,0,0,z,.226,.083,base,8,.207);
+  cylinder(m,0,.083,z,.205,.05,brass,8,.165);
+  cylinder(m,0,.133,z,.166,.556,base,8,.108);
+  cylinder(m,0,.69,z,.115,.071,brass,8,.196);
+  box(m,0,.76,z,.397,.286,.247,ink);
+  for(const d of [-1,1]){
+    const x=d*.153;
+    box(m,x,.768,z,.051,.343,.272,brass);
+    box(m,x,.808,z+.145,.046,.183,.022,d<0?warm:cool);
+    beam(m,[x,.97,z],[d*.226,1.33,z],.024,trim);
+    beam(m,[d*.226,1.33,z],[0,1.51,z],.023,brass);
+  }
+  box(m,0,.781,z+.136,.246,.05,.024,brass);
+  for(let i=-2;i<=2;i++)box(m,.048*i,.837,z+.137,.016,i===0?.077:.046,.017,trim);
+  box(m,0,1.49,z,.063,.071,.061,brass);
+}
+
+// A faceted blue lozenge and a round amber lens can also be told
+// apart in monochrome. The arm rocks across the centre on each flip.
+function handle(m,p,phase){
+  const x=phase?.107:-.107,z=-.8;
+  const light=jewel(phase),r=.088;
+  beam(m,[0,.9,z+.031],[x,1.245,z+.031],.031,p.brass);
+  box(m,0,.876,z+.143,.123,.119,.052,p.base);
+  box(m,0,.883,z+.173,.065,.065,.018,light);
+  const sides=phase?4:10,h=1.251;
+  for(let i=0;i<sides;i++){
+    const at=(k,d,w)=>[x+Math.sin(k*2*Math.PI/sides)*w,h+Math.cos(k*2*Math.PI/sides)*w,z+d];
+    quad(m,at(i,0,r),at(i+1,0,r),at(i+1,.063,r),at(i,.063,r),p.brass);
+    // Each face has its own tint, including a white glint near the top.
+    const facet=(phase?['#a1f3ff','#1a72aa','#28abd4','#e9ffff']:
+      ['#ffda88','#ffd066','#ef9429','#bd5726','#dc6417','#d78325','#ee9f41','#fff8c7','#ffd877','#ffe1b4'])[i];
+    for(const d of [0,.063])tri(m,at(i,d,r),at(i+1,d,r),[x,h,z+(d?.109:-.046)],material(facet,surface.lamp));
+  }
+  box(m,x*.5,1.075,z+.079,.068,.035,.065,p.brass);
+  const handleX=x*.5;
+  box(m,handleX,1.076,z+.168,.222,.056,.073,p.brass);
+  box(m,handleX,1.092,z+.205,.171,.026,.008,light);
+  for(const d of [-1,1]){
+    box(m,handleX+d*.111,1.067,z+.168,.027,.072,.089,p.base);
+    box(m,handleX+d*.111,1.087,z+.214,.016,.028,.005,p.trim);
+  }
+  beam(m,[x*.5,1.076,z+.035],[x*.5,1.076,z+.172],.027,p.brass);
+}
+
+function lampSwitch(groups,p,x,y,z){
+  const yaw=-switchYaw;
+  groups.place('switch',m=>pedestal(m,p),x,y,z,yaw);
+  for(const phase of [0,1]){
+    const key='handle-'+phase;
+    groups.place(key,m=>handle(m,p,phase),x,y,z,yaw);
+    groups.items.get(key).when={phase};
+  }
+}
+
+// The cross is visible from every approach to a locked crossing. The top
+// light stays in place after the crew has restored a bridge permanently.
+function lightBarrier(groups,plan,site,x,y,z,yaw){
+  const slot=plan.posts.findIndex(p=>p.index===site.index),phase=site.phase;
+  const light=jewel(phase),key='barrier-'+slot;
+  groups.place('glass-'+phase,m=>{
+    for(const d of [-1,1]){
+      box(m,0,3.221,d*.191,2.073,.158,.031,light);
+      for(const i of [-1,1])box(m,i*1.508,1.156,d*.138,.061,.649,.037,light);
+    }
+  },x,y,z,yaw);
+  groups.place(key,m=>{
+    for(const d of [-1,1]){
+      beam(m,[d*1.343,.63,0],[-d*1.343,2.252,0],.051,light);
+      beam(m,[0,.977,d*.726],[0,1.948,-d*.726],.054,light);
+    }
+  },x,y,z,yaw);
+  groups.items.get(key).when={post:slot,phase};
+}
+
+return {lampSwitch,lightBarrier};
+})();
+// src/game/watch/fittings.js
+const street97=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:plinth,addTriangle:tri,beam}=street24;
 const {material,surface}=street88;
 
@@ -19482,7 +19618,7 @@ function landing(mesh,slot,paint){
 return {fitting,landing};
 })();
 // src/game/watch/streets.js
-const street96=(()=>{
+const street98=(()=>{
 const manifest=street17;
 const {KART_CURATED_TRACK_DESIGNS,KART_THEME_PALETTES,KART_OC_THEME_BY_MOTIF}=street22;
 const {KART_COURSE_LAYOUTS,kartRoadWidth,getKartUniverseTrackId}=street23;
@@ -19495,7 +19631,8 @@ const {addBox:box,addCylinder:cylinder,addQuad:quad,addTaperedBlock:plinth,beam}
 const {ridgeX,ridgeY,ridgeWidth,ridgeHeight,ridgeTile}=street92;
 const {instanceMap,material,mixColor,surface,watchPaint}=street88;
 const {watchEntrance}=street94;
-const {fitting,landing}=street95;
+const {lampSwitch,lightBarrier}=street96;
+const {fitting,landing}=street97;
 
 const spacing=4,rise=.88,waterLine=-3.6;
 const east=tile=>(ridgeX(tile)-22)*spacing;
@@ -19603,10 +19740,16 @@ function pave(groups,plan,p){
         trees.push([x+dx[d]*2.69,y-.32,z+dz[d]*2.69,hash]);
       }
     }
+    if(plan.lanterns&&plan.switches.includes(tile))lampSwitch(groups,p,x,y,z);
     if(s.gates[tile]){
       const walkable=dir=>s.neighbours[tile*4+dir]!==-1;
-      const eastward=walkable(1)&&walkable(3)&&!(walkable(0)&&walkable(2));
-      groups.place('pass',m=>gantry(m,p),x,y,z,eastward?quarter:0);
+      // A bend or junction must let the camera pass in both axes.
+      // Set its uprights on the diagonal instead of across the path.
+      const cross=walkable(1)||walkable(3),along=walkable(0)||walkable(2);
+      const turn=walkable(1)&&walkable(2)||walkable(3)&&walkable(0);
+      const angle=cross&&along?(turn?-1:1)*quarter/2:cross?quarter:0;
+      groups.place('pass',m=>gantry(m,p),x,y,z,angle);
+      if(plan.lanterns)lightBarrier(groups,plan,s.sites[s.gates[tile]-1],x,y,z,angle);
     }
   }
   return {lamps,trees};
@@ -19706,13 +19849,13 @@ function buildWatchStreet(plan){
 return {buildWatchStreet,east,rise,south,spacing,waterLine};
 })();
 // src/game/watch/view.js
-const street97=(()=>{
+const street99=(()=>{
 const {colorRgba,lookAt4,multiply4,perspective4}=street11;
 const {frontageAtlas}=street12;
 const {racePanorama}=street14;
 const {sceneDaylight,localAir,raceWeather}=street15;
 const {materialTile}=street16;
-const {east,south,rise}=street96;
+const {east,south,rise}=street98;
 
 const watchEyeHeight=1.665,near=.072,far=265;
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
@@ -19774,10 +19917,10 @@ function projectWatchPoint(view,x,y,z){
 return {cardinal,clamp,dialYaw,far,near,projectWatchPoint,saturate,tau,walkEye,watchLight,watchTextures,watchView,wrapAngle};
 })();
 // src/game/watch/software.js
-const street98=(()=>{
+const street100=(()=>{
 const {frontageMaps}=street12;
 const {placePoint,surface}=street88;
-const {near,far}=street97;
+const {near,far}=street99;
 
 // Perspective + Z test fallback. Only activate this path when WebGL is
 // unavailable or the context has been lost. The visible models, camera,
@@ -19943,10 +20086,10 @@ function rasterWatch(buffer,instances,view,light,atlas,range=far,clipHeight=null
 return {rasterWatch,watchFront,watchGBuffer,watchInstances};
 })();
 // src/game/watch/lighting.js
-const street99=(()=>{
+const street101=(()=>{
 const {colorRgba}=street11;
-const {east,south,rise}=street96;
-const {projectWatchPoint,saturate}=street97;
+const {east,south,rise}=street98;
+const {projectWatchPoint,saturate}=street99;
 
 const lightExtent=256;
 
@@ -19987,11 +20130,18 @@ function lightHeights(instances,size,sun=[0,1,0]){
   return {size,data,sx,sz,scale,off};
 }
 
-function watchLamps(scene){
+function watchLamps(scene,phase=0){
   const lights=scene.lamps.map(([x,y,z])=>[x,y,z,6.65,0]);
   const {plan}=scene,s=plan.street;
   for(const tile of s.bridges)lights.push([east(tile),s.height[tile]*rise+2.9,south(tile),7.3,1]);
   for(const post of plan.posts)lights.push([east(post.at),post.h*rise+1.91,south(post.at)-2.46,5.1,0]);
+  if(plan.lanterns){
+    const shift=phase?.107:-.107;
+    for(const tile of plan.switches)lights.push([
+      east(tile)+Math.SQRT1_2*(.737+shift),s.height[tile]*rise+1.251,
+      south(tile)+Math.SQRT1_2*(shift-.737),3.85,phase,.177
+    ]);
+  }
   lights.push(...scene.welcome);
   return lights;
 }
@@ -20000,7 +20150,7 @@ function watchLamps(scene){
 // the local roof height, keeping a contact shadow off an upper surface.
 function watchLightField(scene,instances,size=512){
   const {scale,off,data}=lightHeights(instances,size);
-  const lamps=watchLamps(scene),field=new Uint8ClampedArray(size*size*4);
+  const field=new Uint8ClampedArray(size*size*4);
   const narrow=Math.max(1,Math.round(scale*.55)),wide=Math.max(narrow+1,Math.round(scale*1.52));
   for(let y=wide;y<size-wide;y++)for(let x=wide;x<size-wide;x++){
     const i=x+y*size,h=data[i];
@@ -20014,14 +20164,22 @@ function watchLightField(scene,instances,size=512){
     field[i*4]=Math.max(108,255*(1-occlusion));
     field[i*4+3]=Math.round((h+8)*8);
   }
-  for(const [x,,z,r,c] of lamps){
-    const u=off+x*scale,v=off+z*scale,d=r*scale;
-    for(let py=Math.floor(v-d);py<=v+d;py++)for(let px=Math.floor(u-d);px<=u+d;px++){
-      const t=((px-u)**2+(py-v)**2)/(d*d);
-      if(t<1)field[(py*size+px)*4+c+1]+=234*(1-t)*(1-t)/(1+t*3);
+  function illuminate(bytes,phase){
+    const lamps=watchLamps(scene,phase);
+    for(const [x,,z,r,c] of lamps){
+      const u=off+x*scale,v=off+z*scale,d=r*scale;
+      for(let py=Math.floor(v-d);py<=v+d;py++)for(let px=Math.floor(u-d);px<=u+d;px++){
+        const t=((px-u)**2+(py-v)**2)/(d*d);
+        if(t<1)bytes[(py*size+px)*4+c+1]+=234*(1-t)*(1-t)/(1+t*3);
+      }
     }
+    return {size,scale,off,field:bytes,lamps,amber:colorRgba(scene.paint.amber),mint:colorRgba(scene.paint.mint)};
   }
-  return {size,scale,off,field,lamps,amber:colorRgba(scene.paint.amber),mint:colorRgba(scene.paint.mint)};
+  // Reuse the same contact scan for the two states of the street.
+  const blue=scene.plan.lanterns?illuminate(field.slice(),1):null;
+  const zone=illuminate(field,0);
+  if(blue)zone.blue=blue;
+  return zone;
 }
 
 function watchShadow(map,x,y,z){
@@ -20038,13 +20196,13 @@ function watchShadow(map,x,y,z){
 // roof, wall or step. A radius in metres keeps apparent size consistent.
 function watchGlow(buf,view,zone,light){
   const {rgba,w,h,depth}=buf;
-  for(const [x,y,z,,cool] of zone.lamps){
+  for(const [x,y,z,,cool,radius=.97] of zone.lamps){
     const p=projectWatchPoint(view,x,y,z);
     if(!p||p[2]>57)continue;
     const [a,b,d]=p;
     const u=Math.floor(a),v=Math.floor(b);
     if(u<0||v<0||u>=w||v>=h||depth[v*w+u]*(d-.57)>1)continue;
-    const r=Math.max(3,view.focus*.97/d);
+    const r=Math.max(3,view.focus*radius/d);
     const color=cool?zone.mint:zone.amber;
     const amplitude=(.215+.672*light.night)*saturate((57-d)/31);
     for(let py=Math.max(0,Math.floor(b-r));py<=Math.min(h-1,b+r);py++){
@@ -20063,11 +20221,11 @@ function watchGlow(buf,view,zone,light){
 return {lightHeights,watchGlow,watchLamps,watchLightField,watchShadow};
 })();
 // src/game/watch/shading.js
-const street100=(()=>{
+const street102=(()=>{
 const {AIR,BLOOM,REFLECTION,RELIEF}=street16;
-const {watchShadow,watchGlow}=street99;
+const {watchShadow,watchGlow}=street101;
 const {surface}=street88;
-const {saturate,tau}=street97;
+const {saturate,tau}=street99;
 
 function backdropData(backdrop){
   if(!backdrop||backdrop.data)return backdrop;
@@ -20211,13 +20369,13 @@ function shadeWatch(buffer,view,light,textures,options){
 return {backdropData,shadeWatch};
 })();
 // scripts/bibleCite/roofPlate.js
-const street101=(()=>{
+const street103=(()=>{
 const {meshBuilder}=street24;
 const {watchHouse}=street90;
 const {bakeMesh}=street88;
-const {watchGBuffer,watchInstances,rasterWatch,watchFront}=street98;
-const {shadeWatch}=street100;
-const {watchView}=street97;
+const {watchGBuffer,watchInstances,rasterWatch,watchFront}=street100;
+const {shadeWatch}=street102;
+const {watchView}=street99;
 const {materialTile,RELIEF}=street16;
 
 const roofCell=384,roofPin=[192,305],roofCols=4,roofRows=2;
@@ -20304,7 +20462,7 @@ function roofPainter(atlas,light,mask,ratio=2){
 return {roofCamera,roofCell,roofCols,roofObject,roofPainter,roofPin,roofRows};
 })();
 // scripts/bibleCostumes/packPatterns.js
-const street102=(()=>{
+const street104=(()=>{
 // Store only. PNG is already compressed and this works on local file: pages
 // without streams, a worker, a CDN or a network request. All sizes are known.
 function packPatternArchive(entries) {
@@ -20354,7 +20512,7 @@ function packPatternArchive(entries) {
 return {packPatternArchive};
 })();
 // scripts/bibleCite/sheets.js
-const street103=(()=>{
+const street105=(()=>{
 function png(canvas){
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
     if(!blob){reject(Error('Missing image'));return;}
@@ -20370,9 +20528,684 @@ function sheet(doc,width,height){
 
 return {png,sheet};
 })();
+// src/game/watch/lanternPath.js
+const street106=(()=>{
+const {ridgeBlocked,ridgeRoute,ridgeX,ridgeY}=street92;
+
+// A street has three streetlight switches, on the approaches to the
+// three highest consoles. Use walking distances, not a straight line
+// through the plinths. The old high walk retains its own three levers.
+function distances(street,start,phase,lit){
+  const {floor,neighbours}=street;
+  const steps=new Int16Array(floor.length).fill(-1),q=[start];
+  steps[start]=0;
+  for(let i=0;i<q.length;i++)for(let d=0;d<4;d++){
+    const to=neighbours[q[i]*4+d];
+    if(to<0||steps[to]>=0||ridgeBlocked(street,{lit,phase},to))continue;
+    steps[to]=steps[q[i]]+1;
+    q.push(to);
+  }
+  return steps;
+}
+
+function lightSwitches(street,posts){
+  const {tiles,floor,height,neighbours,initial,bridges}=street;
+  const fixed=[initial,...posts.map(p=>p.at),...bridges],pads=[];
+  let lit=0;
+  const apart=(a,b)=>Math.abs(ridgeX(a)-ridgeX(b))+Math.abs(ridgeY(a)-ridgeY(b));
+  for(let i=0;i<3;i++){
+    const entry=posts[i-1]?.at??initial,phase=posts[i-1]?.phase??0,post=posts[i];
+    const from=distances(street,entry,phase,lit);
+    const to=distances(street,post.at,post.phase,lit);
+    const length=from[post.at];
+    // Water and counterweights take their feed upstream. The press,
+    // fire and clock each have a local outlet beside the workshop.
+    const feed={a:5,g:7,v:9,h:3,p:2,r:3,b:5,m:6,f:8,l:4}[post.code];
+    lit|=post.bit;
+    let best=Infinity,choice=-1;
+    for(const a of tiles){
+      if(from[a]<0||floor[a]===4||fixed.some(b=>apart(a,b)<2)||pads.some(b=>apart(a,b)<7))continue;
+      let extra=0;
+      for(let d=0;d<4;d++){
+        const b=neighbours[a*4+d];
+        if(b<0)extra+=3;
+        else if(height[b]>height[a])extra+=1;
+      }
+      const detour=from[a]+to[a]-length;
+      const upstream=Math.abs(12*to[a]-feed*length);
+      const downstream=Math.abs(12*from[a]-(12-feed)*length);
+      const score=detour*5+upstream+downstream+extra+Math.abs(height[a]-post.h)*3;
+      if(score<best||score===best&&a<choice){best=score;choice=a;}
+    }
+    if(choice===-1)throw Error('Missing approach in '+street.world);
+    pads.push(choice);
+  }
+  return pads;
+}
+
+// Between two repairs the open bridges are constant for each colour.
+// Walk backwards from the next console in BOTH layers of the street.
+// A change of colour costs one action, just like crossing a square.
+// Record only the first uninterrupted walk. The player pulls each lever.
+function segment(street,switches,lit,post,from,phase){
+  const n=street.floor.length,total=n*2;
+  const distance=new Int16Array(total).fill(-1),line=new Uint8Array(total);
+  const target=new Uint16Array(total),queue=new Uint16Array(total);
+  let length=0;
+  function seed(at,tone){
+    const i=at+tone*n;
+    queue[length++]=i;distance[i]=0;target[i]=at;
+  }
+  if(post)seed(post.at,post.phase);
+  else{seed(street.initial,0);seed(street.initial,1);}
+  for(let head=0;head<length;head++){
+    const i=queue[head],at=i%n,offset=i-at;
+    const state={lit,phase:offset/n};
+    for(let d=0;d<4;d++){
+      const to=street.neighbours[at*4+d],j=offset+to;
+      if(to<0||distance[j]!==-1||ridgeBlocked(street,state,to))continue;
+      distance[j]=distance[i]+1;
+      target[j]=target[i];
+      line[j]=1+(d+2)%4;
+      queue[length++]=j;
+    }
+    if(!switches.includes(at))continue;
+    const j=at+n-offset;
+    if(distance[j]!==-1)continue;
+    distance[j]=distance[i]+1;
+    target[j]=at;
+    queue[length++]=j;
+  }
+  const cost=distance[from+phase*n];
+  if(cost<0)throw Error('Missing lantern route in '+street.world);
+  return {lit,line,target,cost};
+}
+
+// Every repaired console fixes both the departure square and colour
+// of the next stage. Optimal paths for these stages can be concatenated.
+function lanternGuide(street,posts){
+  let from=street.initial,phase=0,lit=0,par=1;
+  const stages=[],switches=lightSwitches(street,posts);
+  for(const post of [...posts,null]){
+    const stage=segment(street,switches,lit,post,from,phase);
+    stages.push(stage);
+    par+=stage.cost;
+    if(!post)break;
+    par+=2+post.length;
+    from=post.at;phase=post.phase;lit|=post.bit;
+  }
+  return {stages,switches,par};
+}
+
+const index=(plan,s)=>s.at+plan.street.floor.length*s.phase;
+const lanternTarget=(plan,s)=>plan.stages[s.index].target[index(plan,s)];
+
+function lanternRoute(plan,s,to){
+  const stage=plan.stages[s.index],street=plan.street;
+  if(to!==lanternTarget(plan,s)){
+    return ridgeRoute(street,{at:s.at,lit:stage.lit,phase:s.phase},to);
+  }
+  const offset=s.phase*street.floor.length;
+  let at=s.at,path='';
+  while(at!==to){
+    const d=stage.line[offset+at]-1;
+    if(d<0)return null;
+    path+='URDL'[d];
+    at=street.neighbours[4*at+d];
+  }
+  return path;
+}
+
+function lanternClosed(plan,s,to){
+  return ridgeBlocked(plan.street,{lit:plan.stages[s.index].lit,phase:s.phase},to);
+}
+
+return {lanternClosed,lanternGuide,lanternRoute,lanternTarget};
+})();
+// src/game/watch/lanternCharts.js
+const street107=(()=>{
+// Each address is [east, south, signal] in the order of the named lots.
+// A 0 requests amber. A 1 requests blue. Footplates are one column east
+// and two rows south of the centre of each 3 x 3 plinth.
+const relays={
+  "universe-28-days-later":[[12,8,0],[26,20,1],[35,14,0]],
+  "universe-a-nightmare-on-elm-street":[[11,15,1],[26,7,0],[33,23,1]],
+  "universe-asmrz":[[15,6,0],[32,9,0],[20,23,1]],
+  "universe-absolver-downfall":[[9,15,1],[23,7,0],[35,20,0]],
+  "universe-ado":[[12,7,1],[30,9,0],[31,23,1]],
+  "universe-adoprixtoxis":[[8,22,0],[24,8,1],[32,17,0]],
+  "universe-agony":[[10,11,1],[21,10,0],[33,20,1]],
+  "universe-alien":[[10,21,1],[12,8,0],[30,8,1],[33,20,0]],
+  "universe-alien-3":[[10,20,0],[20,9,1],[34,8,0]],
+  "universe-alien-resurrection":[[11,22,1],[14,8,0],[32,8,1]],
+  "universe-alien-vs-predator":[[11,21,0],[27,23,1],[23,6,0]],
+  "universe-alien-covenant":[[12,18,0],[22,6,1],[33,18,0]],
+  "universe-alien-romulus":[[15,10,1],[22,24,0],[34,12,1]],
+  "universe-aliens":[[22,7,0],[10,21,1],[33,20,0]],
+  "universe-aliens-vs-predator-requiem":[[14,23,1],[33,8,0],[12,6,1]],
+  "universe-altered-beast":[[13,7,0],[26,19,1],[34,11,0]],
+  "universe-american-dad":[[12,9,1],[29,7,0],[33,23,0]],
+  "universe-angels-fall-first":[[8,22,1],[23,23,0],[34,9,0]],
+  "universe-another":[[11,10,0],[32,8,1],[22,24,0]],
+  "universe-ash-vs-evil-dead":[[12,19,1],[27,8,0],[34,18,1]],
+  "universe-assassin-s-creed":[[9,12,0],[23,6,1],[33,21,0]],
+  "universe-asterix-obelix":[[12,21,1],[24,8,0],[35,17,0]],
+  "universe-atarashii-gakko":[[15,9,0],[32,7,1],[33,22,0]],
+  "universe-atomic-heart":[[10,6,1],[31,7,0],[23,24,0]],
+  "universe-attack-on-titan":[[11,20,1],[20,6,0],[31,17,1]],
+  "universe-aural-vampire":[[21,6,1],[9,11,0],[34,22,1]],
+  "universe-avatar-na-vi":[[11,24,1],[24,7,0],[34,9,1]],
+  "universe-bit-trip":[[8,21,0],[20,9,1],[37,7,0]],
+  "universe-brink":[[12,12,0],[28,7,1],[30,24,0]],
+  "universe-baby-cart":[[11,17,1],[18,24,0],[33,9,1]],
+  "universe-babymetal":[[22,5,0],[10,16,1],[32,21,0]],
+  "universe-back-to-the-future":[[11,20,0],[24,7,1],[34,16,1]],
+  "universe-band-maid":[[24,25,1],[12,7,0],[30,9,1]],
+  "universe-banlieue-13":[[10,22,0],[34,9,1],[15,7,0]],
+  "universe-battle-royale":[[12,8,1],[25,9,0],[31,22,0]],
+  "universe-beat-banger-safe-rhythm-studio":[[11,9,0],[22,23,1],[33,6,0]],
+  "universe-bella-poarch":[[16,24,1],[17,8,0],[33,15,1]],
+  "universe-ben-10":[[10,8,1],[16,21,0],[35,9,0]],
+  "universe-bendy-and-the-ink-machine":[[10,18,0],[26,8,1],[36,21,0]],
+  "universe-beyond-good-evil":[[32,18,1],[15,23,0],[11,7,1]],
+  "universe-bible-black":[[23,25,1],[16,6,0],[32,9,1]],
+  "universe-big-mouth":[[12,14,0],[9,22,0],[31,7,1]],
+  "universe-bigflo-oli":[[9,21,1],[21,6,0],[34,14,1]],
+  "universe-billie-eilish":[[12,10,1],[29,7,0],[28,25,1]],
+  "universe-bioshock":[[11,8,0],[17,23,1],[36,11,0]],
+  "universe-black-eyed-peas":[[9,6,1],[33,8,0],[18,24,0]],
+  "universe-blackpink":[[12,12,0],[24,6,1],[35,18,0]],
+  "universe-blade-runner":[[10,10,1],[27,5,0],[37,21,1]],
+  "universe-blazblue":[[10,16,1],[21,7,0],[35,9,1]],
+  "universe-borderlands":[[9,21,0],[12,6,0],[33,23,1]],
+  "universe-borderlands-2":[[14,24,1],[25,9,0],[36,6,0]],
+  "universe-boruto-naruto-next-generations":[[11,13,0],[24,8,1],[35,9,1]],
+  "universe-boruto-two-blue-vortex":[[9,7,0],[28,11,1],[34,24,0]],
+  "universe-breaking-bad":[[11,19,1],[27,19,0],[30,6,0]],
+  "universe-bring-me-the-horizon":[[26,23,1],[13,9,1],[33,7,0]],
+  "universe-br-tal-legend":[[15,5,0],[33,11,0],[21,24,1]],
+  "universe-buckethead":[[15,11,1],[31,8,0],[22,25,1]],
+  "universe-buckshot-roulette":[[8,22,1],[23,9,0],[33,16,1]],
+  "universe-buffy-the-vampire-slayer":[[13,6,0],[31,7,1],[23,22,0]],
+  "universe-camera-cafe":[[10,9,1],[21,24,0],[32,10,0]],
+  "universe-cells-at-work":[[29,6,0],[10,12,1],[32,20,0]],
+  "universe-chainsaw-man":[[12,9,0],[28,11,1],[35,20,1]],
+  "universe-chappie":[[9,12,1],[23,5,0],[31,24,1]],
+  "universe-charmed":[[13,8,0],[34,9,0],[21,19,1]],
+  "universe-chicken-run":[[12,6,1],[33,9,0],[17,24,0]],
+  "universe-choo-choo-charles":[[33,9,0],[13,17,1],[24,23,1]],
+  "universe-chucky":[[13,12,0],[27,8,1],[34,24,0]],
+  "universe-cloverfield":[[11,19,1],[17,5,0],[33,9,1]],
+  "universe-commando":[[8,25,0],[24,10,1],[33,20,0]],
+  "universe-cool-spot":[[15,6,1],[25,23,0],[36,11,0]],
+  "universe-counter-strike":[[10,10,1],[17,23,0],[31,7,1]],
+  "universe-cowboy-bebop":[[22,23,1],[32,13,0],[10,8,1]],
+  "universe-crash-bandicoot":[[23,5,0],[13,12,1],[32,23,0]],
+  "universe-croc":[[10,22,0],[19,7,1],[35,9,1]],
+  "universe-croc-legend-of-the-gobbos":[[20,24,1],[35,11,0],[14,6,1]],
+  "universe-crypt-of-the-necrodancer":[[13,9,0],[21,25,1],[34,8,1]],
+  "universe-crysis":[[9,7,1],[30,21,0],[17,18,0]],
+  "universe-cthulhu":[[22,10,1],[33,5,0],[10,23,1]],
+  "universe-cuphead":[[12,6,0],[18,22,1],[34,11,0]],
+  "universe-cyberpunk":[[12,10,1],[31,23,0],[33,8,1]],
+  "universe-cyberpunk-edgerunners":[[8,17,0],[24,5,1],[32,16,0]],
+  "universe-daft-punk":[[10,23,1],[24,8,0],[34,7,1]],
+  "universe-daikatana":[[17,11,1],[33,8,0],[11,22,0]],
+  "universe-dandadan":[[12,7,0],[30,24,1],[32,10,0]],
+  "universe-dante-s-inferno":[[15,23,0],[10,11,1],[32,7,1]],
+  "universe-dark-souls":[[11,19,0],[23,9,1],[37,8,0]],
+  "universe-day-of-the-dead":[[21,11,1],[33,8,0],[12,21,1]],
+  "universe-dead-rising":[[12,20,0],[31,9,1],[15,7,0]],
+  "universe-dead-space":[[20,5,1],[33,18,0],[11,22,0]],
+  "universe-dead-by-daylight":[[26,23,1],[13,7,0],[33,9,1]],
+  "universe-deadman-wonderland":[[22,6,0],[12,9,1],[34,19,0]],
+  "universe-deadmau5":[[12,21,1],[24,7,0],[35,15,0]],
+  "universe-death-note":[[13,11,0],[31,23,0],[33,6,1]],
+  "universe-defiance":[[13,10,0],[31,9,1],[13,24,1]],
+  "universe-demon-slayer":[[12,8,1],[21,25,0],[32,6,1]],
+  "universe-deponia":[[14,22,1],[12,10,0],[29,6,0]],
+  "universe-despicer":[[9,17,0],[22,7,1],[33,21,1]],
+  "universe-deus-ex":[[24,24,1],[12,7,0],[31,9,1]],
+  "universe-devil-may-cry":[[12,23,0],[22,5,1],[34,12,0]],
+  "universe-devilman":[[13,22,1],[26,7,0],[36,21,0]],
+  "universe-die-antwoord":[[26,6,1],[10,11,0],[32,25,0]],
+  "universe-digimon":[[16,9,0],[25,10,1],[34,22,0]],
+  "universe-digimon-celestial-rift":[[10,6,1],[27,21,0],[36,6,0]],
+  "universe-digital-circus":[[14,6,1],[29,22,0],[35,9,1]],
+  "universe-dino-crisis":[[22,6,0],[32,11,1],[15,24,0]],
+  "universe-discipline-the-record-of-a-crusade":[[11,23,1],[31,8,0],[14,10,1]],
+  "universe-discworld":[[13,5,0],[27,25,1],[34,9,0]],
+  "universe-disenchantment":[[9,18,0],[22,8,1],[33,23,1]],
+  "universe-doom":[[17,9,1],[28,24,0],[36,6,0]],
+  "universe-doom-sweeper-safe-apocalypse":[[8,20,0],[21,5,1],[35,8,0]],
+  "universe-dragon-ball-z":[[9,9,0],[24,9,1],[34,23,1]],
+  "universe-duke-nukem":[[12,7,1],[27,8,0],[31,22,1]],
+  "universe-dungeon-meshi":[[16,5,0],[34,12,1],[13,21,1]],
+  "universe-dynamite-duke":[[9,7,1],[22,24,0],[33,6,0]],
+  "universe-e-y-e-divine-cybermancy":[[13,11,0],[21,7,1],[33,12,0]],
+  "universe-early-edition":[[23,24,0],[10,7,1],[34,9,1]],
+  "universe-earthworm-jim":[[12,24,0],[27,9,0],[36,5,1]],
+  "universe-ecco-the-dolphin":[[13,15,1],[25,24,1],[32,7,0]],
+  "universe-elfen-lied":[[11,9,0],[29,11,1],[16,24,0]],
+  "universe-elvira":[[12,25,0],[21,6,1],[35,8,1]],
+  "universe-eminem":[[13,6,1],[24,8,0],[32,22,0]],
+  "universe-evil-dead":[[13,9,1],[29,7,0],[20,24,1]],
+  "universe-evil-dead-2013":[[9,15,1],[26,6,0],[34,22,0]],
+  "universe-evolution":[[14,8,1],[30,9,0],[18,24,1]],
+  "universe-evolution-the-animated-series":[[9,13,1],[24,25,0],[35,6,0]],
+  "universe-evolve":[[18,11,0],[10,23,1],[34,6,0]],
+  "universe-exit-8":[[14,6,1],[32,9,0],[15,23,1]],
+  "universe-extreme-ghostbusters":[[10,14,0],[20,8,1],[30,23,1]],
+  "universe-f-e-a-r":[[10,7,1],[24,9,0],[37,18,1]],
+  "universe-fallout":[[13,7,0],[21,24,1],[35,9,0]],
+  "universe-famille-pirate":[[12,20,1],[28,6,0],[33,23,0]],
+  "universe-family-guy":[[15,10,0],[24,24,1],[34,6,1]],
+  "universe-fantomas":[[8,12,1],[22,5,1],[36,16,0]],
+  "universe-final-fantasy-vii":[[20,8,1],[12,19,0],[36,9,1]],
+  "universe-final-fantasy-viii":[[11,9,0],[29,6,1],[16,21,0]],
+  "universe-final-fantasy-xiii":[[11,24,1],[11,10,0],[34,7,0]],
+  "universe-final-fantasy-xv":[[20,25,0],[27,6,1],[35,11,0]],
+  "universe-finding-frankie":[[13,12,0],[33,8,1],[34,20,1]],
+  "universe-flashback":[[14,9,1],[29,10,0],[20,24,1]],
+  "universe-freddi-fish":[[11,19,0],[31,6,1],[34,22,0]],
+  "universe-friday-the-13th":[[12,15,1],[17,7,0],[32,24,0]],
+  "universe-frieren-beyond-journeys-end":[[9,24,1],[23,8,1],[34,6,0]],
+  "universe-from":[[11,23,0],[14,7,1],[32,21,0]],
+  "universe-fullmetal-alchemist":[[22,8,0],[32,19,1],[11,5,1]],
+  "universe-futurama":[[11,8,0],[30,22,1],[34,11,0]],
+  "universe-gtfo":[[13,9,1],[29,7,0],[37,21,0]],
+  "universe-gantz":[[20,24,1],[13,6,0],[31,12,1]],
+  "universe-gears-of-war":[[10,14,0],[22,5,1],[35,12,1]],
+  "universe-gex":[[12,23,1],[27,9,0],[35,8,1]],
+  "universe-ghost":[[13,7,0],[32,9,1],[24,23,1]],
+  "universe-ghost-in-the-shell":[[10,12,1],[24,23,0],[32,6,0]],
+  "universe-ghostbusters":[[14,9,1],[23,6,0],[34,16,0]],
+  "universe-ghosts-of-mars":[[10,19,0],[20,23,1],[33,7,0]],
+  "universe-goat-simulator":[[12,6,0],[31,9,1],[26,22,0]],
+  "universe-godzilla":[[11,21,1],[17,6,0],[32,16,0]],
+  "universe-godzilla-the-animated-series":[[11,6,1],[22,25,0],[35,8,1]],
+  "universe-goemon-s-great-adventure":[[10,20,0],[23,9,0],[36,5,1]],
+  "universe-gorillaz":[[34,18,1],[23,5,0],[11,19,1]],
+  "universe-gremlins":[[12,8,1],[33,6,0],[15,21,0]],
+  "universe-guilty-gear":[[28,22,1],[11,9,1],[35,7,0]],
+  "universe-guitar-hero":[[10,12,0],[22,6,1],[34,22,0]],
+  "universe-gunnm":[[12,23,0],[32,12,1],[15,7,1]],
+  "universe-guns-n-roses":[[9,14,1],[23,5,0],[36,19,1]],
+  "universe-gushing-over-magical-girls-safe-adult-reinterpretation":[[24,21,0],[11,7,1],[35,20,0]],
+  "universe-h2g2":[[15,6,0],[10,22,1],[32,12,0]],
+  "universe-hawken":[[34,6,1],[22,10,0],[10,21,1]],
+  "universe-hitman-world-of-assassination":[[12,11,0],[24,6,1],[29,25,0]],
+  "universe-half-life":[[23,5,1],[12,14,0],[35,22,1]],
+  "universe-halloween":[[10,20,0],[14,6,1],[32,24,1]],
+  "universe-halo":[[18,6,1],[32,11,0],[9,22,1],[34,23,0]],
+  "universe-happy-wheels":[[11,21,0],[27,23,1],[26,7,0]],
+  "universe-harry-potter":[[12,8,0],[22,21,1],[35,7,1]],
+  "universe-haydee-safe-adaptation":[[15,11,1],[9,22,0],[32,6,0]],
+  "universe-hazbin-hotel":[[20,7,0],[31,9,1],[11,22,0]],
+  "universe-heart-eyes":[[11,9,1],[32,11,0],[17,24,1]],
+  "universe-heart-of-darkness":[[14,21,0],[27,5,1],[34,9,0]],
+  "universe-heavy-metal-2000":[[12,7,1],[29,6,0],[21,25,1]],
+  "universe-hell-house-llc":[[10,23,0],[19,9,1],[35,10,0]],
+  "universe-hellblade-senua-s-sacrifice":[[16,11,1],[11,22,0],[33,8,1]],
+  "universe-hello-neighbor":[[10,20,0],[23,7,1],[35,20,1]],
+  "universe-hellraiser":[[14,6,1],[32,8,0],[25,24,1]],
+  "universe-helluva-boss":[[14,8,0],[27,11,0],[32,23,1]],
+  "universe-hexen":[[10,9,1],[26,6,0],[34,21,0]],
+  "universe-home-alone":[[11,24,1],[24,6,0],[33,13,0]],
+  "universe-horizon-zero-dawn":[[14,13,0],[23,23,1],[33,7,1]],
+  "universe-hoshi":[[22,22,1],[13,8,0],[36,8,0]],
+  "universe-hotline-miami":[[13,9,0],[33,14,1],[29,24,1]],
+  "universe-house-of-1000-corpses":[[22,5,1],[10,12,0],[36,21,1]],
+  "universe-house-of-the-dead":[[11,12,0],[26,6,1],[33,24,0]],
+  "universe-house-of-the-dead-2":[[13,5,1],[24,24,0],[36,11,1]],
+  "universe-house-of-the-dead-3":[[12,11,0],[30,9,1],[18,25,1]],
+  "universe-how-to-make-a-monster":[[10,22,0],[16,7,1],[34,9,0]],
+  "universe-ice-age":[[19,24,1],[11,8,0],[33,13,0]],
+  "universe-indila":[[14,22,0],[24,5,1],[35,7,0]],
+  "universe-inside-out":[[12,8,1],[28,11,0],[36,21,0]],
+  "universe-insidious":[[9,6,1],[25,11,1],[35,22,0]],
+  "universe-interstellar-marines":[[18,6,0],[35,9,1],[16,23,0]],
+  "universe-inuyashiki":[[10,6,0],[27,21,0],[32,8,1]],
+  "universe-invincible":[[17,6,1],[32,14,0],[13,24,1]],
+  "universe-iron-sky":[[12,22,0],[26,9,0],[37,7,1]],
+  "universe-italian-brainrot":[[33,11,1],[19,5,0],[12,24,0]],
+  "universe-jersey-devil":[[14,6,0],[32,22,1],[31,10,0]],
+  "universe-jet-set-radio":[[22,9,1],[12,20,1],[36,6,0]],
+  "universe-jojo-s-bizarre-adventure":[[12,13,0],[21,5,0],[32,9,1]],
+  "universe-john-wick":[[12,24,1],[26,8,0],[34,13,1]],
+  "universe-joker-new-52":[[12,19,0],[22,5,1],[35,12,1]],
+  "universe-kaamelott":[[13,10,0],[31,6,1],[24,23,0]],
+  "universe-karune-cal":[[12,9,0],[34,22,0],[25,6,1]],
+  "universe-kazaam":[[10,6,1],[24,20,0],[31,7,1]],
+  "universe-kill-bill":[[12,6,0],[30,23,1],[32,8,1]],
+  "universe-killer-instinct":[[11,9,0],[22,6,1],[36,22,0]],
+  "universe-killer-tomatoes-from-outer-space":[[15,7,1],[32,9,0],[11,24,1]],
+  "universe-killing-floor-2":[[13,22,1],[25,11,0],[33,6,0]],
+  "universe-killzone":[[15,6,0],[19,23,1],[35,9,1]],
+  "universe-korn":[[17,11,0],[9,22,0],[36,7,1]],
+  "universe-kung-pow":[[10,23,1],[24,5,0],[34,11,0]],
+  "universe-kyary-pamyu-pamyu":[[13,21,1],[16,6,0],[31,12,1]],
+  "universe-la-casa-de-papel":[[16,7,0],[30,9,1],[17,23,0]],
+  "universe-la-cite-de-la-peur":[[22,24,0],[12,9,1],[32,6,1]],
+  "universe-la-petite-histoire-de-france":[[11,22,1],[17,11,1],[34,8,0]],
+  "universe-lady-gaga":[[13,10,1],[20,24,0],[34,6,0]],
+  "universe-ladybaby":[[15,18,0],[27,6,1],[35,18,0]],
+  "universe-land-of-the-dead":[[9,21,1],[21,6,0],[34,24,1]],
+  "universe-last-action-hero":[[16,19,0],[32,7,1],[12,6,0]],
+  "universe-le-cinqui-me-element":[[12,5,1],[30,7,0],[34,22,1]],
+  "universe-le-donjon-de-naheulbeuk":[[10,11,1],[24,6,0],[35,19,0]],
+  "universe-left-4-dead":[[12,24,1],[26,7,0],[35,19,1]],
+  "universe-legacy-of-kain":[[10,8,0],[22,5,1],[34,8,0]],
+  "universe-les-aventures-de-saturnin":[[11,23,1],[31,9,0],[15,7,0]],
+  "universe-les-aventuriers-du-survivaure":[[13,19,0],[26,6,0],[34,14,1]],
+  "universe-les-chevaliers-du-fiel":[[11,20,1],[20,6,0],[36,21,1]],
+  "universe-les-inconnus":[[13,24,0],[32,9,0],[12,8,1]],
+  "universe-les-kassos":[[21,25,1],[10,8,0],[33,11,1]],
+  "universe-les-tuche":[[12,11,0],[18,24,1],[34,9,0]],
+  "universe-les-visiteurs":[[9,21,1],[25,10,1],[35,6,0]],
+  "universe-les-visiteurs-du-futur":[[10,7,0],[28,6,1],[20,22,0]],
+  "universe-les-zinzins-de-l-espace":[[14,22,0],[12,10,1],[34,7,1]],
+  "universe-like-a-dragon":[[31,11,1],[13,6,0],[25,24,1]],
+  "universe-lil-nas-x":[[21,6,0],[34,16,0],[10,17,1]],
+  "universe-lilo-stitch":[[16,21,1],[27,7,0],[36,23,0]],
+  "universe-linkin-park":[[10,6,0],[24,22,1],[33,8,0]],
+  "universe-little-big":[[10,15,1],[23,6,0],[32,24,0]],
+  "universe-littlebigplanet":[[31,9,1],[12,8,0],[22,24,1]],
+  "universe-lost-planet-2":[[15,7,0],[25,22,1],[35,21,1]],
+  "universe-m3gan":[[19,10,0],[31,7,1],[11,23,0]],
+  "universe-mdk":[[12,24,1],[12,11,0],[34,6,1]],
+  "universe-mad-max":[[9,17,0],[22,8,1],[35,24,1]],
+  "universe-mad-max-fury-road":[[12,8,1],[26,10,0],[33,20,1]],
+  "universe-magic-jack":[[23,7,0],[11,19,1],[32,10,0]],
+  "universe-magicka":[[32,21,1],[18,6,0],[12,18,1]],
+  "universe-malcolm-in-the-middle":[[14,20,0],[23,7,1],[35,11,1]],
+  "universe-man-with-a-mission":[[9,9,1],[25,5,0],[21,25,0]],
+  "universe-marathon":[[12,22,1],[22,6,0],[33,9,0]],
+  "universe-marble-hornets":[[23,24,0],[10,9,1],[34,7,1]],
+  "universe-marilyn-manson":[[13,23,1],[31,9,0],[15,9,0]],
+  "universe-mars-attacks":[[12,9,0],[24,5,1],[33,21,0]],
+  "universe-marvel-zombies-mcu-animation":[[18,10,1],[31,6,0],[24,25,1]],
+  "universe-mashle":[[11,18,0],[22,7,1],[34,6,1]],
+  "universe-mass-effect":[[17,5,0],[34,8,1],[17,22,0]],
+  "universe-max-payne-2":[[13,11,0],[30,7,0],[34,21,1]],
+  "universe-medievil":[[11,7,1],[25,23,1],[34,17,0]],
+  "universe-meet-the-feebles":[[32,7,0],[13,11,1],[24,22,1]],
+  "universe-men-in-black":[[13,8,1],[28,9,0],[35,19,1]],
+  "universe-metal-gear":[[11,11,0],[21,5,1],[35,9,0]],
+  "universe-metal-gear-rising":[[11,14,0],[28,6,1],[33,21,0]],
+  "universe-metal-slug":[[12,23,1],[34,9,1],[20,7,0]],
+  "universe-metal-hellsinger":[[12,18,1],[22,8,0],[33,6,0]],
+  "universe-michael-jackson":[[13,12,0],[25,8,1],[35,19,1]],
+  "universe-minecraft":[[11,11,0],[27,10,1],[36,6,0],[16,24,1]],
+  "universe-minions":[[11,12,1],[23,7,0],[35,22,0]],
+  "universe-mirror-s-edge":[[10,12,1],[24,24,0],[33,5,1]],
+  "universe-moonwalker":[[16,11,0],[11,24,1],[33,9,0]],
+  "universe-mr-bean":[[23,24,1],[15,8,0],[34,9,1]],
+  "universe-murder-drones":[[9,22,1],[28,11,0],[35,6,0]],
+  "universe-naruto":[[13,17,0],[22,6,1],[31,24,0],[36,9,1]],
+  "universe-naruto-shippuden":[[13,6,1],[22,23,0],[34,7,1]],
+  "universe-natural-selection-2":[[31,11,1],[10,8,0],[36,24,1]],
+  "universe-necronomicon":[[15,10,0],[33,7,1],[31,20,0]],
+  "universe-negima":[[12,6,0],[33,21,1],[32,10,1]],
+  "universe-nemesis-awaken-realms":[[15,11,1],[34,8,0],[25,23,1]],
+  "universe-neon-genesis-evangelion":[[10,21,0],[23,6,1],[31,19,0]],
+  "universe-nicolas-et-pimprenelle":[[12,7,1],[30,9,0],[34,23,1]],
+  "universe-nier":[[30,8,1],[13,11,0],[10,24,0]],
+  "universe-night-of-the-living-dead":[[9,21,0],[23,8,0],[34,18,1]],
+  "universe-nightwish":[[24,8,0],[12,19,1],[34,6,0]],
+  "universe-no-man-s-sky":[[17,10,0],[35,7,1],[11,23,1]],
+  "universe-noelle-perna":[[11,5,0],[33,10,1],[16,19,0]],
+  "universe-noob":[[28,7,1],[33,22,0],[11,23,1]],
+  "universe-nyan-cat":[[12,21,1],[24,7,0],[35,6,0]],
+  "universe-oddworld":[[13,11,0],[24,23,1],[35,7,0]],
+  "universe-oggy-et-les-cafards":[[16,10,1],[30,6,0],[32,24,1]],
+  "universe-oliver-tree":[[11,6,1],[34,16,0],[17,25,0]],
+  "universe-one-punch-man":[[15,8,0],[33,5,1],[22,25,1]],
+  "universe-onechanbara":[[13,9,1],[22,23,1],[32,10,0]],
+  "universe-overgrowth":[[11,6,1],[26,9,0],[37,21,0]],
+  "universe-overlord-anime":[[32,8,0],[19,7,1],[11,22,1]],
+  "universe-psy":[[26,25,1],[35,9,0],[12,10,0]],
+  "universe-pubg":[[17,11,1],[34,6,0],[35,19,1]],
+  "universe-palworld":[[13,22,0],[23,10,1],[36,8,0]],
+  "universe-parasite-eve":[[10,18,0],[24,6,1],[35,20,0]],
+  "universe-parasyte":[[12,23,1],[25,10,0],[35,8,0]],
+  "universe-payday":[[13,15,0],[23,5,1],[35,23,0]],
+  "universe-pee-wee":[[17,9,1],[28,8,1],[34,24,0]],
+  "universe-peepoodo-safe-educational-adaptation":[[13,9,0],[29,6,1],[16,23,0]],
+  "universe-phantasmagoria":[[9,21,0],[22,5,1],[35,12,1]],
+  "universe-pingu":[[17,6,1],[26,23,0],[35,9,1]],
+  "universe-pirates-of-the-caribbean":[[11,10,0],[25,11,1],[35,22,0]],
+  "universe-planete-hurlante":[[8,6,1],[33,13,0],[25,19,0]],
+  "universe-plants-vs-zombies":[[12,20,0],[23,7,0],[35,13,1]],
+  "universe-police-squad":[[12,24,0],[17,11,1],[34,14,1]],
+  "universe-poppy-playtime":[[12,6,1],[31,9,1],[25,24,0]],
+  "universe-portal":[[15,19,0],[29,6,0],[36,19,1]],
+  "universe-postal":[[12,21,1],[30,10,0],[33,22,0]],
+  "universe-predator":[[22,7,1],[11,15,0],[34,18,1]],
+  "universe-predator-2":[[32,22,0],[20,10,1],[11,6,0]],
+  "universe-predator-badlands":[[11,8,0],[23,25,1],[34,9,1]],
+  "universe-predator-killer-of-killers":[[13,8,1],[10,21,0],[33,7,0]],
+  "universe-predators":[[16,6,0],[28,9,1],[35,24,1]],
+  "universe-prey":[[23,23,1],[34,9,0],[12,7,0]],
+  "universe-prey-2006":[[12,6,1],[25,10,0],[34,23,0]],
+  "universe-prometheus":[[13,23,0],[24,7,1],[34,9,0]],
+  "universe-psycho-pass":[[14,12,1],[29,7,1],[35,18,0]],
+  "universe-puppet-master":[[9,22,0],[22,5,1],[32,12,0]],
+  "universe-putt-putt":[[10,14,0],[23,5,1],[35,24,0]],
+  "universe-quake":[[10,24,1],[13,8,0],[33,7,1]],
+  "universe-queen-bee":[[10,14,1],[22,5,0],[31,24,1]],
+  "universe-r-e-p-o":[[14,25,0],[23,8,1],[34,21,0]],
+  "universe-rec":[[29,9,1],[13,12,0],[35,22,1]],
+  "universe-rrrrrrr":[[11,18,0],[23,10,1],[35,6,0]],
+  "universe-rambo":[[13,11,0],[24,24,0],[32,7,1]],
+  "universe-rammstein":[[12,18,1],[22,6,0],[35,10,0]],
+  "universe-rayman":[[22,5,1],[32,8,1],[14,20,0]],
+  "universe-re-animator":[[15,10,0],[33,24,1],[29,6,0]],
+  "universe-red-faction":[[16,22,1],[12,6,0],[32,9,0]],
+  "universe-redneck-rampage":[[13,6,0],[28,10,1],[33,24,1]],
+  "universe-reflets-d-acide":[[36,6,1],[18,24,0],[10,11,1]],
+  "universe-remember-me":[[32,11,0],[18,6,1],[9,21,0]],
+  "universe-repo-the-genetic-opera":[[23,6,0],[31,23,1],[11,7,1]],
+  "universe-resident-evil":[[19,8,1],[19,23,0],[35,9,0]],
+  "universe-richard-au-pays-des-livres-magiques":[[11,11,0],[25,19,1],[33,7,0]],
+  "universe-rick-morty":[[15,7,0],[31,9,1],[10,23,1]],
+  "universe-rick-astley":[[10,8,1],[26,6,0],[34,23,0]],
+  "universe-ristar":[[9,20,0],[24,7,1],[35,23,0]],
+  "universe-rival-schools":[[13,15,1],[21,6,0],[34,20,1]],
+  "universe-rob-zombie":[[12,24,1],[31,8,0],[12,7,1]],
+  "universe-robocop":[[13,8,0],[23,9,1],[35,23,0]],
+  "universe-rock-of-ages":[[25,23,1],[10,9,1],[33,6,0]],
+  "universe-rocky":[[11,19,0],[23,8,1],[34,7,1]],
+  "universe-rocky-horror-picture-show":[[10,11,1],[32,14,0],[23,25,0]],
+  "universe-roger-rabbit":[[15,18,0],[26,9,0],[37,7,1]],
+  "universe-rosario-vampire":[[14,23,1],[31,21,0],[22,6,0]],
+  "universe-rubber":[[21,7,1],[11,22,0],[34,16,1]],
+  "universe-rugrats":[[10,6,0],[30,21,1],[32,10,0]],
+  "universe-rurouni-kenshin":[[13,7,0],[35,11,1],[25,22,0]],
+  "universe-scp-foundation":[[17,23,0],[11,7,1],[31,9,1]],
+  "universe-superhot":[[12,12,0],[28,7,1],[34,24,0]],
+  "universe-sam-max":[[13,6,0],[31,9,0],[24,24,1]],
+  "universe-samantha-oups":[[33,20,1],[11,9,0],[24,6,1]],
+  "universe-sanctum":[[20,7,1],[9,21,0],[34,9,0]],
+  "universe-sartorius-stedim-biotech":[[13,5,0],[33,12,1],[11,21,0]],
+  "universe-sausage-party":[[11,24,1],[28,6,0],[36,21,0]],
+  "universe-saw":[[10,9,1],[24,10,0],[31,23,0]],
+  "universe-scary-movie":[[11,19,1],[35,8,0],[17,6,1]],
+  "universe-seaman":[[16,9,0],[31,6,1],[24,23,0]],
+  "universe-secret-of-monkey-island":[[13,17,1],[18,6,0],[36,14,1]],
+  "universe-serious-sam":[[22,25,0],[35,8,1],[12,6,0]],
+  "universe-shadow-man":[[12,10,1],[23,23,0],[31,5,0]],
+  "universe-shaka-ponk":[[33,9,1],[17,7,0],[12,21,1]],
+  "universe-shakira":[[14,11,0],[35,19,1],[32,7,0]],
+  "universe-sharknado":[[20,10,0],[33,20,1],[11,8,1]],
+  "universe-shaun-of-the-dead":[[22,23,1],[12,6,0],[34,8,0]],
+  "universe-silent-hill":[[11,13,1],[22,10,1],[32,19,0]],
+  "universe-silent-hill-f":[[12,8,0],[25,9,0],[34,23,1]],
+  "universe-sinister":[[32,22,1],[25,6,0],[11,12,1]],
+  "universe-siren-head":[[19,24,1],[33,6,0],[14,7,0]],
+  "universe-skibidi":[[12,24,0],[30,6,1],[14,9,0]],
+  "universe-skrillex":[[12,7,1],[34,11,0],[20,25,1]],
+  "universe-skullgirls":[[13,15,1],[23,6,0],[35,17,0]],
+  "universe-skyline":[[21,24,0],[10,12,1],[33,10,1]],
+  "universe-slender-man":[[12,8,1],[28,9,0],[35,19,1]],
+  "universe-small-soldiers":[[13,22,0],[17,8,1],[34,10,0]],
+  "universe-solar-opposites":[[9,20,1],[23,6,0],[33,21,1]],
+  "universe-soldier-of-fortune":[[20,10,1],[32,19,0],[12,7,1]],
+  "universe-solo-leveling":[[11,19,0],[23,5,1],[35,20,0]],
+  "universe-sonic":[[11,6,1],[26,8,0],[13,23,0],[35,17,1]],
+  "universe-soul-calibur":[[31,11,1],[22,6,0],[10,19,1]],
+  "universe-spawn":[[11,9,0],[27,6,1],[35,15,0]],
+  "universe-spermageddon":[[12,18,0],[22,8,1],[35,6,1]],
+  "universe-spider-the-video-game":[[17,24,1],[32,9,0],[13,8,0]],
+  "universe-splatterhouse":[[17,6,0],[32,8,1],[22,24,0]],
+  "universe-splice":[[12,7,1],[29,7,0],[28,23,1]],
+  "universe-spoof-movie":[[34,21,1],[15,23,0],[13,7,0]],
+  "universe-spy-fox":[[14,18,0],[32,14,1],[21,6,0]],
+  "universe-spy-kids":[[22,24,1],[12,9,1],[35,7,0]],
+  "universe-spy-x-family":[[10,7,0],[28,9,1],[33,21,1]],
+  "universe-spyro":[[11,12,0],[32,7,0],[14,25,1]],
+  "universe-squid-game":[[12,5,1],[25,9,0],[35,18,0]],
+  "universe-squirrel-with-a-gun":[[17,8,0],[34,9,1],[28,22,1]],
+  "universe-stan-helsing":[[10,23,1],[17,6,1],[35,10,0]],
+  "universe-star-wars":[[12,10,0],[24,5,1],[35,9,0],[27,24,1]],
+  "universe-stargate":[[22,5,0],[11,9,1],[20,25,0],[33,13,1]],
+  "universe-stargate-atlantis":[[22,7,1],[11,22,0],[30,9,1],[35,19,0]],
+  "universe-stargate-infinity":[[11,14,0],[24,7,1],[32,24,1]],
+  "universe-stargate-universe":[[12,7,1],[31,23,0],[33,9,1],[13,24,0]],
+  "universe-starship-troopers":[[23,24,1],[10,11,0],[34,8,0]],
+  "universe-steins-gate":[[15,6,0],[31,10,1],[24,24,1]],
+  "universe-stellar-dream-safe-colony-mission":[[35,19,1],[10,11,1],[24,7,0]],
+  "universe-stranger-things":[[12,8,1],[22,25,0],[32,9,0]],
+  "universe-streets-of-rage":[[12,20,0],[23,6,0],[33,22,1]],
+  "universe-sub-urban":[[16,5,0],[33,18,1],[11,23,0]],
+  "universe-subverse-safe-galactic-rebellion":[[11,8,1],[31,20,0],[26,9,0]],
+  "universe-super-meat-boy":[[13,10,0],[31,7,1],[23,24,0]],
+  "universe-superhero-movie":[[15,11,1],[20,19,1],[34,6,0]],
+  "universe-sword-art-online":[[11,10,0],[25,24,1],[35,8,0]],
+  "universe-sword-art-online-gun-gale-online":[[13,5,1],[27,23,0],[35,10,0]],
+  "universe-system-of-a-down":[[12,9,1],[22,24,0],[32,7,1]],
+  "universe-tail-concerto":[[12,10,0],[32,13,1],[25,6,1]],
+  "universe-tanya-the-evil":[[10,6,1],[31,7,0],[25,24,0]],
+  "universe-team-fortress-2":[[10,18,0],[24,6,1],[34,18,1]],
+  "universe-teen-titans":[[12,9,0],[28,7,1],[35,19,0]],
+  "universe-tekken":[[24,23,1],[22,6,0],[33,9,0]],
+  "universe-tenacious-d":[[11,17,0],[29,8,1],[37,7,0]],
+  "universe-terminator":[[9,11,1],[23,7,1],[35,24,0]],
+  "universe-terrifier":[[13,21,0],[27,6,1],[34,20,1]],
+  "universe-the-amazing-patate-show":[[24,24,1],[11,8,0],[33,6,0]],
+  "universe-the-backrooms-kane-pixels":[[10,12,1],[30,9,0],[32,25,1]],
+  "universe-the-ball":[[15,23,1],[32,9,0],[13,6,0]],
+  "universe-the-batman-who-laughs":[[14,5,0],[26,8,1],[36,21,0]],
+  "universe-the-big-bang-theory":[[12,9,1],[35,8,0],[17,23,1]],
+  "universe-the-binding-of-isaac-rebirth":[[10,6,1],[16,19,0],[32,12,0]],
+  "universe-the-brave-little-toaster":[[13,7,1],[23,10,0],[34,23,1]],
+  "universe-the-collector":[[17,7,0],[12,21,1],[35,9,0]],
+  "universe-the-conjuring":[[12,24,1],[26,5,0],[33,11,0]],
+  "universe-the-creator":[[10,11,0],[34,19,1],[33,7,0]],
+  "universe-the-da-vinci-code":[[24,7,0],[12,8,1],[33,23,1]],
+  "universe-the-dark-knight":[[10,13,1],[22,6,0],[35,11,0]],
+  "universe-the-darkness":[[13,12,0],[17,19,1],[33,5,1]],
+  "universe-the-expendables":[[9,21,0],[21,11,1],[34,19,0]],
+  "universe-the-forest":[[13,22,0],[29,11,1],[36,6,1]],
+  "universe-the-grudge":[[12,18,0],[22,6,1],[34,21,0]],
+  "universe-the-horribly-slow-murderer":[[14,8,1],[30,7,0],[17,25,0]],
+  "universe-the-last-of-us":[[10,23,0],[16,7,1],[35,21,1]],
+  "universe-the-lord-of-the-rings":[[26,5,1],[11,12,0],[34,20,0]],
+  "universe-the-matrix":[[13,7,0],[33,7,1],[18,22,0]],
+  "universe-the-mummy":[[16,18,1],[35,9,0],[12,6,0]],
+  "universe-the-predator":[[11,6,0],[28,7,0],[16,23,1]],
+  "universe-the-purge":[[10,21,0],[25,8,1],[34,24,0]],
+  "universe-the-ring":[[13,9,0],[27,8,1],[35,22,0]],
+  "universe-the-silence-of-the-lambs":[[24,25,1],[12,8,1],[29,6,0]],
+  "universe-the-simpsons":[[18,17,1],[33,6,0],[12,24,0]],
+  "universe-the-smurfs":[[10,18,1],[24,6,0],[35,12,0]],
+  "universe-the-surge":[[10,6,1],[23,11,0],[35,20,1]],
+  "universe-the-texas-chain-saw-massacre":[[13,20,0],[24,11,1],[33,6,1]],
+  "universe-the-thing":[[12,24,1],[31,8,0],[15,9,1]],
+  "universe-the-truman-show":[[12,20,1],[16,7,0],[33,23,0]],
+  "universe-the-walking-dead-telltale":[[12,6,0],[31,8,1],[25,25,0]],
+  "universe-the-weeknd":[[21,7,1],[14,18,0],[35,20,1]],
+  "universe-the-wild-thornberrys":[[14,12,0],[29,21,1],[33,7,0]],
+  "universe-them":[[10,23,0],[15,11,1],[34,6,1]],
+  "universe-tintin":[[23,22,0],[23,6,1],[34,18,0]],
+  "universe-titanfall-2":[[12,9,0],[34,9,1],[14,24,1]],
+  "universe-tokyo-ghoul":[[13,21,1],[26,6,0],[36,14,1]],
+  "universe-tom-clancy-s-splinter-cell":[[17,5,0],[30,10,1],[11,24,0]],
+  "universe-tomb-raider":[[11,7,1],[24,22,0],[37,9,1]],
+  "universe-tomba":[[15,10,0],[23,25,1],[31,8,0]],
+  "universe-tommy-heavenly6":[[10,13,1],[22,6,1],[35,12,0]],
+  "universe-torbahead":[[31,20,0],[11,9,0],[29,6,1]],
+  "universe-toxic-avenger":[[10,22,1],[24,10,0],[35,19,0]],
+  "universe-toy-soldiers":[[28,23,0],[13,7,1],[32,8,0]],
+  "universe-tremors":[[11,9,0],[25,24,1],[35,6,0]],
+  "universe-trololo":[[11,8,0],[31,6,1],[17,22,1]],
+  "universe-turok":[[15,6,1],[33,18,0],[12,19,0]],
+  "universe-twisted-metal":[[12,21,1],[24,7,0],[34,9,1]],
+  "universe-t-l-chat":[[17,7,0],[31,9,1],[35,24,1]],
+  "universe-ultra-vomit":[[11,22,0],[23,8,1],[34,24,0]],
+  "universe-universal-soldier":[[10,15,1],[24,23,0],[32,8,0]],
+  "universe-unreal":[[11,22,0],[23,6,1],[34,9,1]],
+  "universe-unreal-tournament":[[12,6,1],[26,8,0],[31,21,0]],
+  "universe-unreal-tournament-2004":[[10,7,0],[20,19,1],[33,8,0]],
+  "universe-uzumaki":[[13,8,1],[28,6,0],[30,24,1]],
+  "universe-velocipastor":[[13,18,0],[23,7,1],[35,16,1]],
+  "universe-virus":[[17,6,0],[35,18,0],[12,19,1]],
+  "universe-vocaloid":[[12,9,1],[22,24,0],[35,8,1]],
+  "universe-voyage-de-chihiro":[[11,22,0],[23,6,1],[34,16,0]],
+  "universe-wakfu":[[14,9,1],[31,15,1],[36,6,0]],
+  "universe-wallace-gromit":[[12,11,0],[27,7,1],[35,23,1]],
+  "universe-war-of-the-worlds":[[10,6,1],[27,10,0],[24,24,1]],
+  "universe-warhammer-40-000-space-marine":[[13,21,0],[20,7,0],[34,6,1]],
+  "universe-within-temptation":[[15,11,0],[29,7,1],[33,23,0]],
+  "universe-wolfenstein":[[16,7,1],[29,6,0],[12,24,0]],
+  "universe-woodruff":[[11,5,1],[36,9,0],[21,22,1]],
+  "universe-worms":[[14,8,0],[32,14,1],[11,24,0]],
+  "universe-wrong-turn":[[26,11,1],[14,6,0],[35,19,1]],
+  "universe-yakuza":[[10,7,0],[23,9,1],[33,24,0]],
+  "universe-yu-gi-oh":[[34,20,1],[16,8,0],[35,10,1]],
+  "universe-zak-et-crysta":[[12,19,1],[21,6,0],[34,24,1]],
+  "universe-zero-escape-the-nonary-games":[[12,6,0],[31,7,1],[33,23,1]],
+  "universe-zombi":[[15,6,1],[30,10,0],[17,24,0]],
+  "universe-zombies-ate-my-neighbors":[[13,20,0],[24,7,1],[35,9,0]],
+  "universe-zootopia":[[24,5,0],[10,19,1],[35,11,1]],
+  "universe-zorro":[[14,12,0],[29,7,1],[21,24,0]]
+};
+
+return {relays};
+})();
+// src/game/watch/lanternStreet.js
+const street108=(()=>{
+const {paved:paveRidge,ridgePlan,ridgeTile}=street92;
+const {relays}=street107;
+
+// Only coordinates and signal colours change here. Keep the altitude,
+// instrument and names of each surveyed monument, in original lot order.
+// The first 24 neighbourhoods already have a hand-placed route.
+const cache=new WeakMap();
+function lanternStreet(world){
+  const first=ridgePlan(world);
+  if(!first)return null;
+  if(!first.view.room)return first;
+  if(cache.has(first))return cache.get(first);
+  const positions=relays[first.view.key];
+  if(!positions||positions.length!==first.sites.length)return null;
+  const sites=first.sites.map((site,i)=>{
+    const [u,v,phase]=positions[i];
+    return {...site,centre:ridgeTile(u,v),at:ridgeTile(u+1,v+2),phase};
+  });
+  const street={...first,sites};
+  Object.assign(street,paveRidge(street));
+  cache.set(first,street);
+  return street;
+}
+
+return {lanternStreet};
+})();
 // src/game/watch/round.js
-const street104=(()=>{
+const street109=(()=>{
 const {ridgePlan,ridgeRoute,ridgeX,ridgeY}=street92;
+const {lanternStreet}=street108;
+const {lanternGuide,lanternTarget,lanternRoute,lanternClosed}=street106;
 const {ridgeWorks}=street91;
 const {getUniverseHubId}=street2;
 
@@ -20456,30 +21289,40 @@ function installation(plan,site){
   throw Error('Unreachable watch setting '+plan.world+' '+index);
 }
 
-const plans=new WeakMap();
-function watchPlan(world){
-  const street=ridgePlan(world);
+const regular=new WeakMap(),night=new WeakMap();
+function watchPlan(world,mode='watch'){
+  if(mode!=='watch'&&mode!=='lanterns')return null;
+  const lanterns=mode==='lanterns',plans=lanterns?night:regular;
+  const street=lanterns?lanternStreet(world):ridgePlan(world);
   if(!street)return null;
   if(!plans.has(street)){
     const posts=street.sites.map(s=>installation(street,s)).sort((a,b)=>b.h-a.h||a.index-b.index);
-    const plan={world,id:getUniverseHubId(world),street,posts};
-    let from=street.initial,par=1;
-    for(const to of [...posts.map(s=>s.at),street.initial]){
-      par+=watchRoute(plan,{at:from},to).length;
-      from=to;
+    const id=getUniverseHubId(world);
+    const plan={world,id,street,posts,mode,lanterns,version:lanterns?2:1,slot:lanterns?id+':lanterns':id};
+    if(lanterns)Object.assign(plan,lanternGuide(street,posts));
+    else{
+      let from=street.initial,par=1;
+      for(const to of [...posts.map(s=>s.at),street.initial]){
+        par+=watchRoute(plan,{at:from},to).length;
+        from=to;
+      }
+      plan.par=par+posts.reduce((n,p)=>n+2+p.length,0);
     }
-    plan.par=par+posts.reduce((n,p)=>n+2+p.length,0);
     plans.set(street,plan);
   }
   return plans.get(street);
 }
 
-const watchStart=plan=>({at:plan.street.initial,index:0,dials:plan.posts[0].start,inside:false,finish:false});
-const watchTarget=(plan,s)=>plan.posts[s.index]?.at??plan.street.initial;
+const watchStart=plan=>({at:plan.street.initial,index:0,dials:plan.posts[0].start,inside:false,finish:false,
+  ...(plan.lanterns?{phase:0}:{})});
+const destination=(plan,s)=>plan.posts[s.index]?.at??plan.street.initial;
+const watchTarget=(plan,s)=>plan.lanterns?lanternTarget(plan,s):destination(plan,s);
+const onLever=(plan,s)=>plan.lanterns&&plan.switches.includes(s.at);
 
-// The crew carries a service pass. All bridges are open for maintenance.
-// The signal-colour puzzle of the high walk keeps its separate rules.
+// The first crew carries a service pass. The lamplighters use only
+// restored bridges and those which match their current flame.
 function watchRoute(plan,s,to=watchTarget(plan,s)){
+  if(plan.lanterns)return lanternRoute(plan,s,to);
   return ridgeRoute(plan.street,{at:s.at,phase:0,lit:plan.street.full},to);
 }
 
@@ -20492,11 +21335,15 @@ function watchStep(plan,s,key){
     const k=watchTurns.indexOf(key);
     return k<0?null:{...s,dials:turn(watches[post.code].gears,s.dials,k)};
   }
-  if(key==='E'&&s.at===watchTarget(plan,s))return post?{...s,inside:true}:{...s,finish:true};
+  if(key==='E'){
+    if(onLever(plan,s))return {...s,phase:1-s.phase};
+    if(s.at!==destination(plan,s)||plan.lanterns&&post&&s.phase!==post.phase)return null;
+    return post?{...s,inside:true}:{...s,finish:true};
+  }
   const d='URDL'.indexOf(key);
   if(d<0)return null;
   const at=plan.street.neighbours[s.at*4+d];
-  return at<0?null:{...s,at};
+  return at<0||plan.lanterns&&lanternClosed(plan,s,at)?null:{...s,at};
 }
 
 function watchReplay(plan,walk){
@@ -20510,27 +21357,27 @@ function watchReplay(plan,walk){
 }
 
 function watchRecord(plan,entry){
-  if(!plan||!entry||entry.version!==1||entry.world!==plan.world)return null;
+  if(!plan||!entry||entry.version!==plan.version||entry.world!==plan.world)return null;
   const best=entry.best&&watchReplay(plan,entry.best)?.finish?entry.best:'';
   const position=entry.walk&&watchReplay(plan,entry.walk);
   const walk=position&&!position.finish&&entry.walk.length<watchLimit?entry.walk:'';
-  return walk||best?{version:1,world:plan.world,best,walk}:null;
+  return walk||best?{version:plan.version,world:plan.world,best,walk}:null;
 }
 
 function watchSave(plan,entry,moves){
   const s=watchReplay(plan,moves);
   if(!s||(!s.finish&&moves.length>=watchLimit))return null;
   const best=watchRecord(plan,entry)?.best||'';
-  return {version:1,world:plan.world,walk:s.finish?'':moves,
+  return {version:plan.version,world:plan.world,walk:s.finish?'':moves,
     best:s.finish&&(!best||moves.length<best.length)?moves:best};
 }
 
 // Share the existing city journal. A delayed close from an older terminal
 // may improve a record but cannot overwrite a more recent unfinished walk.
-function storeWatch(progress,world,before,moves){
-  const plan=watchPlan(world);
-  if(!plan)return progress;
-  const all=progress?.cityWatches,old=watchRecord(plan,all?.[plan.id]);
+function storeWatch(progress,world,before,moves,mode=before?.version===2?'lanterns':'watch'){
+  const plan=watchPlan(world,mode);
+  if(!plan||before&&(before.world!==world||before.version!==plan.version))return progress;
+  const all=progress?.cityWatches,old=watchRecord(plan,all?.[plan.slot]);
   const next=watchSave(plan,old,moves);
   if(!next)return progress;
   if((old?.walk||'')!==(before?.walk||'')){
@@ -20538,21 +21385,91 @@ function storeWatch(progress,world,before,moves){
     next.walk=old?.walk||'';
   }
   if(next.best===(old?.best||'')&&next.walk===(old?.walk||''))return progress;
-  return {...progress,cityWatches:{...all,[plan.id]:next}};
+  return {...progress,cityWatches:{...all,[plan.slot]:next}};
 }
 
-return {storeWatch,watchLimit,watchNeedles,watchPlan,watchRecord,watchReplay,watchRoute,watchSave,watchSolution,watchStart,watchStep,watchTarget,watchTurns,watches};
+return {onLever,storeWatch,watchLimit,watchNeedles,watchPlan,watchRecord,watchReplay,watchRoute,watchSave,watchSolution,watchStart,watchStep,watchTarget,watchTurns,watches};
 })();
 // src/game/watch/map.js
-const street105=(()=>{
+const street110=(()=>{
 const {courtGlass}=street9;
 const {ridgeX,ridgeY,ridgeTile,ridgeWidth,ridgeHeight}=street92;
-const {watchRoute}=street104;
+const {lanternClosed}=street106;
+const {watchRoute}=street109;
 
 const steps=[-ridgeWidth,1,ridgeWidth,-1];
 const indexToX=a=>ridgeX(a)+.5,indexToY=a=>ridgeY(a)+.5;
 const gold='#ffda87',jade='#7cf4d7',cream='#fff7e2',ink='#081926';
 const paints=['#24445c','#2d516c','#406886','#547e92','#699598','#94ada6','#afc6b8'];
+
+// These tiny signs are geometry so the printed plan, the small radar
+// and the downloadable sheet use the same legible stencil at every DPI.
+const marks={
+  1:[[-2,-2,0,-4,0,4],[-2,4,2,4]],
+  2:[[-3,-2,-1,-4,2,-4,3,-2,3,-1,-3,4,3,4]],
+  3:[[-3,-4,3,-4,0,0,2,0,3,1,3,3,2,4,-2,4,-3,3]],
+  4:[[2,4,2,-4,-3,1,3,1]],
+  A:[[-3,4,-.4,-4,.4,-4,3,4],[-2,1.3,2,1.3]],
+  B:[[-3,-4,-3,4,1,4,3,3,3,1,1,0,-2,0],[1,0,2.4,-1,2.4,-3,1,-4,-3,-4]],
+  C:[[3,-2,1,-4,-1,-4,-3,-2,-3,2,-1,4,1,4,3,2]],
+  '◆':[[0,-4,3,0,0,4,-3,0,0,-4]]
+};
+
+const instruments={
+  a:[[0,4,0,-1],[-3,4,0,0,3,4],[-3,-1,-2,-2,0,-3,2,-2,3,-1],[-1,-1,1,-1]],
+  g:[[-4,-3,4,-3],[0,-3,0,1,2,2,2,4,0,5,-2,4,-2,3],[-3,-1,3,-1]],
+  v:[[-3,-4,-3,3],[3,-4,3,3],[-3,-2,3,-2],[-4,3,-2,2,0,3,2,2,4,3]],
+  h:[[-3,4,-4,1,-1,-2,-1,-4,2,-2,3,0,4,2,3,4,-3,4],[-1,4,0,1,2,4]],
+  p:[[-3,4,-3,-4,3,-4,3,4],[0,-4,0,0],[-2,0,2,0],[-4,3,4,3]],
+  r:[[0,-4,3,-3,4,0,3,3,0,4,-3,3,-4,0,-3,-3,0,-4],[0,-2,0,0,2,1]],
+  b:[[-4,2,-3,0,-3,-2,0,-4,3,-2,3,0,4,2,-4,2],[-1,4,1,4]],
+  m:[[0,-5,4,-1,0,3,-4,-1,0,-5],[0,3,0,5],[-2,5,2,5],[-1,0,1,-2]],
+  f:[[0,4,0,-2],[0,1,3,0,4,-4,1,-3,0,-2,-1,-3,-4,-4,-3,0,0,1]],
+  l:[[-4,3,-4,-4,-1,-3,0,-2,1,-3,4,-4,4,3,1,3,0,4,-1,3,-4,3],[0,4,0,-2]]
+};
+
+function engrave(c,paths,x,y,unit){
+  for(const path of paths){
+    c.moveTo(x+unit*path[0],y+unit*path[1]);
+    for(let i=2;i<path.length;i+=2)c.lineTo(x+unit*path[i],y+unit*path[i+1]);
+  }
+}
+
+// On the full map each riser faces its uphill neighbour. The dark lower
+// edge and the bright upper lip distinguish stairs from bridge planks.
+function contour(c,s,a,x,y){
+  const h=s.height[a];
+  if(s.floor[a]===4){
+    c.fillStyle='#77462d88';
+    for(let k=1;k<=3;k++)c.fillRect(x+.25*k,y,.057,1);
+  }
+  for(let d=0;d<4;d++){
+    const b=a+steps[d],edge=!s.floor[b],rise=!edge&&s.height[b]>h;
+    if(!edge&&!rise&&s.height[b]===h)continue;
+    const dark=d===1||d===2;
+    const rect=(offset,t,w)=>{
+      const side=dark?1-offset-t:offset;
+      if(d%2)c.fillRect(x+side,y+(1-w)*.5,t,w);
+      else c.fillRect(x+(1-w)*.5,y+side,w,t);
+    };
+    c.fillStyle=dark?'#071829a8':'#eaffff99';
+    rect(0,edge?.104:.061,1);
+    if(!rise||s.floor[a]===5||s.floor[b]===5)continue;
+    c.fillStyle='#0a1c30ad';
+    rect(.015,.38,.76);
+    c.fillStyle='#ece2bfda';
+    for(let j=0;j<4;j++)rect(.04+j*.096,.054,.676);
+  }
+}
+
+function stencil(c,n,x,y,r){
+  const unit=r*.108;
+  c.lineCap=c.lineJoin='round';
+  c.strokeStyle=ink;c.lineWidth=.184*r;
+  c.beginPath();
+  engrave(c,marks[n],x,y,unit);
+  c.stroke();
+}
 
 function watchCrest(ctx,world){
   const w=ctx.canvas.width;
@@ -20573,15 +21490,30 @@ function paintWatchMap(c,plan,snap,small=false){
   c.save();
   c.scale(scale,scale);
   c.fillStyle=ink;c.fillRect(0,0,ridgeWidth,ridgeHeight);
+  if(!small){
+    c.fillStyle='#82aeb526';
+    for(let x=2;x<ridgeWidth;x+=4)for(let y=2;y<ridgeHeight;y+=4)c.fillRect(x-.07,y-.07,.14,.14);
+    c.fillStyle='#071320';
+    for(const a of street.ground)c.fillRect(ridgeX(a)+.21,ridgeY(a)+.36,1.05,1.05);
+  }
   for(const a of street.ground){
     const type=street.floor[a],x=ridgeX(a),y=ridgeY(a);
     c.fillStyle=type===4?'#b48358':type===5?'#182b40':paints[street.height[a]];
     c.fillRect(x,y,1.02,1.02);
+    if(!small)contour(c,street,a,x,y);
   }
   for(const [i,p] of plan.posts.entries()){
     c.strokeStyle=i<s.index?jade:i===s.index?gold:'#66859b';
     c.lineWidth=.138;
     c.strokeRect(ridgeX(p.centre)-1,ridgeY(p.centre)-1,3,3);
+    if(!small){
+      c.lineCap=c.lineJoin='round';
+      c.strokeStyle=i<s.index?jade:i===s.index?gold:'#a9c5d3';
+      c.lineWidth=.158;
+      c.beginPath();
+      engrave(c,instruments[p.code],indexToX(p.centre),indexToY(p.centre),.199);
+      c.stroke();
+    }
   }
   let at=s.at;
   const line=snap.guideTo!=null?watchRoute(plan,s,snap.guideTo):snap.route;
@@ -20595,15 +21527,44 @@ function paintWatchMap(c,plan,snap,small=false){
     c.strokeStyle=ink;c.lineWidth=small?.75:.55;c.stroke();
     c.strokeStyle=gold;c.lineWidth=small?.39:.256;c.stroke();
   }
-  function mark(a,n,color){
+  const tones=['#ffc66a','#82ddff'];
+  if(plan.lanterns)for(const tile of street.bridges){
+    const x=indexToX(tile),y=indexToY(tile),site=street.sites[street.gates[tile]-1];
+    const closed=lanternClosed(plan,s,tile);
+    const color=s.index>plan.posts.findIndex(p=>p.index===site.index)?jade:tones[site.phase];
+    c.strokeStyle=ink;c.lineWidth=.21;
+    c.fillStyle=closed?ink:color;
+    c.fillRect(x-.476,y-.476,.952,.952);
+    c.strokeRect(x-.476,y-.476,.952,.952);
+    if(closed){
+      c.strokeStyle=color;c.lineWidth=small?.321:.233;
+      c.beginPath();c.moveTo(x-.36,y-.36);c.lineTo(x+.36,y+.36);
+      c.moveTo(x-.36,y+.36);c.lineTo(x+.36,y-.36);c.stroke();
+    }
+  }
+  function mark(a,n,color,shape='circle'){
     const x=indexToX(a),y=indexToY(a);
     c.fillStyle=color;c.strokeStyle=ink;c.lineWidth=.283;
-    c.beginPath();c.arc(x,y,small?1.417:1.027,0,Math.PI*2);c.fill();c.stroke();
-    c.fillStyle=ink;c.font='bold '+(small?1.837:1.294)+'px system-ui';
-    c.textAlign='center';c.textBaseline='middle';
-    c.fillText(n,x,y+.05);
+    const r=small?1.417:1.027;
+    c.beginPath();
+    if(shape==='switch'){
+      const d=r*.81;
+      c.moveTo(x-d,y-d);c.lineTo(x+d,y-d);c.lineTo(x+d,y+d);c.lineTo(x-d,y+d);c.closePath();
+    }else if(shape==='diamond'){
+      const d=r*1.194;
+      c.moveTo(x,y-d);c.lineTo(x+d,y);c.lineTo(x,y+d);c.lineTo(x-d,y);c.closePath();
+    }else c.arc(x,y,r,0,Math.PI*2);
+    c.fill();c.stroke();
+    if(plan.lanterns&&a===snap.target&&!s.finish){
+      c.strokeStyle=cream;c.lineWidth=.176;c.beginPath();c.arc(x,y,r*1.418,0,Math.PI*2);c.stroke();
+    }
+    stencil(c,n,x,y,r);
   }
-  for(const [i,p] of plan.posts.entries())mark(p.at,i+1,i<s.index?jade:i===s.index?gold:'#a9c5d3');
+  for(const [i,p] of plan.posts.entries()){
+    const color=i<s.index?jade:plan.lanterns?tones[p.phase]:i===s.index?gold:'#a9c5d3';
+    mark(p.at,i+1,color,plan.lanterns&&p.phase?'diamond':'circle');
+  }
+  for(const [i,a] of (plan.switches||[]).entries())mark(a,'ABC'[i],a===snap.target?gold:cream,'switch');
   mark(street.initial,'◆',s.index===plan.posts.length?gold:cream);
   c.translate(indexToX(s.at),indexToY(s.at));c.rotate(yaw);
   const k=small?1.49:1;
@@ -20621,13 +21582,17 @@ function watchMapPick(plan,u,v){
   const p=plan.posts.find(site=>
     Math.abs(ridgeX(site.centre)-x)<=1&&Math.abs(ridgeY(site.centre)-y)<=1);
   if(p)return p.at;
+  if(!plan.street.floor[a]&&plan.lanterns){
+    const near=plan.switches.find(t=>Math.abs(ridgeX(t)-x)+Math.abs(ridgeY(t)-y)<=1);
+    if(near!=null)return near;
+  }
   return plan.street.floor[a]&&plan.street.floor[a]!==5?a:null;
 }
 
 return {paintWatchMap,watchCrest,watchMapPick};
 })();
 // scripts/bibleCite/glb.js
-const street106=(()=>{
+const street111=(()=>{
 const align=n=>(n+3)&~3;
 
 // GLB chunks and vertex data are little-endian. Keep attributes interleaved
@@ -20660,15 +21625,16 @@ function binary(gltf){
 return {binary};
 })();
 // scripts/bibleCite/watchModel.js
-const street107=(()=>{
-const {binary}=street106;
+const street112=(()=>{
+const {binary}=street111;
 const {colorRgba}=street11;
-const {watchLamps}=street99;
+const {lightPart}=street95;
+const {watchLamps}=street101;
 const {surface}=street88;
-const {east,south,rise,spacing}=street96;
-const {near,far,watchView}=street97;
+const {east,south,rise,spacing}=street98;
+const {near,far,watchView}=street99;
 const {ridgeWidth,ridgeHeight}=street92;
-const {watches}=street104;
+const {watches}=street109;
 
 const linear=x=>x<=.04045?Math.max(0,x)/12.92:((Math.min(x,1)+.055)/1.055)**2.4;
 const axis=([x,y,z])=>{const d=Math.hypot(x,y,z);return [x/d,y/d,z/d];};
@@ -20778,21 +21744,34 @@ function cameraRotation(yaw,pitch){
   return [c*b,-s*a,s*b,c*a];
 }
 
+function lightSurvey(plan,state,point){
+  const stops=plan.street;
+  return {mode:'lanterns',phase:state.phase??0,colours:['amber','blue'],
+    switches:plan.switches.map((tile,i)=>({letter:'ABC'[i],tile,position:point(tile)})),
+    bridges:stops.bridges.map(tile=>{
+      const site=stops.sites[stops.gates[tile]-1];
+      const post=plan.posts.findIndex(p=>p.index===site.index),phase=site.phase;
+      return {tile,position:point(tile),station:post+1,phase,closed:lightPart({post,phase},state)};
+    })
+  };
+}
+
 function watchSurvey(scene,state){
   const {plan}=scene,s=plan.street;
   const point=tile=>[east(tile),s.height[tile]*rise,south(tile)];
   return {
-    version:1,world:plan.world,course:scene.track.id,route:plan.id,par:plan.par,entrance:point(s.initial),
+    version:plan.version,world:plan.world,course:scene.track.id,route:plan.slot,par:plan.par,entrance:point(s.initial),
+    ...(plan.lanterns?lightSurvey(plan,state,point):{}),
     axes:{east:'+X',up:'+Y',south:'+Z',unit:'metre'},
     title:s.title,ending:s.final,roofs:scene.roofs,grid:{width:ridgeWidth,height:ridgeHeight,spacing,rise,origin:point(0)},
     legend:['void','perimeter','street','landing','bridge','plinth'],
     tiles:Array.from(s.floor),levels:Array.from(s.height),
     posts:plan.posts.map((p,i)=>({
-      label:p.name,station:i+1,part:watches[p.code].name,code:p.code,landing:point(p.at),
+      label:p.name,station:i+1,...(plan.lanterns?{phase:p.phase}:{}),part:watches[p.code].name,code:p.code,landing:point(p.at),
       centre:point(p.centre),floor:p.h,serviced:state.index>i,model:'landmark-'+i,kiosk:'fitting-'+i
     })),
     street:s.tiles.map(tile=>({tile,position:point(tile),neighbours:Array.from(s.neighbours.subarray(tile*4,tile*4+4))})),
-    models:scene.models.map(m=>({name:m.name,triangles:m.count/3,instances:m.poses.length}))
+    models:scene.models.filter(m=>lightPart(m.when,state)).map(m=>({name:m.name,triangles:m.count/3,instances:m.poses.length}))
   };
 }
 
@@ -20802,16 +21781,21 @@ function encodeWatchModel(scene,maps,frame){
   const nodes=[],roots=[],lights=[],meshes=[],materials=[];
   const gltf={asset:{version:'2.0',generator:'Multiverse Breach · Ronde des vigies'},
     scene:0,scenes:[{name:plan.world,nodes:roots,extras:{
-      route:plan.id,course:scene.track.id,entry:plan.street.initial,place:state.at,level:plan.street.height[state.at],
+      route:plan.slot,course:scene.track.id,entry:plan.street.initial,place:state.at,level:plan.street.height[state.at],
       completed:state.index,time:light.hour,axes:'X east, Y up, Z south',metresPerTile:spacing,rise
     }}],accessors:[],bufferViews:[],nodes,meshes,materials,
     extensionsUsed:['KHR_lights_punctual'],extensions:{KHR_lights_punctual:{lights}}};
+  if(plan.lanterns&&!object){
+    gltf.asset.generator='Multiverse Breach · Ronde des allumeurs';
+    Object.assign(gltf.scenes[0].extras,lightSurvey(plan,state,a=>[east(a),plan.street.height[a]*rise,south(a)]));
+  }
   if(object){
     gltf.scenes[0].name=plan.world+' · '+object.block.name;
     gltf.scenes[0].extras={world:plan.world,...object.block,unit:'metre',pivot:[0,0,0],time:light.hour};
   }
   const writer=binary(gltf),paint=paints(gltf,writer,maps,state);
-  for(const {name,vertices,poses} of object?object.parts:scene.models){
+  for(const {name,vertices,poses,when} of object?object.parts:scene.models){
+    if(!lightPart(when,state))continue;
     const groups=new Map();
     for(let i=0;i<vertices.length;i+=30){
       const brush=paint(vertices,i);
@@ -20824,10 +21808,11 @@ function encodeWatchModel(scene,maps,frame){
     roots.push(nodes.push(entry)-1);
     const roof=scene.roofs.find(r=>r.name===name);
     if(roof)entry.extras={...roof};
+    if(when)entry.extras={...when};
     const slot=/^(?:landmark|fitting|plate)-(\d+)$/.exec(name);
     if(slot){
       const post=plan.posts[Number(slot[1])];
-      entry.extras={label:post.name,part:watches[post.code].name,code:post.code,landing:post.at,height:post.h};
+      entry.extras={label:post.name,...(plan.lanterns?{phase:post.phase}:{}),part:watches[post.code].name,code:post.code,landing:post.at,height:post.h};
     }
     poses.forEach(([x,y,z,rotation,k],i)=>{
       const node={name:name+'-'+(i+1),mesh,translation:[x,y,z]};
@@ -20840,7 +21825,7 @@ function encodeWatchModel(scene,maps,frame){
     const light=lights.push({name,...spec})-1;
     return nodes.push({name,...pose,extensions:{KHR_lights_punctual:{light}}})-1;
   }
-  const lamps=(object?[]:watchLamps(scene)).map(([x,y,z,range,cool],i)=>{
+  const lamps=(object?[]:watchLamps(scene,state.phase)).map(([x,y,z,range,cool],i)=>{
     const tint=colorRgba(cool?scene.paint.mint:scene.paint.amber).slice(0,3).map(linear);
     return lamp('Veilleuse '+(i+1),{type:'point',range,color:tint,intensity:6+29*light.night},{translation:[x,y,z]});
   });
@@ -20857,14 +21842,14 @@ function encodeWatchModel(scene,maps,frame){
 return {encodeWatchModel,watchMaps,watchSurvey};
 })();
 // scripts/bibleCite/watchKit.js
-const street108=(()=>{
-const {png,sheet}=street103;
+const street113=(()=>{
+const {png,sheet}=street105;
 const {frontageAtlas,frontageMaps,facadeWidth,facadeHeight}=street12;
 const {racePanorama}=street14;
-const {watchLight}=street97;
-const {paintWatchMap,watchCrest}=street105;
-const {encodeWatchModel,watchSurvey,watchMaps}=street107;
-const {packPatternArchive}=street102;
+const {watchLight}=street99;
+const {paintWatchMap,watchCrest}=street110;
+const {encodeWatchModel,watchSurvey,watchMaps}=street112;
+const {packPatternArchive}=street104;
 
 
 
@@ -20904,8 +21889,17 @@ function notes(data,lang){
     t('La lumière et la caméra sont fixes. Le vent, les particules, les reflets du moteur et les commandes restent dans la page jouable.',
       'Lights and camera are fixed. Wind, particles, engine reflections and controls remain in the playable page.'),''
   ];
+  if(data.mode==='lanterns'){
+    lines.push(t('Ronde des allumeurs','Lamplighter rounds')+' · '+data.colours[data.phase],
+      t('Chaque levier inverse la flamme. Une croix lumineuse signale une passerelle fermée. Une vigie réparée maintient ses passages ouverts pour les deux couleurs.',
+        'Each switch reverses the flame. A light cross marks a closed bridge. A repaired post keeps its crossings open to both colours.'),
+      t('Pour les calques, isole le socle, le bras articulé, la poignée et la lentille. La lentille ambre est ronde, la bleue en losange. Conserve les croix indépendantes des arches.',
+        'Separate the base, pivoting arm, handle and lens. The amber lens is round, the blue lens diamond-shaped. Keep the crosses separate from the arches.'));
+    for(const s of data.switches)lines.push(s.letter+' · '+s.position.join(' / ')+' m');
+    lines.push('');
+  }
   for(const p of data.posts){
-    lines.push(p.station+' · '+p.label[k]+' · '+p.part[k],
+    lines.push(p.station+' · '+p.label[k]+' · '+p.part[k]+(data.colours?' · '+data.colours[p.phase]:''),
       p.model+' + '+p.kiosk+' · '+p.landing.join(' / ')+' m',
       t('Pour un sprite indépendant, conserve le profil et les ouvertures de la maquette. Place le pivot au centre du socle. Isole le pupitre, les parties mobiles et les points lumineux. Prévois une passe opaque et une passe émissive sur fond transparent.',
         'For a separate sprite, preserve the silhouette and openings of the model. Centre the pivot at the foot of the plinth. Separate the control desk, moving parts and light sources. Supply opaque and emissive passes with transparent backgrounds.'),'');
@@ -20968,11 +21962,11 @@ async function watchPackage(game,preferences,lang,archive,doc=document){
 return {png,sheet,watchPackage,watchSurfaces};
 })();
 // scripts/bibleCite/roofExport.js
-const street109=(()=>{
-const {packPatternArchive}=street102;
-const {png,sheet,watchSurfaces}=street108;
-const {encodeWatchModel}=street107;
-const {roofCell,roofPin,roofCols,roofRows,roofObject,roofCamera}=street101;
+const street114=(()=>{
+const {packPatternArchive}=street104;
+const {png,sheet,watchSurfaces}=street113;
+const {encodeWatchModel}=street112;
+const {roofCell,roofPin,roofCols,roofRows,roofObject,roofCamera}=street103;
 
 const fileCode=i=>'secteur-'+String(i).padStart(2,'0');
 
@@ -21066,11 +22060,11 @@ async function exportRoofs(job,kind,step=async()=>{},doc=document){
 return {exportRoofs,printRoofFrame};
 })();
 // scripts/bibleCite/roofRoom.js
-const street110=(()=>{
+const street115=(()=>{
 const {frontageAtlas}=street12;
-const {watchLight}=street97;
-const {roofPainter,roofObject}=street101;
-const {printRoofFrame,exportRoofs}=street109;
+const {watchLight}=street99;
+const {roofPainter,roofObject}=street103;
+const {printRoofFrame,exportRoofs}=street114;
 
 function roofRoom({by,t,lang,prefs,query,project,link}){
   const button=by('roofs'),room=by('roof-room'),sector=by('roof-sector'),preview=by('roof-preview');
@@ -21235,9 +22229,10 @@ function roofRoom({by,t,lang,prefs,query,project,link}){
 return {roofRoom};
 })();
 // src/game/watch/session.js
-const street111=(()=>{
-const {watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,watchLimit,watchRoute,watchTurns,watchSolution}=street104;
-const {cardinal,dialYaw,wrapAngle,walkEye,clamp}=street97;
+const street116=(()=>{
+const {watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,watchLimit,watchRoute,watchTurns,watchSolution,onLever}=street109;
+const {switchYaw,switchPitch}=street95;
+const {cardinal,dialYaw,wrapAngle,walkEye,clamp}=street99;
 
 const directions='URDL',defaultPitch=-.086;
 const eased=t=>t*t*(3-2*t);
@@ -21250,7 +22245,9 @@ const layer=s=>s.finish?'complete':s.inside?'mechanism':'walk';
 function watchSession(plan,entry,events={}){
   let record=watchRecord(plan,entry),walk=record?.walk||'';
   let s=watchReplay(plan,walk),previous=walk;
-  let yaw=0,pitch=defaultPitch,tween=null,queue='',pending='',waiting=0;
+  const restoredLever=onLever(plan,s);
+  let yaw=restoredLever?switchYaw:0,pitch=restoredLever?switchPitch:defaultPitch;
+  let tween=null,queue='',pending='',waiting=0;
   let panel='',notice='',hint='',selected=0,frozen=false,disposed=false;
   let time=0,revision=1,route=null,guideTo=null;
   function notify(message=''){
@@ -21264,7 +22261,10 @@ function watchSession(plan,entry,events={}){
     if(previous===walk||disposed)return;
     const next=watchSave(plan,record,walk);
     if(!next)return;
-    const result=events.save?.(record,walk,next);
+    // The city journal only receives the old record and the input log.
+    // Identify a new slot even on the first write or after a reset.
+    const before=record??{version:plan.version,world:plan.world,walk:'',best:''};
+    const result=events.save?.(before,walk,next);
     if(result===false){notify('unsaved');return;}
     record=next;
     previous=walk;
@@ -21307,14 +22307,19 @@ function watchSession(plan,entry,events={}){
     s=next;route=null;hint='';
     if(before.at!==s.at){
       const angle=auto?dialYaw(directions.indexOf(key)):yaw;
-      if(s.at===target()&&auto&&plan.posts[s.index]){
+      if(s.at===target()&&auto&&onLever(plan,s)){
+        moveView(before.at,switchYaw,switchPitch,289);
+      }else if(s.at===target()&&auto&&plan.posts[s.index]){
         moveView(before.at,0,defaultPitch,289);
       }else moveView(before.at,angle,auto?defaultPitch:pitch,auto?201:227);
       notify(s.at===target()?'ready':'');
     }else if(key==='E'){
       selected=0;
       if(s.inside){yaw=0;pitch=defaultPitch;}
-      notify(s.finish?'complete':s.inside?'tune':'registered');
+      if(before.phase!==s.phase){
+        // Keep the new lens on screen until the player turns away.
+        notify(s.phase?'blue':'amber');
+      }else notify(s.finish?'complete':s.inside?'tune':'registered');
       events.cue?.(s.finish||!s.inside?'confirm':'click');
       flush();
     }else if(s.inside){
@@ -21403,13 +22408,18 @@ function watchSession(plan,entry,events={}){
     if(action==='aim'){
       stop();finishMotion();
       const direction=routeNow()[0];
-      moveView(s.at,direction?dialYaw(directions.indexOf(direction)):0,defaultPitch,191);
+      if(!direction&&onLever(plan,s))moveView(s.at,switchYaw,switchPitch,191);
+      else moveView(s.at,direction?dialYaw(directions.indexOf(direction)):0,defaultPitch,191);
       notify();
       return;
     }
     if(action==='use'){
       stop();finishMotion();
-      if(s.at===target())command('E');else send('aim');
+      if(s.at===target()||onLever(plan,s))command('E');
+      else{
+        send('aim');
+        if(plan.lanterns&&s.at===plan.posts[s.index]?.at)notify('wrongFlame');
+      }
       return;
     }
     if(!motion.has(action))return;
@@ -21485,9 +22495,9 @@ function watchKey(event,inside){
 return {watchKey,watchSession};
 })();
 // src/game/watch/controls.js
-const street112=(()=>{
-const {watchKey}=street111;
-const {watchMapPick}=street105;
+const street117=(()=>{
+const {watchKey}=street116;
+const {watchMapPick}=street110;
 
 const repeatable=new Set(['turnLeft','forward','turnRight','left','back','right']);
 const sticks=v=>Math.abs(v)>.19?Math.sign(v)*(Math.abs(v)-.19)/.81:0;
@@ -21518,7 +22528,7 @@ function watchControls(root,refs,plan,session,run){
     if(snap.frozen)return;
     const action=watchKey(event,snap.s.inside);
     if(!action)return;
-    if(action==='use'&&event.target.closest?.('button'))return;
+    if(action==='use'&&event.key?.toLowerCase()!=='e'&&event.target.closest?.('button'))return;
     if(menuKeys.has(snap.panel)&&repeatable.has(action))return;
     event.preventDefault();event.stopPropagation();
     if(event.repeat)return;
@@ -21625,7 +22635,7 @@ function watchControls(root,refs,plan,session,run){
 return {watchControls};
 })();
 // src/game/watch/markup.js
-const street113=(()=>{
+const street118=(()=>{
 // All HTML comes from these fixed strings. District names and journal
 // entries are assigned as text after the controls have been mounted.
 const marks={
@@ -21647,7 +22657,7 @@ const svg=key=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stro
 const box=(key,tag='span')=>'<'+tag+' data-watch-ref="'+key+'"></'+tag+'>';
 const kbd=key=>'<kbd>'+key+'</kbd>';
 
-function watchInterface(fr){
+function watchInterface(fr,lanterns=false){
   const t=(a,b)=>fr?a:b;
   const tip=(action,label,key='',compact=false,icon=action)=>
     '<button type="button" class="vig-key'+(compact?' vig-icon':'')+'" data-via="'+action+'"'+
@@ -21675,6 +22685,14 @@ function watchInterface(fr){
   const photo=tip('photo',t('Photo sans interface','Photo without HUD'),'F');
   const map=tip('map',t('Plan','Map'),'M');
   const guide=tip('guide',t('Guider','Guide'),'G');
+  const journal=lanterns?t('Ronde des allumeurs','Lamplighter rounds'):t('Ronde des vigies','Watch rounds');
+  const route=lanterns?t('● Ambre · ◆ Bleu. Les croix ferment les passerelles. Rejoins un levier A, B ou C pour changer de feu.',
+    '● Amber · ◆ Blue. Crosses mark closed bridges. Go to switch A, B or C to change flame.'):
+    t('Choisis une rue ou une vigie pour y marcher. Le tracé doré mène au prochain réglage.',
+      'Choose a street or a post to walk there. The gold line leads to your next stop.');
+  const manual=lanterns?'<p>'+t(
+    'Ta flamme est ambre au départ. Suis le tracé du plan. Sur un levier A, B ou C, appuie sur E pour changer de couleur. Le feu doit correspondre à la vigie et aux passerelles que tu empruntes. Une vigie réparée garde ses passages ouverts.',
+    'Start with an amber flame. Follow the line on the map. Press E at switch A, B or C to change colour. Match the flame to the post and each bridge you cross. A repaired post keeps its crossings open.')+'</p>':'';
   const title='<div class="vig-hero"><canvas width="104" height="104" data-watch-ref="crest"></canvas><div>'+
     box('place','small')+box('objective','strong')+box('stages','span')+'</div></div>';
   return '<div class="vig-scene" data-watch-ref="scene" aria-hidden="true"></div>'+
@@ -21698,17 +22716,16 @@ function watchInterface(fr){
         '<div class="vig-head"><div>'+box('mapMeta','small')+box('mapTitle','h2')+'</div>'+close+'</div>'+
         '<div class="vig-chart"><canvas width="900" height="660" data-watch-ref="chart" aria-label="'+
         t('Plan du quartier et tracé vers la vigie','District map and route to the post')+'"></canvas>'+
-        '<div class="vig-stations">'+box('stops','div')+'<p>'+t('Choisis une rue ou une vigie pour y marcher. Le tracé doré mène au prochain réglage.',
-        'Choose a street or a post to walk there. The gold line leads to your next stop.')+'</p>'+
+        '<div class="vig-stations">'+box('stops','div')+(lanterns?box('switches','div'):'')+'<p>'+route+'</p>'+
         '<div class="vig-options">'+guide+'</div></div></div></section>'+
       '<section class="vig-sheet vig-help" data-watch-ref="pause" hidden>'+
-        '<div class="vig-head"><div><small>'+t('Ronde des vigies','Watch rounds')+'</small>'+box('district','h2')+'</div>'+close+'</div>'+
-        box('score','p')+'<div class="vig-manual">'+
+        '<div class="vig-head"><div><small>'+journal+'</small>'+box('district','h2')+'</div>'+close+'</div>'+
+        box('score','p')+'<div class="vig-manual">'+manual+
         '<p>'+t('Rejoins les vigies de la plus haute à la plus basse. Aligne les trois aiguilles sur les repères dorés. Termine sous le portique.',
         'Reach the posts from highest to lowest. Match all three needles with the gold marks. Check in at the gate.')+'</p>'+
         '<dl><dt>'+kbd(t('ZQSD','WASD'))+' '+kbd('↑ ↓')+'</dt><dd>'+t('Marcher et reculer','Walk and step back')+'</dd>'+
         '<dt>'+kbd('← →')+' '+kbd('V')+'</dt><dd>'+t('Tourner ou viser le prochain pas','Turn or face the next step')+'</dd>'+
-        '<dt>'+kbd('M')+' '+kbd('G')+'</dt><dd>'+t('Plan et guidage jusqu’au pupitre','Map and guide to the console')+'</dd>'+
+        '<dt>'+kbd('M')+' '+kbd('G')+'</dt><dd>'+t('Plan et guidage jusqu’au prochain arrêt','Map and guide to the next stop')+'</dd>'+
         '<dt>'+kbd('E')+' '+kbd('X')+'</dt><dd>'+t('Action et annulation','Use and undo')+'</dd>'+
         '<dt>'+kbd('1 2 3')+'</dt><dd>'+t('Tourner une molette. Maj inverse le sens.','Turn a dial. Shift reverses it.')+'</dd>'+
         '</dl><p>'+t('Glisse sur le paysage pour regarder autour de toi. À la manette, utilise les deux sticks, A pour agir, Y pour guider et B pour revenir.',
@@ -21728,17 +22745,20 @@ function watchInterface(fr){
 return {watchInterface};
 })();
 // src/game/watch/hud.js
-const street114=(()=>{
-const {watchTurns,watches,watchNeedles}=street104;
-const {cardinal,dialYaw,wrapAngle}=street97;
-const {watchInterface}=street113;
-const {watchCrest,paintWatchMap}=street105;
+const street119=(()=>{
+const {watchTurns,watches,watchNeedles}=street109;
+const {cardinal,dialYaw,wrapAngle}=street99;
+const {watchInterface}=street118;
+const {watchCrest,paintWatchMap}=street110;
 
 const panels=['walk','mechanism','map','pause','reset','complete'];
 const messages={
   blocked:['Passage fermé. Essaie une autre rue.','No passage. Try another street.'],
   stopped:['Guidage interrompu','Guide stopped'],
   registered:['Vigie en service','Post restored'],
+  amber:['● Feu ambre','● Amber flame'],
+  blue:['◆ Feu bleu','◆ Blue flame'],
+  wrongFlame:['Change de feu sur un levier. G te guide.','Change flame at a switch. G shows the way.'],
   here:['Tu es déjà sur place.','You are already here.'],
   ready:['À portée du pupitre','At the console'],
   undo:['Dernière action annulée','Last move undone'],
@@ -21753,10 +22773,15 @@ function watchHud(root,plan,lang){
   const doc=root.ownerDocument,fr=lang==='fr',k=fr?0:1,t=(a,b)=>fr?a:b;
   const dir=fr?['Nord','Est','Sud','Ouest']:['North','East','South','West'];
   const unit=t('pas','steps'),entry=t('Portique de départ','Entrance gate');
-  root.innerHTML=watchInterface(fr);
+  const flame=t(['● Ambre','◆ Bleu'],['● Amber','◆ Blue']);
+  const lever=t('Levier ','Switch ');
+  const call=t(['Passer à l’ambre','Passer au bleu'],['Switch to amber','Switch to blue']);
+  const round=plan.lanterns?t('Ronde des allumeurs','Lamplighter rounds'):t('Ronde des vigies','Watch rounds');
+  root.innerHTML=watchInterface(fr,plan.lanterns);
   root.classList.add('vigies');
   root.tabIndex=-1;
   root.dataset.vigies=plan.id;
+  root.dataset.round=plan.mode;
   const refs={};
   for(const el of root.querySelectorAll('[data-watch-ref]'))refs[el.dataset.watchRef]=el;
   const buttons=Array.from(root.querySelectorAll('button[data-via]'));
@@ -21773,7 +22798,7 @@ function watchHud(root,plan,lang){
   set('mapTitle',plan.street.title[k]);
   set('endingTitle',plan.street.title[k]);
   set('ending',plan.street.final[k]);
-  const stages=[],stations=[];
+  const stages=[],stations=[],switches=[];
   for(const [i,p] of [...plan.posts,null].entries()){
     const mark=doc.createElement('i');
     stages.push(mark);refs.stages.append(mark);
@@ -21782,9 +22807,19 @@ function watchHud(root,plan,lang){
     button.dataset.destination=String(p?.at??plan.street.initial);
     const key=doc.createElement('b'),name=doc.createElement('span');
     key.textContent=p?String(i+1):'◆';
-    name.textContent=p?p.name[k]:entry;
+    name.textContent=p?(plan.lanterns?flame[p.phase]+' · ':'')+p.name[k]:entry;
+    if(p&&plan.lanterns)button.dataset.tone=String(p.phase);
     button.append(key,name);
     refs.stops.append(button);stations.push(button);
+  }
+  for(const [i,tile] of (plan.switches||[]).entries()){
+    const b=doc.createElement('button');
+    b.type='button';
+    b.textContent='ABC'[i];
+    b.setAttribute('aria-label',lever+b.textContent);
+    b.dataset.destination=String(tile);
+    refs.switches.append(b);
+    switches.push(b);
   }
   function toast(message){
     clearTimeout(timer);
@@ -21841,7 +22876,9 @@ function watchHud(root,plan,lang){
     const {s,yaw,post,route,panel,atTarget,record,walk,notice,queue}=snap;
     const count=plan.posts.length;
     const direction='URDL'.indexOf(route?.[0]);
-    const heading=cardinal(yaw),target=post?.name[k]||entry;
+    const nextSwitch=plan.switches?.indexOf(snap.target)??-1,here=plan.switches?.indexOf(s.at)??-1;
+    const heading=cardinal(yaw),target=nextSwitch<0?post?.name[k]||entry:
+      lever+'ABC'[nextSwitch]+' · '+call[1-s.phase];
     const angle=Math.round(wrapAngle(dialYaw(Math.max(0,direction))-yaw)*180/Math.PI);
     const bearing=[direction,heading,angle,route?.length].join();
     if(bearing!==lastBearing){
@@ -21850,7 +22887,7 @@ function watchHud(root,plan,lang){
       set('bearing',atTarget?t('Sur place','Arrived'):dir[heading]+' · '+(route?.length||0)+' '+unit);
       lastBearing=bearing;
     }
-    const nav=[s.at,s.index,Math.round(yaw*18),snap.guideTo,panel].join();
+    const nav=[s.at,s.index,s.phase,Math.round(yaw*18),snap.guideTo,panel].join();
     if(nav!==lastNav){
       if(panel==='walk')paintWatchMap(refs.radar.getContext('2d'),plan,snap,true);
       if(panel==='map')paintWatchMap(refs.chart.getContext('2d'),plan,snap);
@@ -21862,9 +22899,19 @@ function watchHud(root,plan,lang){
     Object.assign(root.dataset,{at:String(s.at),index:String(s.index),complete:String(s.finish),
       remaining:String(queue.length),actions:String(walk.length),ready:String(atTarget),
       par:String(plan.par),best:String(record?.best?.length||0),dials:String(s.dials),hint:snap.hint});
-    set('place',plan.world+' · '+s.index+' / '+count);
+    const meter=s.index+' / '+count;
+    if(plan.lanterns){
+      root.dataset.flame=String(s.phase);
+      root.dataset.switch=here<0?'':'ABC'[here];
+      for(const [j,b] of switches.entries())b.dataset.ready=String(j===nextSwitch);
+      set('place',flame[s.phase]+' · '+meter+' · '+plan.world);
+    }else{
+      delete root.dataset.flame;
+      delete root.dataset.switch;
+      set('place',plan.world+' · '+meter);
+    }
     set('objective',target);
-    set('mapMeta',t('Ronde des vigies','Watch rounds')+' · '+s.index+' / '+count);
+    set('mapMeta',round+' · '+meter+(plan.lanterns?' · '+flame[s.phase]:''));
     const score=walk.length+' '+t('actions','moves')+' · '+t('Objectif ','Target ')+plan.par+
       (record?.best?t(' · Record ',' · Best ')+record.best.length:'');
     set('score',score);
@@ -21875,13 +22922,22 @@ function watchHud(root,plan,lang){
     set('status',atTarget?(post?t('Ouvre le pupitre','Open the console'):t('Scelle le carnet','Seal your journal')):
       queue?t('Déplace-toi pour reprendre la main','Move to take over'):t('Glisse pour regarder','Drag to look around'));
     label(controls.walk.use,atTarget?(post?t('Régler','Adjust'):t('Terminer','Finish')):t('Orienter','Face route'));
-    controls.walk.use.dataset.ready=String(atTarget);
+    if(here>=0){
+      set('location',lever+'ABC'[here]);
+      set('status',call[1-s.phase]);
+      label(controls.walk.use,s.phase?t('Feu ambre','Amber'):t('Feu bleu','Blue'));
+    }else if(plan.lanterns&&post&&!atTarget&&!queue){
+      set('location',flame[post.phase]+' · '+post.name[k]);
+      set('status',nextSwitch<0?t('Rejoins le pupitre','Reach the console'):t('Change de feu au levier','Switch the flame'));
+    }
+    controls.walk.use.dataset.ready=String(atTarget||here>=0);
     label(controls.walk.guide,queue?t('Arrêter','Stop'):t('Guider','Guide'));
     controls.walk.guide.disabled=atTarget&&!queue;
     for(const b of all('undo'))b.disabled=!walk;
     for(let i=0;i<=count;i++){
       const value=i<s.index||s.finish?'done':i===s.index?'now':'later';
-      stages[i].dataset.status=stations[i].dataset.status=value;
+      stages[i].dataset.status=value;
+      stations[i].dataset.status=value==='now'&&nextSwitch>=0?'later':value;
     }
     if(panel==='mechanism')needles(snap);
     if(notice&&notice!=='ready')toast(notice);
@@ -21892,11 +22948,11 @@ function watchHud(root,plan,lang){
 return {watchHud};
 })();
 // src/game/watch/resolve.js
-const street115=(()=>{
+const street120=(()=>{
 const {colorRgba}=street11;
 const {precipitation,weatherVertices}=street15;
 const {AIR}=street16;
-const {projectWatchPoint,saturate}=street97;
+const {projectWatchPoint,saturate}=street99;
 
 const weatherScale=.089;
 const smooth=t=>t*t*(3-2*t);
@@ -21991,7 +23047,7 @@ function watchResolve(buffer,target,smoothEdges){
 return {watchPrecipitation,watchResolve,weatherScale};
 })();
 // src/game/graphicsProfile.js
-const street116=(()=>{
+const street121=(()=>{
 // Resolution is a renderer choice. No setting or adaptive decision may touch
 // simulation time, hit tests, input coordinates, camera FOV or the player's save.
 const graphicsDefaults=Object.freeze({
@@ -22066,13 +23122,13 @@ function rasterSize(width,height,profile,ratio=1){
 return {FrameBudget,edgeSmoothingEnabled,initialTier,rasterSize};
 })();
 // src/game/watch/reflection.js
-const street117=(()=>{
+const street122=(()=>{
 const {REFLECTION}=street16;
 const {surface}=street88;
-const {waterLine}=street96;
-const {watchView}=street97;
-const {watchGBuffer,rasterWatch}=street98;
-const {shadeWatch}=street100;
+const {waterLine}=street98;
+const {watchView}=street99;
+const {watchGBuffer,rasterWatch}=street100;
+const {shadeWatch}=street102;
 
 // Give the handheld fallback one small reflection target. It is local to
 // this street and contains only the light arriving from above the basin.
@@ -22085,7 +23141,7 @@ function watchReflection(){
     const {tier,mask,index,finish}=options;
     const d=tier.mirrorDivisor;
     const w=Math.max(1,Math.round(width/d)),h=Math.max(1,Math.round(height/d));
-    const key=[w,h,x,y,z,yaw,pitch,index,finish,mask,...light.sky.map(n=>Math.round(n*78)),
+    const key=[w,h,x,y,z,yaw,pitch,index,options.phase,finish,mask,...light.sky.map(n=>Math.round(n*78)),
       ...light.sun.map(n=>Math.round(n*30)),Math.round(light.night*48)].join();
     if(signature===key)return buffer;
     if(!buffer||buffer.w!==w||buffer.h!==h)buffer=watchGBuffer(w,h);
@@ -22100,7 +23156,7 @@ function watchReflection(){
 return {watchReflection};
 })();
 // src/game/planarReflection.js
-const street118=(()=>{
+const street123=(()=>{
 function surfaceTexture(gl) {
   const id=gl.createTexture();
   if(!id)throw Error('texture');
@@ -22134,7 +23190,7 @@ function makeMirror(gl,width,height,divisor=2){
 return {freeMirror,makeMirror,surfaceTexture};
 })();
 // src/game/lightBloom.js
-const street119=(()=>{
+const street124=(()=>{
 // Quarter-resolution bright pass and separable blur. The source is the
 // rendered world only, before UI and screen-space accessibility overlays.
 const vertex=`
@@ -22297,7 +23353,7 @@ class LightBloom {
 return {LightBloom};
 })();
 // src/game/watch/shaders.js
-const street120=(()=>{
+const street125=(()=>{
 const {OPTICS}=street16;
 
 // Materials come from mesh.surface. The same geometry is reused across
@@ -22531,17 +23587,18 @@ void main(){
 return {watchDepth,watchFragment,watchSkyFragment,watchSkyVertex,watchVertex};
 })();
 // src/game/watch/gl.js
-const street121=(()=>{
+const street126=(()=>{
 const {frontageMaps,facadeWidth}=street12;
 const {colorRgba,multiply4,scale4}=street11;
-const {makeMirror,freeMirror,surfaceTexture}=street118;
+const {makeMirror,freeMirror,surfaceTexture}=street123;
 const {AIR,BLOOM,REFLECTION,RELIEF,effectUniforms}=street16;
-const {LightBloom}=street119;
+const {LightBloom}=street124;
 const {precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT}=street15;
-const {waterLine}=street96;
-const {weatherScale}=street115;
-const {watchView}=street97;
-const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street120;
+const {lightPart}=street95;
+const {waterLine}=street98;
+const {weatherScale}=street120;
+const {watchView}=street99;
+const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street125;
 
 function program(gl,vertex,fragment,attributes){
   const id=gl.createProgram();
@@ -22645,7 +23702,7 @@ function buildWatchGL(gl,scene,textures){
   const link=(...args)=>{
     const pass=program(gl,...args);programs.push(pass);return pass;
   };
-  let main,sky,depth,drops,screen,rain,groups,front,field,grain,panorama;
+  let main,sky,depth,drops,screen,rain,groups,front,field,blue,grain,panorama;
   const {zone,atlas,detail,backdrop}=textures;
   try{
     gl.activeTexture(gl.TEXTURE0);
@@ -22655,14 +23712,22 @@ function buildWatchGL(gl,scene,textures){
     drops=link(SKY_PARTICLE_VERTEX,'precision mediump float;\n'+SKY_PARTICLE_FRAGMENT,['aOrigin','aCorner']);
     screen=vbo(new Float32Array([-1,-1,3,-1,-1,3]));
     rain=vbo(weatherVertices());
-    if(angle)groups=scene.models.map(m=>({data:vbo(m.vertices),poses:vbo(instanceData(m.poses)),n:m.count,copies:m.poses.length}));
+    if(angle)groups=scene.models.map(m=>({when:m.when,data:vbo(m.vertices),poses:vbo(instanceData(m.poses)),n:m.count,copies:m.poses.length}));
     else{
-      const data=expandWatchModels(scene.models);
+      // Keep switch arms and retractable light gates out of the static
+      // batch so that a change of flame never requires a new upload.
+      const fixed=scene.models.filter(m=>!m.when);
+      const data=expandWatchModels(fixed);
       groups=[{data:vbo(data),n:data.length/10}];
+      for(const m of scene.models)if(m.when){
+        const part=expandWatchModels([m]);
+        groups.push({when:m.when,data:vbo(part),n:part.length/10});
+      }
     }
     if(!atlas)throw Error('Watch frontage');
     front=texture(frontageMaps(atlas.data),facadeWidth,facadeWidth,true);
     field=texture(new Uint8Array(zone.field.buffer),zone.size,zone.size);
+    if(zone.blue)blue=texture(new Uint8Array(zone.blue.field.buffer),zone.size,zone.size);
     grain=texture(detail.tile,detail.size,detail.size,true,true);
     panorama=texture(backdrop,1,1,Boolean(backdrop));
     gl.disable(gl.CULL_FACE);
@@ -22679,12 +23744,13 @@ function buildWatchGL(gl,scene,textures){
     gl.bindTexture(gl.TEXTURE_2D,id);
     gl.uniform1i(name,unit);
   }
-  function geometry(){
+  function geometry(options){
     if(!angle){
       gl.disableVertexAttribArray(3);gl.disableVertexAttribArray(4);
       gl.vertexAttrib3f(3,0,0,0);gl.vertexAttrib2f(4,1,0);
     }
     for(const group of groups){
+      if(!lightPart(group.when,options))continue;
       gl.bindBuffer(gl.ARRAY_BUFFER,group.data);
       attribute(0,3,40,0);attribute(1,3,40,12);attribute(2,4,40,24);
       if(angle){
@@ -22773,10 +23839,10 @@ function buildWatchGL(gl,scene,textures){
     gl.uniform1f(u.uPlane,waterLine);
     gl.uniform1f(u.uPixel,shadow?1/shadow.w:0);
     gl.uniform1f(u.uRain,Number(light.weather==='rain'));
-    sample(u.uFront,0,front);sample(u.uField,1,field);sample(u.uDetail,2,grain);
+    sample(u.uFront,0,front);sample(u.uField,1,options.phase&&blue?blue:field);sample(u.uDetail,2,grain);
     sample(u.uShadow,3,shadow?.color||field);
     sample(u.uSea,4,!mirror&&reflection?reflection.color:grain);
-    geometry();
+    geometry(options);
   }
   function weather(view,light,options){
     const data=precipitation[light.weather];
@@ -22802,12 +23868,12 @@ function buildWatchGL(gl,scene,textures){
     if(shadow){
       // A paused or fixed sky need not redraw a static shadow map. Leaves
       // in wind update on a separate 10 Hz cadence.
-      const key=[...light.sun.map(t=>Math.round(t*780)),!still&&mask&AIR?Math.floor(seconds*10):0].join();
+      const key=[options.phase,scene.plan.lanterns?options.index:0,...light.sun.map(t=>Math.round(t*780)),!still&&mask&AIR?Math.floor(seconds*10):0].join();
       if(key!==depthKey){
         target(shadow);
         gl.useProgram(depth.id);pose(depth.u,view,light,options);
         gl.uniform1f(depth.u.uDepth,1);
-        geometry();depthKey=key;
+        geometry(options);depthKey=key;
       }
     }
     if(reflection)paint(watchMirrorView(view),light,options,true);
@@ -22829,17 +23895,18 @@ function buildWatchGL(gl,scene,textures){
 return {buildWatchGL};
 })();
 // src/game/watch/display.js
-const street122=(()=>{
-const {watchPrecipitation,watchResolve}=street115;
-const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street116;
+const street127=(()=>{
+const {watchPrecipitation,watchResolve}=street120;
+const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street121;
 const {sceneEffects,RELIEF,AIR,REFLECTION}=street16;
-const {buildWatchStreet}=street96;
-const {watchTextures,watchView,watchLight}=street97;
-const {watchInstances,rasterWatch,watchGBuffer,watchFront}=street98;
-const {backdropData,shadeWatch}=street100;
-const {lightHeights,watchLightField}=street99;
-const {watchReflection}=street117;
-const {buildWatchGL}=street121;
+const {lightPart}=street95;
+const {buildWatchStreet}=street98;
+const {watchTextures,watchView,watchLight}=street99;
+const {watchInstances,rasterWatch,watchGBuffer,watchFront}=street100;
+const {backdropData,shadeWatch}=street102;
+const {lightHeights,watchLightField}=street101;
+const {watchReflection}=street122;
+const {buildWatchGL}=street126;
 
 function watchResolution(w,h,dpr,tier,software,smooth,moving){
   const limit=software?(moving?396:smooth?832:674):2048;
@@ -22853,7 +23920,9 @@ function mountWatchDisplay(host,plan,softOnly=false){
   const doc=host.ownerDocument;
   const scene=buildWatchStreet(plan),items=watchInstances(scene);
   const textures=watchTextures(scene,doc);
-  textures.zone=watchLightField(scene,items);
+  // The stationary contact field excludes retractable parts. The
+  // directional shadow and the reflection follow the current switch.
+  textures.zone=watchLightField(scene,plan.lanterns?items.filter(i=>!i.model.when):items);
   const budget=new FrameBudget();
   const reflection=watchReflection();
   const surface=doc.createElement('canvas'),backup=doc.createElement('canvas');
@@ -22898,17 +23967,20 @@ function mountWatchDisplay(host,plan,softOnly=false){
       buffer=watchGBuffer(w,h);
       frame=context.createImageData(w,h);
     }
-    const key=[options.tier.shadowSize,...light.sun.map(t=>Math.round(t*14))].join();
+    const visible=plan.lanterns?items.filter(i=>lightPart(i.model.when,options)):items;
+    const turn=plan.lanterns?2*options.index+options.phase:0;
+    const key=[turn,options.tier.shadowSize,...light.sun.map(t=>Math.round(t*14))].join();
     if(options.mask&RELIEF&&key!==shadowKey){
-      soft.shadow=lightHeights(items,Math.min(options.tier.shadowSize,640),light.sun);
+      soft.shadow=lightHeights(visible,Math.min(options.tier.shadowSize,640),light.sun);
       shadowKey=key;
     }
+    soft.zone=options.phase&&textures.zone.blue||textures.zone;
     soft.atlas=watchFront(textures.atlas,options.mask&RELIEF);
-    rasterWatch(buffer,items,view,light,soft.atlas,102);
+    rasterWatch(buffer,visible,view,light,soft.atlas,102);
     // A stationary view can reuse the same reflection through every wave.
     // While walking, favour the primary projection on the software path.
     soft.mirror=scene.water&&(options.mask&REFLECTION)&&!options.moving
-      ?reflection(items,view,light,soft,options,buffer):null;
+      ?reflection(visible,view,light,soft,options,buffer):null;
     shadeWatch(buffer,view,light,soft,options);
     watchPrecipitation(buffer,view,light,options);
     watchResolve(buffer,frame.data,options.smooth);
@@ -22919,12 +23991,12 @@ function mountWatchDisplay(host,plan,softOnly=false){
   function draw(camera,state,data,now,force=false){
     if(closed)return;
     const {yaw,pitch,eye}=camera;
-    const {index,finish,still,moving,paused,seconds}=state;
+    const {index,phase=0,finish,still,moving,paused,seconds}=state;
     const mask=sceneEffects({dataset:data}),smooth=edgeSmoothingEnabled(mask,data);
     const w=host.clientWidth,h=host.clientHeight;
     if(!w||!h)return;
     const live=data.gameSky==='cycle'||Boolean(mask&AIR);
-    const shot=[w,h,...eye,yaw,pitch,index,finish,still,moving,mask,smooth,data.gameQuality,data.gameSky,data.gameWeather].join('|');
+    const shot=[w,h,...eye,yaw,pitch,index,phase,finish,still,moving,mask,smooth,data.gameQuality,data.gameSky,data.gameWeather].join('|');
     const animate=!still&&!paused&&live;
     if(!force&&!dirty&&shot===lastShot&&(!animate||(!gpu&&now-lastData<104))){
       if(!animate)budget.last=null;
@@ -22936,7 +24008,7 @@ function mountWatchDisplay(host,plan,softOnly=false){
       lastStill=paused;
     }
     const tier=force?initialTier('quality'):previousTier;
-    const opts={tier,mask,smooth,index,finish,still,moving:moving&&!force,seconds:still?0:seconds};
+    const opts={tier,mask,smooth,index,phase,finish,still,moving:moving&&!force,seconds:still?0:seconds};
     const light=watchLight(scene,seconds,still,data);
     for(let i=0;i<2;i++){
       const target=gpu?surface:backup;
@@ -22974,11 +24046,11 @@ function mountWatchDisplay(host,plan,softOnly=false){
 return {mountWatchDisplay};
 })();
 // src/game/watch/mount.js
-const street123=(()=>{
-const {watchSession}=street111;
-const {watchControls}=street112;
-const {watchHud}=street114;
-const {mountWatchDisplay}=street122;
+const street128=(()=>{
+const {watchSession}=street116;
+const {watchControls}=street117;
+const {watchHud}=street119;
+const {mountWatchDisplay}=street127;
 
 function downloadWatch(canvas,world,done){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -23009,7 +24081,7 @@ function mountWatch(root,plan,options){
     const still=data.gameMotion==='reduced'||Boolean(media?.matches);
     const stopped=snap.frozen||snap.panel!=='walk';
     const canvas=display.draw(session.camera(),{
-      index:snap.s.index,finish:snap.s.finish,seconds:snap.time,paused:stopped,moving:snap.moving,still
+      index:snap.s.index,phase:snap.s.phase,finish:snap.s.finish,seconds:snap.time,paused:stopped,moving:snap.moving,still
     },data,now,photo);
     hud.sync(snap);
     return canvas;
@@ -23018,7 +24090,7 @@ function mountWatch(root,plan,options){
     if(dead||session.snapshot().frozen)return;
     if(action==='photo'){
       const canvas=paint(win.performance.now(),true);
-      if(canvas)downloadWatch(canvas,plan.id,ok=>{if(!dead)hud.toast(ok?'photo':'photoError');});
+      if(canvas)downloadWatch(canvas,plan.id+(plan.lanterns?'-allumeurs':''),ok=>{if(!dead)hud.toast(ok?'photo':'photoError');});
     }else session.send(action);
     if(!dead)hud.sync(session.snapshot());
   }
@@ -23073,12 +24145,12 @@ function mountWatch(root,plan,options){
 return {mountWatch};
 })();
 // scripts/bibleCite/watchReader.js
-const street124=(()=>{
-const {roofRoom}=street110;
-const {watchPackage}=street108;
+const street129=(()=>{
+const {roofRoom}=street115;
+const {watchPackage}=street113;
 const {horizonWorlds}=street6;
-const {watchPlan,watchRecord,storeWatch}=street104;
-const {mountWatch}=street123;
+const {watchPlan,watchRecord,storeWatch}=street109;
+const {mountWatch}=street128;
 
 const by=key=>document.getElementById(key);
 const world=by('watch-world'),lang=by('lang'),root=by('watch'),dialog=by('optics');
@@ -23088,12 +24160,18 @@ const memory=new Map();
 const channels=['relief','mirror','air','bloom'];
 const t=(a,b)=>lang.value==='fr'?a:b;
 const set=(key,text)=>{by(key).textContent=text;};
-let current,renderer;
+let current,renderer,lanterns=query.get('lanterns')==='1';
 const roofs=roofRoom({by,t,lang,prefs,query,project:()=>current,link});
 
 function labels(){
   roofs.labels();
-  const title=t('Ronde des vigies','Watch rounds');
+  const title=lanterns?t('Ronde des allumeurs','Lamplighter rounds'):t('Ronde des vigies','Watch rounds');
+  const mode=by('lamps');
+  mode.setAttribute('aria-pressed',String(lanterns));
+  mode.setAttribute('aria-label',t('Ronde des allumeurs','Lamplighter rounds'));
+  mode.title=lanterns?t('Retrouver la ronde des vigies','Return to watch rounds'):
+    t('Prendre la lanterne et changer de ronde','Carry the lantern and switch rounds');
+  mode.querySelector('span').textContent=t('Allumeurs','Lamplighters');
   document.title=title+' · Multiverse Breach';
   document.documentElement.lang=lang.value;
   by('logbar').setAttribute('aria-label',title);
@@ -23136,6 +24214,7 @@ function link(){
   p.set('world',world.value);
   p.set('lang',lang.value);
   by('home').setAttribute('href','index.html?'+p+'#escale');
+  if(lanterns)p.set('lanterns','1');
   roofs.params(p);
   const data=prefs();
   for(const [key,value] of Object.entries({sky:data.gameSky,effects:data.gameEffects,
@@ -23147,9 +24226,9 @@ function link(){
     history.replaceState(null,'',url);
   }catch{ /* Local file URLs can disallow changes to the query. */ }
 }
-function slot(plan){return 'multiverse-bible-vigies-v1.'+plan.id;}
+function slot(plan){return 'multiverse-bible-vigies-v'+plan.version+'.'+plan.slot;}
 function read(plan){
-  let entry=memory.get(plan.id)||null;
+  let entry=memory.get(plan.slot)||null;
   try{
     const raw=localStorage.getItem(slot(plan));
     if(raw&&raw.length<6000)entry=watchRecord(plan,JSON.parse(raw))||entry;
@@ -23157,11 +24236,11 @@ function read(plan){
   return entry;
 }
 function save(plan,before,walk){
-  const progress={cityWatches:{[plan.id]:read(plan)}};
+  const progress={cityWatches:{[plan.slot]:read(plan)}};
   const next=storeWatch(progress,plan.world,before,walk);
   if(next===progress)return;
-  const entry=next.cityWatches[plan.id];
-  memory.set(plan.id,entry);
+  const entry=next.cityWatches[plan.slot];
+  memory.set(plan.slot,entry);
   try{localStorage.setItem(slot(plan),JSON.stringify(entry));}
   catch{return false;}
 }
@@ -23169,7 +24248,7 @@ function open(){
   current?.dispose();
   current=null;
   labels();link();
-  const plan=watchPlan(world.value);
+  const plan=watchPlan(world.value,lanterns?'lanterns':'watch');
   renderer=by('engine').value;
   root.setAttribute('aria-label',plan.world+' · '+plan.street.title[lang.value==='fr'?0:1]);
   by('fault').hidden=true;
@@ -23196,6 +24275,7 @@ for(const name of names)world.add(new Option(name,name));
 world.value=names.includes(query.get('world'))?query.get('world'):'Thalassa Mnémique';
 lang.value=query.get('lang')==='en'?'en':'fr';
 world.addEventListener('change',open);
+by('lamps').addEventListener('click',()=>{lanterns=!lanterns;open();});
 lang.addEventListener('change',open);
 by('options').addEventListener('click',()=>{
   current?.pause(true);
@@ -23224,7 +24304,7 @@ async function saveScene(archive){
     const blob=await watchPackage(project,prefs(),lang.value,archive);
     if(project!==current)return;
     const url=URL.createObjectURL(blob),link=document.createElement('a');
-    link.download='vigies-'+project.scene.plan.id+(archive?'.zip':'.glb');
+    link.download=(project.scene.plan.lanterns?'allumeurs-':'vigies-')+project.scene.plan.id+(archive?'.zip':'.glb');
     link.href=url;dialog.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),4000);
     set('export-state',t('Fichier prêt','File ready')+' · '+Math.ceil(blob.size/1024)+' KiB');

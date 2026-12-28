@@ -40,7 +40,7 @@ function WatchPortal({plan,lang,entry,paused,save,onCue,close}){
   useEffect(()=>{activity.current?.pause(paused);},[paused]);
 
   return createPortal(<div className="vig-overlay" ref={overlay} role="dialog" aria-modal="true"
-    hidden={paused} aria-label={fr?'Ronde des vigies':'Watch rounds'}>
+    hidden={paused} aria-label={plan.lanterns?(fr?'Ronde des allumeurs':'Lamplighter rounds'):(fr?'Ronde des vigies':'Watch rounds')}>
     <div ref={host} className="vigies" tabIndex={-1}/>
     {(loading||problem)&&<div className="vig-load" role="status">
       <strong>{problem?(fr?'La vue de rue est indisponible.':'Street view unavailable.'):
@@ -50,21 +50,32 @@ function WatchPortal({plan,lang,entry,paused,save,onCue,close}){
   </div>,document.body);
 }
 
-export default function WatchTicket({district,lang,progress,paused,save,onCue}){
+function RoundCard({district,lang,progress,paused,save,onCue,mode}){
   const [open,setOpen]=useState(false);
-  const plan=useMemo(()=>watchPlan(district.universe),[district.universe]);
-  const raw=progress?.cityWatches?.[district.id];
+  const plan=useMemo(()=>watchPlan(district.universe,mode),[district.universe,mode]);
+  const raw=progress?.cityWatches?.[plan?.slot];
   const entry=useMemo(()=>watchRecord(plan,raw),[plan,raw]);
   if(!plan||plan.id!==district.id)return null;
   const fr=lang==='fr',best=entry?.best?.length;
   const pending=entry?.walk&&watchReplay(plan,entry.walk);
+  const title=plan.lanterns?(fr?'Ronde des allumeurs':'Lamplighter rounds'):(fr?'Ronde des vigies':'Watch rounds');
+  const label=plan.lanterns?(fr?'Leviers et feux':'Switches and flames'):(fr?'À hauteur de rue':'Street view');
+  const start=plan.lanterns?(fr?'Prendre la lanterne':'Take the lantern'):(fr?'Explorer en 3D':'Explore in 3D');
   return <div className="mosaic-wing-list mosaic-watch-card">
-    <button type="button" data-watch-walk={plan.id} onClick={()=>setOpen(true)} aria-haspopup="dialog">
-      <b>{fr?'Ronde des vigies':'Watch rounds'} · {plan.street.title[fr?0:1]}</b>
-      <span>{fr?'À hauteur de rue · ':'Street view · '}{pending?.index??(best?plan.posts.length:0)}/{plan.posts.length}
+    <button type="button" onClick={()=>setOpen(true)} aria-haspopup="dialog"
+      data-watch-walk={plan.lanterns?undefined:plan.id} data-watch-lanterns={plan.lanterns?plan.id:undefined}>
+      <b>{title} · {plan.street.title[fr?0:1]}</b>
+      <span>{label} · {pending?.index??(best?plan.posts.length:0)}/{plan.posts.length}
         {best?' · '+(fr?'Record ':'Best ')+best+(best===plan.par?' ★':''):''}</span>
-      <span>{entry?.walk?(fr?'Reprendre la ronde':'Resume round'):(fr?'Explorer en 3D':'Explore in 3D')} →</span>
+      <span>{entry?.walk?(fr?'Reprendre la ronde':'Resume round'):start} →</span>
     </button>
     {open&&<WatchPortal plan={plan} entry={entry} lang={lang} paused={paused} save={save} onCue={onCue} close={()=>setOpen(false)}/>}
   </div>;
+}
+
+export default function WatchTicket(props){
+  return <>
+    <RoundCard {...props} mode="watch"/>
+    <RoundCard {...props} mode="lanterns"/>
+  </>;
 }
