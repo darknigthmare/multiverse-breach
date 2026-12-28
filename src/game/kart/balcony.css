@@ -68,6 +68,13 @@
 .bal-menu [data-bal=identity]{font-weight:650;color:#fff2ce;font-size:.96em}
 .bal-menu [data-bal=help]{font-size:.94em}
 .bal-menu [data-bal=status]{font-size:.84em;color:var(--post-muted)}
+.bal-awards{gap:6px;flex-wrap:wrap}
+.bal-awards li{
+  flex:1;padding:5px 4px;line-height:1.2;white-space:nowrap;
+  font-size:.88em;font-weight:720;text-align:center;border:1px dashed #7e9cad;
+  color:var(--post-muted);border-radius:4px;
+}
+.bal-awards li[data-earned="1"]{color:#ffe2a6;border:1px solid #ffc669;background:#573821}
 .bal-seals{gap:4px}
 .bal-seals li{
   flex:1;text-align:center;padding:8px 0;font:800 1.12em/1 ui-monospace,monospace;

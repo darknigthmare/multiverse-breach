@@ -7,7 +7,7 @@ const motion={
 };
 const menu={
   p:'pause',escape:'back',enter:'go',r:'again',b:'back',g:'demo',
-  c:'camera',f:'photo',v:'replay'
+  c:'camera',f:'photo',v:'replay',t:'ghost',y:'post'
 };
 
 export function balconyControls(root,refs,active,run){

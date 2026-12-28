@@ -1,6 +1,8 @@
 import { createFixedStepClock } from '../fixedStepClock.js';
 import { BalconyLap } from './balconyLap.js';
 import { balconyBook } from './balconyBook.js';
+import { postLap } from './balconyPost.js';
+import { balconyEcho,readBalconyLap,exportEcho } from './balconyEcho.js';
 import { balconyDisplay } from './balconyDisplay.js';
 import { balconyControls } from './balconyControls.js';
 import { balconyHud } from './balconyHud.js';
@@ -25,7 +27,11 @@ function savePhoto(canvas,name,report){
 export function mountBalcony(root,id,spec,options={}){
   const doc=root.ownerDocument,win=doc.defaultView;
   const lap=new BalconyLap(id,spec,{buildings:doc.documentElement.dataset.gameQuarters!=='0'});
+  lap.engine.lang=options.lang==='en'?'en':'fr';
+  const fr=lap.engine.lang==='fr';
   const book=balconyBook(id,options.storage);
+  const match={enabled:true,rival:null};
+  let echo=null,attempt=0;
   const hud=balconyHud(root,lap,options.lang);
   const clock=createFixedStepClock();
   let reference=book.best,outcome=null,mode='drive',dead=false,paused=false,blurred=false;
@@ -36,7 +42,7 @@ export function mountBalcony(root,id,spec,options={}){
   const display=balconyDisplay(hud.refs,lap,options,suspend);
 
   function sync(){
-    if(!dead)hud.sync(mode,book,display,reference,outcome);
+    if(!dead)hud.sync(mode,book,display,reference,outcome,match);
   }
   function focus(){
     if(!frozen()&&root.contains(doc.activeElement))root.focus({preventScroll:true});
@@ -48,11 +54,36 @@ export function mountBalcony(root,id,spec,options={}){
     if(lap.phase==='drive')focus();
     lap.pause();release();sync();
   }
+  function positionEcho(){
+    lap.ghost=null;
+    if(!match.enabled||mode!=='drive'||!reference)return;
+    if(echo?.tape!==reference.tape)echo=balconyEcho(id,reference);
+    const p=lap.engine.player,ghost=echo?.at(lap.frames,p.kartSpec);
+    if(ghost&&Math.hypot(p.x-ghost.x,p.y-ghost.y)>12)lap.ghost=ghost;
+  }
+  async function loadRival(){
+    const token=++attempt;
+    const input=hud.refs.file;
+    const file=input.files?.[0];
+    input.value='';
+    if(!file||active()||lap.phase==='pause')return;
+    let score=null;
+    try{
+      if(file.size<=8192)score=readBalconyLap(id,await file.text());
+    }catch{ /* The current record stays in place. */ }
+    if(dead||token!==attempt)return;
+    if(score){
+      match.rival=score;match.enabled=true;
+      hud.feedback(fr?'Défi chargé pour le prochain départ.':'Challenge ready for your next lap.');
+    }else hud.feedback(fr?'Fichier invalide ou autre circuit.':'Invalid file or different course.');
+    sync();
+  }
   function begin(next){
+    attempt++;
     release();
     mode=next;
     outcome=null;
-    reference=book.best;
+    reference=match.rival||book.best;
     lap.restart();lap.start();
     focus();
   }
@@ -71,6 +102,22 @@ export function mountBalcony(root,id,spec,options={}){
     }else if(action==='pause'){
       if(active())suspend();
       else if(lap.phase==='pause')return run('go');
+    }else if(action==='ghost'&&(match.rival||book.best)){
+      match.enabled=!match.enabled;
+      positionEcho();repaint=true;
+    }else if(action==='share'&&!active()&&book.best){
+      const ok=exportEcho(root,id,book.best);
+      hud.feedback(ok?(fr?'Record exporté.':'Best lap exported.'):(fr?'Export impossible.':'Export unavailable.'));
+    }else if(action==='post'&&!active()&&lap.phase!=='pause'){
+      attempt++;
+      match.post??=postLap(id);
+      match.rival=match.rival===match.post?null:match.post;
+      match.enabled=true;
+      hud.feedback('');
+    }else if(action==='rival'&&!active()&&lap.phase!=='pause'){
+      if(match.rival&&match.rival!==match.post){
+        match.rival=null;attempt++;hud.feedback('');
+      }else hud.refs.file.click();
     }else if(action==='camera'){
       display.cycle();repaint=true;
     }else if(action==='photo'){
@@ -82,12 +129,13 @@ export function mountBalcony(root,id,spec,options={}){
       });
     }else if(action==='again')begin('drive');
     else if(action==='demo'&&!active())begin('demo');
-    else if(action==='replay'&&!active()&&book.best)begin('replay');
+    else if(action==='replay'&&!active()&&(match.rival||book.best))begin('replay');
     sync();
   }
   function advance(){
     const keys=mode==='drive'?controls.read():mode==='demo'?{lane:lap.target?.lane??0}:reference.tape[lap.frames];
     lap.step(keys);
+    positionEcho();
     if(lap.marks.at(-1)?.frame===lap.frames){
       options.cue?.(lap.marks.at(-1).points?'hit':'miss');
     }
@@ -122,6 +170,7 @@ export function mountBalcony(root,id,spec,options={}){
   function resize(){repaint=true;}
   const observer=win.ResizeObserver?new win.ResizeObserver(resize):null;
   observer?.observe(root);
+  hud.refs.file.addEventListener('change',loadRival);
   win.addEventListener('blur',blur);
   win.addEventListener('focus',resume);
   win.addEventListener('resize',resize);
@@ -137,6 +186,7 @@ export function mountBalcony(root,id,spec,options={}){
       dead=true;
       win.cancelAnimationFrame(frameId);
       observer?.disconnect();
+      hud.refs.file.removeEventListener('change',loadRival);
       win.removeEventListener('blur',blur);
       win.removeEventListener('focus',resume);
       win.removeEventListener('resize',resize);

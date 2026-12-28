@@ -26,6 +26,10 @@ export function balconyMap(c,lap){
     dot(gate.x,gate.y,31,'#03152c');
     dot(gate.x,gate.y,21,ink);
   }
+  if(lap.ghost){
+    dot(lap.ghost.x,lap.ghost.y,33,'#153e62');
+    dot(lap.ghost.x,lap.ghost.y,21,'#b1fdff');
+  }
   c.translate(player.x,player.y);c.rotate(player.angle);
   c.beginPath();
   c.moveTo(48,0);c.lineTo(-34,36);c.lineTo(-20,0);c.lineTo(-34,-36);c.closePath();

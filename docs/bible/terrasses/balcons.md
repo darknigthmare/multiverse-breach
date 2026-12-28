@@ -36,3 +36,25 @@ Ces vues de 960 × 540 proviennent du rendu logiciel 2D du jeu dans un banc d'es
 - Direction au neutre pendant tout le tour, chacun des 525 parcours donne exactement trois passages, ceux du centre.
 - Les essais de commandes en français et anglais utilisent un DOM simulé, à 15, 24, 30, 60 ou 144 Hz. Les tests de contexte graphique utilisent un double WebGL. Ces mesures renseignent sur la simulation et les ressources allouées. Elles ne mesurent pas la fréquence d'images d'un GPU.
 - Pour rejouer les contrôles du dépôt, lance `node --test scripts/kart/balcony*.test.mjs scripts/kart/kartRenderer3D.test.mjs`.
+
+## Les trois timbres du courrier
+
+![Au crépuscule, le courrier vire vers le centre après le phare de Thalassa. Le joueur passe sous le portique de gauche.](balcon-fantome.png)
+
+Le courrier suit un tour propre à chaque circuit. À l'arrêt, **Y** le fait venir ou le congédie. Appuie sur **V** pour observer sa trajectoire ou sur **Entrée** pour le défier. **T** affiche ou masque le fantôme, même après le départ. Il s'efface quand les deux karts se superposent et ne peut pas te pousser.
+
+| Timbre | Condition |
+| --- | --- |
+| Tournée | Franchir les neuf balcons dans le même tour et passer la ligne. |
+| Précision | Obtenir au moins 765 points sur 900 sur un tour à neuf passages. |
+| Vitesse | Sur un tour à neuf passages, devancer le courrier d'au moins un pas de simulation. Une égalité ne suffit pas. |
+
+Tu peux obtenir ces timbres en plusieurs tours. Ton meilleur score et ton meilleur temps à neuf passages sont conservés séparément. Les deux restent disponibles après fermeture si le navigateur autorise le stockage local. Les anciens records à un seul tour restent lisibles.
+
+### Partager un tour
+
+**Exporter le record** conserve dans un fichier JSON ton meilleur tour au classement par précision. Pour faire la course contre un autre tour, choisis le circuit correspondant puis **Ouvrir un défi**. Une relecture recalcule les positions et les temps à 60 Hz. Seul un tour que tu pilotes compte pour tes records et tes timbres. Les commandes et l'identifiant du circuit tiennent dans un fichier de moins de 8 Kio, sans nom de joueur, sauvegarde ni costume.
+
+[Télécharger 1 050 tours et leur index](timbres.zip). Décompresse le dossier et cherche ton quartier dans `index.csv`. Le fichier `courrier` de chaque circuit donne le tour de référence. Le fichier `timbres` montre une trajectoire qui remplit les trois conditions à la fois. Les 525 trajectoires de démonstration obtiennent au moins 765 points et devancent leur courrier d'au moins 51 pas, soit 0,85 seconde.
+
+Pour recréer les fichiers avec le moteur du dépôt, lance `node scripts/bibleCite/balconyMail.mjs timbres.zip`. Le ZIP distribué emploie la compression Deflate. L'outil local garde les mêmes contenus sans compression.

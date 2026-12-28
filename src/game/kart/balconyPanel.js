@@ -5,12 +5,16 @@ const glyph={
   down:'M4 7h16M4 12h16M4 17h16',
   space:'M4 20l6-6a4 4 0 0 0 0-5 3 3 0 0 1 4-4M13 20l4-4a6 6 0 0 0 0-8',
   go:'M6 4l13 8-13 8Z',
+  post:'M3 5h18v14H3ZM3 6l9 7 9-7',
   demo:'M2 12q10-14 20 0-10 14-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
   replay:'M4 9a9 9 0 1 1 2 10M4 3v6h6M10 8l6 4-6 4Z',
   pause:'M7 4h2v16H7zM15 4h2v16h-2z',
   camera:'M3 5h18v14H3ZM7 9h10v6H7Z',
   photo:'M3 7h5l1-3h6l1 3h5v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
   exit:'M11 3H4v18h7M9 12h12M16 7l5 5-5 5',
+  ghost:'M4 20V10a8 8 0 0 1 16 0v10l-4-3-4 3-4-3ZM9 10v2M15 10v2',
+  share:'M12 3v12M6 9l6 6 6-6M4 16v5h16v-5',
+  rival:'M12 3v13M6 9l6-6 6 6M4 16v5h16v-5',
   again:'M5 8a8 8 0 1 1-1 7M5 3v6h6'
 };
 const svg=key=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
@@ -53,15 +57,22 @@ export function balconyPanel(fr){
       '<div class="bal-stamp">'+tag('label')+tag('venue')+'</div>'+
       tag('heading','h2')+tag('identity','p')+
       '<ol class="bal-seals" data-bal="seals">'+list('seal')+'</ol>'+
-      '<div class="bal-sum" role="status">'+tag('summary','b')+tag('best')+'</div>'+
+      '<div class="bal-sum" role="status">'+tag('summary','b')+tag('best')+tag('challenge')+'</div>'+
+      '<ol class="bal-awards" aria-label="'+t('Timbres du quartier','District stamps')+'">'+
+        tag('round','li')+tag('centre','li')+tag('express','li')+'</ol>'+
       tag('help','p')+
       '<div class="bal-buttons">'+
         button('go',t('Piloter','Drive'),t('Entrée','Enter'))+
         button('again',t('Recommencer','Restart'),'R')+
         button('demo',t('Démonstration','Demo'),'G')+
         button('replay',t('Revoir le record','Watch best lap'),'V')+
+        button('post',t('Le courrier','The courier'),'Y')+
+        button('ghost',t('Fantôme','Ghost'),'T')+
         button('camera',t('Changer de vue','Change camera'),'C')+
+        button('share',t('Exporter le record','Export best'))+
+        button('rival',t('Ouvrir un défi','Open challenge'))+
         button('photo','Photo','F')+button('exit',t('Retour','Back'),'B')+
-      '</div>'+tag('status','small')+
+      '</div><input hidden type="file" accept=".json,application/json" data-bal="file">'+
+      '<small data-bal="status" role="status"></small>'+
     '</article></div>';
 }

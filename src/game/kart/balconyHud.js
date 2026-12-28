@@ -1,6 +1,7 @@
 import { KART_MODEL_SCALE } from './kartModel.js';
 import { balconyLimit } from './balconyLap.js';
 import { balconyPanel } from './balconyPanel.js';
+import { postStamps,postTime } from './balconyPost.js';
 import { balconyMap } from './balconyDisplay.js';
 
 export function balconyHud(root,lap,lang){
@@ -12,6 +13,7 @@ export function balconyHud(root,lap,lang){
   const elements=key=>Object.fromEntries([...root.querySelectorAll('['+key+']')].map(e=>[e.getAttribute(key),e]));
   const refs=elements('data-bal'),buttons=elements('data-bal-run'),pedals=elements('data-pedal');
   const map=refs.map.getContext('2d');
+  const id=lap.engine.track.id;
   const text=(key,value)=>{
     if(refs[key].textContent!==value)refs[key].textContent=value;
   };
@@ -23,6 +25,7 @@ export function balconyHud(root,lap,lang){
   text('againText',t('Recommencer','Restart'));
   text('replayText',t('Revoir le record','Watch best lap'));
   text('photoText','Photo');
+  text('shareText',t('Exporter le record','Export best'));
   text('exitText',t('Retour','Back'));
   let previous='',notice='';
   function cards(){
@@ -61,7 +64,7 @@ export function balconyHud(root,lap,lang){
       text('delta',compare?(delta>0?'+':delta<0?'−':'±')+time(Math.abs(delta)):
         m.points>89?t('Dans l’axe','Dead centre'):'');
     }
-    text('kind',mode==='demo'?t('Démo','Demo'):mode==='replay'?t('Record','Best lap'):t('Pilotage','Driving'));
+    text('kind',mode==='demo'?t('Démo','Demo'):mode==='replay'?t('Relecture','Replay'):t('Pilotage','Driving'));
     const after=lap.gates[n+1];
     text('step',names[held.steer+1]);
     text('upcoming',g?t('Puis ','Next ')+(after?arrows[after.lane+1]+' '+names[after.lane+1]:t('arrivée','finish')):'');
@@ -75,17 +78,30 @@ export function balconyHud(root,lap,lang){
     }
     if(map)balconyMap(map,lap);
   }
-  function menu(mode,book,display,outcome){
+  function passport(book){
+    const labels=['9/9','765 pts','< '+time(postTime(id))];
+    const stamps=postStamps(id,book);
+    root.dataset.stamps=String(stamps.filter(Boolean).length);
+    ['round','centre','express'].forEach((key,i)=>{
+      refs[key].dataset.earned=stamps[i]?'1':'0';
+      text(key,(stamps[i]?'✓ ':'○ ')+labels[i]);
+      refs[key].title=[t('Les neuf balcons','All nine gates'),t('Précision sur un tour complet','Accuracy on a clean lap'),
+        t('Battre le courrier à 9/9','Beat the courier with 9/9')][i];
+    });
+  }
+  function menu(mode,book,display,outcome,match){
+    passport(book);
     const {phase}=lap,pause=phase==='pause',timeout=phase==='timeout',ready=phase==='ready';
     const finish=phase==='finish';
     const camera=display.view==='overview'?t('Vue du ciel','Overview'):display.view==='2d'?t('Vue 2D','2D view'):t('Poursuite 3D','3D chase');
-    const activity=mode==='demo'?t('Démo','Demo'):mode==='replay'?t('Record','Best lap'):t('Tour','Lap');
+    const activity=mode==='demo'?t('Démo','Demo'):mode==='replay'?t('Relecture','Replay'):t('Tour','Lap');
     text('heading',ready?t('Neuf balcons, un tour','Nine balconies, one lap'):
       pause?activity+' · Pause':timeout?t('Temps écoulé','Time up'):
       lap.hits===9?t('Tournée complète','All nine delivered'):t('Tour terminé','Lap complete'));
     text('identity',[lap.engine.player.name,lap.engine.track.name?.[lang]||lap.engine.track.universe].join(' · '));
     text('summary',ready?t('3 voies · 45 s','3 lanes · 45 s'):activity+' · '+line(lap));
-    text('best',book.best?(outcome?.improved?t('Nouveau record ','New best '):t('Record ','Best '))+line(book.best):'');
+    text('best',book.best?(outcome?.improved?t('Nouveau record ','New best '):t('Record ','Best '))+line(book.best)+
+      (book.quick&&book.quick!==book.best?t(' · Chrono ',' · Fastest ')+time(book.quick.frames):''):'');
     text('help',finish||timeout?
       (outcome&&!outcome.saved?t('Mémoire locale indisponible. Record conservé jusqu’à la fermeture.','Storage unavailable. Best kept until you leave.'):
       mode!=='drive'?t('Lecture seule. Lance ton tour pour inscrire un record.','Playback only. Drive your own lap to set a best.'):
@@ -94,14 +110,27 @@ export function balconyHud(root,lap,lang){
       'Hold ← or → for arrows. Release for a diamond. Cruise is automatic. ↑ accelerates, ↓ brakes. At speed, hold Space on a bend then release for a boost.'));
     buttons.again.hidden=!pause;
     buttons.photo.hidden=ready;
-    buttons.replay.hidden=!book.best;
+    const rival=match.rival;
+    const post=match.post&&rival===match.post;
+    text('challenge',rival?(post?t('Courrier ','Courier '):t('Défi ','Challenge '))+line(rival):'');
+    text('postText',post?t('Retirer le courrier','Drop courier'):t('Défier le courrier','Race the courier'));
+    buttons.post.hidden=pause;
+    buttons.post.setAttribute('aria-pressed',String(!!post));
+    text('ghostText',t('Fantôme ','Ghost ')+(match.enabled?t('actif','on'):t('coupé','off')));
+    text('rivalText',rival&&!post?t('Retirer le défi','Drop challenge'):t('Ouvrir un défi','Open challenge'));
+    text('replayText',rival?t('Voir le tour','View lap'):t('Revoir le record','Watch best lap'));
+    buttons.ghost.hidden=!book.best&&!rival;
+    buttons.ghost.setAttribute('aria-pressed',String(match.enabled));
+    buttons.share.hidden=!book.best;
+    buttons.rival.hidden=pause;
+    buttons.replay.hidden=buttons.ghost.hidden;
     buttons.camera.disabled=display.fallback;
     text('goText',pause?t('Reprendre','Resume'):ready?t('Piloter','Drive'):t('Nouveau tour','New lap'));
     text('cameraText',camera);
     text('status',notice||[display.fallback?t('3D indisponible · 2D active','3D unavailable · 2D active'):'',
       t('Manette · stick, RT, LT, RB, Start','Gamepad · stick, RT, LT, RB, Start')].filter(Boolean).join(' · '));
   }
-  function sync(mode,book,display,reference,outcome){
+  function sync(mode,book,display,reference,outcome,match){
     const driving=lap.phase==='drive';
     const key=[lap.phase,mode,lap.marks.length].join('/');
     if(key!==previous){
@@ -118,8 +147,8 @@ export function balconyHud(root,lap,lang){
     root.dataset.frame=String(lap.frames);
     root.dataset.view=display.view;
     if(driving)race(mode,reference);
-    else menu(mode,book,display,outcome);
+    else menu(mode,book,display,outcome,match);
   }
-  return {refs,sync,notice(ok){notice=ok?t('Photo PNG exportée','PNG photo exported'):t('Photo indisponible','Photo unavailable');},
+  return {refs,sync,feedback(value){notice=value;},notice(ok){notice=ok?t('Photo PNG exportée','PNG photo exported'):t('Photo indisponible','Photo unavailable');},
     dispose(){root.replaceChildren();}};
 }

@@ -44,6 +44,7 @@ export class BalconyLap{
     e.player.maxSpeed=this.length/23;
     e.reanchorKartRoute(e.player,{segment:0});
     e.setInput({});
+    this.ghost=null;
     this.tape='';
     this.marks=[];
     this.hits=0;
@@ -107,10 +108,11 @@ export class BalconyLap{
   // and tunnel score into simulation, even when the renderer throws.
   draw(paint){
     const e=this.engine;
-    const old=e.passages;
+    const old=e.passages,previous=e.trial;
+    if(this.ghost)e.trial={started:0,markers:[],ghost:this.ghost};
     e.passages=this.target?{gates:[this.target],seen:0}:null;
     try{return paint(e);}
-    finally{e.passages=old;}
+    finally{e.passages=old;e.trial=previous;}
   }
 
   dispose(){this.engine.dispose();}

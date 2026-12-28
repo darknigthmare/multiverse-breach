@@ -411,7 +411,13 @@ test('the three balcony arches retain the nine physical stops through context lo
     assert.equal(mesh.colors.length*3,mesh.positions.length*4);
     if(i===4){surface.lose();surface.restore();}
     renderer.setCameraMode(i%2?'overview':'chase');
+    lap.ghost={...p,id:'balcony-echo',x:p.x+45};
     lap.draw(engine=>renderer.draw(engine));
+    assert.equal(renderer.getTelemetry().ghostDrawn,true);
+    assert.equal(lap.engine.trial,null);
+    lap.ghost=null;
+    lap.draw(engine=>renderer.draw(engine));
+    assert.equal(renderer.getTelemetry().ghostDrawn,false);
     assert.equal(renderer.getTelemetry().streetSectors,9);
     assert.ok(renderer.primitives.has('balcony-'+gate.lane));
     assert.deepEqual([p.x,p.y,p.angle,p.routeProgress,p.routeSegment,lap.tape],before);
