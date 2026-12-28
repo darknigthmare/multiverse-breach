@@ -28,6 +28,7 @@ function checkStack(plate){
   }
   assert.ok(new Uint32Array(plate.pixels.buffer).every((v,i)=>v===stack[i]));
   assert.equal(gauntletLayer(plate,'invalid'),null);
+  assert.ok(counts.insignia>150);
   assert.ok(counts.sleeve>2000&&counts.hand>100&&counts.trim>200&&counts.tool>700);
   return counts;
 }

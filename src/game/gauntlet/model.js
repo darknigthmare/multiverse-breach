@@ -3,6 +3,7 @@ import { foundry } from './foundry.js';
 import { gauntletPattern } from './patterns.js';
 import { sleeve,rightHand } from './sleeve.js';
 import { headAssembly } from './head.js';
+import { fitWorldPin } from './insignia.js';
 import { loader } from './loader.js';
 
 export function gauntletModel(item,style) {
@@ -13,5 +14,6 @@ export function gauntletModel(item,style) {
   const hand=rightHand(part,arm,pattern);
   headAssembly(part,hand,style,item.rig[2]);
   loader(part,arm,item.rig[2]);
+  fitWorldPin(part,arm,item.universe);
   return {pattern,style,parts:finish()};
 }

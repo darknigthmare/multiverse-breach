@@ -190,6 +190,7 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | Marche | Porteurs avec ajustements individuels de la combinaison de Passeur | **81/1 912 · 4,24 %** |
 | Vestiaire | Personnages avec tenue intégrale dédiée selon le relevé précédent | **84/1 912 · 4,39 %** |
 | FPS | Porteurs compatibles avec deux gantelets des Passeurs | **1 811/1 811 · 100 %** |
+| FPS | [Insignes du monde d’origine](terrasses/gantelets.md) en relief et en PNG transparent | **24/24 · 100 %** |
 | FPS | Garde en relief découpée pour chaque Passeur original | **81/81 · 100 %** |
 | FPS | Tenues originales compatibles avec les mains articulées | **162/162 · 100 %** |
 | FPS | Têtes de gantelet selon l’action tenue | **12/12 · 100 %** |

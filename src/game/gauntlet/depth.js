@@ -29,13 +29,13 @@ function triangle(target,a,b,c,id) {
   }
 }
 
-function sundial(size,dir) {
+function sundial(size,dir,span) {
   const [x,y,z]=dir, d=Math.hypot(x,z);
   const a=z/d, b=-x/d;
   // Screen coordinates are centred on the wrist. The longer sleeve may
   // extend beyond the footprint, in which case that sample receives sun.
   return {width:size,height:size,z:new Float32Array(size*size).fill(-Infinity),
-    zoom:size/62,mid:size/2, u:[a,0,b],v:[y*b,d,-a*y],w:dir};
+    zoom:size/span,mid:size/2, u:[a,0,b],v:[y*b,d,-a*y],w:dir};
 }
 
 function projectLight(s,p,x,y,z) {
@@ -58,11 +58,11 @@ export function lightAt(s,x,y,z,cosine){
   return .27+.73*lit/12;
 }
 
-export function projectGauntlet(model,sample,scale,dir,shadowSize) {
-  const cam=gauntletCamera(scale);
+export function projectGauntlet(model,sample,scale,dir,shadowSize,mode,angle,phase) {
+  const cam=gauntletCamera(scale,mode,angle,phase);
   const {width,height,focal,distance,cx,cy}=cam;
   const target={width,height,z:new Float32Array(width*height),face:new Int32Array(width*height).fill(-1)};
-  const shadow=shadowSize?sundial(shadowSize,dir):null;
+  const shadow=shadowSize?sundial(shadowSize,dir,mode==='insignia'?11:62):null;
   const matrices=gauntletMatrices(model,sample);
   const count=model.parts.reduce((n,g)=>n+g.tints.length,0);
   const partId=new Uint8Array(count), pigment=new Uint8Array(count);

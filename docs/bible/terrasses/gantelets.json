@@ -1,0 +1,4473 @@
+{
+  "columns": 9,
+  "rows": 3,
+  "cell": [
+    160,
+    140
+  ],
+  "rendered": [
+    320,
+    280
+  ],
+  "mode": "fps",
+  "mask": 15,
+  "smooth": true,
+  "margin": "L/T/R, opaque samples excluding halo",
+  "actors": [
+    {
+      "id": "player_anchor",
+      "name": "Ancre",
+      "world": "Nexus de Convergence",
+      "delivery": "contact",
+      "book": 1,
+      "row": 1,
+      "column": 1,
+      "guard": {
+        "fr": "Ancre à deux pattes",
+        "en": "Twin flukes",
+        "curve": "743151347",
+        "inset": "fluke"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:player_anchor:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Portefaix · Céramique des Ancres",
+            "en": "Bearer · Anchor ceramic"
+          },
+          "rig": [
+            0,
+            0,
+            0,
+            6
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "day",
+          "ink": 23283,
+          "margin": 35
+        },
+        {
+          "id": "nexus-crossing-v1:player_anchor:cross",
+          "host": "Méridien Creux",
+          "name": {
+            "fr": "Portefaix · Laiton de la Chronobanque",
+            "en": "Bearer · Chronobank brass"
+          },
+          "rig": [
+            5,
+            2,
+            3,
+            6
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "day",
+          "ink": 23283,
+          "margin": 35
+        }
+      ]
+    },
+    {
+      "id": "arca_mirelle",
+      "name": "Mirelle Suture",
+      "world": "Nexus de Convergence",
+      "delivery": "projectile",
+      "book": 1,
+      "row": 1,
+      "column": 2,
+      "guard": {
+        "fr": "Suture du Voile",
+        "en": "Veil stitch",
+        "curve": "135242531",
+        "inset": "seam"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:arca_mirelle:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            1,
+            9,
+            2,
+            1
+          ],
+          "phase": "attack",
+          "frame": 4,
+          "sky": "night",
+          "ink": 21060,
+          "margin": 40
+        },
+        {
+          "id": "nexus-crossing-v1:arca_mirelle:cross",
+          "host": "Aegea: War of the Moirai",
+          "name": {
+            "fr": "Estafette · Soie des fuseaux",
+            "en": "Outrider · Spindle silk"
+          },
+          "rig": [
+            6,
+            9,
+            5,
+            1
+          ],
+          "phase": "attack",
+          "frame": 4,
+          "sky": "night",
+          "ink": 21060,
+          "margin": 40
+        }
+      ]
+    },
+    {
+      "id": "arca_bastion",
+      "name": "Bastion Korr",
+      "world": "Nexus de Convergence",
+      "delivery": "ballistic",
+      "book": 1,
+      "row": 1,
+      "column": 3,
+      "guard": {
+        "fr": "Rempart de l’Atrium",
+        "en": "Atrium bulwark",
+        "curve": "125667652",
+        "inset": "wall"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:arca_bastion:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Portefaix · Céramique des Ancres",
+            "en": "Bearer · Anchor ceramic"
+          },
+          "rig": [
+            2,
+            8,
+            7,
+            5
+          ],
+          "phase": "recovery",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 22171,
+          "margin": 38
+        },
+        {
+          "id": "nexus-crossing-v1:arca_bastion:cross",
+          "host": "Valedor: The Shattered Crown",
+          "name": {
+            "fr": "Portefaix · Acier des clans",
+            "en": "Bearer · Clan steel"
+          },
+          "rig": [
+            7,
+            8,
+            2,
+            5
+          ],
+          "phase": "recovery",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 22171,
+          "margin": 38
+        }
+      ]
+    },
+    {
+      "id": "arca_nova",
+      "name": "Nova Vey",
+      "world": "Nexus de Convergence",
+      "delivery": "ballistic",
+      "book": 1,
+      "row": 1,
+      "column": 4,
+      "guard": {
+        "fr": "Ping de Trame",
+        "en": "Weave ping",
+        "curve": "121371251",
+        "inset": "beam"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:arca_nova:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            3,
+            6,
+            6,
+            3
+          ],
+          "phase": "reload",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 28259,
+          "margin": 19
+        },
+        {
+          "id": "nexus-crossing-v1:arca_nova:cross",
+          "host": "Helios 56",
+          "name": {
+            "fr": "Estafette · Émail lunaire",
+            "en": "Outrider · Lunar enamel"
+          },
+          "rig": [
+            8,
+            6,
+            1,
+            3
+          ],
+          "phase": "reload",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 28259,
+          "margin": 19
+        }
+      ]
+    },
+    {
+      "id": "arca_marrow",
+      "name": "Marrow Kade",
+      "world": "Nexus de Convergence",
+      "delivery": "contact",
+      "book": 1,
+      "row": 1,
+      "column": 5,
+      "guard": {
+        "fr": "Sceau tranché",
+        "en": "Severed seal",
+        "curve": "753201456",
+        "inset": "tooth"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:arca_marrow:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Portefaix · Céramique des Ancres",
+            "en": "Bearer · Anchor ceramic"
+          },
+          "rig": [
+            4,
+            5,
+            4,
+            0
+          ],
+          "phase": "empty",
+          "frame": 3,
+          "sky": "day",
+          "ink": 21596,
+          "margin": 32
+        },
+        {
+          "id": "nexus-crossing-v1:arca_marrow:cross",
+          "host": "Iron Tempest",
+          "name": {
+            "fr": "Portefaix · Acier des dérives",
+            "en": "Bearer · Tailfin steel"
+          },
+          "rig": [
+            9,
+            5,
+            7,
+            0
+          ],
+          "phase": "empty",
+          "frame": 3,
+          "sky": "day",
+          "ink": 21596,
+          "margin": 32
+        }
+      ]
+    },
+    {
+      "id": "arca_sable",
+      "name": "Sable Orison",
+      "world": "Nexus de Convergence",
+      "delivery": "ballistic",
+      "book": 1,
+      "row": 1,
+      "column": 6,
+      "guard": {
+        "fr": "Balise d’Orison",
+        "en": "Orison beacon",
+        "curve": "122357532",
+        "inset": "dial"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:arca_sable:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            5,
+            1,
+            1,
+            4
+          ],
+          "phase": "idle",
+          "frame": 4,
+          "sky": "night",
+          "ink": 22064,
+          "margin": 36
+        },
+        {
+          "id": "nexus-crossing-v1:arca_sable:cross",
+          "host": "Viridienne Ultime",
+          "name": {
+            "fr": "Estafette · Fibres orbitales",
+            "en": "Outrider · Orbital fibres"
+          },
+          "rig": [
+            10,
+            3,
+            4,
+            4
+          ],
+          "phase": "idle",
+          "frame": 4,
+          "sky": "night",
+          "ink": 22064,
+          "margin": 36
+        }
+      ]
+    },
+    {
+      "id": "arca_loom",
+      "name": "Loom Ivara",
+      "world": "Nexus de Convergence",
+      "delivery": "ballistic",
+      "book": 1,
+      "row": 1,
+      "column": 7,
+      "guard": {
+        "fr": "Ligne de vie",
+        "en": "Lifeline",
+        "curve": "362526362",
+        "inset": "seam"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:arca_loom:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            6,
+            9,
+            5,
+            2
+          ],
+          "phase": "attack",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 21560,
+          "margin": 39
+        },
+        {
+          "id": "nexus-crossing-v1:arca_loom:cross",
+          "host": "Yomi no Kage",
+          "name": {
+            "fr": "Estafette · Laque des ofuda",
+            "en": "Outrider · Ofuda lacquer"
+          },
+          "rig": [
+            11,
+            11,
+            0,
+            2
+          ],
+          "phase": "attack",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 21560,
+          "margin": 39
+        }
+      ]
+    },
+    {
+      "id": "arca_tessera",
+      "name": "Tessera Vale",
+      "world": "Nexus de Convergence",
+      "delivery": "projectile",
+      "book": 1,
+      "row": 1,
+      "column": 8,
+      "guard": {
+        "fr": "Deux éclats contradictoires",
+        "en": "Two conflicting shards",
+        "curve": "163502471",
+        "inset": "prism"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:arca_tessera:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            7,
+            4,
+            3,
+            7
+          ],
+          "phase": "recovery",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 22009,
+          "margin": 38
+        },
+        {
+          "id": "nexus-crossing-v1:arca_tessera:cross",
+          "host": "Ilyr Concordat",
+          "name": {
+            "fr": "Estafette · Prisme du quorum",
+            "en": "Outrider · Quorum prism"
+          },
+          "rig": [
+            0,
+            4,
+            6,
+            7
+          ],
+          "phase": "recovery",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 22009,
+          "margin": 38
+        }
+      ]
+    },
+    {
+      "id": "arca_quillon",
+      "name": "Quillon Rusk",
+      "world": "Nexus de Convergence",
+      "delivery": "ballistic",
+      "book": 1,
+      "row": 1,
+      "column": 9,
+      "guard": {
+        "fr": "Contre-registre",
+        "en": "Counter-ledger",
+        "curve": "315555513",
+        "inset": "folio"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:arca_quillon:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            8,
+            11,
+            2,
+            5
+          ],
+          "phase": "reload",
+          "frame": 3,
+          "sky": "day",
+          "ink": 27912,
+          "margin": 23
+        },
+        {
+          "id": "nexus-crossing-v1:arca_quillon:cross",
+          "host": "Aevum Fracture",
+          "name": {
+            "fr": "Estafette · Velours des témoins",
+            "en": "Outrider · Witness velvet"
+          },
+          "rig": [
+            1,
+            11,
+            5,
+            5
+          ],
+          "phase": "reload",
+          "frame": 3,
+          "sky": "day",
+          "ink": 27912,
+          "margin": 23
+        }
+      ]
+    },
+    {
+      "id": "arca_nadir",
+      "name": "Nadir Kest",
+      "world": "Nexus de Convergence",
+      "delivery": "ballistic",
+      "book": 1,
+      "row": 2,
+      "column": 1,
+      "guard": {
+        "fr": "Couloir de la Ligne sûre",
+        "en": "Safe line channel",
+        "curve": "754202457",
+        "inset": "beam"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:arca_nadir:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            9,
+            10,
+            0,
+            2
+          ],
+          "phase": "empty",
+          "frame": 4,
+          "sky": "night",
+          "ink": 21096,
+          "margin": 32
+        },
+        {
+          "id": "nexus-crossing-v1:arca_nadir:cross",
+          "host": "Mythos Primordia",
+          "name": {
+            "fr": "Estafette · Quartz du premier nom",
+            "en": "Outrider · First name quartz"
+          },
+          "rig": [
+            2,
+            6,
+            3,
+            2
+          ],
+          "phase": "empty",
+          "frame": 4,
+          "sky": "night",
+          "ink": 21096,
+          "margin": 32
+        }
+      ]
+    },
+    {
+      "id": "arca_elyra",
+      "name": "Elyra Null",
+      "world": "Nexus de Convergence",
+      "delivery": "ballistic",
+      "book": 1,
+      "row": 2,
+      "column": 2,
+      "guard": {
+        "fr": "Glyphe de refus",
+        "en": "Glyph of refusal",
+        "curve": "141605141",
+        "inset": "prism"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:arca_elyra:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            10,
+            3,
+            6,
+            1
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 22283,
+          "margin": 35
+        },
+        {
+          "id": "nexus-crossing-v1:arca_elyra:cross",
+          "host": "Yomi no Kage",
+          "name": {
+            "fr": "Estafette · Laque des ofuda",
+            "en": "Outrider · Ofuda lacquer"
+          },
+          "rig": [
+            3,
+            11,
+            1,
+            1
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 22283,
+          "margin": 35
+        }
+      ]
+    },
+    {
+      "id": "arca_oryn",
+      "name": "Oryn Xile",
+      "world": "Nexus de Convergence",
+      "delivery": "contact",
+      "book": 1,
+      "row": 2,
+      "column": 3,
+      "guard": {
+        "fr": "Garde de la Route X",
+        "en": "Route X guard",
+        "curve": "722252227",
+        "inset": "tooth"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:arca_oryn:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            11,
+            2,
+            5,
+            0
+          ],
+          "phase": "attack",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 25190,
+          "margin": 28
+        },
+        {
+          "id": "nexus-crossing-v1:arca_oryn:cross",
+          "host": "Valedor: The Shattered Crown",
+          "name": {
+            "fr": "Estafette · Acier des clans",
+            "en": "Outrider · Clan steel"
+          },
+          "rig": [
+            4,
+            8,
+            0,
+            0
+          ],
+          "phase": "attack",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 25190,
+          "margin": 28
+        }
+      ]
+    },
+    {
+      "id": "neris_vale",
+      "name": "Neris Vale",
+      "world": "Thalassa Mnémique",
+      "delivery": "beam",
+      "book": 1,
+      "row": 2,
+      "column": 4,
+      "guard": {
+        "fr": "Pavillon du sonar mnémique",
+        "en": "Mnemonic sonar bell",
+        "curve": "136764212",
+        "inset": "dial"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:neris_vale:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            1,
+            1,
+            2,
+            2
+          ],
+          "phase": "recovery",
+          "frame": 3,
+          "sky": "day",
+          "ink": 22932,
+          "margin": 38
+        },
+        {
+          "id": "nexus-crossing-v1:neris_vale:cross",
+          "host": "Imperium Aeternum",
+          "name": {
+            "fr": "Estafette · Bronze du forum",
+            "en": "Outrider · Forum bronze"
+          },
+          "rig": [
+            6,
+            8,
+            5,
+            2
+          ],
+          "phase": "recovery",
+          "frame": 3,
+          "sky": "day",
+          "ink": 22932,
+          "margin": 38
+        }
+      ]
+    },
+    {
+      "id": "oryn_pell",
+      "name": "Oryn Pell",
+      "world": "Thalassa Mnémique",
+      "delivery": "contact",
+      "book": 1,
+      "row": 2,
+      "column": 5,
+      "guard": {
+        "fr": "Étrave de pression",
+        "en": "Pressure prow",
+        "curve": "753335551",
+        "inset": "fluke"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:oryn_pell:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Portefaix · Céramique des Ancres",
+            "en": "Bearer · Anchor ceramic"
+          },
+          "rig": [
+            2,
+            1,
+            7,
+            4
+          ],
+          "phase": "reload",
+          "frame": 4,
+          "sky": "night",
+          "ink": 29760,
+          "margin": 19
+        },
+        {
+          "id": "nexus-crossing-v1:oryn_pell:cross",
+          "host": "Valedor: The Shattered Crown",
+          "name": {
+            "fr": "Portefaix · Acier des clans",
+            "en": "Bearer · Clan steel"
+          },
+          "rig": [
+            7,
+            8,
+            2,
+            4
+          ],
+          "phase": "reload",
+          "frame": 4,
+          "sky": "night",
+          "ink": 29760,
+          "margin": 19
+        }
+      ]
+    },
+    {
+      "id": "sio_lume",
+      "name": "Sio Lume",
+      "world": "Thalassa Mnémique",
+      "delivery": "focus",
+      "book": 1,
+      "row": 2,
+      "column": 6,
+      "guard": {
+        "fr": "Écho découpé",
+        "en": "Split echo",
+        "curve": "241523162",
+        "inset": "reed"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:sio_lume:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            10,
+            6,
+            1,
+            5
+          ],
+          "phase": "empty",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 21538,
+          "margin": 32
+        },
+        {
+          "id": "nexus-crossing-v1:sio_lume:cross",
+          "host": "Mandate of Nine Heavens",
+          "name": {
+            "fr": "Estafette · Jade des requêtes",
+            "en": "Outrider · Petition jade"
+          },
+          "rig": [
+            3,
+            7,
+            4,
+            5
+          ],
+          "phase": "empty",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 21538,
+          "margin": 32
+        }
+      ]
+    },
+    {
+      "id": "kael_venn",
+      "name": "Kael Venn",
+      "world": "Méridien Creux",
+      "delivery": "contact",
+      "book": 1,
+      "row": 2,
+      "column": 7,
+      "guard": {
+        "fr": "Revers de minute",
+        "en": "Minute riposte",
+        "curve": "742116321",
+        "inset": "tooth"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:kael_venn:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            5,
+            2,
+            5,
+            0
+          ],
+          "phase": "idle",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 23250,
+          "margin": 36
+        },
+        {
+          "id": "nexus-crossing-v1:kael_venn:cross",
+          "host": "Mythos Primordia",
+          "name": {
+            "fr": "Estafette · Quartz du premier nom",
+            "en": "Outrider · First name quartz"
+          },
+          "rig": [
+            10,
+            6,
+            0,
+            0
+          ],
+          "phase": "idle",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 23250,
+          "margin": 36
+        }
+      ]
+    },
+    {
+      "id": "ysolde_quarz",
+      "name": "Ysolde Quarz",
+      "world": "Méridien Creux",
+      "delivery": "projectile",
+      "book": 1,
+      "row": 2,
+      "column": 8,
+      "guard": {
+        "fr": "Œil du fil chronal",
+        "en": "Chronal thread eye",
+        "curve": "234575432",
+        "inset": "seam"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:ysolde_quarz:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            7,
+            10,
+            3,
+            1
+          ],
+          "phase": "attack",
+          "frame": 3,
+          "sky": "day",
+          "ink": 21631,
+          "margin": 43
+        },
+        {
+          "id": "nexus-crossing-v1:ysolde_quarz:cross",
+          "host": "Aegea: War of the Moirai",
+          "name": {
+            "fr": "Estafette · Soie des fuseaux",
+            "en": "Outrider · Spindle silk"
+          },
+          "rig": [
+            0,
+            9,
+            6,
+            1
+          ],
+          "phase": "attack",
+          "frame": 3,
+          "sky": "day",
+          "ink": 21631,
+          "margin": 43
+        }
+      ]
+    },
+    {
+      "id": "bramm_treize",
+      "name": "Bramm Treize",
+      "world": "Méridien Creux",
+      "delivery": "contact",
+      "book": 1,
+      "row": 2,
+      "column": 9,
+      "guard": {
+        "fr": "Bouclier des arriérés",
+        "en": "Arrears shield",
+        "curve": "245545542",
+        "inset": "wall"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:bramm_treize:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Portefaix · Céramique des Ancres",
+            "en": "Bearer · Anchor ceramic"
+          },
+          "rig": [
+            2,
+            2,
+            4,
+            6
+          ],
+          "phase": "recovery",
+          "frame": 4,
+          "sky": "night",
+          "ink": 23320,
+          "margin": 38
+        },
+        {
+          "id": "nexus-crossing-v1:bramm_treize:cross",
+          "host": "The Aether Crown",
+          "name": {
+            "fr": "Portefaix · Tôle des dirigeables",
+            "en": "Bearer · Airship plating"
+          },
+          "rig": [
+            7,
+            5,
+            7,
+            6
+          ],
+          "phase": "recovery",
+          "frame": 4,
+          "sky": "night",
+          "ink": 23320,
+          "margin": 38
+        }
+      ]
+    },
+    {
+      "id": "eira_solenne",
+      "name": "Eira Solenne",
+      "world": "Viridienne Ultime",
+      "delivery": "projectile",
+      "book": 1,
+      "row": 3,
+      "column": 1,
+      "guard": {
+        "fr": "Corolle de photosphère",
+        "en": "Photosphere corolla",
+        "curve": "153474351",
+        "inset": "leaf"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:eira_solenne:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            3,
+            3,
+            6,
+            2
+          ],
+          "phase": "reload",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 28111,
+          "margin": 23
+        },
+        {
+          "id": "nexus-crossing-v1:eira_solenne:cross",
+          "host": "Tawantinsuyu: The Split Sun",
+          "name": {
+            "fr": "Estafette · Tresse des chasquis",
+            "en": "Outrider · Runner braid"
+          },
+          "rig": [
+            8,
+            9,
+            1,
+            2
+          ],
+          "phase": "reload",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 28111,
+          "margin": 23
+        }
+      ]
+    },
+    {
+      "id": "cael_rhizome",
+      "name": "Cael Rhizome",
+      "world": "Viridienne Ultime",
+      "delivery": "contact",
+      "book": 1,
+      "row": 3,
+      "column": 2,
+      "guard": {
+        "fr": "Biseau de greffe",
+        "en": "Grafting bevel",
+        "curve": "732154321",
+        "inset": "leaf"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:cael_rhizome:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            6,
+            3,
+            0,
+            5
+          ],
+          "phase": "empty",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 21672,
+          "margin": 32
+        },
+        {
+          "id": "nexus-crossing-v1:cael_rhizome:cross",
+          "host": "Tawantinsuyu: The Split Sun",
+          "name": {
+            "fr": "Estafette · Tresse des chasquis",
+            "en": "Outrider · Runner braid"
+          },
+          "rig": [
+            11,
+            9,
+            3,
+            5
+          ],
+          "phase": "empty",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 21672,
+          "margin": 32
+        }
+      ]
+    },
+    {
+      "id": "mousse_noeud",
+      "name": "Mousse-Nœud",
+      "world": "Viridienne Ultime",
+      "delivery": "projectile",
+      "book": 1,
+      "row": 3,
+      "column": 3,
+      "guard": {
+        "fr": "Spores en symbiose",
+        "en": "Symbiotic spores",
+        "curve": "253151352",
+        "inset": "bead"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:mousse_noeud:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Marcheur · Céramique des Ancres",
+            "en": "Walker · Anchor ceramic"
+          },
+          "rig": [
+            1,
+            3,
+            5,
+            0
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "day",
+          "ink": 22481,
+          "margin": 35
+        },
+        {
+          "id": "nexus-crossing-v1:mousse_noeud:cross",
+          "host": "Tawantinsuyu: The Split Sun",
+          "name": {
+            "fr": "Marcheur · Tresse des chasquis",
+            "en": "Walker · Runner braid"
+          },
+          "rig": [
+            6,
+            9,
+            0,
+            0
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "day",
+          "ink": 22481,
+          "margin": 35
+        }
+      ]
+    },
+    {
+      "id": "nyra_vale",
+      "name": "Nyra Vale",
+      "world": "Neon Requiem",
+      "delivery": "ballistic",
+      "book": 1,
+      "row": 3,
+      "column": 4,
+      "guard": {
+        "fr": "Clef de mémoire Ghostline",
+        "en": "Ghostline memory key",
+        "curve": "711143421",
+        "inset": "beam"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:nyra_vale:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            7,
+            4,
+            1,
+            1
+          ],
+          "phase": "attack",
+          "frame": 4,
+          "sky": "night",
+          "ink": 22022,
+          "margin": 36
+        },
+        {
+          "id": "nexus-crossing-v1:nyra_vale:cross",
+          "host": "Imperium Aeternum",
+          "name": {
+            "fr": "Estafette · Bronze du forum",
+            "en": "Outrider · Forum bronze"
+          },
+          "rig": [
+            0,
+            8,
+            4,
+            1
+          ],
+          "phase": "attack",
+          "frame": 4,
+          "sky": "night",
+          "ink": 22022,
+          "margin": 36
+        }
+      ]
+    },
+    {
+      "id": "jax_rook",
+      "name": "Jax Rook",
+      "world": "Neon Requiem",
+      "delivery": "contact",
+      "book": 1,
+      "row": 3,
+      "column": 5,
+      "guard": {
+        "fr": "Carbone de récupération",
+        "en": "Salvaged carbon",
+        "curve": "666544322",
+        "inset": "wall"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:jax_rook:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Portefaix · Céramique des Ancres",
+            "en": "Bearer · Anchor ceramic"
+          },
+          "rig": [
+            2,
+            4,
+            4,
+            5
+          ],
+          "phase": "recovery",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 23779,
+          "margin": 38
+        },
+        {
+          "id": "nexus-crossing-v1:jax_rook:cross",
+          "host": "Valedor: The Shattered Crown",
+          "name": {
+            "fr": "Portefaix · Acier des clans",
+            "en": "Bearer · Clan steel"
+          },
+          "rig": [
+            7,
+            8,
+            7,
+            5
+          ],
+          "phase": "recovery",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 23779,
+          "margin": 38
+        }
+      ]
+    },
+    {
+      "id": "imani_quell",
+      "name": "Imani Quell",
+      "world": "Neon Requiem",
+      "delivery": "ballistic",
+      "book": 1,
+      "row": 3,
+      "column": 6,
+      "guard": {
+        "fr": "Nacelle des implants",
+        "en": "Implant cradle",
+        "curve": "142666241",
+        "inset": "bead"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:imani_quell:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Éclusier · Céramique des Ancres",
+            "en": "Lock Keeper · Anchor ceramic"
+          },
+          "rig": [
+            11,
+            4,
+            3,
+            7
+          ],
+          "phase": "reload",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 28944,
+          "margin": 19
+        },
+        {
+          "id": "nexus-crossing-v1:imani_quell:cross",
+          "host": "Aevum Fracture",
+          "name": {
+            "fr": "Éclusier · Velours des témoins",
+            "en": "Lock Keeper · Witness velvet"
+          },
+          "rig": [
+            4,
+            11,
+            6,
+            7
+          ],
+          "phase": "reload",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 28944,
+          "margin": 19
+        }
+      ]
+    },
+    {
+      "id": "elara_voss",
+      "name": "Elara Voss",
+      "world": "The Aether Crown",
+      "delivery": "ballistic",
+      "book": 1,
+      "row": 3,
+      "column": 7,
+      "guard": {
+        "fr": "Voile des quartiers bas",
+        "en": "Lower district sail",
+        "curve": "123456721",
+        "inset": "fluke"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:elara_voss:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            8,
+            5,
+            6,
+            6
+          ],
+          "phase": "empty",
+          "frame": 3,
+          "sky": "day",
+          "ink": 20972,
+          "margin": 32
+        },
+        {
+          "id": "nexus-crossing-v1:elara_voss:cross",
+          "host": "Viridienne Ultime",
+          "name": {
+            "fr": "Estafette · Fibres orbitales",
+            "en": "Outrider · Orbital fibres"
+          },
+          "rig": [
+            1,
+            3,
+            1,
+            6
+          ],
+          "phase": "empty",
+          "frame": 3,
+          "sky": "day",
+          "ink": 20972,
+          "margin": 32
+        }
+      ]
+    },
+    {
+      "id": "bram_quill",
+      "name": "Bram Quill",
+      "world": "The Aether Crown",
+      "delivery": "contact",
+      "book": 1,
+      "row": 3,
+      "column": 8,
+      "guard": {
+        "fr": "Clef de l’automate libre",
+        "en": "Free automaton key",
+        "curve": "442145621",
+        "inset": "dial"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:bram_quill:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            1,
+            5,
+            2,
+            0
+          ],
+          "phase": "idle",
+          "frame": 4,
+          "sky": "night",
+          "ink": 22974,
+          "margin": 36
+        },
+        {
+          "id": "nexus-crossing-v1:bram_quill:cross",
+          "host": "Iron Tempest",
+          "name": {
+            "fr": "Estafette · Acier des dérives",
+            "en": "Outrider · Tailfin steel"
+          },
+          "rig": [
+            6,
+            5,
+            5,
+            0
+          ],
+          "phase": "idle",
+          "frame": 4,
+          "sky": "night",
+          "ink": 22974,
+          "margin": 36
+        }
+      ]
+    },
+    {
+      "id": "merek_flint",
+      "name": "Merek Flint",
+      "world": "The Aether Crown",
+      "delivery": "contact",
+      "book": 1,
+      "row": 3,
+      "column": 9,
+      "guard": {
+        "fr": "Piston de la grande chaudière",
+        "en": "Great boiler piston",
+        "curve": "226663445",
+        "inset": "wall"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:merek_flint:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Portefaix · Céramique des Ancres",
+            "en": "Bearer · Anchor ceramic"
+          },
+          "rig": [
+            4,
+            5,
+            4,
+            2
+          ],
+          "phase": "attack",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 25190,
+          "margin": 27
+        },
+        {
+          "id": "nexus-crossing-v1:merek_flint:cross",
+          "host": "Valedor: The Shattered Crown",
+          "name": {
+            "fr": "Portefaix · Acier des clans",
+            "en": "Bearer · Clan steel"
+          },
+          "rig": [
+            9,
+            8,
+            7,
+            2
+          ],
+          "phase": "attack",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 25190,
+          "margin": 27
+        }
+      ]
+    },
+    {
+      "id": "seraphine_meridius",
+      "name": "Seraphine Meridius",
+      "world": "Meridian Clockwork",
+      "delivery": "contact",
+      "book": 2,
+      "row": 1,
+      "column": 1,
+      "guard": {
+        "fr": "Échappement des minutes libres",
+        "en": "Free minute escapement",
+        "curve": "712345432",
+        "inset": "dial"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:seraphine_meridius:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            11,
+            2,
+            3,
+            3
+          ],
+          "phase": "recovery",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 23680,
+          "margin": 38
+        },
+        {
+          "id": "nexus-crossing-v1:seraphine_meridius:cross",
+          "host": "Imperium Aeternum",
+          "name": {
+            "fr": "Estafette · Bronze du forum",
+            "en": "Outrider · Forum bronze"
+          },
+          "rig": [
+            4,
+            8,
+            6,
+            3
+          ],
+          "phase": "recovery",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 23680,
+          "margin": 38
+        }
+      ]
+    },
+    {
+      "id": "lio_ferrante",
+      "name": "Lio Ferrante",
+      "world": "Meridian Clockwork",
+      "delivery": "projectile",
+      "book": 2,
+      "row": 1,
+      "column": 2,
+      "guard": {
+        "fr": "Dent de réglage",
+        "en": "Tuning tooth",
+        "curve": "515252516",
+        "inset": "tooth"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:lio_ferrante:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            5,
+            2,
+            2,
+            7
+          ],
+          "phase": "reload",
+          "frame": 3,
+          "sky": "day",
+          "ink": 28391,
+          "margin": 23
+        },
+        {
+          "id": "nexus-crossing-v1:lio_ferrante:cross",
+          "host": "Imperium Aeternum",
+          "name": {
+            "fr": "Estafette · Bronze du forum",
+            "en": "Outrider · Forum bronze"
+          },
+          "rig": [
+            10,
+            8,
+            5,
+            7
+          ],
+          "phase": "reload",
+          "frame": 3,
+          "sky": "day",
+          "ink": 28391,
+          "margin": 23
+        }
+      ]
+    },
+    {
+      "id": "brother_ors",
+      "name": "Frère Ors",
+      "world": "Meridian Clockwork",
+      "delivery": "contact",
+      "book": 2,
+      "row": 1,
+      "column": 3,
+      "guard": {
+        "fr": "Battant des heures perdues",
+        "en": "Lost hour clapper",
+        "curve": "753222357",
+        "inset": "reed"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:brother_ors:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            2,
+            5,
+            7,
+            1
+          ],
+          "phase": "empty",
+          "frame": 4,
+          "sky": "night",
+          "ink": 22016,
+          "margin": 32
+        },
+        {
+          "id": "nexus-crossing-v1:brother_ors:cross",
+          "host": "Aegea: War of the Moirai",
+          "name": {
+            "fr": "Estafette · Soie des fuseaux",
+            "en": "Outrider · Spindle silk"
+          },
+          "rig": [
+            7,
+            9,
+            2,
+            1
+          ],
+          "phase": "empty",
+          "frame": 4,
+          "sky": "night",
+          "ink": 22016,
+          "margin": 32
+        }
+      ]
+    },
+    {
+      "id": "mara_veylan",
+      "name": "Mara Veylan",
+      "world": "Iron Tempest",
+      "delivery": "ballistic",
+      "book": 2,
+      "row": 1,
+      "column": 4,
+      "guard": {
+        "fr": "Antenne de l’ordre zéro",
+        "en": "Order zero aerial",
+        "curve": "126124171",
+        "inset": "beam"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:mara_veylan:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            4,
+            5,
+            1,
+            5
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 22661,
+          "margin": 35
+        },
+        {
+          "id": "nexus-crossing-v1:mara_veylan:cross",
+          "host": "Tawantinsuyu: The Split Sun",
+          "name": {
+            "fr": "Estafette · Tresse des chasquis",
+            "en": "Outrider · Runner braid"
+          },
+          "rig": [
+            9,
+            9,
+            4,
+            5
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 22661,
+          "margin": 35
+        }
+      ]
+    },
+    {
+      "id": "anton_rook",
+      "name": "Anton Rook",
+      "world": "Iron Tempest",
+      "delivery": "ballistic",
+      "book": 2,
+      "row": 1,
+      "column": 5,
+      "guard": {
+        "fr": "Traverse du train blindé",
+        "en": "Armoured train sleeper",
+        "curve": "445156511",
+        "inset": "wall"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:anton_rook:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Portefaix · Céramique des Ancres",
+            "en": "Bearer · Anchor ceramic"
+          },
+          "rig": [
+            8,
+            8,
+            7,
+            3
+          ],
+          "phase": "attack",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 21784,
+          "margin": 39
+        },
+        {
+          "id": "nexus-crossing-v1:anton_rook:cross",
+          "host": "Valedor: The Shattered Crown",
+          "name": {
+            "fr": "Portefaix · Acier des clans",
+            "en": "Bearer · Clan steel"
+          },
+          "rig": [
+            1,
+            8,
+            2,
+            3
+          ],
+          "phase": "attack",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 21784,
+          "margin": 39
+        }
+      ]
+    },
+    {
+      "id": "ilya_cross",
+      "name": "Ilya Cross",
+      "world": "Iron Tempest",
+      "delivery": "contact",
+      "book": 2,
+      "row": 1,
+      "column": 6,
+      "guard": {
+        "fr": "Hélice de nuit",
+        "en": "Night propeller",
+        "curve": "764210345",
+        "inset": "fluke"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:ilya_cross:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            0,
+            4,
+            4,
+            1
+          ],
+          "phase": "recovery",
+          "frame": 3,
+          "sky": "day",
+          "ink": 23534,
+          "margin": 38
+        },
+        {
+          "id": "nexus-crossing-v1:ilya_cross:cross",
+          "host": "The Crownless Sea",
+          "name": {
+            "fr": "Estafette · Toile de misaine",
+            "en": "Outrider · Foresail cloth"
+          },
+          "rig": [
+            5,
+            1,
+            7,
+            1
+          ],
+          "phase": "recovery",
+          "frame": 3,
+          "sky": "day",
+          "ink": 23534,
+          "margin": 38
+        }
+      ]
+    },
+    {
+      "id": "celeste_ray",
+      "name": "Dr Celeste Ray",
+      "world": "Helios 56",
+      "delivery": "beam",
+      "book": 2,
+      "row": 1,
+      "column": 7,
+      "guard": {
+        "fr": "Couronne gamma",
+        "en": "Gamma corona",
+        "curve": "134676431",
+        "inset": "dial"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:celeste_ray:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Éclusier · Céramique des Ancres",
+            "en": "Lock Keeper · Anchor ceramic"
+          },
+          "rig": [
+            3,
+            6,
+            6,
+            0
+          ],
+          "phase": "reload",
+          "frame": 4,
+          "sky": "night",
+          "ink": 28810,
+          "margin": 19
+        },
+        {
+          "id": "nexus-crossing-v1:celeste_ray:cross",
+          "host": "Neon Requiem",
+          "name": {
+            "fr": "Éclusier · Verre des minutes bleues",
+            "en": "Lock Keeper · Blue minute glass"
+          },
+          "rig": [
+            8,
+            4,
+            1,
+            0
+          ],
+          "phase": "reload",
+          "frame": 4,
+          "sky": "night",
+          "ink": 28810,
+          "margin": 19
+        }
+      ]
+    },
+    {
+      "id": "nova_bell",
+      "name": "Nova Bell",
+      "world": "Helios 56",
+      "delivery": "ballistic",
+      "book": 2,
+      "row": 1,
+      "column": 8,
+      "guard": {
+        "fr": "Comète de Tomorrowville",
+        "en": "Tomorrowville comet",
+        "curve": "654321372",
+        "inset": "beam"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:nova_bell:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            1,
+            6,
+            2,
+            6
+          ],
+          "phase": "empty",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 21409,
+          "margin": 32
+        },
+        {
+          "id": "nexus-crossing-v1:nova_bell:cross",
+          "host": "Kemet: The Devoured Sun",
+          "name": {
+            "fr": "Estafette · Or de la barque solaire",
+            "en": "Outrider · Solar barque gold"
+          },
+          "rig": [
+            6,
+            7,
+            5,
+            6
+          ],
+          "phase": "empty",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 21409,
+          "margin": 32
+        }
+      ]
+    },
+    {
+      "id": "aura_7",
+      "name": "AURA-7",
+      "world": "Helios 56",
+      "delivery": "contact",
+      "book": 2,
+      "row": 1,
+      "column": 9,
+      "guard": {
+        "fr": "Dôme de sauvegarde",
+        "en": "Safeguard dome",
+        "curve": "355676553",
+        "inset": "prism"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:aura_7:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Marcheur · Céramique des Ancres",
+            "en": "Walker · Anchor ceramic"
+          },
+          "rig": [
+            0,
+            6,
+            3,
+            1
+          ],
+          "phase": "idle",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 23246,
+          "margin": 36
+        },
+        {
+          "id": "nexus-crossing-v1:aura_7:cross",
+          "host": "Imperium Aeternum",
+          "name": {
+            "fr": "Marcheur · Bronze du forum",
+            "en": "Walker · Forum bronze"
+          },
+          "rig": [
+            5,
+            8,
+            6,
+            1
+          ],
+          "phase": "idle",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 23246,
+          "margin": 36
+        }
+      ]
+    },
+    {
+      "id": "nefra_balance",
+      "name": "Nefra de la Balance",
+      "world": "Kemet: The Devoured Sun",
+      "delivery": "projectile",
+      "book": 2,
+      "row": 2,
+      "column": 1,
+      "guard": {
+        "fr": "Balance des deux vérités",
+        "en": "Scales of the two truths",
+        "curve": "253171352",
+        "inset": "bead"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:nefra_balance:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            3,
+            7,
+            5,
+            7
+          ],
+          "phase": "attack",
+          "frame": 3,
+          "sky": "day",
+          "ink": 21513,
+          "margin": 34
+        },
+        {
+          "id": "nexus-crossing-v1:nefra_balance:cross",
+          "host": "Thalassa Mnémique",
+          "name": {
+            "fr": "Estafette · Nacre des sondes",
+            "en": "Outrider · Sounder nacre"
+          },
+          "rig": [
+            8,
+            1,
+            0,
+            7
+          ],
+          "phase": "attack",
+          "frame": 3,
+          "sky": "day",
+          "ink": 21513,
+          "margin": 34
+        }
+      ]
+    },
+    {
+      "id": "khepri_sen",
+      "name": "Khepri-Sen",
+      "world": "Kemet: The Devoured Sun",
+      "delivery": "ballistic",
+      "book": 2,
+      "row": 2,
+      "column": 2,
+      "guard": {
+        "fr": "Élytres du scarabée d’aube",
+        "en": "Dawn scarab wings",
+        "curve": "164545461",
+        "inset": "leaf"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:khepri_sen:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Portefaix · Céramique des Ancres",
+            "en": "Bearer · Anchor ceramic"
+          },
+          "rig": [
+            6,
+            7,
+            7,
+            4
+          ],
+          "phase": "recovery",
+          "frame": 4,
+          "sky": "night",
+          "ink": 22606,
+          "margin": 38
+        },
+        {
+          "id": "nexus-crossing-v1:khepri_sen:cross",
+          "host": "The Aether Crown",
+          "name": {
+            "fr": "Portefaix · Tôle des dirigeables",
+            "en": "Bearer · Airship plating"
+          },
+          "rig": [
+            11,
+            5,
+            2,
+            4
+          ],
+          "phase": "recovery",
+          "frame": 4,
+          "sky": "night",
+          "ink": 22606,
+          "margin": 38
+        }
+      ]
+    },
+    {
+      "id": "taset_lioness",
+      "name": "Taset la Lionne",
+      "world": "Kemet: The Devoured Sun",
+      "delivery": "contact",
+      "book": 2,
+      "row": 2,
+      "column": 3,
+      "guard": {
+        "fr": "Crinière du midi",
+        "en": "Noon mane",
+        "curve": "714162421",
+        "inset": "tooth"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:taset_lioness:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            8,
+            7,
+            1,
+            1
+          ],
+          "phase": "reload",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 28682,
+          "margin": 23
+        },
+        {
+          "id": "nexus-crossing-v1:taset_lioness:cross",
+          "host": "Tawantinsuyu: The Split Sun",
+          "name": {
+            "fr": "Estafette · Tresse des chasquis",
+            "en": "Outrider · Runner braid"
+          },
+          "rig": [
+            1,
+            9,
+            4,
+            1
+          ],
+          "phase": "reload",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 28682,
+          "margin": 23
+        }
+      ]
+    },
+    {
+      "id": "aurelia_marcellina",
+      "name": "Aurelia Marcellina",
+      "world": "Imperium Aeternum",
+      "delivery": "contact",
+      "book": 2,
+      "row": 2,
+      "column": 4,
+      "guard": {
+        "fr": "Flamme civique",
+        "en": "Civic flame",
+        "curve": "154273651",
+        "inset": "leaf"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:aurelia_marcellina:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            11,
+            8,
+            2,
+            5
+          ],
+          "phase": "empty",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 21488,
+          "margin": 32
+        },
+        {
+          "id": "nexus-crossing-v1:aurelia_marcellina:cross",
+          "host": "Valedor: The Shattered Crown",
+          "name": {
+            "fr": "Estafette · Acier des clans",
+            "en": "Outrider · Clan steel"
+          },
+          "rig": [
+            4,
+            8,
+            5,
+            5
+          ],
+          "phase": "empty",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 21488,
+          "margin": 32
+        }
+      ]
+    },
+    {
+      "id": "cassian_varro",
+      "name": "Cassian Varro",
+      "world": "Imperium Aeternum",
+      "delivery": "contact",
+      "book": 2,
+      "row": 2,
+      "column": 5,
+      "guard": {
+        "fr": "Ligne sans empereur",
+        "en": "Leaderless line",
+        "curve": "655464556",
+        "inset": "wall"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:cassian_varro:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Portefaix · Céramique des Ancres",
+            "en": "Bearer · Anchor ceramic"
+          },
+          "rig": [
+            8,
+            8,
+            0,
+            2
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "day",
+          "ink": 23527,
+          "margin": 35
+        },
+        {
+          "id": "nexus-crossing-v1:cassian_varro:cross",
+          "host": "Iron Tempest",
+          "name": {
+            "fr": "Portefaix · Acier des dérives",
+            "en": "Bearer · Tailfin steel"
+          },
+          "rig": [
+            1,
+            5,
+            3,
+            2
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "day",
+          "ink": 23527,
+          "margin": 35
+        }
+      ]
+    },
+    {
+      "id": "numa_corvinus",
+      "name": "Numa Corvinus",
+      "world": "Imperium Aeternum",
+      "delivery": "projectile",
+      "book": 2,
+      "row": 2,
+      "column": 6,
+      "guard": {
+        "fr": "Penne des deux horizons",
+        "en": "Feather of two horizons",
+        "curve": "146352421",
+        "inset": "reed"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:numa_corvinus:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            9,
+            11,
+            5,
+            7
+          ],
+          "phase": "attack",
+          "frame": 4,
+          "sky": "night",
+          "ink": 21240,
+          "margin": 40
+        },
+        {
+          "id": "nexus-crossing-v1:numa_corvinus:cross",
+          "host": "Kemet: The Devoured Sun",
+          "name": {
+            "fr": "Estafette · Or de la barque solaire",
+            "en": "Outrider · Solar barque gold"
+          },
+          "rig": [
+            2,
+            7,
+            0,
+            7
+          ],
+          "phase": "attack",
+          "frame": 4,
+          "sky": "night",
+          "ink": 21240,
+          "margin": 40
+        }
+      ]
+    },
+    {
+      "id": "thaleia_naxos",
+      "name": "Thaleia de Naxos",
+      "world": "Aegea: War of the Moirai",
+      "delivery": "contact",
+      "book": 2,
+      "row": 2,
+      "column": 7,
+      "guard": {
+        "fr": "Fil du retour",
+        "en": "Thread of return",
+        "curve": "621111246",
+        "inset": "seam"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:thaleia_naxos:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            10,
+            9,
+            5,
+            1
+          ],
+          "phase": "recovery",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 23501,
+          "margin": 38
+        },
+        {
+          "id": "nexus-crossing-v1:thaleia_naxos:cross",
+          "host": "Tawantinsuyu: The Split Sun",
+          "name": {
+            "fr": "Estafette · Tresse des chasquis",
+            "en": "Outrider · Runner braid"
+          },
+          "rig": [
+            3,
+            9,
+            0,
+            1
+          ],
+          "phase": "recovery",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 23501,
+          "margin": 38
+        }
+      ]
+    },
+    {
+      "id": "melantho_seer",
+      "name": "Melantho l’Inachevée",
+      "world": "Aegea: War of the Moirai",
+      "delivery": "projectile",
+      "book": 2,
+      "row": 2,
+      "column": 8,
+      "guard": {
+        "fr": "Quatrième choix",
+        "en": "Fourth choice",
+        "curve": "153626351",
+        "inset": "prism"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:melantho_seer:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            3,
+            9,
+            3,
+            2
+          ],
+          "phase": "reload",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 28728,
+          "margin": 19
+        },
+        {
+          "id": "nexus-crossing-v1:melantho_seer:cross",
+          "host": "Imperium Aeternum",
+          "name": {
+            "fr": "Estafette · Bronze du forum",
+            "en": "Outrider · Forum bronze"
+          },
+          "rig": [
+            8,
+            8,
+            6,
+            2
+          ],
+          "phase": "reload",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 28728,
+          "margin": 19
+        }
+      ]
+    },
+    {
+      "id": "doros_bronzehand",
+      "name": "Doros Main-de-Bronze",
+      "world": "Aegea: War of the Moirai",
+      "delivery": "contact",
+      "book": 2,
+      "row": 2,
+      "column": 9,
+      "guard": {
+        "fr": "Matrice des cent boucliers",
+        "en": "Hundred shield die",
+        "curve": "155665532",
+        "inset": "dial"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:doros_bronzehand:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            4,
+            8,
+            4,
+            7
+          ],
+          "phase": "empty",
+          "frame": 3,
+          "sky": "day",
+          "ink": 21971,
+          "margin": 32
+        },
+        {
+          "id": "nexus-crossing-v1:doros_bronzehand:cross",
+          "host": "Imperium Aeternum",
+          "name": {
+            "fr": "Estafette · Bronze du forum",
+            "en": "Outrider · Forum bronze"
+          },
+          "rig": [
+            9,
+            8,
+            7,
+            7
+          ],
+          "phase": "empty",
+          "frame": 3,
+          "sky": "day",
+          "ink": 21971,
+          "margin": 32
+        }
+      ]
+    },
+    {
+      "id": "eira_hrafnsdottir",
+      "name": "Eira Hrafnsdóttir",
+      "world": "Nine Realms: Last Twilight",
+      "delivery": "contact",
+      "book": 2,
+      "row": 3,
+      "column": 1,
+      "guard": {
+        "fr": "Pont de Midgard",
+        "en": "Midgard span",
+        "curve": "655444556",
+        "inset": "wall"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:eira_hrafnsdottir:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            8,
+            10,
+            0,
+            4
+          ],
+          "phase": "idle",
+          "frame": 4,
+          "sky": "night",
+          "ink": 23549,
+          "margin": 36
+        },
+        {
+          "id": "nexus-crossing-v1:eira_hrafnsdottir:cross",
+          "host": "Imperium Aeternum",
+          "name": {
+            "fr": "Estafette · Bronze du forum",
+            "en": "Outrider · Forum bronze"
+          },
+          "rig": [
+            1,
+            8,
+            3,
+            4
+          ],
+          "phase": "idle",
+          "frame": 4,
+          "sky": "night",
+          "ink": 23549,
+          "margin": 36
+        }
+      ]
+    },
+    {
+      "id": "sten_ulfsson",
+      "name": "Sten Ulfsson",
+      "world": "Nine Realms: Last Twilight",
+      "delivery": "contact",
+      "book": 2,
+      "row": 3,
+      "column": 2,
+      "guard": {
+        "fr": "Crocs du pisteur",
+        "en": "Tracker fangs",
+        "curve": "721404127",
+        "inset": "tooth"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:sten_ulfsson:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            4,
+            10,
+            7,
+            1
+          ],
+          "phase": "attack",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 25547,
+          "margin": 27
+        },
+        {
+          "id": "nexus-crossing-v1:sten_ulfsson:cross",
+          "host": "Aegea: War of the Moirai",
+          "name": {
+            "fr": "Estafette · Soie des fuseaux",
+            "en": "Outrider · Spindle silk"
+          },
+          "rig": [
+            9,
+            9,
+            2,
+            1
+          ],
+          "phase": "attack",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 25547,
+          "margin": 27
+        }
+      ]
+    },
+    {
+      "id": "yrsa_rune_binder",
+      "name": "Yrsa Lieuse-de-Runes",
+      "world": "Nine Realms: Last Twilight",
+      "delivery": "projectile",
+      "book": 2,
+      "row": 3,
+      "column": 3,
+      "guard": {
+        "fr": "Issue entre les racines",
+        "en": "Path between roots",
+        "curve": "617121716",
+        "inset": "seam"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:yrsa_rune_binder:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            10,
+            10,
+            5,
+            7
+          ],
+          "phase": "recovery",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 22737,
+          "margin": 38
+        },
+        {
+          "id": "nexus-crossing-v1:yrsa_rune_binder:cross",
+          "host": "Tawantinsuyu: The Split Sun",
+          "name": {
+            "fr": "Estafette · Tresse des chasquis",
+            "en": "Outrider · Runner braid"
+          },
+          "rig": [
+            3,
+            9,
+            0,
+            7
+          ],
+          "phase": "recovery",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 22737,
+          "margin": 38
+        }
+      ]
+    },
+    {
+      "id": "killa_mayu",
+      "name": "Killa Mayu",
+      "world": "Tawantinsuyu: The Split Sun",
+      "delivery": "projectile",
+      "book": 2,
+      "row": 3,
+      "column": 4,
+      "guard": {
+        "fr": "Relais de la route haute",
+        "en": "High road relay",
+        "curve": "123665421",
+        "inset": "fluke"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:killa_mayu:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            6,
+            7,
+            6,
+            0
+          ],
+          "phase": "reload",
+          "frame": 3,
+          "sky": "day",
+          "ink": 27651,
+          "margin": 23
+        },
+        {
+          "id": "nexus-crossing-v1:killa_mayu:cross",
+          "host": "Yomi no Kage",
+          "name": {
+            "fr": "Estafette · Laque des ofuda",
+            "en": "Outrider · Ofuda lacquer"
+          },
+          "rig": [
+            11,
+            11,
+            1,
+            0
+          ],
+          "phase": "reload",
+          "frame": 3,
+          "sky": "day",
+          "ink": 27651,
+          "margin": 23
+        }
+      ]
+    },
+    {
+      "id": "rumi_illa",
+      "name": "Rumi Illa",
+      "world": "Tawantinsuyu: The Split Sun",
+      "delivery": "contact",
+      "book": 2,
+      "row": 3,
+      "column": 5,
+      "guard": {
+        "fr": "Pierres sans mortier",
+        "en": "Dry stone courses",
+        "curve": "225557733",
+        "inset": "wall"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:rumi_illa:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Portefaix · Céramique des Ancres",
+            "en": "Bearer · Anchor ceramic"
+          },
+          "rig": [
+            2,
+            9,
+            0,
+            5
+          ],
+          "phase": "empty",
+          "frame": 4,
+          "sky": "night",
+          "ink": 21439,
+          "margin": 32
+        },
+        {
+          "id": "nexus-crossing-v1:rumi_illa:cross",
+          "host": "Iron Tempest",
+          "name": {
+            "fr": "Portefaix · Acier des dérives",
+            "en": "Bearer · Tailfin steel"
+          },
+          "rig": [
+            7,
+            5,
+            3,
+            5
+          ],
+          "phase": "empty",
+          "frame": 4,
+          "sky": "night",
+          "ink": 21439,
+          "margin": 32
+        }
+      ]
+    },
+    {
+      "id": "sumaq_khipu",
+      "name": "Sumaq Khipu",
+      "world": "Tawantinsuyu: The Split Sun",
+      "delivery": "projectile",
+      "book": 2,
+      "row": 3,
+      "column": 6,
+      "guard": {
+        "fr": "Nœuds des noms retrouvés",
+        "en": "Knots of recovered names",
+        "curve": "361452173",
+        "inset": "bead"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:sumaq_khipu:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            11,
+            9,
+            2,
+            2
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 22451,
+          "margin": 35
+        },
+        {
+          "id": "nexus-crossing-v1:sumaq_khipu:cross",
+          "host": "Aegea: War of the Moirai",
+          "name": {
+            "fr": "Estafette · Soie des fuseaux",
+            "en": "Outrider · Spindle silk"
+          },
+          "rig": [
+            4,
+            9,
+            5,
+            2
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 22451,
+          "margin": 35
+        }
+      ]
+    },
+    {
+      "id": "rei_kagetsu",
+      "name": "Rei Kagetsu",
+      "world": "Yomi no Kage",
+      "delivery": "projectile",
+      "book": 2,
+      "row": 3,
+      "column": 7,
+      "guard": {
+        "fr": "Calendrier des cent esprits",
+        "en": "Hundred spirit calendar",
+        "curve": "412345671",
+        "inset": "folio"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:rei_kagetsu:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            5,
+            11,
+            1,
+            7
+          ],
+          "phase": "attack",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 21726,
+          "margin": 33
+        },
+        {
+          "id": "nexus-crossing-v1:rei_kagetsu:cross",
+          "host": "Thalassa Mnémique",
+          "name": {
+            "fr": "Estafette · Nacre des sondes",
+            "en": "Outrider · Sounder nacre"
+          },
+          "rig": [
+            10,
+            1,
+            4,
+            7
+          ],
+          "phase": "attack",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 21726,
+          "margin": 33
+        }
+      ]
+    },
+    {
+      "id": "aoi_mikazuki",
+      "name": "Aoi Mikazuki",
+      "world": "Yomi no Kage",
+      "delivery": "contact",
+      "book": 2,
+      "row": 3,
+      "column": 8,
+      "guard": {
+        "fr": "Croissant des trois miroirs",
+        "en": "Three mirror crescent",
+        "curve": "753211136",
+        "inset": "fluke"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:aoi_mikazuki:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            10,
+            11,
+            6,
+            3
+          ],
+          "phase": "recovery",
+          "frame": 3,
+          "sky": "day",
+          "ink": 23502,
+          "margin": 38
+        },
+        {
+          "id": "nexus-crossing-v1:aoi_mikazuki:cross",
+          "host": "Imperium Aeternum",
+          "name": {
+            "fr": "Estafette · Bronze du forum",
+            "en": "Outrider · Forum bronze"
+          },
+          "rig": [
+            3,
+            8,
+            1,
+            3
+          ],
+          "phase": "recovery",
+          "frame": 3,
+          "sky": "day",
+          "ink": 23502,
+          "margin": 38
+        }
+      ]
+    },
+    {
+      "id": "daichi_kurogane",
+      "name": "Daichi Kurogane",
+      "world": "Yomi no Kage",
+      "delivery": "contact",
+      "book": 2,
+      "row": 3,
+      "column": 9,
+      "guard": {
+        "fr": "Ferrure de la parade nocturne",
+        "en": "Night parade fitting",
+        "curve": "146464641",
+        "inset": "wall"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:daichi_kurogane:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            4,
+            11,
+            7,
+            0
+          ],
+          "phase": "reload",
+          "frame": 4,
+          "sky": "night",
+          "ink": 29273,
+          "margin": 19
+        },
+        {
+          "id": "nexus-crossing-v1:daichi_kurogane:cross",
+          "host": "Mandate of Nine Heavens",
+          "name": {
+            "fr": "Estafette · Jade des requêtes",
+            "en": "Outrider · Petition jade"
+          },
+          "rig": [
+            9,
+            7,
+            2,
+            0
+          ],
+          "phase": "reload",
+          "frame": 4,
+          "sky": "night",
+          "ink": 29273,
+          "margin": 19
+        }
+      ]
+    },
+    {
+      "id": "lin_yue",
+      "name": "Lin Yue",
+      "world": "Mandate of Nine Heavens",
+      "delivery": "projectile",
+      "book": 3,
+      "row": 1,
+      "column": 1,
+      "guard": {
+        "fr": "Pinceau de cinabre",
+        "en": "Cinnabar brush",
+        "curve": "723364231",
+        "inset": "reed"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:lin_yue:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            1,
+            7,
+            3,
+            6
+          ],
+          "phase": "empty",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 21298,
+          "margin": 32
+        },
+        {
+          "id": "nexus-crossing-v1:lin_yue:cross",
+          "host": "The Crownless Sea",
+          "name": {
+            "fr": "Estafette · Toile de misaine",
+            "en": "Outrider · Foresail cloth"
+          },
+          "rig": [
+            6,
+            1,
+            6,
+            6
+          ],
+          "phase": "empty",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 21298,
+          "margin": 32
+        }
+      ]
+    },
+    {
+      "id": "wei_long",
+      "name": "Wei Long",
+      "world": "Mandate of Nine Heavens",
+      "delivery": "contact",
+      "book": 3,
+      "row": 1,
+      "column": 2,
+      "guard": {
+        "fr": "Cornes des fleuves réunis",
+        "en": "Horns of the joined rivers",
+        "curve": "643214653",
+        "inset": "fluke"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:wei_long:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Portefaix · Céramique des Ancres",
+            "en": "Bearer · Anchor ceramic"
+          },
+          "rig": [
+            8,
+            7,
+            7,
+            2
+          ],
+          "phase": "idle",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 23396,
+          "margin": 36
+        },
+        {
+          "id": "nexus-crossing-v1:wei_long:cross",
+          "host": "The Crownless Sea",
+          "name": {
+            "fr": "Portefaix · Toile de misaine",
+            "en": "Bearer · Foresail cloth"
+          },
+          "rig": [
+            1,
+            1,
+            2,
+            2
+          ],
+          "phase": "idle",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 23396,
+          "margin": 36
+        }
+      ]
+    },
+    {
+      "id": "mei_zhen",
+      "name": "Mei Zhen",
+      "world": "Mandate of Nine Heavens",
+      "delivery": "focus",
+      "book": 3,
+      "row": 1,
+      "column": 3,
+      "guard": {
+        "fr": "Tablettes du retour",
+        "en": "Tablets of return",
+        "curve": "354676453",
+        "inset": "folio"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:mei_zhen:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            11,
+            3,
+            2,
+            4
+          ],
+          "phase": "attack",
+          "frame": 3,
+          "sky": "day",
+          "ink": 22318,
+          "margin": 35
+        },
+        {
+          "id": "nexus-crossing-v1:mei_zhen:cross",
+          "host": "Aegea: War of the Moirai",
+          "name": {
+            "fr": "Estafette · Soie des fuseaux",
+            "en": "Outrider · Spindle silk"
+          },
+          "rig": [
+            4,
+            9,
+            5,
+            4
+          ],
+          "phase": "attack",
+          "frame": 3,
+          "sky": "day",
+          "ink": 22318,
+          "margin": 35
+        }
+      ]
+    },
+    {
+      "id": "astra_vey",
+      "name": "Astra Vey",
+      "world": "Mythos Primordia",
+      "delivery": "projectile",
+      "book": 3,
+      "row": 1,
+      "column": 4,
+      "guard": {
+        "fr": "Astrolabe de l’Avant-Monde",
+        "en": "Before-world astrolabe",
+        "curve": "145272541",
+        "inset": "prism"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:astra_vey:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            3,
+            10,
+            6,
+            0
+          ],
+          "phase": "recovery",
+          "frame": 4,
+          "sky": "night",
+          "ink": 22009,
+          "margin": 38
+        },
+        {
+          "id": "nexus-crossing-v1:astra_vey:cross",
+          "host": "Yomi no Kage",
+          "name": {
+            "fr": "Estafette · Laque des ofuda",
+            "en": "Outrider · Ofuda lacquer"
+          },
+          "rig": [
+            8,
+            11,
+            1,
+            0
+          ],
+          "phase": "recovery",
+          "frame": 4,
+          "sky": "night",
+          "ink": 22009,
+          "margin": 38
+        }
+      ]
+    },
+    {
+      "id": "korun_stoneborn",
+      "name": "Korun Né-de-Pierre",
+      "world": "Mythos Primordia",
+      "delivery": "contact",
+      "book": 3,
+      "row": 1,
+      "column": 5,
+      "guard": {
+        "fr": "Strates de la première montagne",
+        "en": "First mountain strata",
+        "curve": "123377531",
+        "inset": "wall"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:korun_stoneborn:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Limier · Céramique des Ancres",
+            "en": "Hound · Anchor ceramic"
+          },
+          "rig": [
+            2,
+            10,
+            4,
+            3
+          ],
+          "phase": "reload",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 28425,
+          "margin": 23
+        },
+        {
+          "id": "nexus-crossing-v1:korun_stoneborn:cross",
+          "host": "Thalassa Mnémique",
+          "name": {
+            "fr": "Limier · Nacre des sondes",
+            "en": "Hound · Sounder nacre"
+          },
+          "rig": [
+            7,
+            1,
+            7,
+            3
+          ],
+          "phase": "reload",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 28425,
+          "margin": 23
+        }
+      ]
+    },
+    {
+      "id": "nyme_first_song",
+      "name": "Nyme du Premier Chant",
+      "world": "Mythos Primordia",
+      "delivery": "focus",
+      "book": 3,
+      "row": 1,
+      "column": 6,
+      "guard": {
+        "fr": "Cordes du premier chant",
+        "en": "First song strings",
+        "curve": "214271562",
+        "inset": "reed"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:nyme_first_song:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Carillon · Céramique des Ancres",
+            "en": "Chimes · Anchor ceramic"
+          },
+          "rig": [
+            10,
+            6,
+            5,
+            7
+          ],
+          "phase": "empty",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 20865,
+          "margin": 32
+        },
+        {
+          "id": "nexus-crossing-v1:nyme_first_song:cross",
+          "host": "Aegea: War of the Moirai",
+          "name": {
+            "fr": "Carillon · Soie des fuseaux",
+            "en": "Chimes · Spindle silk"
+          },
+          "rig": [
+            3,
+            9,
+            0,
+            7
+          ],
+          "phase": "empty",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 20865,
+          "margin": 32
+        }
+      ]
+    },
+    {
+      "id": "ysara_flint",
+      "name": "Capitaine Ysara Flint",
+      "world": "The Crownless Sea",
+      "delivery": "ballistic",
+      "book": 3,
+      "row": 1,
+      "column": 7,
+      "guard": {
+        "fr": "Sabord sans pavillon",
+        "en": "Flagless gunport",
+        "curve": "765422234",
+        "inset": "fluke"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:ysara_flint:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            5,
+            1,
+            0,
+            4
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "day",
+          "ink": 22967,
+          "margin": 35
+        },
+        {
+          "id": "nexus-crossing-v1:ysara_flint:cross",
+          "host": "The Drowned Testament",
+          "name": {
+            "fr": "Estafette · Verre du reflux",
+            "en": "Outrider · Ebb glass"
+          },
+          "rig": [
+            10,
+            1,
+            3,
+            4
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "day",
+          "ink": 22967,
+          "margin": 35
+        }
+      ]
+    },
+    {
+      "id": "milo_quill",
+      "name": "Milo Quill",
+      "world": "The Crownless Sea",
+      "delivery": "projectile",
+      "book": 3,
+      "row": 1,
+      "column": 8,
+      "guard": {
+        "fr": "Compas des courants impossibles",
+        "en": "Compass of impossible currents",
+        "curve": "142373241",
+        "inset": "dial"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:milo_quill:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            1,
+            11,
+            2,
+            2
+          ],
+          "phase": "attack",
+          "frame": 4,
+          "sky": "night",
+          "ink": 21305,
+          "margin": 38
+        },
+        {
+          "id": "nexus-crossing-v1:milo_quill:cross",
+          "host": "Aetherion: Seven Laws of Magic",
+          "name": {
+            "fr": "Estafette · Cristal des licences",
+            "en": "Outrider · Licence crystal"
+          },
+          "rig": [
+            6,
+            10,
+            5,
+            2
+          ],
+          "phase": "attack",
+          "frame": 4,
+          "sky": "night",
+          "ink": 21305,
+          "margin": 38
+        }
+      ]
+    },
+    {
+      "id": "brann_crow",
+      "name": "Brann Crow",
+      "world": "The Crownless Sea",
+      "delivery": "contact",
+      "book": 3,
+      "row": 1,
+      "column": 9,
+      "guard": {
+        "fr": "Varangue du pont inférieur",
+        "en": "Lower deck timber",
+        "curve": "556765443",
+        "inset": "wall"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:brann_crow:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            9,
+            1,
+            4,
+            6
+          ],
+          "phase": "recovery",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 23586,
+          "margin": 38
+        },
+        {
+          "id": "nexus-crossing-v1:brann_crow:cross",
+          "host": "Mythos Primordia",
+          "name": {
+            "fr": "Estafette · Quartz du premier nom",
+            "en": "Outrider · First name quartz"
+          },
+          "rig": [
+            2,
+            6,
+            7,
+            6
+          ],
+          "phase": "recovery",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 23586,
+          "margin": 38
+        }
+      ]
+    },
+    {
+      "id": "lyra_hexwind",
+      "name": "Lyra Hexwind",
+      "world": "Aetherion: Seven Laws of Magic",
+      "delivery": "projectile",
+      "book": 3,
+      "row": 2,
+      "column": 1,
+      "guard": {
+        "fr": "Feuillets des sept lois",
+        "en": "Leaves of the seven laws",
+        "curve": "765313567",
+        "inset": "folio"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:lyra_hexwind:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            10,
+            10,
+            6,
+            2
+          ],
+          "phase": "reload",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 29317,
+          "margin": 19
+        },
+        {
+          "id": "nexus-crossing-v1:lyra_hexwind:cross",
+          "host": "Yomi no Kage",
+          "name": {
+            "fr": "Estafette · Laque des ofuda",
+            "en": "Outrider · Ofuda lacquer"
+          },
+          "rig": [
+            3,
+            11,
+            1,
+            2
+          ],
+          "phase": "reload",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 29317,
+          "margin": 19
+        }
+      ]
+    },
+    {
+      "id": "orin_vale",
+      "name": "Orin Vale",
+      "world": "Aetherion: Seven Laws of Magic",
+      "delivery": "projectile",
+      "book": 3,
+      "row": 2,
+      "column": 2,
+      "guard": {
+        "fr": "Flacons du partage",
+        "en": "Shared catalyst flasks",
+        "curve": "136662441",
+        "inset": "bead"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:orin_vale:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            1,
+            10,
+            2,
+            5
+          ],
+          "phase": "empty",
+          "frame": 3,
+          "sky": "day",
+          "ink": 21302,
+          "margin": 32
+        },
+        {
+          "id": "nexus-crossing-v1:orin_vale:cross",
+          "host": "Tawantinsuyu: The Split Sun",
+          "name": {
+            "fr": "Estafette · Tresse des chasquis",
+            "en": "Outrider · Runner braid"
+          },
+          "rig": [
+            6,
+            9,
+            5,
+            5
+          ],
+          "phase": "empty",
+          "frame": 3,
+          "sky": "day",
+          "ink": 21302,
+          "margin": 32
+        }
+      ]
+    },
+    {
+      "id": "nessa_vire",
+      "name": "Nessa Vire",
+      "world": "Aetherion: Seven Laws of Magic",
+      "delivery": "contact",
+      "book": 3,
+      "row": 2,
+      "column": 3,
+      "guard": {
+        "fr": "Septième verrou brisé",
+        "en": "Broken seventh lock",
+        "curve": "761357121",
+        "inset": "tooth"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:nessa_vire:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Portefaix · Céramique des Ancres",
+            "en": "Bearer · Anchor ceramic"
+          },
+          "rig": [
+            6,
+            10,
+            7,
+            1
+          ],
+          "phase": "idle",
+          "frame": 4,
+          "sky": "night",
+          "ink": 23675,
+          "margin": 36
+        },
+        {
+          "id": "nexus-crossing-v1:nessa_vire:cross",
+          "host": "Iron Tempest",
+          "name": {
+            "fr": "Portefaix · Acier des dérives",
+            "en": "Bearer · Tailfin steel"
+          },
+          "rig": [
+            11,
+            5,
+            2,
+            1
+          ],
+          "phase": "idle",
+          "frame": 4,
+          "sky": "night",
+          "ink": 23675,
+          "margin": 36
+        }
+      ]
+    },
+    {
+      "id": "mercy_ash",
+      "name": "Mercy Ash",
+      "world": "Infernum: Nine Pits",
+      "delivery": "contact",
+      "book": 3,
+      "row": 2,
+      "column": 4,
+      "guard": {
+        "fr": "Maillon des sans-contrat",
+        "en": "Uncontracted link",
+        "curve": "753120154",
+        "inset": "seam"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:mercy_ash:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            9,
+            8,
+            3,
+            7
+          ],
+          "phase": "attack",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 25080,
+          "margin": 27
+        },
+        {
+          "id": "nexus-crossing-v1:mercy_ash:cross",
+          "host": "Yomi no Kage",
+          "name": {
+            "fr": "Estafette · Laque des ofuda",
+            "en": "Outrider · Ofuda lacquer"
+          },
+          "rig": [
+            2,
+            11,
+            6,
+            7
+          ],
+          "phase": "attack",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 25080,
+          "margin": 27
+        }
+      ]
+    },
+    {
+      "id": "azael_vorn",
+      "name": "Azael Vorn",
+      "world": "Infernum: Nine Pits",
+      "delivery": "contact",
+      "book": 3,
+      "row": 2,
+      "column": 5,
+      "guard": {
+        "fr": "Scories du troisième gouffre",
+        "en": "Third pit slag",
+        "curve": "642716254",
+        "inset": "tooth"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:azael_vorn:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Portefaix · Céramique des Ancres",
+            "en": "Bearer · Anchor ceramic"
+          },
+          "rig": [
+            4,
+            8,
+            1,
+            3
+          ],
+          "phase": "recovery",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 23304,
+          "margin": 38
+        },
+        {
+          "id": "nexus-crossing-v1:azael_vorn:cross",
+          "host": "Valedor: The Shattered Crown",
+          "name": {
+            "fr": "Portefaix · Acier des clans",
+            "en": "Bearer · Clan steel"
+          },
+          "rig": [
+            9,
+            8,
+            4,
+            3
+          ],
+          "phase": "recovery",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 23304,
+          "margin": 38
+        }
+      ]
+    },
+    {
+      "id": "morcant_bound",
+      "name": "Morcant l’Enchaîné",
+      "world": "Infernum: Nine Pits",
+      "delivery": "contact",
+      "book": 3,
+      "row": 2,
+      "column": 6,
+      "guard": {
+        "fr": "Chaînes du geôlier",
+        "en": "Jailer’s chains",
+        "curve": "452641524",
+        "inset": "bead"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:morcant_bound:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Portefaix · Céramique des Ancres",
+            "en": "Bearer · Anchor ceramic"
+          },
+          "rig": [
+            2,
+            5,
+            0,
+            5
+          ],
+          "phase": "reload",
+          "frame": 3,
+          "sky": "day",
+          "ink": 28373,
+          "margin": 23
+        },
+        {
+          "id": "nexus-crossing-v1:morcant_bound:cross",
+          "host": "The Aether Crown",
+          "name": {
+            "fr": "Portefaix · Tôle des dirigeables",
+            "en": "Bearer · Airship plating"
+          },
+          "rig": [
+            7,
+            5,
+            3,
+            5
+          ],
+          "phase": "reload",
+          "frame": 3,
+          "sky": "day",
+          "ink": 28373,
+          "margin": 23
+        }
+      ]
+    },
+    {
+      "id": "seyra_tal",
+      "name": "Seyra Tal",
+      "world": "Ilyr Concordat",
+      "delivery": "beam",
+      "book": 3,
+      "row": 2,
+      "column": 7,
+      "guard": {
+        "fr": "Cristal des cinq peuples",
+        "en": "Five peoples crystal",
+        "curve": "164373461",
+        "inset": "prism"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:seyra_tal:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Limier · Céramique des Ancres",
+            "en": "Hound · Anchor ceramic"
+          },
+          "rig": [
+            7,
+            4,
+            3,
+            6
+          ],
+          "phase": "empty",
+          "frame": 4,
+          "sky": "night",
+          "ink": 21290,
+          "margin": 32
+        },
+        {
+          "id": "nexus-crossing-v1:seyra_tal:cross",
+          "host": "Nine Realms: Last Twilight",
+          "name": {
+            "fr": "Limier · Givre des travées",
+            "en": "Hound · Span rime"
+          },
+          "rig": [
+            0,
+            10,
+            6,
+            6
+          ],
+          "phase": "empty",
+          "frame": 4,
+          "sky": "night",
+          "ink": 21290,
+          "margin": 32
+        }
+      ]
+    },
+    {
+      "id": "korr_venn",
+      "name": "Korr Venn",
+      "world": "Ilyr Concordat",
+      "delivery": "ballistic",
+      "book": 3,
+      "row": 2,
+      "column": 8,
+      "guard": {
+        "fr": "Six appuis draxid",
+        "en": "Six Draxid braces",
+        "curve": "662552661",
+        "inset": "wall"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:korr_venn:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Limier · Céramique des Ancres",
+            "en": "Hound · Anchor ceramic"
+          },
+          "rig": [
+            11,
+            10,
+            0,
+            2
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 23143,
+          "margin": 35
+        },
+        {
+          "id": "nexus-crossing-v1:korr_venn:cross",
+          "host": "Nine Realms: Last Twilight",
+          "name": {
+            "fr": "Limier · Givre des travées",
+            "en": "Hound · Span rime"
+          },
+          "rig": [
+            4,
+            10,
+            3,
+            2
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 23143,
+          "margin": 35
+        }
+      ]
+    },
+    {
+      "id": "ixo_9",
+      "name": "Ixo-9",
+      "world": "Ilyr Concordat",
+      "delivery": "ballistic",
+      "book": 3,
+      "row": 2,
+      "column": 9,
+      "guard": {
+        "fr": "Nœuds du chœur Nym",
+        "en": "Nym choir nodes",
+        "curve": "162535261",
+        "inset": "bead"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:ixo_9:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Marcheur · Céramique des Ancres",
+            "en": "Walker · Anchor ceramic"
+          },
+          "rig": [
+            0,
+            10,
+            5,
+            4
+          ],
+          "phase": "attack",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 21772,
+          "margin": 41
+        },
+        {
+          "id": "nexus-crossing-v1:ixo_9:cross",
+          "host": "Iron Tempest",
+          "name": {
+            "fr": "Marcheur · Acier des dérives",
+            "en": "Walker · Tailfin steel"
+          },
+          "rig": [
+            5,
+            5,
+            0,
+            4
+          ],
+          "phase": "attack",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 21772,
+          "margin": 41
+        }
+      ]
+    },
+    {
+      "id": "mara_ell",
+      "name": "Dr Mara Ell",
+      "world": "The Drowned Testament",
+      "delivery": "beam",
+      "book": 3,
+      "row": 3,
+      "column": 1,
+      "guard": {
+        "fr": "Lampe de fréquence Pelagic",
+        "en": "Pelagic frequency lamp",
+        "curve": "231676132",
+        "inset": "beam"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:mara_ell:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Éclusier · Céramique des Ancres",
+            "en": "Lock Keeper · Anchor ceramic"
+          },
+          "rig": [
+            1,
+            1,
+            6,
+            5
+          ],
+          "phase": "recovery",
+          "frame": 3,
+          "sky": "day",
+          "ink": 22345,
+          "margin": 38
+        },
+        {
+          "id": "nexus-crossing-v1:mara_ell:cross",
+          "host": "Aetherion: Seven Laws of Magic",
+          "name": {
+            "fr": "Éclusier · Cristal des licences",
+            "en": "Lock Keeper · Licence crystal"
+          },
+          "rig": [
+            6,
+            10,
+            1,
+            5
+          ],
+          "phase": "recovery",
+          "frame": 3,
+          "sky": "day",
+          "ink": 22345,
+          "margin": 38
+        }
+      ]
+    },
+    {
+      "id": "jonas_mire",
+      "name": "Jonas Mire",
+      "world": "The Drowned Testament",
+      "delivery": "projectile",
+      "book": 3,
+      "row": 3,
+      "column": 2,
+      "guard": {
+        "fr": "Griffe du quai de Greywake",
+        "en": "Greywake quay hook",
+        "curve": "754222244",
+        "inset": "fluke"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:jonas_mire:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            5,
+            1,
+            0,
+            1
+          ],
+          "phase": "reload",
+          "frame": 4,
+          "sky": "night",
+          "ink": 28512,
+          "margin": 19
+        },
+        {
+          "id": "nexus-crossing-v1:jonas_mire:cross",
+          "host": "The Crownless Sea",
+          "name": {
+            "fr": "Estafette · Toile de misaine",
+            "en": "Outrider · Foresail cloth"
+          },
+          "rig": [
+            10,
+            1,
+            3,
+            1
+          ],
+          "phase": "reload",
+          "frame": 4,
+          "sky": "night",
+          "ink": 28512,
+          "margin": 19
+        }
+      ]
+    },
+    {
+      "id": "oona_vell",
+      "name": "Oona Vell",
+      "world": "The Drowned Testament",
+      "delivery": "projectile",
+      "book": 3,
+      "row": 3,
+      "column": 3,
+      "guard": {
+        "fr": "Boussole du rivage absent",
+        "en": "Compass of the missing shore",
+        "curve": "115724151",
+        "inset": "dial"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:oona_vell:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            10,
+            1,
+            3,
+            7
+          ],
+          "phase": "empty",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 20699,
+          "margin": 32
+        },
+        {
+          "id": "nexus-crossing-v1:oona_vell:cross",
+          "host": "Aetherion: Seven Laws of Magic",
+          "name": {
+            "fr": "Estafette · Cristal des licences",
+            "en": "Outrider · Licence crystal"
+          },
+          "rig": [
+            3,
+            10,
+            6,
+            7
+          ],
+          "phase": "empty",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 20699,
+          "margin": 32
+        }
+      ]
+    },
+    {
+      "id": "aelwen_starbough",
+      "name": "Aelwen Starbough",
+      "world": "Valedor: The Shattered Crown",
+      "delivery": "projectile",
+      "book": 3,
+      "row": 3,
+      "column": 4,
+      "guard": {
+        "fr": "Empennage des sept royaumes",
+        "en": "Seven kingdoms fletching",
+        "curve": "723534221",
+        "inset": "leaf"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:aelwen_starbough:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            6,
+            3,
+            1,
+            0
+          ],
+          "phase": "idle",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 22436,
+          "margin": 36
+        },
+        {
+          "id": "nexus-crossing-v1:aelwen_starbough:cross",
+          "host": "Nine Realms: Last Twilight",
+          "name": {
+            "fr": "Estafette · Givre des travées",
+            "en": "Outrider · Span rime"
+          },
+          "rig": [
+            11,
+            10,
+            4,
+            0
+          ],
+          "phase": "idle",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 22436,
+          "margin": 36
+        }
+      ]
+    },
+    {
+      "id": "brokk_embervein",
+      "name": "Brokk Embervein",
+      "world": "Valedor: The Shattered Crown",
+      "delivery": "contact",
+      "book": 3,
+      "row": 3,
+      "column": 5,
+      "guard": {
+        "fr": "Enclume des serments",
+        "en": "Oath anvil",
+        "curve": "655116664",
+        "inset": "wall"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:brokk_embervein:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            2,
+            8,
+            4,
+            6
+          ],
+          "phase": "attack",
+          "frame": 3,
+          "sky": "day",
+          "ink": 25529,
+          "margin": 27
+        },
+        {
+          "id": "nexus-crossing-v1:brokk_embervein:cross",
+          "host": "Tawantinsuyu: The Split Sun",
+          "name": {
+            "fr": "Estafette · Tresse des chasquis",
+            "en": "Outrider · Runner braid"
+          },
+          "rig": [
+            7,
+            9,
+            7,
+            6
+          ],
+          "phase": "attack",
+          "frame": 3,
+          "sky": "day",
+          "ink": 25529,
+          "margin": 27
+        }
+      ]
+    },
+    {
+      "id": "goruk_ash_tusk",
+      "name": "Goruk Ash-Tusk",
+      "world": "Valedor: The Shattered Crown",
+      "delivery": "contact",
+      "book": 3,
+      "row": 3,
+      "column": 6,
+      "guard": {
+        "fr": "Défenses des clans",
+        "en": "Clan tusks",
+        "curve": "741232147",
+        "inset": "tooth"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:goruk_ash_tusk:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            4,
+            8,
+            7,
+            2
+          ],
+          "phase": "recovery",
+          "frame": 4,
+          "sky": "night",
+          "ink": 23439,
+          "margin": 38
+        },
+        {
+          "id": "nexus-crossing-v1:goruk_ash_tusk:cross",
+          "host": "Infernum: Nine Pits",
+          "name": {
+            "fr": "Estafette · Obsidienne des saisies",
+            "en": "Outrider · Seizure obsidian"
+          },
+          "rig": [
+            9,
+            8,
+            2,
+            2
+          ],
+          "phase": "recovery",
+          "frame": 4,
+          "sky": "night",
+          "ink": 23439,
+          "margin": 38
+        }
+      ]
+    },
+    {
+      "id": "elise_varenne",
+      "name": "Élise Varenne",
+      "world": "Aevum Fracture",
+      "delivery": "ballistic",
+      "book": 3,
+      "row": 3,
+      "column": 7,
+      "guard": {
+        "fr": "Façades des quatre capitales",
+        "en": "Four capital façades",
+        "curve": "161717161",
+        "inset": "folio"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:elise_varenne:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            11,
+            11,
+            2,
+            1
+          ],
+          "phase": "reload",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 28662,
+          "margin": 23
+        },
+        {
+          "id": "nexus-crossing-v1:elise_varenne:cross",
+          "host": "Thalassa Mnémique",
+          "name": {
+            "fr": "Estafette · Nacre des sondes",
+            "en": "Outrider · Sounder nacre"
+          },
+          "rig": [
+            4,
+            1,
+            5,
+            1
+          ],
+          "phase": "reload",
+          "frame": 3,
+          "sky": "dusk",
+          "ink": 28662,
+          "margin": 23
+        }
+      ]
+    },
+    {
+      "id": "tomas_grey",
+      "name": "Tomas Grey",
+      "world": "Aevum Fracture",
+      "delivery": "ballistic",
+      "book": 3,
+      "row": 3,
+      "column": 8,
+      "guard": {
+        "fr": "Échafaud de dépose",
+        "en": "Dismantling scaffold",
+        "curve": "664433211",
+        "inset": "wall"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:tomas_grey:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Portefaix · Céramique des Ancres",
+            "en": "Bearer · Anchor ceramic"
+          },
+          "rig": [
+            8,
+            2,
+            4,
+            4
+          ],
+          "phase": "empty",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 21276,
+          "margin": 32
+        },
+        {
+          "id": "nexus-crossing-v1:tomas_grey:cross",
+          "host": "Iron Tempest",
+          "name": {
+            "fr": "Portefaix · Acier des dérives",
+            "en": "Bearer · Tailfin steel"
+          },
+          "rig": [
+            1,
+            5,
+            7,
+            4
+          ],
+          "phase": "empty",
+          "frame": 4,
+          "sky": "dawn",
+          "ink": 21276,
+          "margin": 32
+        }
+      ]
+    },
+    {
+      "id": "safiya_nadir",
+      "name": "Safiya Nadir",
+      "world": "Aevum Fracture",
+      "delivery": "beam",
+      "book": 3,
+      "row": 3,
+      "column": 9,
+      "guard": {
+        "fr": "Sources contradictoires",
+        "en": "Conflicting sources",
+        "curve": "123704531",
+        "inset": "prism"
+      },
+      "suits": [
+        {
+          "id": "nexus-crossing-v1:safiya_nadir:home",
+          "host": "Nexus de Convergence",
+          "name": {
+            "fr": "Estafette · Céramique des Ancres",
+            "en": "Outrider · Anchor ceramic"
+          },
+          "rig": [
+            7,
+            2,
+            3,
+            7
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "day",
+          "ink": 22909,
+          "margin": 35
+        },
+        {
+          "id": "nexus-crossing-v1:safiya_nadir:cross",
+          "host": "Mandate of Nine Heavens",
+          "name": {
+            "fr": "Estafette · Jade des requêtes",
+            "en": "Outrider · Petition jade"
+          },
+          "rig": [
+            0,
+            7,
+            6,
+            7
+          ],
+          "phase": "idle",
+          "frame": 3,
+          "sky": "day",
+          "ink": 22909,
+          "margin": 35
+        }
+      ]
+    }
+  ]
+}

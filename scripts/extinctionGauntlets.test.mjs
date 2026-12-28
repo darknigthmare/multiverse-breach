@@ -6,6 +6,7 @@ import { crossingFittings, crossingSuits } from '../src/game/crossingSuits.js';
 import { getExtinctionFighterProfile } from '../src/game/extinctionFighterProfiles.js';
 import { primaryStyle } from '../src/game/extinctionSchematicView.js';
 import { bracerMotions,bracerStyles } from '../src/game/crossingBracerArt.js';
+import { worldPin } from '../src/game/gauntlet/insignia.js';
 import { gauntletPattern } from '../src/game/gauntlet/patterns.js';
 import { gauntletPalette } from '../src/game/gauntlet/foundry.js';
 import { gauntletModel } from '../src/game/gauntlet/model.js';
@@ -29,17 +30,21 @@ test('only the two matching original fittings can supply a raised guard',()=>{
     assert.equal(gauntletModel(a,'neutral'),null);
     assert.ok(Object.hasOwn(bracerStyles,styleOf(hero)));
     patterns.push(plan);
-    worlds.add(plan.universe);
+    const pin=worldPin(plan.universe);
+    assert.ok(pin.fr&&pin.en);
+    worlds.add(pin.world);
   }
   assert.equal(own.length,81);
   assert.equal(worlds.size,24);
+  for(const field of ['fr','en'])assert.equal(new Set([...worlds].map(w=>worldPin(w)[field])).size,24);
+  assert.equal(worldPin('not-a-world'),null);
   for(const field of ['fr','en','curve'])assert.equal(new Set(patterns.map(p=>p[field])).size,81);
 });
 
 function checkParts(model,item) {
   const palette=gauntletPalette(item,null,null);
   assert.ok(palette.flat().every(v=>v>=0&&v<=1));
-  assert.equal(new Set(model.parts.map(p=>p.name)).size,21);
+  assert.equal(new Set(model.parts.map(p=>p.name)).size,22);
   const points=[];
   for(const [index,part] of model.parts.entries()){
     const p=part.positions, n=part.normals, unique=new Set(), vertices=[];
@@ -63,13 +68,36 @@ function checkParts(model,item) {
   return points;
 }
 
+function benchMargin(model,phase,points,matrices,sample) {
+  let gap=Infinity;
+  for(const mode of ['bench','insignia'])for(let a=0;a<8;a++){
+    const camera=gauntletCamera(1,mode,a,phase);
+    for(const [i,part] of model.parts.entries()){
+      if(!sample.pose[i].scale[0])continue;
+      if(mode==='insignia'&&part.name!=='insignia')continue;
+      const m=matrices[i].slice();
+      if(mode==='insignia')m[3]=m[7]=m[11]=0;
+      const q=gauntletProjection(camera,m), p=points[i];
+      for(let j=0;j<p.length;j+=3){
+        const x=p[j],y=p[j+1],z=p[j+2];
+        const s=camera.focal/(camera.distance-q[8]*x-q[9]*y-q[10]*z-q[11]);
+        const u=camera.cx+(q[0]*x+q[1]*y+q[2]*z+q[3])*s;
+        const v=camera.cy-(q[4]*x+q[5]*y+q[6]*z+q[7])*s;
+        gap=Math.min(gap,u,v,camera.width-u,camera.height-v);
+      }
+    }
+  }
+  return gap;
+}
+
 function check(model,item) {
   const cam=gauntletCamera(), {cx,cy,distance,focal}=cam;
   const points=checkParts(model,item);
   let margin=Infinity,visible=0;
   for(const phase of bracerMotions)for(let k=0;k<8;k++){
     const sample=gauntletPose(model,phase,k), matrices=gauntletMatrices(model,sample);
-    assert.equal(matrices.length,21);
+    assert.equal(matrices.length,22);
+    if(!item.guest)assert.ok(benchMargin(model,phase,points,matrices,sample)>18);
     for(const [i,part] of model.parts.entries()){
       const pose=sample.pose[i];
       if(!pose.scale[0]){

@@ -36,7 +36,8 @@ export function glowPlate(view,pixels,energy,fire){
   }
 }
 
-export const gauntletLayers=['sleeve','hand','trim','tool','pulse','loader','halo'];
+export const gauntletLayers=['sleeve','hand','trim','tool','pulse','loader','insignia','halo'];
+const haloId=gauntletLayers.indexOf('halo')+1;
 
 // Resolve in premultiplied space. A contour sample belongs to the nearest
 // opaque part. Composite the seven exported plates in any order to recover
@@ -49,12 +50,12 @@ export function resolveGauntlet(view,src,aa,ownership=false){
   const pixels=aa===1?src:new Uint8ClampedArray(width*height*4);
   if(aa===1) {
     if(owner)for(let i=0;i<face.length;i++) {
-      if(src[i*4+3])owner[i]=face[i]<0?7:layer[partId[face[i]]];
+      if(src[i*4+3])owner[i]=face[i]<0?haloId:layer[partId[face[i]]];
     }
     return {width,height,pixels,owner};
   }
   for(let y=0;y<height;y++)for(let x=0;x<width;x++) {
-    let a=0, b=0, c=0, weight=0, closest=0, part=7;
+    let a=0, b=0, c=0, weight=0, closest=0, part=haloId;
     const i=y*width+x;
     for(let dy=0;dy<aa;dy++)for(let dx=0;dx<aa;dx++){
       const k=(y*aa+dy)*w+x*aa+dx, j=k*4;

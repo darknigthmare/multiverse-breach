@@ -914,7 +914,9 @@ Pour les **81 Passeurs originaux**, ouvre **Système → Affichage et interface 
 
 Chaque garde suit une découpe personnelle, du pavillon de sonar de Neris aux nœuds de Sumaq. Le médaillon reprend le sceau de l’atelier qui signe la tenue. Les trois réglages de la tenue commandent les inserts sur le médaillon, les attaches de manche et le sélecteur au dos de l’outil. Le style d’action reste lié à la spécialité du porteur ou à l’arme temporaire en main.
 
-Les 21 pièces s’articulent dans un repère en centimètres. La projection utilise la profondeur des triangles. Avec l’éclairage avancé, **Relief et ombres douces** ajoute la matière, les ombres et l’occlusion, **Reflets et eau** règle les reflets rasants et **Halos lumineux** diffuse les inserts lumineux. L’heure de la partie règle la transition entre les quatre éclairages. Le profil de performance omet le suréchantillonnage.
+Le vingt-deuxième pivot porte un insigne sur le bord du brassard. Il indique le monde du porteur dans ses deux tenues. Neris garde ainsi le nautile de Thalassa même lorsqu’elle porte les couleurs d’un autre atelier. Le chronomètre de Meridian Clockwork possède dix dents et le sablier du Méridien Creux laisse tomber trois grains. Garde le vide entre la garde et l’insigne pour les distinguer à la taille du HUD.
+
+Les 22 pièces s’articulent dans un repère en centimètres. La projection utilise la profondeur des triangles. Avec l’éclairage avancé, **Relief et ombres douces** ajoute la matière, les ombres et l’occlusion, **Reflets et eau** règle les reflets rasants et **Halos lumineux** diffuse les inserts lumineux. L’heure de la partie règle la transition entre les quatre éclairages. Le profil de performance omet le suréchantillonnage.
 
 La vue dessinée reste disponible pendant la préparation de la série, quand le navigateur ne peut pas activer les calculs en arrière-plan et quand l’option est désactivée. Le mode mouvements réduits garde une vue fixe avec l’alerte de réserve vide. Aucune tenue ni arme supplémentaire n’est débloquée par ces réglages.
 

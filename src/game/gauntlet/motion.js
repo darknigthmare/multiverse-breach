@@ -34,6 +34,10 @@ export function gauntletPose(model,phase,frame) {
         z=.012*breathe+.026*kick-.21*lift-(dry?.065:0);
         y=-.086*lift-.022*kick;
         break;
+      case 'insignia':
+        z=.17*lift-.115*kick+.022*breathe;
+        x=.043*kick+.054*lift;
+        break;
       case 'seal':
         y=.031*breathe+lift*.62+kick*.1;
         break;
