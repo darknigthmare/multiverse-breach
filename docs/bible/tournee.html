@@ -33211,8 +33211,873 @@ function sceneryBatches(gl,scene){
 
 return {sceneryBatches};
 })();
-// src/game/kart/kartLighting.js
+// src/game/gauntlet/foundry.js
 const street162=(()=>{
+const {crossingColours}=street65;
+
+// Local dimensions are in centimetres. X crosses the knuckles, Y is the
+// back of the hand, the fingertips point down -Z. A part owns its pivot.
+const tau = Math.PI * 2;
+const sub = (a,b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+const cross = (a,b) => [
+  a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]
+];
+const unit = v => {
+  const d = Math.hypot(...v);
+  return v.map(t => t/d);
+};
+
+// A facet stores an index, so a change of dye or energy never changes geometry.
+const gauntletTints = [
+  'ink','shade','deep','mid','rim','bright','wire','light','accent','gem','brass','coal','glass','fire','core',
+  'meter0','meter1','meter2','meter3','meter4'
+];
+function gauntletPalette(item, skin, colour) {
+  const c = crossingColours(item,skin);
+  c.brass = ['#e1ac68','#d9af7d','#fabe66','#d0b26b','#c4a4b9','#d49368'][item.finish];
+  c.coal = '#31384b';
+  c.glass = '#184256';
+  c.fire = /^#[a-f0-9]{6}$/i.test(colour) ? colour : c.gem;
+  c.core = '#fff9d6';
+  for(let i=0;i<5;i++)c['meter'+i]=c.fire;
+  return gauntletTints.map(key => [1,3,5].map(i=>parseInt(c[key].slice(i,i+2),16)/255));
+}
+
+function foundry() {
+  const parts = [];
+  function part(name, layer, pivot, parent = null) {
+    const positions = [], normals = [], tints = [];
+    function tri(a,b,c,tint) {
+      const n = cross(sub(b,a),sub(c,a)), length = Math.hypot(...n);
+      if (length < 1e-7) return;
+      const i = gauntletTints.indexOf(tint);
+      if (i < 0) throw Error('Unknown gauntlet pigment '+tint);
+      tints.push(i);
+      for (const point of [a,b,c]) positions.push(...sub(point,pivot));
+      normals.push(...n.map(v=>v/length));
+    }
+    function quad(a,b,c,d,tint) {
+      tri(a,b,c,tint);
+      tri(a,c,d,tint);
+    }
+    // Successive counterclockwise rims as seen from the positive end.
+    function loft(rims, tint, trim = tint, lid = tint) {
+      const n = rims[0].length, last = rims.length-1;
+      for (let k=0;k<last;k++) {
+        const a = rims[k], b = rims[k+1];
+        const shade = k===0 || k===last-1 ? trim : tint;
+        for (let i=0;i<n;i++) {
+          const j = (i+1)%n;
+          quad(a[i],a[j],b[j],b[i],shade);
+        }
+      }
+      for (let i=1;i<n-1;i++) {
+        tri(rims[0][0],rims[0][i+1],rims[0][i],lid);
+        tri(rims[last][0],rims[last][i],rims[last][i+1],lid);
+      }
+    }
+    // Cuffed spindles and chamfered bosses. The basis always has positive determinant.
+    function rod(a,b,r,tint,sides=8,end=r) {
+      const axis = unit(sub(b,a));
+      const u = unit(cross(Math.abs(axis[1])>.91?[0,0,1]:[0,1,0],axis)), v = cross(axis,u);
+      const rim = (center,radius) => Array.from({length:sides},(_,i)=>{
+        const angle=(i+.5)*tau/sides, x=Math.cos(angle)*radius, y=Math.sin(angle)*radius;
+        return center.map((d,k)=>d+u[k]*x+v[k]*y);
+      });
+      loft([rim(a,r),rim(b,end)],tint);
+    }
+    function band(z, end, x, y, w, h, tint, taper=1, drop=0, sides=10) {
+      const rim = (at,scale,dy) => Array.from({length:sides},(_,i)=>{
+        const a=(i+.5)*tau/sides;
+        return [x+Math.sin(-a)*w*scale, y+dy+Math.cos(a)*h*scale, at];
+      });
+      loft([rim(z,1,0),rim(end,taper,drop)],tint);
+    }
+    function box(x,y,z,w,h,d,tint,bevel=.13,trim=tint) {
+      const a=w/2, b=h/2, c=d/2, e=Math.min(bevel,a*.75,b*.75,c*.75);
+      const rim=(depth,s)=>[
+        [x-a+s,y-b+s,z+depth],[x+a-s,y-b+s,z+depth],
+        [x+a-s,y+b-s,z+depth],[x-a+s,y+b-s,z+depth]
+      ];
+      if (e>0) loft([rim(-c,e),rim(e-c,0),rim(c-e,0),rim(c,e)],tint,trim);
+      else loft([rim(-c,0),rim(c,0)],tint);
+    }
+    function bead(x,y,z,r,tint,stretch=1) {
+      const rims=[-.91,-.48,.48,.91].map(t=>Array.from({length:8},(_,i)=>{
+        const a=(i+.5)*tau/8, s=Math.sqrt(1-t*t)*r;
+        return [x+s*Math.cos(a),y+s*Math.sin(a),z+r*t*stretch];
+      }));
+      loft(rims,tint);
+    }
+    const index=parts.length;
+    parts.push({name,layer,pivot,parent:parent?.index??-1,positions,normals,tints});
+    return {index,rod,band,box,tri,quad,bead,loft};
+  }
+  function finish() {
+    return parts.map(group=>({
+      ...group,positions:new Float32Array(group.positions),normals:new Float32Array(group.normals),
+      tints:new Uint8Array(group.tints)
+    }));
+  }
+  return {part,finish};
+}
+
+return {foundry,gauntletPalette,gauntletTints};
+})();
+// src/game/kart/kartRiderProfiles.js
+const street163=(()=>{
+// Configuration of each original pilot's racing suit, authored against
+// the workshop mark and the role of the pilot. Dimensions in centimetres.
+// Crown, optic, shoulder, back, helmet half-width, shoulder span, height.
+const {coachPlan}=street78;
+
+const patterns=Object.create(null);
+function pilot(id,crown,optic,pad,back,width,span,height,fr,en){
+  patterns[id]=Object.freeze({crown,optic,pad,back,width,span,height,fr,en});
+}
+
+// Atrium
+pilot('player_anchor','keel','shield','tile','plate',26,58,80,'Lest de suture','Seam ballast');
+pilot('arca_mirelle','orbit','split','ribbon','silk',25,54,82,'Boucle du Voile','Veil loop');
+pilot('arca_bastion','battlement','slit','tile','plate',29,64,78,'Rempart roulant','Rolling rampart');
+pilot('arca_nova','blade','split','wing','battery',24,53,80,'Seconde bleue','Blue second');
+pilot('arca_marrow','tusk','port','shell','pump',27,61,79,'Scellés rompus','Broken seals');
+pilot('arca_sable','radio','lens','ribbon','roll',25,54,81,'Rallye d’Orison','Orison rally');
+pilot('arca_loom','reed','band','seam','battery',25,55,80,'Fil de secours','Lifeline');
+pilot('arca_tessera','gem','split','wing','plate',24,54,81,'Verre de faille','Rift glass');
+pilot('arca_quillon','vent','port','shell','pump',27,59,80,'Relais sous pression','Pressure relay');
+pilot('arca_nadir','orbit','lens','tile','vial',25,56,81,'Sonde d’abîme','Abyss probe');
+pilot('arca_elyra','wing','mask','seam','silk',24,54,82,'Lumière dépliée','Unfolded light');
+pilot('arca_oryn','blade','slit','shell','plate',26,59,82,'Garde du serment','Oath guard');
+
+// Les ports de la Cité, le puits de quartz et les serres.
+pilot('neris_vale','fin','port','shell','vial',27,55,79,'Plongée des salines','Salt pan dive');
+pilot('oryn_pell','vent','slit','tile','pump',28,61,80,'Treuil de marée','Tide winch');
+pilot('sio_lume','reed','lens','wing','vial',25,53,80,'Lueur des fosses','Trench glow');
+pilot('kael_venn','rail','split','seam','roll',25,56,81,'Sillage du méridien','Meridian wake');
+pilot('ysolde_quarz','gem','mask','tile','battery',26,54,80,'Tranche de quartz','Quartz slice');
+pilot('bramm_treize','battlement','port','shell','pump',28,63,79,'Treizième traverse','Thirteenth sleeper');
+pilot('eira_solenne','frond','shield','ribbon','silk',24,54,82,'Canopée solaire','Solar canopy');
+pilot('cael_rhizome','reed','port','seam','roll',25,55,80,'Bifurcation racinaire','Root fork');
+pilot('mousse_noeud','frond','lens','shell','vial',29,58,74,'Capsule de mousse','Moss capsule');
+
+// Ghostline, courriers à vapeur, Garde des Heures
+pilot('nyra_vale','radio','band','seam','battery',24,53,81,'Clef fantôme','Ghost key');
+pilot('jax_rook','rail','slit','tile','battery',28,64,80,'Dette effacée','Debt erased');
+pilot('imani_quell','orbit','mask','shell','vial',25,54,79,'Secours de nuit','Night shift');
+pilot('elara_voss','wing','port','ribbon','silk',26,55,82,'Passage interdit','Forbidden passage');
+pilot('bram_quill','vent','lens','seam','battery',25,56,80,'Régulateur libre','Free governor');
+pilot('merek_flint','vent','mask','tile','pump',28,62,81,'Chaudière ouverte','Open boiler');
+pilot('seraphine_meridius','crown','slit','shell','silk',25,55,81,'Minutes libres','Free minutes');
+pilot('lio_ferrante','rail','port','seam','roll',24,53,77,'Cliquet d’essai','Test ratchet');
+pilot('brother_ors','cowl','lens','ribbon','plate',27,58,80,'Heure blanche','Blank hour');
+
+// Blindés de Moloch et aérodrome Terre-Lune
+pilot('mara_veylan','radio','slit','tile','roll',25,56,80,'Onde à découvert','Open signal');
+pilot('anton_rook','battlement','shield','tile','pump',28,63,80,'Train de secours','Rescue train');
+pilot('ilya_cross','wing','split','wing','battery',24,54,81,'Sixième indicatif','Sixth call sign');
+pilot('celeste_ray','orbit','port','shell','battery',27,55,80,'Chambre à bulles','Bubble chamber');
+pilot('nova_bell','keel','shield','wing','pump',26,54,81,'Radio lunaire','Moon radio');
+pilot('aura_7','radio','lens','shell','plate',28,56,76,'Protocole sept','Seventh protocol');
+
+// Barque solaire, légion, îles de bronze
+pilot('nefra_balance','reed','split','ribbon','roll',25,54,82,'Plume du Tribunal','Tribunal feather');
+pilot('khepri_sen','crown','mask','shell','plate',28,62,79,'Barque du matin','Morning barque');
+pilot('taset_lioness','ears','shield','wing','silk',26,56,81,'Crinière du nome','Mane of the nome');
+pilot('aurelia_marcellina','blade','mask','ribbon','silk',25,55,80,'Flamme du forum','Forum flame');
+pilot('cassian_varro','fan','slit','tile','plate',27,61,81,'Dernière cohorte','Last cohort');
+pilot('numa_corvinus','wing','lens','ribbon','roll',25,54,81,'Oiseau augural','Bird of omen');
+pilot('thaleia_naxos','fin','split','wing','silk',24,54,81,'Fil des îles','Island thread');
+pilot('melantho_seer','cowl','band','seam','silk',26,55,80,'Futurs parallèles','Parallel futures');
+pilot('doros_bronzehand','vent','port','tile','battery',27,60,78,'Rivet de bronze','Bronze rivet');
+
+// Dernier pont, route haute, sanctuaire des objets, constellations
+pilot('eira_hrafnsdottir','wing','slit','shell','plate',26,58,81,'Rive du dernier pont','Last bridge watch');
+pilot('sten_ulfsson','ears','split','seam','roll',26,59,80,'Trace fraîche','Fresh tracks');
+pilot('yrsa_rune_binder','frond','mask','ribbon','silk',25,54,80,'Rune des racines','Root rune');
+pilot('killa_mayu','fan','shield','ribbon','roll',24,53,78,'Courrier de la route haute','High road courier');
+pilot('rumi_illa','battlement','split','tile','plate',27,61,79,'Pierre sans joint','Dry stone');
+pilot('sumaq_khipu','reed','band','seam','roll',25,54,81,'Cordon des passages','Passage cord');
+pilot('rei_kagetsu','blade','lens','ribbon','roll',24,55,81,'Nom rendu','Name restored');
+pilot('aoi_mikazuki','crown','split','wing','silk',25,55,80,'Lune du seuil','Threshold moon');
+pilot('daichi_kurogane','tusk','port','tile','plate',27,60,79,'Forge des éveillés','Awakened forge');
+pilot('lin_yue','orbit','band','seam','roll',24,53,82,'Encre sidérale','Star ink');
+pilot('wei_long','tusk','mask','shell','silk',28,61,80,'Confluent des dragons','Dragon confluence');
+pilot('mei_zhen','fan','split','ribbon','plate',25,55,80,'Lettre gravée','Engraved letter');
+
+// Mémoire du monde, équipage libre, Lois et contrats
+pilot('astra_vey','gem','band','wing','roll',25,54,82,'Atlas des origines','First atlas');
+pilot('korun_stoneborn','gem','slit','tile','plate',29,64,76,'Mémoire de roche','Stone memory');
+pilot('nyme_first_song','wing','mask','ribbon','silk',24,53,81,'Premier souffle','First breath');
+pilot('ysara_flint','keel','port','ribbon','silk',26,56,81,'Pavillon libre','Free colours');
+pilot('milo_quill','fin','lens','seam','roll',24,54,80,'Fausse carte','False chart');
+pilot('brann_crow','rail','split','tile','roll',27,60,79,'Varangue de secours','Spare floor timber');
+pilot('lyra_hexwind','cowl','split','seam','silk',24,54,82,'Lois composées','Combined laws');
+pilot('orin_vale','cowl','port','shell','vial',26,55,79,'Essence partagée','Shared essence');
+pilot('nessa_vire','blade','shield','tile','plate',27,60,80,'Faille du néant','Void fracture');
+pilot('mercy_ash','cowl','mask','ribbon','roll',25,53,82,'Lettre de passage','Passage writ');
+pilot('azael_vorn','tusk','band','wing','pump',28,62,81,'Troisième gouffre','Third abyss');
+pilot('morcant_bound','rail','slit','shell','plate',28,63,79,'Fer volontaire','Willing iron');
+
+// Concordat, Greywake, serment brisé et capitales de Lume
+pilot('seyra_tal','gem','lens','wing','battery',26,55,81,'Prisme des colonies','Colony prism');
+pilot('korr_venn','tusk','split','shell','pump',29,64,78,'Six appuis','Six points of contact');
+pilot('ixo_9','orbit','lens','seam','battery',28,54,76,'Neuvième voix','Ninth voice');
+pilot('mara_ell','fin','mask','seam','vial',26,55,80,'Alphabet pélagique','Pelagic alphabet');
+pilot('jonas_mire','vent','lens','shell','battery',27,59,80,'Lanterne de Greywake','Greywake lamp');
+pilot('oona_vell','orbit','port','ribbon','vial',25,54,81,'Carte de biais','Oblique chart');
+pilot('aelwen_starbough','frond','split','wing','roll',24,53,82,'Branche de veille','Watch branch');
+pilot('brokk_embervein','vent','slit','tile','pump',28,61,75,'Braise du serment','Oath ember');
+pilot('goruk_ash_tusk','tusk','shield','tile','silk',29,63,79,'Défenses de cendre','Ash tusks');
+pilot('elise_varenne','fan','band','seam','plate',25,55,80,'Quatre capitales','Four capitals');
+pilot('tomas_grey','rail','port','tile','battery',27,61,80,'Démontage céleste','Sky salvage');
+pilot('safiya_nadir','reed','shield','ribbon','roll',25,54,82,'Sources croisées','Parallel accounts');
+
+function riderPattern(spec){
+  const coach=coachPlan(spec);
+  if(!coach||!patterns[coach.id]||spec.driverSprite?.identity!==coach.id)return null;
+  return patterns[coach.id];
+}
+
+return {riderPattern};
+})();
+// src/game/kart/kartRiderHelmet.js
+const street164=(()=>{
+// The pilot looks down -Z. These are real convex sections of the shell,
+// front optics and back plate, visible in the chase view and in reflections.
+const tau=2*Math.PI;
+function shell(part,w){
+  const ring=(y,a,b,z=0)=>Array.from({length:16},(_,i)=>{
+    const t=(i+.5)*tau/16;
+    return [Math.sin(t)*w*a,y,z+Math.cos(t)*b];
+  });
+  const a=ring(-23,.62,16,-3),b=ring(-19,.89,23,-3),c=ring(-11,.998,26,-2);
+  const d=ring(9,1,27,-1),e=ring(13,.973,26),f=ring(21,.753,22,1);
+  const g=ring(25,.44,13,1);
+  part.loft([a,b,c],'shade','mid','deep');
+  part.loft([c,d],'deep');
+  part.loft([d,e],'rim');
+  part.loft([e,f,g],'mid','mid','wire');
+  // Raised median stripe. Ends slope with the helmet so the crown
+  // always contacts its shell, including on the smallest racing kit.
+  for(const s of [-1,1]){
+    part.rod([s*6,10,24],[s*5,21,21],1.9,'accent',5);
+    part.rod([s*5,21,21],[s*4,25,11],1.8,'accent',5);
+    part.rod([s*4,25,11],[s*4,25,-12],1.45,'accent',5);
+    part.rod([s*4,25,-12],[s*5,14,-24],1.80,'accent',5);
+    const at=(d,y=0,z=2)=>[s*(w+d),y,z];
+    part.rod(at(-4),at(1),10,'ink',10);
+    part.rod(at(1),at(3),8.4,'brass',10,7.8);
+    part.rod(at(3),at(3.55),6,'coal',8);
+    part.rod(at(3.55),at(4),3.7,'fire',8);
+    part.rod(at(-5,-12,-6),[s*10,-19,-25],3.2,'mid',5,4.4);
+    part.rod(at(-6,-9,-7),[s*10,-16,-26],1.3,'wire',5);
+  }
+  part.box(0,-16,-26,21,9,7,'shade',1.8,'rim');
+  for(const k of [-1,0,1])part.box(5.5*k,-16,-29.65,2.4,4,.65,'ink',0);
+}
+function face(part,w,type){
+  // A cylindrical reflecting screen can still be read from either side.
+  const at=(a,y,d)=>[Math.sin(a)*(w+d),y,-1-Math.cos(a)*(27.5+d)];
+  function wrap(l,r,top,bottom,d,color,n=8){
+    for(let i=0;i<n;i++){
+      const a=l+(r-l)*i/n,b=l+(r-l)*(i+1)/n;
+      part.quad(at(a,top,d),at(b,top,d),at(b,bottom,d),at(a,bottom,d),color);
+    }
+  }
+  wrap(-1.3,1.3,10,-11,1,'ink',16);
+  if(type==='port'||type==='lens'){
+    for(const s of [-1,1]){
+      const mid=s*12;
+      if(type==='port'){
+        const at=z=>[mid-s*(z+29)*.34,0,z];
+        part.rod(at(-20),at(-28),11.31,'brass',12,11.67);
+        part.rod(at(-28),at(-29),9.33,'deep',12);
+        part.rod(at(-29),at(-30),8.51,'glass',12,7.16);
+        part.rod(at(-30),at(-30.8),6.82,'gem',10,5.67);
+        part.rod([mid-3,3,-30],[mid-3,3,-32],2.42,'bright',8);
+      }else{
+        part.rod([s*11,0,-24],[s*21,0,-18],4.7,'coal',7);
+        part.rod([s*13,1,-26],[s*18,1,-22],1.4,'fire',5);
+      }
+    }
+    if(type==='port')return;
+    part.rod([0,0,-24],[0,0,-30],13,'rim',12,12);
+    part.rod([0,0,-30],[0,0,-32],10,'ink',12,9);
+    part.rod([0,0,-32],[0,0,-33],7.4,'glass',12,6);
+    part.rod([0,0,-33],[0,0,-34],5,'fire',10);
+    part.rod([-2,2,-33],[-2,2,-35],2.4,'core',7);
+    return;
+  }
+  const split=type==='split',slit=type==='slit',mask=type==='mask';
+  const h=slit?4.8:type==='band'?6.1:8.7;
+  for(const s of [-1,1]){
+    const x=split?.11:0,l=s<0?-1.179:x,r=s<0?-x:1.179;
+    wrap(l,r,h,-h,2.2,'glass');
+    wrap(l,r,h,h-2.61,2.7,'gem');
+    wrap(l,r,1.3-h,-h,2.7,'accent');
+    if(mask||slit){
+      wrap(s<0?-.75:.225,s<0?-.225:.75,1.71,-1.7,3.55,'fire',4);
+    }else{
+      const k=s<0?-.67:.86;
+      part.quad(at(k,h-2.6,3),at(k+.184,h-2.6,3),
+        at(k-.021,1-h*.67,3),at(k-.206,1-h*.67,3),s<0?'bright':'rim');
+    }
+  }
+  if(mask||split){
+    part.box(0,-1,-30,6,21,4,'brass',1,'mid');
+    part.rod([0,6,-31],[0,6,-33],2.6,'gem',4);
+  }
+}
+
+// Five by five enamel pixels are the maker's own stamp, with the same
+// reading direction as the tail of the car. A row is one raised plate.
+function raceBadge(part,mark){
+  part.box(0,-1,25.9,24,24,5.4,'brass',2.4,'rim');
+  part.box(0,-1,28.6,21,21,.58,'ink',0);
+  for(let y=0;y<5;y++)for(let x=0;x<5;){
+    if(!(mark[y]&(16>>x))){x++;continue;}
+    const start=x++;
+    while(x<5&&(mark[y]&(16>>x)))x++;
+    part.box((start+x-5)*1.78,6.12-y*3.56,29.3,(x-start)*3.56-.15,3.43,1,'fire',0);
+  }
+}
+
+// A fin is a solid wedge. Its broad face follows a curved spine. The two
+// end sections have nonzero area so the exported normal is always defined.
+function crown(part,w,kind){
+  const blade=(path,wide,deep,tone='mid',edge='brass')=>{
+    const sections=path.map(([x,y,z,scale=1])=>[
+      [x-wide*scale,y,z+deep*scale],[x+wide*scale,y,z+deep*scale],
+      [x+wide*scale,y,z-deep*scale],[x-wide*scale,y,z-deep*scale]
+    ]);
+    part.loft(sections,tone,edge);
+  };
+  if(kind==='keel'||kind==='blade'){
+    const tall=kind==='blade';
+    for(let i=0;i<5;i++){
+      const z=8*i-16,top=33+(tall?i*2:(i<3?i:4-i)*4);
+      blade([[0,19,z],[0,26,z],[0,top,z+(tall?11:3),.65]],tall?2.36:4.7,4.2,'mid',i%2?'accent':'brass');
+    }
+    return;
+  }
+  if(kind==='orbit'){
+    const rim=i=>[22*Math.cos(i*tau/15),30+6*Math.sin(i*tau/15),21*Math.sin(i*tau/15)];
+    for(let i=0;i<15;i++)part.rod(rim(i),rim(i+1),1.4,i%3?'wire':'brass',5);
+    for(const s of [-1,1])part.rod([s*17,13,9],[s*18,33,12],1.6,'brass',6);
+    part.bead(...rim(3),4.6,'fire');
+    return;
+  }
+  if(kind==='battlement'){
+    part.box(0,22,0,w*1.35,9,27,'shade',2,'mid');
+    for(let i=-1;i<=1;i++){
+      part.box(i*12,28,2,8,7,23,'mid',1.76,'brass');
+      part.box(i*12,29,13.3,4,2,1.3,'fire',0);
+    }
+    return;
+  }
+  if(kind==='fan'||kind==='crown'){
+    const high=kind==='fan';
+    for(let i=-3;i<=3;i++){
+      const x=i*(high?9:7),h=high?42-i*i*.94:32+7*((i+4)%2);
+      blade([[x*.52,18,0],[x*.77,26,1],[x,h,high?6:1,high?1:.27]],
+        high?4:3.58,high?2.8:4.7,'brass',i%2?'mid':high?'accent':'wire');
+    }
+    part.rod([0,24,0],[0,24,-7],6.26,'brass',8,5.51);
+    part.rod([0,24,-7],[0,24,-8],4.6,'gem',4);
+    return;
+  }
+  if(kind==='cowl'){
+    for(const d of [-1,1]){
+      part.rod([d*(w-1),0,1],[d*16,18,4],5.42,'mid',8);
+      part.rod([d*16,18,4],[0,26,14],8.3,'deep',7);
+      part.rod([d*(w-1),0,-5],[d*13,21,-12],2.96,'wire',6);
+    }
+    blade([[0,20,7],[0,27,15,.84],[0,33,30,.19]],19,16,'deep','mid');
+    part.bead(0,33,30,3.54,'brass');
+    return;
+  }
+  if(kind==='gem'){
+    for(let i=-1;i<=1;i++){
+      const x=i*14;
+      blade([[x,17,5,.65],[x,25,5],[x*1.24,32,7,.7],[x*1.37,i?36:43,9,.12]],
+        7.24,6.42,i?'accent':'gem','wire');
+    }
+    return;
+  }
+  for(const s of [-1,1]){
+    const x=s*(w-3);
+    switch(kind){
+      case 'fin':
+        for(let i=0;i<3;i++){
+          const z=7*i-6;
+          blade([[x,7,z],[x*1.06,15,z],[x*1.38,29-i*4,17+z,.28]],2.66,5.73,'mid',i%2?'accent':'brass');
+        }
+        part.rod([x,8,-10],[x*1.39,29,11],1.33,'wire',6,.87);
+        break;
+      case 'tusk':
+        part.rod([x,6,0],[x*1.47,17,3],7.75,'brass',7,6.37);
+        part.rod([x*1.47,17,3],[x*1.51,30,1],6.51,'rim',7,4.1);
+        part.rod([x*1.51,30,1],[x*1.44,40,-7],4.25,'wire',7,.6);
+        break;
+      case 'wing':
+        for(let i=0;i<3;i++){
+          const at=[s*(w-2),7-i*4,i*6-7];
+          part.rod(at,[s*(w+15-2*i),27-i*6,7+8*i],5.15,i===1?'accent':'wire',5,.83);
+        }
+        break;
+      case 'reed':
+      case 'radio': {
+        const lantern=kind==='reed';
+        const end=[s*(w+(lantern?5:-1)),(s>0?36:lantern?36:24),lantern?-9:9];
+        part.rod([x,1,1],[s*w,13,2],3.7,'coal',6);
+        part.rod([s*w,12,2],end,1.41,'brass',6,.92);
+        if(lantern)part.bead(...end,4.55,'fire');
+        else{
+          part.box(...end,4,11,5,'ink',1.67,'brass');
+          part.box(end[0],end[1],end[2]+2.5,2.4,6,.83,'fire',0);
+        }
+        break;
+      }
+      case 'rail':
+        part.rod([s*14,15,-18],[s*14,25,-9],3.5,'brass',5);
+        part.rod([s*14,25,-9],[s*14,23,17],3.5,'brass',5);
+        part.rod([s*14,23,17],[s*14,11,22],3.5,'mid',5);
+        break;
+      case 'vent':
+        part.rod([x,3,7],[x,24,9],6.82,'coal',9,5.47);
+        part.rod([x,20,9],[x,26,9],6.7,'brass',8);
+        part.rod([x,26,9],[x,26.5,9],4,'ink',8);
+        for(let i=0;i<3;i++)part.box(x,26.67,i*2.7+6.3,6,.65,1,'wire',0);
+        break;
+      case 'frond':
+        for(let i=0;i<3;i++){
+          const run=(i-1)*12;
+          blade([[s*9,19,run,.41],[s*(17+i*2),28-i,run],[s*(21+i*4),37-i*3,run+7,.13]],
+            6.93,6.25,'mid',i===1?'gem':'accent');
+        }
+        break;
+      case 'ears':
+        blade([[s*16,15,0],[s*21,25,-1,.87],[s*26,39,2,.07]],11.6,6,'mid','deep');
+        blade([[s*17,19,-6],[s*22,26,-6,.68],[s*24,34,-1,.14]],6.8,1.57,'gem','wire');
+        break;
+    }
+  }
+}
+
+function ridingHelmet(part,profile,mark){
+  shell(part,profile.width);
+  raceBadge(part,mark);
+  face(part,profile.width,profile.optic);
+  crown(part,profile.width,profile.crown);
+}
+
+return {ridingHelmet};
+})();
+// src/game/kart/kartRiderSuit.js
+const street165=(()=>{
+// The elbow moves with the two rigid sleeves. The harness and its marks
+// move with the chest. Knuckles and spokes share the steering pivot.
+const tau=2*Math.PI;
+function harness(b,p){
+  const half=p.span*.5,h=p.height-36;
+  const ring=(y,a,d,z)=>Array.from({length:10},(_,i)=>{
+    const t=(i+.5)*tau/10;
+    return [half*Math.sin(t)*a,y,Math.cos(t)*d+z];
+  });
+  const a=ring(-4,.68,13,-1),b0=ring(9,.83,15,-2);
+  const c=ring(25,.8,15,-2),d=ring(h,.997,17,-4),e=ring(h+6,.6,13,-4);
+  b.loft([a,b0,c],'shade','deep');
+  b.loft([c,d,e],'mid','mid','rim');
+  b.rod([0,h,-5],[0,h+19,-6],12.76,'shade',10,11.3);
+  b.rod([0,h+6,-5],[0,h+9,-5],16.86,'brass',12,16.3);
+  b.rod([0,h+9,-5],[0,h+11,-5],16.31,'gem',12,16.5);
+  for(const s of [-1,1]){
+    for(const z of [-1,1]){
+      const a=[s*(half-12),h+5,9*z-4];
+      const b0=[s*(half-12),h-4,14*z-3];
+      const c=[s*9,13,15*z-2];
+      b.rod(a,b0,4.37,'shade',5);
+      b.rod(b0,c,3.8,'brass',6,3.52);
+      b.rod([b0[0],h-4,b0[2]+3.15*z],[c[0],c[1],c[2]+3.15*z],1.27,'accent',4);
+    }
+    b.box(14*s,12,-2,15,12,30,'shade',4.6,'ink');
+    b.box(14*s,11,-17,9,7,3,'brass',1.22,'rim');
+    b.rod([s*7,6,-5],[s*15,4,-33],12.64,'shade',8,10.47);
+    b.rod([s*15,4,-28],[s*15,4,-38],10.75,'deep',8,9.52);
+    b.rod([s*15,3,-34],[s*13,-11,-52],8.41,'ink',7,7.36);
+  }
+  b.box(0,12,-18,14,9,4,'brass',1.31,'rim');
+  b.box(0,12,-20,7,4,1,'gem',0);
+}
+function pad(b,shape,x,h,s){
+  const a=[x,h-12,-4],d=[x,h+7,-4];
+  b.rod(a,d,9.7,'deep',8,11.3);
+  if(shape==='tile'){
+    b.box(x,h,-4,23.2,19,33,'mid',3.65,'rim');
+    b.box(x,h+11,-4,20,5,28,'brass',1.6,'wire');
+    for(let i=0;i<3;i++)b.box(x+s*11.54,h+3-4*i,-4,1.35,2,16,'ink',0);
+  }else if(shape==='wing'){
+    for(let i=0;i<3;i++){
+      const end=[x+s*(17-i*3),h+9-i*3,4+i*5];
+      b.rod([x-s*4,h+1-i*3,i*4-12],end,6.6,i===1?'wire':'mid',5,1.1);
+    }
+  }else if(shape==='ribbon'){
+    b.rod(d,[x,h+9,-4],12.2,'wire',9);
+    for(let i=0;i<3;i++)b.rod([x,h+i*.5,-12+8*i],
+      [x+s*(12-i*4),h-12,9+i*5],6.42,i===1?'brass':'accent',6,4.5);
+  }else if(shape==='shell'){
+    b.rod([x,h-7,-3],[x,h+5,-3],13.9,'mid',10,14.4);
+    b.rod([x,h+5,-3],[x,h+11,-3],14.4,'rim',10,9);
+    b.rod([x,h-7,-3],[x,h-3,-3],14.2,'wire',10);
+  }else{
+    b.box(x,h,-4,19,15,28,'mid',4.5,'deep');
+    b.rod([x,h+1,-16],[x,h+1,8],8.3,'wire',10);
+    b.rod([x+s*4,h,-15],[x+s*4,h,8],8.1,'mid',10);
+  }
+  b.rod([x+s*9,h,-4],[x+s*13.4,h,-4],6.8,'coal',8,5.63);
+  b.rod([x+s*13.4,h,-4],[x+s*13.78,h,-4],3.7,'fire',5);
+}
+function kit(b,design,h){
+  const y=h-6;
+  b.box(0,y-3,11,30,26,8,'shade',2.52,'deep');
+  if(design==='vial'||design==='pump'){
+    for(const s of [-1,1]){
+      const at=k=>[s*8,y+k,15.2];
+      b.rod(at(-14),at(10),5.55,design==='pump'?'coal':'glass',9);
+      for(const q of [-1,1]){
+        b.rod(at(q*10-3),at(q*10),5.9,'brass',9);
+        b.rod(at(q*10-4),at(q*10-3),5.84,'wire',9);
+      }
+      for(let i=0;i<3;i++)b.box(s*8,y+i*4-5,20.78,4.75,2.1,1,'fire',0);
+      if(design==='pump')b.rod(at(11),[s*17,h+3,7],2.65,'wire',6);
+    }
+  }else if(design==='silk'){
+    for(let i=-1;i<=1;i++)b.rod([i*9,y+8,11],[i*11,y-13,16],6.4,'mid',5,7.5);
+    for(const s of [-1,1])b.rod([s*14,y+3,18],[0,y-11,23],1.95,'wire',5);
+  }else if(design==='roll'){
+    b.rod([-21,y+2,15],[21,y+2,15],7.3,'wire',10);
+    for(const s of [-1,1])b.rod([s*9,y+2,15],[s*14,y+2,15],7.8,'deep',10);
+    b.box(0,y-11,15,22,10,7,'mid',2,'brass');
+  }else{
+    b.box(0,y-3,14,27,24,7,'rim',2,'mid');
+    if(design==='battery'){
+      b.box(0,y-3,17.4,22,18,2,'ink',0);
+      for(let i=0;i<4;i++)b.box(0,y+3-i*4,18.55,16,2.15,1,i===3?'brass':'fire',0);
+    }else{
+      b.rod([0,y-3,16],[0,y-3,20],12,'mid',6,9.2);
+      for(const s of [-1,1])b.rod([s*6,y,21],[0,y-6,21],1.57,'fire',5);
+    }
+  }
+}
+
+function ridingSuit(b,p){
+  harness(b,p);
+  for(const s of [-1,1])pad(b,p.pad,p.span*s/2,p.height-36,s);
+  kit(b,p.back,p.height-36);
+}
+
+function sleeve(b,length,fore){
+  const at=y=>[0,y,0];
+  const r=fore?8.2:9.2;
+  b.rod(at(-1),at(length+1),r,fore?'mid':'deep',9,r*.89);
+  const top=fore?length-7:9;
+  for(let i=0;i<2;i++)b.rod(at(top+i*4-4),at(top+i*4-2),r+.6,i?'brass':'wire',9);
+  b.rod(at(2),at(6),r+.52,fore?'shade':'accent',9);
+  if(fore){
+    b.box(0,length*.47,6.1,11,16,4,'shade',1.7,'rim');
+    b.box(0,length*.47,8.35,5,9,.84,'gem',0);
+  }else b.bead(0,length,0,9.14,'shade');
+}
+
+const grip=s=>[s*20,6,0];
+function raceWheel(b){
+  const r=Math.hypot(20,6);
+  const at=i=>[r*Math.cos(i*tau/20),r*Math.sin(i*tau/20),0];
+  for(let i=0;i<20;i++)b.rod(at(i),at(i+1),2.6,i===4||i===5?'accent':'ink',6);
+  for(const s of [-1,1]){
+    b.rod([0,0,0],grip(s),2.89,'brass',5,1.96);
+    b.box(s*20,6,0,12,14,12,'shade',3.65,'mid');
+    for(let i=0;i<4;i++){
+      const y=2+i*2.85,x=s*(19.8-.27*(y-6));
+      b.rod([x+4.82*s,y,-2.61],[x-3.85*s,y,-5.7],1.61,'rim',6);
+      b.rod([x-3.71*s,y,-5.65],[x-5.24*s,y,.2],1.53,'wire',6);
+    }
+    b.rod([s*22,12,3],[s*14.64,9,1],2.42,'mid',7);
+    b.box(s*20,6,6,7.44,7.55,2,'brass',.82,'rim');
+    b.box(s*20,6,7.15,4,4,.9,'gem',0);
+  }
+  b.rod([0,-20,0],[0,0,0],2.74,'brass',6);
+  b.rod([0,0,-13],[0,0,0],4.7,'ink',8,6.45);
+  b.rod([0,0,0],[0,0,4],7.71,'mid',8,7.4);
+  b.rod([0,0,4],[0,0,5],4.68,'fire',5);
+}
+
+return {grip,raceWheel,ridingSuit,sleeve};
+})();
+// src/game/kart/kartRiderMotion.js
+const street166=(()=>{
+const {grip}=street165;
+
+// Centimetres from the real driver anchor. Quaternions are [x,y,z,w].
+// The wheel is a fixed pivot. Torso roll and pitch move the shoulders,
+// then both elbows are solved without stretching a sleeve or sliding a hand.
+const reach=Object.freeze([35,36]);
+const neck=[0,0,-7];
+const centre=[0,42,-55];
+const dot=(a,b)=>a.reduce((n,x,k)=>n+x*b[k],0);
+const shift=(a,b,factor=1)=>a.map((x,i)=>x+b[i]*factor);
+const unit=v=>{
+  const n=Math.hypot(...v);
+  return v.map(t=>t/n);
+};
+function rotate(x,y,z){
+  const a=Math.sin(x*.5),b=Math.sin(y*.5),c=Math.sin(z*.5);
+  const u=Math.cos(x*.5),v=Math.cos(y*.5),w=Math.cos(z*.5);
+  return [a*v*w-u*b*c,u*b*w+a*v*c,u*v*c-a*b*w,u*v*w+a*b*c];
+}
+
+// Column-major rigid transform. The last column alone changes units
+// when a model is submitted in metres instead of centimetres.
+function riderMatrix({translation,rotation},factor=1){
+  const [x,y,z,w]=rotation;
+  return [
+    1-2*(y*y+z*z),2*(x*y+z*w),2*(x*z-y*w),0,
+    2*(x*y-z*w),1-2*(x*x+z*z),2*(y*z+x*w),0,
+    2*(x*z+y*w),2*(y*z-x*w),1-2*(x*x+y*y),0,
+    translation[0]*factor,translation[1]*factor,translation[2]*factor,1
+  ];
+}
+function point(m,[x,y,z]){
+  return [0,1,2].map(i=>m[i]*x+m[i+4]*y+m[i+8]*z+m[i+12]);
+}
+
+function joint(from,to,upper){
+  const [x,y,z]=unit(shift(to,from,-1));
+  // Transport the local +Y sleeve axis from a downward rest pose
+  // (upper arm), or a forward rest pose (forearm). A single rest
+  // direction for both would flip the cuff at full steering lock.
+  return {translation:from,rotation:unit(upper?[1-y,x,0,z]:[y+z-1,-x,-x,1+y-z])};
+}
+function elbows(pose,shoulder,hand,side){
+  const arm=shift(hand,shoulder,-1);
+  const d=Math.hypot(...arm),axis=unit(arm);
+  const [a,b]=reach;
+  const along=(a*a-b*b+d*d)/(2*d);
+  const radius=Math.sqrt(Math.max(0,a*a-along*along));
+  const bias=[.37*side,-1,.19];
+  const toward=unit(shift(bias,axis,-dot(axis,bias)));
+  const elbow=shift(shift(shoulder,axis,along),toward,radius);
+  pose.push(joint(shoulder,elbow,true),joint(elbow,hand,false));
+}
+
+// steer, roll, pitch, lift, helmet pitch and lateral glance. Indices
+// follow pilotActions, including the two drifts and the impact pose.
+const frames=[
+  [0,0,-.041,0,.009,0],
+  [-.52,.092,-.088,0,.022,.23],[.52,-.092,-.088,0,.022,-.23],
+  [-1,.205,-.132,1,.04,.48],[1,-.205,-.132,1,.04,-.48],
+  [0,0,-.231,0,-.16,0],[0,0,.084,1,.15,0],
+  [0,.084,.013,5.2,.11,-.18],[.46,-.149,.057,.7,-.225,.37]
+];
+
+function riderPose(profile,action=0,amount=1){
+  const row=frames[action]||frames[0];
+  const t=Number.isFinite(amount)?Math.min(1,Math.max(0,amount)):1;
+  const [steer,lean,pitch,lift,nod,yaw]=row.map((n,k)=>frames[0][k]+(n-frames[0][k])*t);
+  const body={translation:[0,lift,0],rotation:rotate(pitch,0,lean)};
+  const torso=riderMatrix(body);
+  const head={translation:point(torso,shift(neck,[0,profile.height,0])),rotation:rotate(nod,yaw,lean*.86)};
+  // X tilt followed by wheel-local Z. Both hands are bolted to the rim.
+  const a=-.192,b=-steer*.371;
+  const wheel={translation:[...centre],rotation:[Math.sin(a)*Math.cos(b),-Math.sin(a)*Math.sin(b),
+    Math.cos(a)*Math.sin(b),Math.cos(a)*Math.cos(b)]};
+  const aim=riderMatrix(wheel);
+  const pose=[body,head,wheel];
+  for(const s of [-1,1]){
+    const shoulder=point(torso,[s*profile.span/2,profile.height-36,-4]);
+    elbows(pose,shoulder,point(aim,grip(s)),s);
+  }
+  pose.push({translation:[0,0,0],rotation:[0,0,0,1]});
+  return pose;
+}
+
+return {reach,riderMatrix,riderPose};
+})();
+// src/game/kart/kartRiderModel.js
+const street167=(()=>{
+const {foundry,gauntletPalette,gauntletTints}=street162;
+const {displayedInlay}=street85;
+const {coachPlan}=street78;
+const {riderPattern}=street163;
+const {ridingHelmet}=street164;
+const {ridingSuit,sleeve,raceWheel}=street165;
+const {reach,riderMatrix,riderPose}=street166;
+
+// Geometry and materials have independent identities. A change of dye
+// leaves all seven pivots, poses and the car's handling alone.
+const raceLayers=['suit','helmet','wheel','sleeves'];
+const raceSurfaces=Object.freeze({
+  cloth:1,metal:1.04,visor:1.08,enamel:1.12,signal:1.16
+});
+function surface(tint){
+  if(tint==='fire'||tint==='core')return raceSurfaces.signal;
+  if(tint==='glass'||tint==='gem')return raceSurfaces.visor;
+  if(tint==='brass'||tint==='wire'||tint==='coal')return raceSurfaces.metal;
+  if(tint==='mid'||tint==='accent'||tint==='bright'||tint==='rim')return raceSurfaces.enamel;
+  return raceSurfaces.cloth;
+}
+
+function ridingColours(spec){
+  const skin=spec.spritePalette;
+  const item={cloth:spec.color,accent:spec.accent,thread:spec.detailColor,finish:0,trim:4};
+  const valid=value=>/^#[0-9a-f]{6}$/i.test(value);
+  if(!valid(item.cloth))item.cloth='#29394b';
+  if(!valid(item.accent))item.accent='#67e4da';
+  if(!valid(item.thread))item.thread='#ffe699';
+  const swatches=gauntletPalette(item,skin,displayedInlay(spec)?.thread);
+  // Pale team liveries need a dark lining for the silhouette to read
+  // against their own bodywork. Preserve the chosen hue in the braid.
+  const lining={shade:.65,deep:.54,mid:.79,rim:.95};
+  return swatches.map((rgb,i)=>{
+    const tint=gauntletTints[i],factor=lining[tint]||1;
+    return [...rgb.map(c=>c*factor),surface(tint)];
+  });
+}
+
+function riderModel(spec){
+  const profile=riderPattern(spec);
+  if(!profile)return null;
+  const {part,finish}=foundry(),coach=coachPlan(spec);
+  const piece=(name,layer=name)=>part(name,layer,[0,0,0]);
+  ridingSuit(piece('suit'),profile);
+  ridingHelmet(piece('helmet'),profile,coach.mark);
+  raceWheel(piece('wheel'));
+  for(const side of ['left','right']){
+    sleeve(piece(side+'-arm','sleeves'),reach[0],false);
+    sleeve(piece(side+'-cuff','sleeves'),reach[1],true);
+  }
+  // A fixed column joins the chassis. The shaft ends on the wheel's
+  // rotation axis even at full lock and the hand grips never turn it.
+  const link=piece('column','wheel');
+  link.rod([0,-17,-64],[0,34.51,-73.54],4.7,'coal',8,3.8);
+  link.rod([0,34.51,-73.54],[0,42,-55],3.7,'brass',8);
+  link.bead(0,34.51,-73.54,5.75,'rim');
+  const parts=finish();
+  let count=0;
+  for(const part of parts){
+    part.start=count;
+    part.count=part.positions.length/3;
+    count+=part.count;
+  }
+  return {profile,coach,parts,count,colours:ridingColours(spec)};
+}
+
+// Produce an indexed part table over a single triangle stream. The GPU
+// holds the bind geometry once. A sprite export bakes the same transforms.
+function riderMesh(model,pose=riderPose(model.profile),anchor=[0,0,0]){
+  const n=model.count;
+  const positions=new Float32Array(3*n),normals=new Float32Array(3*n);
+  const colors=new Float32Array(4*n),parts=[];
+  const transform=(src,i,m,r)=>m[r]*src[i]+m[4+r]*src[i+1]+m[8+r]*src[i+2];
+  for(const [index,part] of model.parts.entries()){
+    const {name,layer,start,count,tints}=part;
+    parts.push({name,layer,start,count});
+    const m=pose&&riderMatrix(pose[index]);
+    for(let i=0;i<count;i++){
+      const a=i*3,b=i-i%3;
+      for(let r=0;r<3;r++){
+        const d=3*start+a+r;
+        const p=m?transform(part.positions,a,m,r)+m[r+12]:part.positions[a+r];
+        positions[d]=anchor[r]+p*.01;
+        normals[d]=m?transform(part.normals,b,m,r):part.normals[b+r];
+      }
+      colors.set(model.colours[tints[b/3]],(start+i)*4);
+    }
+  }
+  return {parts,positions,normals,colors,driverAnchor:anchor};
+}
+
+return {riderMesh,riderModel};
+})();
+// src/game/kart/kartRiderGrid.js
+const street168=(()=>{
+const {riderModel,riderMesh}=street167;
+const {riderPattern}=street163;
+const {riderMatrix,riderPose}=street166;
+const {pilotAction}=street66;
+
+// An explicit selection belongs to the whole grid. Automatic fitting is
+// reserved for original rivals in the wardrobe mode. It is allowed only
+// once their source has loaded, preserving the existing missing-seat rule.
+function gridRider(kart,doc=globalThis.document){
+  const spec=kart?.kartSpec;
+  if(!riderPattern(spec))return '';
+  if(spec.gridSuit==='race')return 'race';
+  return kart.ai&&!spec.crossingDriver&&doc?.documentElement?.dataset?.gameGridRivals!=='0'?'rival':'';
+}
+
+function ridingAction(kart,still){
+  const id=pilotAction(kart,still);
+  if(id===1||id===2)return [id,Math.min(1,Math.abs(kart.steerInput)*1.48)];
+  if(id===3||id===4)return [id,Math.min(1,.64+kart.drift*.56)];
+  return [id,1];
+}
+
+// One buffer, one draw in each pass. The integer part of this opaque
+// vertex code selects one of eight rigid transforms, the fraction keeps
+// the surface type. Ordinary kart and lighting tags are below 16.
+function riderStream(spec){
+  const model=riderModel(spec);
+  if(!model)return null;
+  const mesh=riderMesh(model,null);
+  for(const [index,part] of mesh.parts.entries()){
+    for(let i=part.start;i<part.start+part.count;i++)mesh.colors[4*i+3]+=15+index;
+  }
+  return {mesh,profile:model.profile,palette:new Float32Array(16*mesh.parts.length)};
+}
+
+// The driver anchor can change when a body kit is toggled on a paused
+// replay frame. Do not retain it in a per-hero mesh or in a game save.
+function steerRider(entry,anchor,kart,still){
+  const [id,amount]=ridingAction(kart,still);
+  if(entry.action===id&&entry.amount===amount&&entry.anchor===anchor)return entry.palette;
+  const pose=riderPose(entry.profile,id,amount);
+  for(let i=0;i<pose.length;i++){
+    const m=riderMatrix(pose[i],.01);
+    for(let k=0;k<3;k++)m[12+k]+=anchor[k];
+    entry.palette.set(m,16*i);
+  }
+  entry.anchor=anchor;
+  entry.action=id;
+  entry.amount=amount;
+  return entry.palette;
+}
+
+// Measure in camera space. Two drivers separated by a viaduct or
+// occupying different rows of the grid should not look translucent
+// merely because their positions overlap on the route's centre line.
+function riderOpacity(vp,player,rival){
+  if(!player||!rival||player===rival)return 1;
+  const project=([x,y,z])=>{
+    y+=7.7;
+    const dot=i=>vp[i]*x+vp[4+i]*y+vp[8+i]*z+vp[12+i];
+    const w=dot(3);
+    return [dot(0)/w,dot(1)/w,w];
+  };
+  const [x,y,a]=project(player),[u,v,b]=project(rival);
+  if(b<1||a-b<1.6)return 1;
+  const rx=Math.hypot(vp[0],vp[4],vp[8])*(13/a+5.9/b);
+  const ry=Math.hypot(vp[1],vp[5],vp[9])*(13/a+8/b);
+  if(!(rx>0&&ry>0))return 1;
+  const t=Math.max(0,Math.min(1,(1-Math.hypot((u-x)/rx,(v-y)/ry))/.66));
+  return 1-.58*t*t*(3-2*t)*Math.min(1,(a-b-1.6)/13);
+}
+
+return {gridRider,riderOpacity,riderStream,steerRider};
+})();
+// src/game/kart/kartLighting.js
+const street169=(()=>{
 const {clamp,colorRgba,lookAt4,multiply4,normalize3,scale4,translation4}=street13;
 
 const SHADOW_SIZE = 1024;
@@ -33249,7 +34114,12 @@ ${WIND_VERTEX}
 attribute vec4 aColor;
 attribute vec3 aPosition;
 uniform mat4 uLightModel;
-void main() { gl_Position = uLightModel * vec4(blowing(aPosition,aColor.a), 1.0); }`;
+uniform mat4 uSeat[8];
+void main() {
+  vec4 point=vec4(blowing(aPosition,aColor.a),1.);
+  if(aColor.a>=16.)point=uSeat[int(aColor.a)-16]*point;
+  gl_Position=uLightModel*point;
+}`;
 const DEPTH_FRAGMENT = `
 precision highp float;
 void main() {
@@ -33345,9 +34215,9 @@ void main() {
 return {DEPTH_FRAGMENT,DEPTH_VERTEX,KART_SUN,LIGHT_DISTANCE,LIGHT_HALF,MAX_PARTICLES,PARTICLE_FRAGMENT,PARTICLE_VERTEX,SHADOW_SIZE,WIND_VERTEX,freeShadow,lightMatrix,makeShadow,writeKartParticles};
 })();
 // src/game/kart/kartSky.js
-const street163=(()=>{
+const street170=(()=>{
 const {colorRgba}=street13;
-const {KART_SUN}=street162;
+const {KART_SUN}=street169;
 const {sceneDaylight,localAir,raceWeather}=street61;
 const {raceWeather:__via_raceWeather,precipitation:__via_precipitation,weatherVertices:__via_weatherVertices,SKY_PARTICLE_VERTEX:__via_SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT:__via_SKY_PARTICLE_FRAGMENT}=street61;
 
@@ -33362,7 +34232,7 @@ function raceLight(scene,track,seconds,still,active,data=globalThis.document?.do
 return {SKY_PARTICLE_FRAGMENT:__via_SKY_PARTICLE_FRAGMENT,SKY_PARTICLE_VERTEX:__via_SKY_PARTICLE_VERTEX,precipitation:__via_precipitation,raceLight,weatherVertices:__via_weatherVertices};
 })();
 // src/game/planarReflection.js
-const street164=(()=>{
+const street171=(()=>{
 function surfaceTexture(gl) {
   const id=gl.createTexture();
   if(!id)throw Error('texture');
@@ -33396,7 +34266,7 @@ function makeMirror(gl,width,height,divisor=2){
 return {freeMirror,makeMirror};
 })();
 // src/game/lightBloom.js
-const street165=(()=>{
+const street172=(()=>{
 // Quarter-resolution bright pass and separable blur. The source is the
 // rendered world only, before UI and screen-space accessibility overlays.
 const vertex=`
@@ -33559,12 +34429,12 @@ class LightBloom {
 return {LightBloom};
 })();
 // src/game/spriteAssets.js
-const street166=(()=>{
+const street173=(()=>{
 const MIRELLE_COMPLETE_SPRITES={"kartDirections":"/sprites/generated/heroes/nexus-de-convergence/arca-mirelle-complete/arca-mirelle-kart-directions.png"}
 return {MIRELLE_COMPLETE_SPRITES};
 })();
 // src/game/kart/kartSignals3D.js
-const street167=(()=>{
+const street174=(()=>{
 const {addBox,addQuad,addTriangle}=street160;
 const {transformPoint4}=street13;
 
@@ -33731,9 +34601,9 @@ function addBoostJet(mesh) {
 return {KART_CHOICE_COLOR,addBoostJet,addContactShadow,addItemCrate,addLinkLight,addObjectivePin,addPassageMark,addRouteSignal,addScoutArrow,addTimingGate,addWarningRing,timingPostMask};
 })();
 // src/game/kart/kartMaterials3D.js
-const street168=(()=>{
+const street175=(()=>{
 const {KART_SHOP_MATERIAL}=street126;
-const {LIGHT_HALF,LIGHT_DISTANCE}=street162;
+const {LIGHT_HALF,LIGHT_DISTANCE}=street169;
 const {OPTICS}=street60;
 // Surface detail is independent of the geometry and hero atlases. The same
 // repeatable grain is shared by all courses and filtered at distance by WebGL.
@@ -33751,7 +34621,7 @@ function makeKartSurfaceGrain(size = 128) {
   return data;
 }
 
-const KART_MATERIAL = { ground: 1, road: 2, horizon: 3, scenery: 4, chassis: 5, barrier: 6, ghost: 7, amber: 8, tunnel: 9, water: 10, frontage: 11 };
+const KART_MATERIAL = { ground: 1, road: 2, horizon: 3, scenery: 4, chassis: 5, barrier: 6, ghost: 7, amber: 8, tunnel: 9, water: 10, frontage: 11, rider: 12 };
 
 const FILM = `
 #ifdef KART_FILM
@@ -33883,6 +34753,18 @@ void main() {
   if(paved&&uEffects.x>.5){
     vec2 slope=(surface.rg*2.-1.)*(uMaterial==2.?.31:.58);
     normal=normalize(normal+vec3(slope.x,0.,slope.y));
+  }
+#endif
+  // The cut of the suit stays in joint-local coordinates. Small relief
+  // follows steering and head motion, without swimming over the visor.
+#ifdef KART_DETAIL
+  vec4 weave=vec4(.5,.5,1.,.5);
+  if(uMaterial==12.&&uEffects.x>.5&&vColor.a<1.135&&distanceToEye<220.){
+    vec2 uv=vec2(vChassis.x+vChassis.z*.45,vChassis.y-vChassis.z*.67);
+    weave=texture2D(uDetail,uv*2.7);
+    float weight=(1.-smoothstep(70.,220.,distanceToEye))*(vColor.a<1.02?.18:.064);
+    vec3 grain=vec3(weave.xy-.5,.2*(weave.w-.5));
+    normal=normalize(normal+weight*(grain-dot(normal,grain)*normal));
   }
 #endif
   vec4 plaque=vec4(0.);
@@ -34093,6 +34975,39 @@ void main() {
     float shine = pow(max(dot(normal, normalize(view + light)), 0.0), 26.0);
     color += vec3(0.52,0.81,1.0) * rim * rim * 0.14 + vec3(1.0,0.91,0.78) * shine * 0.25;
   }
+  if(uMaterial==12.){
+    alpha=uRacePaint.x;
+    float kind=vColor.a;
+    float edge=1.-clamp(dot(view,normal),0.,1.);
+    float fresnel=edge*edge*(.5+.5*edge);
+    float glossy=1.,detail=0.;
+#ifdef KART_DETAIL
+    glossy=uEffects.y;
+    detail=uEffects.x;
+    color*=mix(1.,.83+.17*weave.b,detail);
+#endif
+    float rough=kind<1.02?.83:(kind<1.06?.26:kind<1.10?.14:.43);
+#ifdef KART_DETAIL
+    rough=clamp(rough+detail*(weave.a-.5)*.24,.08,.95);
+#endif
+    vec3 glint=normalize(view+light);
+    float specular=pow(max(0.,dot(glint,normal)),mix(116.,9.,rough));
+    vec3 sky=mix(vec3(.09,.12,.19),vec3(.39,.75,.98),.5+.5*reflect(-view,normal).y);
+    float window=step(1.06,kind)*(1.-step(1.10,kind));
+    color+=glossy*(1.-rough)*(fresnel*sky*.57+visibility*specular*vec3(1.,.87,.66));
+    color+=sky*glossy*window*(.15+.36*fresnel);
+    if(kind>1.14){
+      color=vColor.rgb;
+      if(uRacePaint.y>.5)color=mix(color,vec3(.1,.86,1.),.43);
+      if(uRacePaint.y<-.5)color=mix(color,vec3(1.,.32,.11),.38);
+#ifdef KART_FILM
+      color*=1.24;
+#ifdef KART_DETAIL
+      color*=1.+uEffects.w*(.58+.91*uNight);
+#endif
+#endif
+    }
+  }
   // Coach lenses carry material codes in an otherwise opaque channel.
   // Never apply them to the trial hologram, scenery or starting lights.
   if(uMaterial==5.&&vColor.a>1.2&&vColor.a<1.5){
@@ -34207,25 +35122,26 @@ void main() {
 return {KART_MATERIAL,KART_MESH_FRAGMENT,KART_SKY_FRAGMENT,makeKartSurfaceGrain};
 })();
 // src/game/kart/kartRenderer3D.js
-const street169=(()=>{
+const street176=(()=>{
 const {sceneryBatches}=street161;
 const {launchSignal}=street1;
 const {facadeWidth,frontageAtlas,frontageMaps}=street14;
 const {racePanorama,panoramaScale,horizonWidth}=street77;
+const {gridRider,riderStream,steerRider,riderOpacity}=street168;
 const {loadingSuit}=street79;
 const {pilotAction}=street66;
 const {makeCrossingDriver,crossingDriverDirection}=street68;
-const {raceLight,precipitation,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT,weatherVertices}=street163;
+const {raceLight,precipitation,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT,weatherVertices}=street170;
 const {FrameBudget,initialTier,rasterSize,edgeSmoothingEnabled}=street143;
-const {makeMirror,freeMirror}=street164;
+const {makeMirror,freeMirror}=street171;
 const {AIR,BLOOM,REFLECTION,detailTexture,effectUniforms,sceneEffects}=street60;
-const {LightBloom}=street165;
-const {SHADOW_SIZE,makeShadow,freeShadow,WIND_VERTEX,DEPTH_VERTEX,DEPTH_FRAGMENT,lightMatrix,MAX_PARTICLES,writeKartParticles,PARTICLE_VERTEX,PARTICLE_FRAGMENT}=street162;
+const {LightBloom}=street172;
+const {SHADOW_SIZE,makeShadow,freeShadow,WIND_VERTEX,DEPTH_VERTEX,DEPTH_FRAGMENT,lightMatrix,MAX_PARTICLES,writeKartParticles,PARTICLE_VERTEX,PARTICLE_FRAGMENT}=street169;
 const {paletteSpriteImage}=street86;
-const {MIRELLE_COMPLETE_SPRITES}=street166;
+const {MIRELLE_COMPLETE_SPRITES}=street173;
 const {rallyLift}=street91;
-const {addPassageMark,addBoostJet,addContactShadow,addItemCrate,addLinkLight,addObjectivePin,addRouteSignal,addScoutArrow,addTimingGate,addWarningRing,KART_CHOICE_COLOR,timingPostMask}=street167;
-const {KART_MATERIAL,KART_MESH_FRAGMENT,KART_SKY_FRAGMENT,makeKartSurfaceGrain}=street168;
+const {addPassageMark,addBoostJet,addContactShadow,addItemCrate,addLinkLight,addObjectivePin,addRouteSignal,addScoutArrow,addTimingGate,addWarningRing,KART_CHOICE_COLOR,timingPostMask}=street174;
+const {KART_MATERIAL,KART_MESH_FRAGMENT,KART_SKY_FRAGMENT,makeKartSurfaceGrain}=street175;
 const {buildKartMesh,KART_MODEL_SCALE}=street73;
 const {addDisc,addSphere,addTriangle,buildKartEnvironmentMesh,buildRoadRibbon,meshBuilder,toMeshData}=street160;
 const {clamp,colorRgba,cross3,identity4,kartJumpHeight,kartSurfaceMatrix,kartWorldMatrix,lookAt4,multiply4,normalize3,perspective4,rotationX4,rotationY4,scale4,transformPoint4,translation4}=street13;
@@ -34240,6 +35156,7 @@ attribute vec3 aNormal;
 attribute vec4 aColor;
 uniform mat4 uViewProjection;
 uniform mat4 uModel;
+uniform mat4 uSeat[8];
 uniform vec4 uTint;
 uniform vec4 uLaunch;
 varying vec3 vWorld;
@@ -34247,15 +35164,22 @@ varying vec3 vNormal;
 varying vec3 vChassis;
 varying vec4 vColor;
 void main() {
-  vec4 world = uModel * vec4(blowing(aPosition,aColor.a), 1.0);
-  vWorld = world.xyz;
-  vChassis = aPosition;
-  vNormal = normalize((uModel * vec4(aNormal, 0.0)).xyz);
+  vec4 vertex=vec4(blowing(aPosition,aColor.a),1.);
+  vec3 normal=aNormal;
   vColor = aColor * uTint;
-  if(aColor.a > 1.5){
+  if(aColor.a>=16.){
+    mat4 seat=uSeat[int(aColor.a)-16];
+    vertex=seat*vertex;
+    normal=mat3(seat)*normal;
+    vColor.a=1.+fract(aColor.a);
+  }else if(aColor.a > 1.5){
     float onLight=step(aColor.a-1.,uLaunch.a);
     vColor=vec4(mix(aColor.rgb,uLaunch.rgb,onLight),1.+onLight);
   }
+  vec4 world=uModel*vertex;
+  vWorld=world.xyz;
+  vChassis=aPosition;
+  vNormal=normalize(mat3(uModel)*normal);
   gl_Position = uViewProjection * world;
 }`;
 
@@ -34429,6 +35353,8 @@ class KartRenderer3D {
     this.programs = new Set();
     this.enabledAttributes = new Set();
     this.kartMeshes = new Map();
+    this.pilotMeshes = new Map();
+    this.riderSeats = [];
     this.driverTextures = new Map();
     this.wheelAngles = new Map();
     this.primitives = new Map();
@@ -34441,6 +35367,8 @@ class KartRenderer3D {
     this._onContextLost = event => {
       event.preventDefault();
       this.contextLost = true;
+      this.pilotMeshes.clear();
+      this.riderSeats.length=0;
       this.surfaceTexture = this.panorama = this.frontage = null;
       for (const record of this.driverTextures.values()) {
         record.texture = null;
@@ -34480,7 +35408,7 @@ class KartRenderer3D {
   _initializeGpu() {
     const gl = this.gl;
     this.meshProgram = createProgram(gl, MESH_VERTEX, MESH_FRAGMENT,
-      ['aPosition', 'aNormal', 'aColor'], ['uViewProjection', 'uModel', 'uTint', 'uEye', 'uFog', 'uFogRange', 'uLightMix', 'uMaterial', 'uClearance', 'uGrain', 'uRacePaint', 'uWind','uLaunch']);
+      ['aPosition', 'aNormal', 'aColor'], ['uViewProjection', 'uModel', 'uTint', 'uEye', 'uFog', 'uFogRange', 'uLightMix', 'uMaterial', 'uClearance', 'uGrain', 'uRacePaint', 'uWind','uLaunch','uSeat[0]']);
     this.programs.add(this.meshProgram.program);
     this.spriteProgram = createProgram(gl, SPRITE_VERTEX, SPRITE_FRAGMENT,
       ['aPosition', 'aUv'], ['uViewProjection', 'uOrigin', 'uRight', 'uSize', 'uTexture', 'uOpacity', 'uGhost', 'uEye', 'uFog', 'uFogRange']);
@@ -34549,7 +35477,7 @@ class KartRenderer3D {
         const mesh = compile(film + MESH_VERTEX, film + MESH_FRAGMENT, Object.keys(this.standardMesh.attributes),
           [...Object.keys(this.standardMesh.uniforms), 'uLight', 'uShadow', 'uTexel', 'uSun']);
         const sky = compile(SKY_VERTEX, film + SKY_FRAGMENT, ['aPosition'], [...Object.keys(this.standardSky.uniforms), 'uSun', 'uNight']);
-        const depth = compile(DEPTH_VERTEX, DEPTH_FRAGMENT, ['aPosition','aColor'], ['uLightModel','uWind']);
+        const depth = compile(DEPTH_VERTEX, DEPTH_FRAGMENT, ['aPosition','aColor'], ['uLightModel','uWind','uSeat[0]']);
         this.film = { mesh, sky, depth };
       } catch (error) {
         this.filmError = error.message;
@@ -34713,7 +35641,10 @@ class KartRenderer3D {
       for (const racer of [engine.player, ...(engine.opponents || [])]) {
         const height = kartJumpHeight(racer.air) + (engine.rally ? rallyLift(engine.rally.forks, racer) : 0);
         const pose = kartWorldMatrix(racer, KART_MODEL_SCALE, height + .7, this.scene.terrain);
-        cast(this._kartMesh(racer.kartSpec, racer), pose);
+        const kart=this._kartMesh(racer.kartSpec,racer);
+        cast(kart,pose);
+        const rider=this._rider(racer,kart.driverAnchor,program);
+        if(rider)cast(rider.mesh,pose);
       }
     } finally {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -35183,7 +36114,35 @@ class KartRenderer3D {
     return this.kartMeshes.get(key);
   }
 
+  _rider(kart,anchor,program){
+    const doc=this.canvas.ownerDocument||globalThis.document;
+    const mode=gridRider(kart,doc);
+    if(!mode)return null;
+    const spec=kart.kartSpec;
+    if(mode==='rival'&&this._driver(spec,0,0,true)?.status!=='ready')return null;
+    let entry=this.pilotMeshes.get(spec);
+    if(!entry){
+      if(this.pilotMeshes.size>=8){
+        const id=this.pilotMeshes.keys().next().value;
+        const {mesh}=this.pilotMeshes.get(id);
+        this._unbindAttributes();
+        this.gl.deleteBuffer(mesh.buffer);
+        this.buffers.delete(mesh.buffer);
+        this.pilotMeshes.delete(id);
+      }
+      entry=riderStream(spec);
+      entry.mesh=this._uploadMesh(entry.mesh);
+      this.pilotMeshes.set(spec,entry);
+    }
+    const still=this.reducedMotion||doc?.documentElement?.dataset?.gameMotion==='reduced';
+    const matrices=steerRider(entry,anchor,kart,still);
+    this.gl.uniformMatrix4fv(program.uniforms['uSeat[0]'],false,matrices);
+    return entry;
+  }
+
   _drawKarts(engine, dt) {
+    this.riderSeats.length=0;
+    let cockpit;
     const racers = [engine.player, ...(engine.opponents || [])], drivers = [], shadow = this._primitive('shadow');
     const ghost = engine.trial?.ghost;
     // Fade the hologram into the real kart at the instant of an overtake.
@@ -35210,6 +36169,8 @@ class KartRenderer3D {
       }
       this.gl.depthMask(!hologram);
       const pose = kartWorldMatrix(racer, KART_MODEL_SCALE, altitude + 0.7, terrain);
+      const origin=transformPoint4(pose,mesh.driverAnchor);
+      if(racer===engine.player)cockpit=origin;
       this.gl.uniform1f(material, hologram ? KART_MATERIAL.ghost : KART_MATERIAL.chassis);
       this.gl.uniform2f(this.meshProgram.uniforms.uRacePaint,
         racer.ai?(racer.id==='loom'?2:racer.id==='sable'?3:1):0,racer.brakeInput?-1:+(racer.boost>0));
@@ -35253,10 +36214,24 @@ class KartRenderer3D {
         const overlap = clamp((30 - Math.abs(dx * s - dz * c)) / 15, 0, 1);
         const opacity = this.cameraMode === 'overview' ? 1 : 1 - 0.58 * behind * overlap;
         const heading = crossingDriverDirection(pose,this.camera.eye);
+        const rider=this._rider(racer,mesh.driverAnchor,this.meshProgram);
+        if(rider){
+          // The chassis already occupies the depth buffer. The hands, crest
+          // and wheel can pass around it without a billboard covering a rival.
+          this.gl.uniform1f(material,hologram?KART_MATERIAL.ghost:KART_MATERIAL.rider);
+          const cover=this.cameraMode==='overview'?1:riderOpacity(this.viewProjection,cockpit,origin);
+          this.gl.uniform2f(this.meshProgram.uniforms.uRacePaint,cover,racer.brakeInput?-1:+(racer.boost>0));
+          if(hologram)this.gl.depthMask(false);
+          this._drawMesh(rider.mesh,pose,bodyTint);
+          if(hologram)this.gl.depthMask(true);
+          this.gl.uniform1f(material,0);
+          this.riderSeats.push({heroId:spec.heroId,heading,action:rider.action,hologram,opacity:cover,triangles:rider.mesh.count/3});
+          continue;
+        }
         const direction = spec.crossingDriver ? heading : 0;
         const action=spec.crossingDriver?pilotAction(racer,this.reducedMotion ||
           globalThis.document?.documentElement?.dataset?.gameMotion==='reduced'):0;
-        drivers.push({ spec, direction, action, heading, hologram, opacity: hologram ? opacity * 0.64 * fade : opacity, origin: transformPoint4(pose, mesh.driverAnchor) });
+        drivers.push({ spec, direction, action, heading, hologram, opacity: hologram ? opacity * 0.64 * fade : opacity, origin });
       }
     }
     return drivers;
@@ -35337,11 +36312,15 @@ class KartRenderer3D {
     return preview;
   }
 
-  _driver(spec,direction=0,action=0) {
+  _driver(spec,direction=0,action=0,peek=false) {
     const driver = spec.driverSprite || {};
     const key = `${direction}:${action}:${spec.crossingDriver || ''}:${spec.inlay?.id || ''}:${spec.spritePalette?.id || ''}:${spec.heroId || spec.id}:${driver.candidates?.map(candidate => candidate.src).join('|') || driver.src}`;
+    // A shadow pass can use a ready rider, but never start a request or
+    // reorder the photographed grid. Only suit frames take part in LRU.
+    if(peek)return this.driverTextures.get(key);
     if(this.driverTextures.has(key)){
       const hit=this.driverTextures.get(key);
+      if(!hit.racingSuit)return hit;
       this.driverTextures.delete(key);
       this.driverTextures.set(key,hit);
       return hit;
@@ -35536,6 +36515,7 @@ class KartRenderer3D {
       layers: (this.scene?.layers || []).map(layer => layer.material),
       landmarks: this.scene?.landmarkCount || 0, unhandledLandmarks: this.scene?.unhandledLandmarks || [],
       backingWidth: this.canvas.width, backingHeight: this.canvas.height, frameCpuMs: this.lastCpuMs || 0,
+      seatedPilots: this.riderSeats.map(s=>({...s})),
       drivers: [...this.driverTextures.values()].map(({ heroId, status, source, failedSources, direction, action, preview }) => ({ heroId, status, source,
         preview: !!preview?.texture,
         ...(action!=null?{direction,action}:{}),failedSources: [...failedSources] })),
@@ -35551,6 +36531,8 @@ class KartRenderer3D {
     this.instancing = null; this.particleProgram = null; this.particleBuffer = null;
     this.buffers.clear(); this.programs.clear(); this.kartMeshes.clear(); this.primitives.clear();
     this.enabledAttributes.clear();
+    this.pilotMeshes.clear();
+    this.riderSeats.length=0;
     this.sceneMesh = null;
     this.batches = null;
     this.surfaceTexture = this.panorama = this.frontage = null;
@@ -35607,12 +36589,12 @@ class KartRenderer3D {
 return {KartRenderer3D};
 })();
 // src/game/kart/balconyArch.js
-const street170=(()=>{
+const street177=(()=>{
 const {BLOOM,sceneEffects}=street60;
 const {beam,meshBuilder}=street15;
 const {toMeshData}=street160;
 const {kartSurfaceMatrix,multiply4,scale4}=street13;
-const {KartRenderer3D}=street169;
+const {KartRenderer3D}=street176;
 
 const balconyInk=['#ffb545','#76ffbc','#59d9ff'];
 const dark='#0b1c33',brass='#a67a4d',white='#fffbda';
@@ -35706,11 +36688,11 @@ function balconyArch(c,engine){
 return {BalconyRenderer,balconyArch,balconyInk};
 })();
 // src/game/kart/balconyDisplay.js
-const street171=(()=>{
+const street178=(()=>{
 const {FrameBudget,initialTier}=street143;
 const {retroCoach}=street150;
 const {buildCoachMesh}=street145;
-const {BalconyRenderer,balconyArch,balconyInk}=street170;
+const {BalconyRenderer,balconyArch,balconyInk}=street177;
 
 function balconyMap(c,lap){
   const {track,player}=lap.engine;
@@ -35815,7 +36797,7 @@ function balconyDisplay(refs,lap,options,lost){
 return {balconyDisplay,balconyMap};
 })();
 // src/game/browserGamepads.js
-const street172=(()=>{
+const street179=(()=>{
 /** Optional gamepad access must not interrupt keyboard or touch gameplay. */
 function readBrowserGamepads() {
   try {
@@ -35830,9 +36812,9 @@ function readBrowserGamepads() {
 return {readBrowserGamepads};
 })();
 // src/game/kart/balconyControls.js
-const street173=(()=>{
+const street180=(()=>{
 const {createRaceGamepadState,createRaceKeyboardState,createRaceTouchState}=street93;
-const {readBrowserGamepads}=street172;
+const {readBrowserGamepads}=street179;
 
 const motion={
   arrowleft:'left',a:'left',q:'left',arrowright:'right',d:'right',
@@ -35947,7 +36929,7 @@ function balconyControls(root,refs,active,run){
 return {balconyControls};
 })();
 // src/game/kart/balconyPanel.js
-const street174=(()=>{
+const street181=(()=>{
 const glyph={
   left:'M20 5l-7 7 7 7M11 5l-7 7 7 7',
   right:'M4 5l7 7-7 7M13 5l7 7-7 7',
@@ -36030,12 +37012,12 @@ function balconyPanel(fr){
 return {balconyPanel};
 })();
 // src/game/kart/balconyHud.js
-const street175=(()=>{
+const street182=(()=>{
 const {KART_MODEL_SCALE}=street73;
 const {balconyLimit}=street138;
-const {balconyPanel}=street174;
+const {balconyPanel}=street181;
 const {postStamps,postTime}=street141;
-const {balconyMap}=street171;
+const {balconyMap}=street178;
 
 function balconyHud(root,lap,lang){
   const fr=lang==='fr';
@@ -36189,15 +37171,15 @@ function balconyHud(root,lap,lang){
 return {balconyHud};
 })();
 // src/game/kart/balconyMount.js
-const street176=(()=>{
+const street183=(()=>{
 const {createFixedStepClock}=street0;
 const {BalconyLap}=street138;
 const {balconyBook}=street139;
 const {postLap}=street141;
 const {balconyEcho,readBalconyLap,exportEcho}=street142;
-const {balconyDisplay}=street171;
-const {balconyControls}=street173;
-const {balconyHud}=street175;
+const {balconyDisplay}=street178;
+const {balconyControls}=street180;
+const {balconyHud}=street182;
 
 function savePhoto(canvas,name,report){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -36391,7 +37373,7 @@ function mountBalcony(root,id,spec,options={}){
 return {mountBalcony};
 })();
 // src/game/crossingParts.js
-const street177=(()=>{
+const street184=(()=>{
 const crossingParts=[
   [
     ['Balises droites','Upright antennae'],['Nageoires','Fins'],['Calotte de fonderie','Foundry cap'],
@@ -36472,7 +37454,7 @@ function paintWovenBadge(c,mark,colours){
 return {crossingParts,fitRig,rigCode};
 })();
 // scripts/bibleCostumes/packPatterns.js
-const street178=(()=>{
+const street185=(()=>{
 // Store only. PNG is already compressed and this works on local file: pages
 // without streams, a worker, a CDN or a network request. All sizes are known.
 function packPatternArchive(entries) {
@@ -36522,7 +37504,7 @@ function packPatternArchive(entries) {
 return {packPatternArchive};
 })();
 // scripts/bibleCite/glb.js
-const street179=(()=>{
+const street186=(()=>{
 const align=n=>(n+3)&~3;
 
 // GLB chunks and vertex data are little-endian. Keep attributes interleaved
@@ -36555,8 +37537,8 @@ function binary(gltf){
 return {binary};
 })();
 // scripts/bibleCite/coachModel.js
-const street180=(()=>{
-const {binary}=street179;
+const street187=(()=>{
+const {binary}=street186;
 const {coachPlan}=street78;
 
 const linear = v => v <= .04045 ? Math.max(v,0)/12.92 : ((Math.min(v,1)+.055)/1.055)**2.4;
@@ -36700,7 +37682,7 @@ function coachModel(spec, mesh, signal = 0) {
 return {coachModel};
 })();
 // scripts/bibleCite/sheets.js
-const street181=(()=>{
+const street188=(()=>{
 function png(canvas){
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
     if(!blob){reject(Error('Missing image'));return;}
@@ -36717,17 +37699,17 @@ function sheet(doc,width,height){
 return {png,sheet};
 })();
 // scripts/bibleCite/coachKit.js
-const street182=(()=>{
+const street189=(()=>{
 const {pilotActions,pilotCell,paintSeatedPilot}=street66;
 const {coachPlan}=street78;
 const {buildCoachMesh}=street145;
 const {coachCamera,projectCoach}=street146;
 const {paintCoach,coachMaps}=street147;
 const {coachFrame,coachPlane,composeCoach,driverRect}=street148;
-const {rigCode}=street177;
-const {packPatternArchive}=street178;
-const {coachModel}=street180;
-const {png,sheet}=street181;
+const {rigCode}=street184;
+const {packPatternArchive}=street185;
+const {coachModel}=street187;
+const {png,sheet}=street188;
 
 const coachLayers = ['all','back','backLight','driver','front','frontLight',...coachMaps];
 const coachSignal = action => action===6 ? -1 : action===5 ? 1 : 0;
@@ -36874,18 +37856,18 @@ async function kartArchive({doc, spec, mesh, suit, action, mask, night, size}, p
 return {coachPlate,paintModel};
 })();
 // scripts/bibleCite/balconyReader.js
-const street183=(()=>{
-const {mountBalcony}=street176;
+const street190=(()=>{
+const {mountBalcony}=street183;
 const {getKartUniverseTracks}=street89;
 const {KART_ROSTER,getKartHero}=street63;
 const {gridUniform}=street68;
 const {crossingSuits}=street64;
-const {crossingParts,fitRig,rigCode}=street177;
+const {crossingParts,fitRig,rigCode}=street184;
 const {qualityModes,skyModes}=street143;
 const {buildKartMesh}=street73;
 const {buildCoachMesh}=street145;
 const {coachPlan}=street78;
-const {coachPlate,paintModel}=street182;
+const {coachPlate,paintModel}=street189;
 const {postTime}=street141;
 
 const $=id=>document.getElementById(id);

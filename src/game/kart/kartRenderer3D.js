@@ -2,6 +2,7 @@ import { sceneryBatches } from './kartBatches.js';
 import { launchSignal } from './kartLaunch.js';
 import { facadeWidth,frontageAtlas,frontageMaps } from './kartFrontageArt.js';
 import { racePanorama,panoramaScale,horizonWidth } from './kartPanorama.js';
+import { gridRider,riderStream,steerRider,riderOpacity } from './kartRiderGrid.js';
 import { loadingSuit } from './kartDriverSeat.js';
 import { pilotAction } from './kartPilotArt.js';
 import { makeCrossingDriver,crossingDriverDirection } from './kartDriverPalette.js';
@@ -38,6 +39,7 @@ attribute vec3 aNormal;
 attribute vec4 aColor;
 uniform mat4 uViewProjection;
 uniform mat4 uModel;
+uniform mat4 uSeat[8];
 uniform vec4 uTint;
 uniform vec4 uLaunch;
 varying vec3 vWorld;
@@ -45,15 +47,22 @@ varying vec3 vNormal;
 varying vec3 vChassis;
 varying vec4 vColor;
 void main() {
-  vec4 world = uModel * vec4(blowing(aPosition,aColor.a), 1.0);
-  vWorld = world.xyz;
-  vChassis = aPosition;
-  vNormal = normalize((uModel * vec4(aNormal, 0.0)).xyz);
+  vec4 vertex=vec4(blowing(aPosition,aColor.a),1.);
+  vec3 normal=aNormal;
   vColor = aColor * uTint;
-  if(aColor.a > 1.5){
+  if(aColor.a>=16.){
+    mat4 seat=uSeat[int(aColor.a)-16];
+    vertex=seat*vertex;
+    normal=mat3(seat)*normal;
+    vColor.a=1.+fract(aColor.a);
+  }else if(aColor.a > 1.5){
     float onLight=step(aColor.a-1.,uLaunch.a);
     vColor=vec4(mix(aColor.rgb,uLaunch.rgb,onLight),1.+onLight);
   }
+  vec4 world=uModel*vertex;
+  vWorld=world.xyz;
+  vChassis=aPosition;
+  vNormal=normalize(mat3(uModel)*normal);
   gl_Position = uViewProjection * world;
 }`;
 
@@ -227,6 +236,8 @@ export class KartRenderer3D {
     this.programs = new Set();
     this.enabledAttributes = new Set();
     this.kartMeshes = new Map();
+    this.pilotMeshes = new Map();
+    this.riderSeats = [];
     this.driverTextures = new Map();
     this.wheelAngles = new Map();
     this.primitives = new Map();
@@ -239,6 +250,8 @@ export class KartRenderer3D {
     this._onContextLost = event => {
       event.preventDefault();
       this.contextLost = true;
+      this.pilotMeshes.clear();
+      this.riderSeats.length=0;
       this.surfaceTexture = this.panorama = this.frontage = null;
       for (const record of this.driverTextures.values()) {
         record.texture = null;
@@ -278,7 +291,7 @@ export class KartRenderer3D {
   _initializeGpu() {
     const gl = this.gl;
     this.meshProgram = createProgram(gl, MESH_VERTEX, MESH_FRAGMENT,
-      ['aPosition', 'aNormal', 'aColor'], ['uViewProjection', 'uModel', 'uTint', 'uEye', 'uFog', 'uFogRange', 'uLightMix', 'uMaterial', 'uClearance', 'uGrain', 'uRacePaint', 'uWind','uLaunch']);
+      ['aPosition', 'aNormal', 'aColor'], ['uViewProjection', 'uModel', 'uTint', 'uEye', 'uFog', 'uFogRange', 'uLightMix', 'uMaterial', 'uClearance', 'uGrain', 'uRacePaint', 'uWind','uLaunch','uSeat[0]']);
     this.programs.add(this.meshProgram.program);
     this.spriteProgram = createProgram(gl, SPRITE_VERTEX, SPRITE_FRAGMENT,
       ['aPosition', 'aUv'], ['uViewProjection', 'uOrigin', 'uRight', 'uSize', 'uTexture', 'uOpacity', 'uGhost', 'uEye', 'uFog', 'uFogRange']);
@@ -347,7 +360,7 @@ export class KartRenderer3D {
         const mesh = compile(film + MESH_VERTEX, film + MESH_FRAGMENT, Object.keys(this.standardMesh.attributes),
           [...Object.keys(this.standardMesh.uniforms), 'uLight', 'uShadow', 'uTexel', 'uSun']);
         const sky = compile(SKY_VERTEX, film + SKY_FRAGMENT, ['aPosition'], [...Object.keys(this.standardSky.uniforms), 'uSun', 'uNight']);
-        const depth = compile(DEPTH_VERTEX, DEPTH_FRAGMENT, ['aPosition','aColor'], ['uLightModel','uWind']);
+        const depth = compile(DEPTH_VERTEX, DEPTH_FRAGMENT, ['aPosition','aColor'], ['uLightModel','uWind','uSeat[0]']);
         this.film = { mesh, sky, depth };
       } catch (error) {
         this.filmError = error.message;
@@ -511,7 +524,10 @@ export class KartRenderer3D {
       for (const racer of [engine.player, ...(engine.opponents || [])]) {
         const height = kartJumpHeight(racer.air) + (engine.rally ? rallyLift(engine.rally.forks, racer) : 0);
         const pose = kartWorldMatrix(racer, KART_MODEL_SCALE, height + .7, this.scene.terrain);
-        cast(this._kartMesh(racer.kartSpec, racer), pose);
+        const kart=this._kartMesh(racer.kartSpec,racer);
+        cast(kart,pose);
+        const rider=this._rider(racer,kart.driverAnchor,program);
+        if(rider)cast(rider.mesh,pose);
       }
     } finally {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -981,7 +997,35 @@ export class KartRenderer3D {
     return this.kartMeshes.get(key);
   }
 
+  _rider(kart,anchor,program){
+    const doc=this.canvas.ownerDocument||globalThis.document;
+    const mode=gridRider(kart,doc);
+    if(!mode)return null;
+    const spec=kart.kartSpec;
+    if(mode==='rival'&&this._driver(spec,0,0,true)?.status!=='ready')return null;
+    let entry=this.pilotMeshes.get(spec);
+    if(!entry){
+      if(this.pilotMeshes.size>=8){
+        const id=this.pilotMeshes.keys().next().value;
+        const {mesh}=this.pilotMeshes.get(id);
+        this._unbindAttributes();
+        this.gl.deleteBuffer(mesh.buffer);
+        this.buffers.delete(mesh.buffer);
+        this.pilotMeshes.delete(id);
+      }
+      entry=riderStream(spec);
+      entry.mesh=this._uploadMesh(entry.mesh);
+      this.pilotMeshes.set(spec,entry);
+    }
+    const still=this.reducedMotion||doc?.documentElement?.dataset?.gameMotion==='reduced';
+    const matrices=steerRider(entry,anchor,kart,still);
+    this.gl.uniformMatrix4fv(program.uniforms['uSeat[0]'],false,matrices);
+    return entry;
+  }
+
   _drawKarts(engine, dt) {
+    this.riderSeats.length=0;
+    let cockpit;
     const racers = [engine.player, ...(engine.opponents || [])], drivers = [], shadow = this._primitive('shadow');
     const ghost = engine.trial?.ghost;
     // Fade the hologram into the real kart at the instant of an overtake.
@@ -1008,6 +1052,8 @@ export class KartRenderer3D {
       }
       this.gl.depthMask(!hologram);
       const pose = kartWorldMatrix(racer, KART_MODEL_SCALE, altitude + 0.7, terrain);
+      const origin=transformPoint4(pose,mesh.driverAnchor);
+      if(racer===engine.player)cockpit=origin;
       this.gl.uniform1f(material, hologram ? KART_MATERIAL.ghost : KART_MATERIAL.chassis);
       this.gl.uniform2f(this.meshProgram.uniforms.uRacePaint,
         racer.ai?(racer.id==='loom'?2:racer.id==='sable'?3:1):0,racer.brakeInput?-1:+(racer.boost>0));
@@ -1051,10 +1097,24 @@ export class KartRenderer3D {
         const overlap = clamp((30 - Math.abs(dx * s - dz * c)) / 15, 0, 1);
         const opacity = this.cameraMode === 'overview' ? 1 : 1 - 0.58 * behind * overlap;
         const heading = crossingDriverDirection(pose,this.camera.eye);
+        const rider=this._rider(racer,mesh.driverAnchor,this.meshProgram);
+        if(rider){
+          // The chassis already occupies the depth buffer. The hands, crest
+          // and wheel can pass around it without a billboard covering a rival.
+          this.gl.uniform1f(material,hologram?KART_MATERIAL.ghost:KART_MATERIAL.rider);
+          const cover=this.cameraMode==='overview'?1:riderOpacity(this.viewProjection,cockpit,origin);
+          this.gl.uniform2f(this.meshProgram.uniforms.uRacePaint,cover,racer.brakeInput?-1:+(racer.boost>0));
+          if(hologram)this.gl.depthMask(false);
+          this._drawMesh(rider.mesh,pose,bodyTint);
+          if(hologram)this.gl.depthMask(true);
+          this.gl.uniform1f(material,0);
+          this.riderSeats.push({heroId:spec.heroId,heading,action:rider.action,hologram,opacity:cover,triangles:rider.mesh.count/3});
+          continue;
+        }
         const direction = spec.crossingDriver ? heading : 0;
         const action=spec.crossingDriver?pilotAction(racer,this.reducedMotion ||
           globalThis.document?.documentElement?.dataset?.gameMotion==='reduced'):0;
-        drivers.push({ spec, direction, action, heading, hologram, opacity: hologram ? opacity * 0.64 * fade : opacity, origin: transformPoint4(pose, mesh.driverAnchor) });
+        drivers.push({ spec, direction, action, heading, hologram, opacity: hologram ? opacity * 0.64 * fade : opacity, origin });
       }
     }
     return drivers;
@@ -1135,11 +1195,15 @@ export class KartRenderer3D {
     return preview;
   }
 
-  _driver(spec,direction=0,action=0) {
+  _driver(spec,direction=0,action=0,peek=false) {
     const driver = spec.driverSprite || {};
     const key = `${direction}:${action}:${spec.crossingDriver || ''}:${spec.inlay?.id || ''}:${spec.spritePalette?.id || ''}:${spec.heroId || spec.id}:${driver.candidates?.map(candidate => candidate.src).join('|') || driver.src}`;
+    // A shadow pass can use a ready rider, but never start a request or
+    // reorder the photographed grid. Only suit frames take part in LRU.
+    if(peek)return this.driverTextures.get(key);
     if(this.driverTextures.has(key)){
       const hit=this.driverTextures.get(key);
+      if(!hit.racingSuit)return hit;
       this.driverTextures.delete(key);
       this.driverTextures.set(key,hit);
       return hit;
@@ -1334,6 +1398,7 @@ export class KartRenderer3D {
       layers: (this.scene?.layers || []).map(layer => layer.material),
       landmarks: this.scene?.landmarkCount || 0, unhandledLandmarks: this.scene?.unhandledLandmarks || [],
       backingWidth: this.canvas.width, backingHeight: this.canvas.height, frameCpuMs: this.lastCpuMs || 0,
+      seatedPilots: this.riderSeats.map(s=>({...s})),
       drivers: [...this.driverTextures.values()].map(({ heroId, status, source, failedSources, direction, action, preview }) => ({ heroId, status, source,
         preview: !!preview?.texture,
         ...(action!=null?{direction,action}:{}),failedSources: [...failedSources] })),
@@ -1349,6 +1414,8 @@ export class KartRenderer3D {
     this.instancing = null; this.particleProgram = null; this.particleBuffer = null;
     this.buffers.clear(); this.programs.clear(); this.kartMeshes.clear(); this.primitives.clear();
     this.enabledAttributes.clear();
+    this.pilotMeshes.clear();
+    this.riderSeats.length=0;
     this.sceneMesh = null;
     this.batches = null;
     this.surfaceTexture = this.panorama = this.frontage = null;

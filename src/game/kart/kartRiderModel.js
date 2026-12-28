@@ -28,7 +28,13 @@ export function ridingColours(spec){
   if(!valid(item.accent))item.accent='#67e4da';
   if(!valid(item.thread))item.thread='#ffe699';
   const swatches=gauntletPalette(item,skin,displayedInlay(spec)?.thread);
-  return swatches.map((rgb,i)=>[...rgb,surface(gauntletTints[i])]);
+  // Pale team liveries need a dark lining for the silhouette to read
+  // against their own bodywork. Preserve the chosen hue in the braid.
+  const lining={shade:.65,deep:.54,mid:.79,rim:.95};
+  return swatches.map((rgb,i)=>{
+    const tint=gauntletTints[i],factor=lining[tint]||1;
+    return [...rgb.map(c=>c*factor),surface(tint)];
+  });
 }
 
 export function riderModel(spec){

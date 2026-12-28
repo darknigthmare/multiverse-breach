@@ -98,6 +98,11 @@ export default function GameDisplaySettings({ lang = 'fr' }) {
         <span>{fr?'Carrosseries et feux des 81 pilotes originaux · prochaine course':'Bodywork and lights for 81 original racers · next race'}</span>
       </label>
       <label className="game-toggle-setting">
+        <input type="checkbox" data-graphics-rivals checked={preferences.kartRivals}
+          onChange={event=>change({kartRivals:event.target.checked})}/>
+        <span>{fr?'Combinaisons de course des rivaux · en mode Vestiaire actuel':'Racing suits for rivals · in Current wardrobe mode'}</span>
+      </label>
+      <label className="game-toggle-setting">
         <input type="checkbox" data-graphics-gauntlets checked={preferences.gauntletVolume}
           onChange={event=>change({gauntletVolume:event.target.checked})}/>
         <span>{fr?'Gantelets en volume · 81 Passeurs en FPS':'3D gauntlets · 81 first-person Ferrymen'}</span>

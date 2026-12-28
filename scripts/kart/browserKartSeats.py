@@ -80,6 +80,7 @@ with sync_playwright() as pw:
     }""")
     first=page.evaluate("photo()")
     assert len(first)==4 and all(s['preview'] and s['status']=='loading' and not s['source'] for s in first),first
+    assert not page.evaluate('renderer.getTelemetry().seatedPilots')
     capture('chargement')
     # The race also preloads shared road and effect sheets.
     assert len(queue)>=4,len(queue)
@@ -104,7 +105,34 @@ with sync_playwright() as pw:
     final=page.evaluate("photo()")
     assert [s['heroId'] for s in final]==[s['heroId'] for s in first]
     assert all(not s['preview'] and s['status']=='ready' and s['source'] for s in final),final
+    seats=page.evaluate('renderer.getTelemetry().seatedPilots')
+    # The right-hand driver is seen from the rear three-quarter angle.
+    assert [s['heading'] for s in seats]==[0,7,0] and all(s['opacity']==1 for s in seats),seats
+    assert {s['heroId'] for s in seats}==set(page.evaluate('race.opponents.map(c=>c.kartSpec.heroId)'))
+    assert page.evaluate('renderer.pilotMeshes.size')==3
     capture('grille')
+    page.evaluate("""()=>{
+      window.fullGrid=screenCanvas.toDataURL();
+      window.record=JSON.stringify([race.player,race.opponents,race.time]);
+      document.documentElement.dataset.gameGridRivals='0';
+      photo();
+    }""")
+    capture('portraits')
+    assert not page.evaluate('renderer.getTelemetry().seatedPilots')
+    assert page.evaluate("fullGrid!==screenCanvas.toDataURL()")
+    page.evaluate("document.documentElement.dataset.gameGridRivals='1';photo()")
+    assert page.evaluate("fullGrid===screenCanvas.toDataURL()")
+    assert page.evaluate("record===JSON.stringify([race.player,race.opponents,race.time])")
+    if lost:
+        page.evaluate('lose.loseContext()')
+        page.wait_for_function('renderer.contextLost')
+        assert page.evaluate('renderer.pilotMeshes.size')==0
+        page.evaluate('lose.restoreContext()')
+        page.wait_for_function('!renderer.contextLost')
+        page.evaluate('photo()')
+        assert page.evaluate("renderer.getTelemetry().seatedPilots")==seats
+        assert page.evaluate("fullGrid===screenCanvas.toDataURL()")
+    print('PASS three original rival suits, equal after off/on and GPU recovery',flush=True)
     print('PASS four original sheets after delivery, context loss',lost,flush=True)
     page.evaluate('renderer.dispose()')
     count=page.evaluate("""()=>{
@@ -144,6 +172,7 @@ with sync_playwright() as pw:
         request.fulfill(status=404,body='')
     page.wait_for_function("renderer.getTelemetry().drivers.every(s=>s.status!=='loading')",timeout=60000)
     empty=page.evaluate('photo()')
+    assert not page.evaluate('renderer.getTelemetry().seatedPilots')
     assert all(s['status']=='missing' and not s['preview'] and not s['source'] for s in empty),empty
     page.evaluate('renderer.dispose()')
     assert not faults, faults[:2]

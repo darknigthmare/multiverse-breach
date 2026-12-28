@@ -34,7 +34,12 @@ ${WIND_VERTEX}
 attribute vec4 aColor;
 attribute vec3 aPosition;
 uniform mat4 uLightModel;
-void main() { gl_Position = uLightModel * vec4(blowing(aPosition,aColor.a), 1.0); }`;
+uniform mat4 uSeat[8];
+void main() {
+  vec4 point=vec4(blowing(aPosition,aColor.a),1.);
+  if(aColor.a>=16.)point=uSeat[int(aColor.a)-16]*point;
+  gl_Position=uLightModel*point;
+}`;
 export const DEPTH_FRAGMENT = `
 precision highp float;
 void main() {

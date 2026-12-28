@@ -17,7 +17,7 @@ export function makeKartSurfaceGrain(size = 128) {
   return data;
 }
 
-export const KART_MATERIAL = { ground: 1, road: 2, horizon: 3, scenery: 4, chassis: 5, barrier: 6, ghost: 7, amber: 8, tunnel: 9, water: 10, frontage: 11 };
+export const KART_MATERIAL = { ground: 1, road: 2, horizon: 3, scenery: 4, chassis: 5, barrier: 6, ghost: 7, amber: 8, tunnel: 9, water: 10, frontage: 11, rider: 12 };
 
 const FILM = `
 #ifdef KART_FILM
@@ -149,6 +149,18 @@ void main() {
   if(paved&&uEffects.x>.5){
     vec2 slope=(surface.rg*2.-1.)*(uMaterial==2.?.31:.58);
     normal=normalize(normal+vec3(slope.x,0.,slope.y));
+  }
+#endif
+  // The cut of the suit stays in joint-local coordinates. Small relief
+  // follows steering and head motion, without swimming over the visor.
+#ifdef KART_DETAIL
+  vec4 weave=vec4(.5,.5,1.,.5);
+  if(uMaterial==12.&&uEffects.x>.5&&vColor.a<1.135&&distanceToEye<220.){
+    vec2 uv=vec2(vChassis.x+vChassis.z*.45,vChassis.y-vChassis.z*.67);
+    weave=texture2D(uDetail,uv*2.7);
+    float weight=(1.-smoothstep(70.,220.,distanceToEye))*(vColor.a<1.02?.18:.064);
+    vec3 grain=vec3(weave.xy-.5,.2*(weave.w-.5));
+    normal=normalize(normal+weight*(grain-dot(normal,grain)*normal));
   }
 #endif
   vec4 plaque=vec4(0.);
@@ -358,6 +370,39 @@ void main() {
     float rim = 1.0 - abs(dot(view, normal));
     float shine = pow(max(dot(normal, normalize(view + light)), 0.0), 26.0);
     color += vec3(0.52,0.81,1.0) * rim * rim * 0.14 + vec3(1.0,0.91,0.78) * shine * 0.25;
+  }
+  if(uMaterial==12.){
+    alpha=uRacePaint.x;
+    float kind=vColor.a;
+    float edge=1.-clamp(dot(view,normal),0.,1.);
+    float fresnel=edge*edge*(.5+.5*edge);
+    float glossy=1.,detail=0.;
+#ifdef KART_DETAIL
+    glossy=uEffects.y;
+    detail=uEffects.x;
+    color*=mix(1.,.83+.17*weave.b,detail);
+#endif
+    float rough=kind<1.02?.83:(kind<1.06?.26:kind<1.10?.14:.43);
+#ifdef KART_DETAIL
+    rough=clamp(rough+detail*(weave.a-.5)*.24,.08,.95);
+#endif
+    vec3 glint=normalize(view+light);
+    float specular=pow(max(0.,dot(glint,normal)),mix(116.,9.,rough));
+    vec3 sky=mix(vec3(.09,.12,.19),vec3(.39,.75,.98),.5+.5*reflect(-view,normal).y);
+    float window=step(1.06,kind)*(1.-step(1.10,kind));
+    color+=glossy*(1.-rough)*(fresnel*sky*.57+visibility*specular*vec3(1.,.87,.66));
+    color+=sky*glossy*window*(.15+.36*fresnel);
+    if(kind>1.14){
+      color=vColor.rgb;
+      if(uRacePaint.y>.5)color=mix(color,vec3(.1,.86,1.),.43);
+      if(uRacePaint.y<-.5)color=mix(color,vec3(1.,.32,.11),.38);
+#ifdef KART_FILM
+      color*=1.24;
+#ifdef KART_DETAIL
+      color*=1.+uEffects.w*(.58+.91*uNight);
+#endif
+#endif
+    }
   }
   // Coach lenses carry material codes in an otherwise opaque channel.
   // Never apply them to the trial hologram, scenery or starting lights.
