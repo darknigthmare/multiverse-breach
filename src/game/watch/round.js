@@ -1,4 +1,6 @@
 import { ridgePlan,ridgeRoute,ridgeX,ridgeY } from '../mosaicRidges.js';
+import { lanternStreet } from './lanternStreet.js';
+import { lanternGuide,lanternTarget,lanternRoute,lanternClosed } from './lanternPath.js';
 import { ridgeWorks } from '../mosaicRidgeStories.js';
 import { getUniverseHubId } from '../mosaicHubId.js';
 
@@ -82,30 +84,40 @@ function installation(plan,site){
   throw Error('Unreachable watch setting '+plan.world+' '+index);
 }
 
-const plans=new WeakMap();
-export function watchPlan(world){
-  const street=ridgePlan(world);
+const regular=new WeakMap(),night=new WeakMap();
+export function watchPlan(world,mode='watch'){
+  if(mode!=='watch'&&mode!=='lanterns')return null;
+  const lanterns=mode==='lanterns',plans=lanterns?night:regular;
+  const street=lanterns?lanternStreet(world):ridgePlan(world);
   if(!street)return null;
   if(!plans.has(street)){
     const posts=street.sites.map(s=>installation(street,s)).sort((a,b)=>b.h-a.h||a.index-b.index);
-    const plan={world,id:getUniverseHubId(world),street,posts};
-    let from=street.initial,par=1;
-    for(const to of [...posts.map(s=>s.at),street.initial]){
-      par+=watchRoute(plan,{at:from},to).length;
-      from=to;
+    const id=getUniverseHubId(world);
+    const plan={world,id,street,posts,mode,lanterns,version:lanterns?2:1,slot:lanterns?id+':lanterns':id};
+    if(lanterns)Object.assign(plan,lanternGuide(street,posts));
+    else{
+      let from=street.initial,par=1;
+      for(const to of [...posts.map(s=>s.at),street.initial]){
+        par+=watchRoute(plan,{at:from},to).length;
+        from=to;
+      }
+      plan.par=par+posts.reduce((n,p)=>n+2+p.length,0);
     }
-    plan.par=par+posts.reduce((n,p)=>n+2+p.length,0);
     plans.set(street,plan);
   }
   return plans.get(street);
 }
 
-export const watchStart=plan=>({at:plan.street.initial,index:0,dials:plan.posts[0].start,inside:false,finish:false});
-export const watchTarget=(plan,s)=>plan.posts[s.index]?.at??plan.street.initial;
+export const watchStart=plan=>({at:plan.street.initial,index:0,dials:plan.posts[0].start,inside:false,finish:false,
+  ...(plan.lanterns?{phase:0}:{})});
+const destination=(plan,s)=>plan.posts[s.index]?.at??plan.street.initial;
+export const watchTarget=(plan,s)=>plan.lanterns?lanternTarget(plan,s):destination(plan,s);
+export const onLever=(plan,s)=>plan.lanterns&&plan.switches.includes(s.at);
 
-// The crew carries a service pass. All bridges are open for maintenance.
-// The signal-colour puzzle of the high walk keeps its separate rules.
+// The first crew carries a service pass. The lamplighters use only
+// restored bridges and those which match their current flame.
 export function watchRoute(plan,s,to=watchTarget(plan,s)){
+  if(plan.lanterns)return lanternRoute(plan,s,to);
   return ridgeRoute(plan.street,{at:s.at,phase:0,lit:plan.street.full},to);
 }
 
@@ -118,11 +130,15 @@ export function watchStep(plan,s,key){
     const k=watchTurns.indexOf(key);
     return k<0?null:{...s,dials:turn(watches[post.code].gears,s.dials,k)};
   }
-  if(key==='E'&&s.at===watchTarget(plan,s))return post?{...s,inside:true}:{...s,finish:true};
+  if(key==='E'){
+    if(onLever(plan,s))return {...s,phase:1-s.phase};
+    if(s.at!==destination(plan,s)||plan.lanterns&&post&&s.phase!==post.phase)return null;
+    return post?{...s,inside:true}:{...s,finish:true};
+  }
   const d='URDL'.indexOf(key);
   if(d<0)return null;
   const at=plan.street.neighbours[s.at*4+d];
-  return at<0?null:{...s,at};
+  return at<0||plan.lanterns&&lanternClosed(plan,s,at)?null:{...s,at};
 }
 
 export function watchReplay(plan,walk){
@@ -136,27 +152,27 @@ export function watchReplay(plan,walk){
 }
 
 export function watchRecord(plan,entry){
-  if(!plan||!entry||entry.version!==1||entry.world!==plan.world)return null;
+  if(!plan||!entry||entry.version!==plan.version||entry.world!==plan.world)return null;
   const best=entry.best&&watchReplay(plan,entry.best)?.finish?entry.best:'';
   const position=entry.walk&&watchReplay(plan,entry.walk);
   const walk=position&&!position.finish&&entry.walk.length<watchLimit?entry.walk:'';
-  return walk||best?{version:1,world:plan.world,best,walk}:null;
+  return walk||best?{version:plan.version,world:plan.world,best,walk}:null;
 }
 
 export function watchSave(plan,entry,moves){
   const s=watchReplay(plan,moves);
   if(!s||(!s.finish&&moves.length>=watchLimit))return null;
   const best=watchRecord(plan,entry)?.best||'';
-  return {version:1,world:plan.world,walk:s.finish?'':moves,
+  return {version:plan.version,world:plan.world,walk:s.finish?'':moves,
     best:s.finish&&(!best||moves.length<best.length)?moves:best};
 }
 
 // Share the existing city journal. A delayed close from an older terminal
 // may improve a record but cannot overwrite a more recent unfinished walk.
-export function storeWatch(progress,world,before,moves){
-  const plan=watchPlan(world);
-  if(!plan)return progress;
-  const all=progress?.cityWatches,old=watchRecord(plan,all?.[plan.id]);
+export function storeWatch(progress,world,before,moves,mode){
+  const plan=watchPlan(world,mode);
+  if(!plan||before&&(before.world!==world||before.version!==plan.version))return progress;
+  const all=progress?.cityWatches,old=watchRecord(plan,all?.[plan.slot]);
   const next=watchSave(plan,old,moves);
   if(!next)return progress;
   if((old?.walk||'')!==(before?.walk||'')){
@@ -164,5 +180,5 @@ export function storeWatch(progress,world,before,moves){
     next.walk=old?.walk||'';
   }
   if(next.best===(old?.best||'')&&next.walk===(old?.walk||''))return progress;
-  return {...progress,cityWatches:{...all,[plan.id]:next}};
+  return {...progress,cityWatches:{...all,[plan.slot]:next}};
 }
