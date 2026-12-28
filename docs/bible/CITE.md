@@ -27,7 +27,7 @@ Les 1 588 ateliers partagent dix plans de métiers. Les emplacements des trois
 
 ### Les quatre artisans
 
-[Choisir un établi](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=plan) · [Regarder la lunette](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1) · [Commencer au pupitre](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=libre)
+[Choisir un établi](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=plan) · [Regarder la lunette](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1) · [Commencer au pupitre](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=libre) · [Les seize études de mobilier](terrasses/artisans.md) · [Lunette en 3D et en sprites](terrasses/etabli-thalassa.zip)
 
 1. Au pupitre, choisis **Artisans** avec **T** ou un appui sur le stick droit. Sur le plan **M**, touche un meuble pour rejoindre la case face à son mécanisme. **G** s’arrête au prochain établi du plus court trajet.
 2. Appuie sur **E**. La grille dorée donne le modèle. La grille turquoise reprend la face du socle que tu regardes. La dernière grille montre le vitrail du quartier et les fragments déjà posés.

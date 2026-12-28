@@ -32,7 +32,7 @@ Dans **Directive · Commandes**, choisis les boutons, le joystick ou le clavier.
 
 ### Les quatre artisans
 
-[Choisir un établi à Thalassa](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=plan) · [Examiner la lunette](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1) · [Vérifier la deuxième face sur le plan](progression.html?map=artisans&world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1&face=2&side=glass) · [1 588 plans de restauration](terrasses/plans-artisans.zip) · [Lire les règles](CITE.md#les-quatre-artisans)
+[Choisir un établi à Thalassa](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=plan) · [Examiner la lunette](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1) · [Vérifier la deuxième face sur le plan](progression.html?map=artisans&world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1&face=2&side=glass) · [1 588 plans de restauration](terrasses/plans-artisans.zip) · [Seize meubles et leurs mouvements](terrasses/artisans.md) · [Lire les règles](CITE.md#les-quatre-artisans)
 
 Appuie sur **T** au pupitre pour retrouver les quatre fragments du vitrail du quartier. Chaque meuble porte quatre motifs. Tourne le socle, compare les carreaux et pose le bon fragment. Une restauration conserve son propre carnet, son nombre de gestes et son record.
 

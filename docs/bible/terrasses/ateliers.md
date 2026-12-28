@@ -1,6 +1,6 @@
 # Dix machines à remettre en marche
 
-[Entrer dans le sas](../vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&sky=dusk) · [Voir la visite au sixième geste](../progression.html?world=Thalassa%20Mn%C3%A9mique&map=rooms&atelier=2&step=6&cran=1) · [Télécharger les quatre modèles du sas](atelier-thalassa.zip) · [1 588 plans et carnets](plans-ateliers.zip) · [Commandes](../CITE.md#les-ateliers-des-vigies)
+[Entrer dans le sas](../vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&sky=dusk) · [Voir la visite au sixième geste](../progression.html?world=Thalassa%20Mn%C3%A9mique&map=rooms&atelier=2&step=6&cran=1) · [Télécharger les quatre modèles du sas](atelier-thalassa.zip) · [1 588 plans et carnets](plans-ateliers.zip) · [Les seize meubles des artisans](artisans.md) · [Commandes](../CITE.md#les-ateliers-des-vigies)
 
 Une aiguille blanche suit le mouvement de son axe. Le triangle d’or indique l’orientation à atteindre. Tourne les axes avec **1**, **2** et **3**. Maintiens **Maj** pour inverser le sens. Dès que les trois aiguilles pointent vers leur triangle, valide avec **E**.
 

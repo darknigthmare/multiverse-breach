@@ -1,0 +1,1432 @@
+{
+  "project": "Multiverse Breach",
+  "scene": "Artisans",
+  "renderer": "WebGL",
+  "profile": "quality",
+  "effects": 15,
+  "width": 1048,
+  "height": 773,
+  "unit": "m",
+  "cell": 1.4,
+  "angle": "rad",
+  "period": 4,
+  "origin": "north-west",
+  "yaw": 0,
+  "turn": 1.5707963267948966,
+  "models": [
+    {
+      "file": "outil-lens.png",
+      "world": "Nexus de Convergence",
+      "lot": 1,
+      "bench": 1,
+      "name": [
+        "Cœur de convergence",
+        "Convergence Heart"
+      ],
+      "item": "lens",
+      "label": [
+        "Lunette sur pied",
+        "Tripod telescope"
+      ],
+      "brief": [
+        "Laisse du vide entre les trois jambes. Conserve les trois frettes du tube, les cercles bleus, le croissant pâle et les deux éclats du verre. Seule la couronne aux quatre taquets d’or tourne autour de la lentille.",
+        "Leave air between the three legs. Keep three brass collars on the tube, blue rings, a pale crescent and two glints on the glass. Only the crown with four gold tabs turns around the lens."
+      ],
+      "pattern": [
+        0,
+        64,
+        128,
+        256,
+        256,
+        256,
+        128,
+        0,
+        0
+      ],
+      "at": [
+        2,
+        1
+      ],
+      "tile": [
+        2,
+        0
+      ],
+      "correct": 3,
+      "par": 41,
+      "camera": {
+        "sky": "day",
+        "yaw": -0.523,
+        "pitch": -0.192,
+        "motion": 0
+      },
+      "inspection": "../vigies.html?world=Nexus%20de%20Convergence&atelier=1&artisan=1&sky=day",
+      "register": "../progression.html?map=artisans&world=Nexus%20de%20Convergence&atelier=1&artisan=1&face=3",
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "roll",
+          "pivot": [
+            0,
+            1.713,
+            0.46
+          ],
+          "gain": 6.283185307179586
+        },
+        "display": {
+          "kind": "roll",
+          "pivot": [
+            0,
+            2.275638,
+            0.33396
+          ],
+          "gain": 6.283185307179586
+        }
+      }
+    },
+    {
+      "file": "outil-orrery.png",
+      "world": "Nexus de Convergence",
+      "lot": 1,
+      "bench": 2,
+      "name": [
+        "Cœur de convergence",
+        "Convergence Heart"
+      ],
+      "item": "orrery",
+      "label": [
+        "Planétaire",
+        "Orrery"
+      ],
+      "brief": [
+        "Laisse voir les espaces entre les méridiens du globe. Avance le cercle de cuivre et sa planète ambrée devant la sphère. Leur bras tourne autour du même centre.",
+        "Leave gaps between the globe meridians. Set the copper ring and amber planet in front of the sphere. Their arm turns about the same centre."
+      ],
+      "pattern": [
+        48,
+        0,
+        16,
+        16,
+        64,
+        0,
+        0,
+        64,
+        32
+      ],
+      "at": [
+        9,
+        2
+      ],
+      "tile": [
+        10,
+        2
+      ],
+      "correct": 4,
+      "par": 41,
+      "camera": {
+        "sky": "dusk",
+        "yaw": 0.378,
+        "pitch": -0.192,
+        "motion": 0.14166666666666666
+      },
+      "inspection": "../vigies.html?world=Nexus%20de%20Convergence&atelier=1&artisan=2&sky=dusk",
+      "register": "../progression.html?map=artisans&world=Nexus%20de%20Convergence&atelier=1&artisan=2&face=4",
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "roll",
+          "pivot": [
+            0,
+            1.482,
+            0.357
+          ],
+          "gain": 6.283185307179586
+        },
+        "display": {
+          "kind": "roll",
+          "pivot": [
+            0,
+            2.107932,
+            0.25918199999999997
+          ],
+          "gain": 6.283185307179586
+        }
+      }
+    },
+    {
+      "file": "outil-drafting.png",
+      "world": "Nexus de Convergence",
+      "lot": 1,
+      "bench": 3,
+      "name": [
+        "Cœur de convergence",
+        "Convergence Heart"
+      ],
+      "item": "drafting",
+      "label": [
+        "Table à dessin",
+        "Drafting table"
+      ],
+      "brief": [
+        "Dégage les tréteaux sous la table et garde les traits du plan sur le plateau. Découpe le petit compas à pointe sombre, vu du dessus. Fais tourner le bras sur son pivot excentré.",
+        "Leave space between the trestles and keep the drawing on the board. Isolate the little dark-tipped compass as viewed from above. Rotate the arm on its off-centre pin."
+      ],
+      "pattern": [
+        8,
+        4,
+        0,
+        0,
+        16,
+        16,
+        16,
+        0,
+        24
+      ],
+      "at": [
+        0,
+        9
+      ],
+      "tile": [
+        0,
+        8
+      ],
+      "correct": 1,
+      "par": 41,
+      "camera": {
+        "sky": "dawn",
+        "yaw": -0.258,
+        "pitch": -0.51,
+        "motion": 0.2833333333333333
+      },
+      "inspection": "../vigies.html?world=Nexus%20de%20Convergence&atelier=1&artisan=3&sky=dawn",
+      "register": "../progression.html?map=artisans&world=Nexus%20de%20Convergence&atelier=1&artisan=3&face=1",
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "yaw",
+          "pivot": [
+            0.116,
+            1.269,
+            -0.186
+          ],
+          "gain": 6.283185307179586
+        },
+        "display": {
+          "kind": "yaw",
+          "pivot": [
+            0.084216,
+            1.953294,
+            -0.135036
+          ],
+          "gain": 6.283185307179586
+        }
+      }
+    },
+    {
+      "file": "outil-folio.png",
+      "world": "Nexus de Convergence",
+      "lot": 1,
+      "bench": 4,
+      "name": [
+        "Cœur de convergence",
+        "Convergence Heart"
+      ],
+      "item": "folio",
+      "label": [
+        "Rayon de livres",
+        "Bookshelf"
+      ],
+      "brief": [
+        "Dispose trois rangs de sept dos, leurs filets et le grand livre ouvert en V. Laisse les pages fixes. À gauche, suspends le signet étoilé à son clou de laiton.",
+        "Set three rows of seven tooled spines below an open V-shaped book. Keep the pages still. Hang the swinging star bookmark from its brass nail on the left."
+      ],
+      "pattern": [
+        0,
+        0,
+        2,
+        1,
+        5,
+        1,
+        2,
+        4,
+        0
+      ],
+      "at": [
+        1,
+        1
+      ],
+      "tile": [
+        0,
+        1
+      ],
+      "correct": 2,
+      "par": 41,
+      "camera": {
+        "sky": "night",
+        "yaw": 0.144,
+        "pitch": -0.192,
+        "motion": 0.425
+      },
+      "inspection": "../vigies.html?world=Nexus%20de%20Convergence&atelier=1&artisan=4&sky=night",
+      "register": "../progression.html?map=artisans&world=Nexus%20de%20Convergence&atelier=1&artisan=4&face=2",
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "swing",
+          "pivot": [
+            -0.375,
+            1.82,
+            0.398
+          ],
+          "gain": 0.21
+        },
+        "display": {
+          "kind": "swing",
+          "pivot": [
+            -0.27225,
+            2.35332,
+            0.288948
+          ],
+          "gain": 0.21
+        }
+      }
+    },
+    {
+      "file": "outil-radio.png",
+      "world": "Nexus de Convergence",
+      "lot": 4,
+      "bench": 2,
+      "name": [
+        "Console des Ancres",
+        "Anchor Console"
+      ],
+      "item": "radio",
+      "label": [
+        "Poste de radio",
+        "Radio"
+      ],
+      "brief": [
+        "Sur la caisse trapue, garde la grille à quatre barrettes sous l’échelle de fréquence. Sépare le curseur doré du verre sombre et fais-le coulisser horizontalement entre les graduations.",
+        "On the squat cabinet keep the four-bar grille beneath the tuning scale. Cut the gold pointer free from the dark glass and slide it horizontally across the markings."
+      ],
+      "pattern": [
+        32,
+        64,
+        16,
+        16,
+        4,
+        1,
+        2,
+        0,
+        0
+      ],
+      "at": [
+        10,
+        3
+      ],
+      "tile": [
+        10,
+        4
+      ],
+      "correct": 2,
+      "par": 37,
+      "camera": {
+        "sky": "day",
+        "yaw": -0.523,
+        "pitch": -0.192,
+        "motion": 0.5666666666666667
+      },
+      "inspection": "../vigies.html?world=Nexus%20de%20Convergence&atelier=4&artisan=2&sky=day",
+      "register": "../progression.html?map=artisans&world=Nexus%20de%20Convergence&atelier=4&artisan=2&face=2",
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "slide",
+          "pivot": [
+            0,
+            1.174,
+            0.482
+          ],
+          "gain": 0.27
+        },
+        "display": {
+          "kind": "slide",
+          "pivot": [
+            0,
+            1.8843239999999999,
+            0.34993199999999997
+          ],
+          "gain": 0.19602
+        }
+      }
+    },
+    {
+      "file": "outil-rack.png",
+      "world": "Nexus de Convergence",
+      "lot": 2,
+      "bench": 2,
+      "name": [
+        "Portique de suture",
+        "Suture Portal"
+      ],
+      "item": "rack",
+      "label": [
+        "Râtelier à outils",
+        "Tool rack"
+      ],
+      "brief": [
+        "Conserve les outils alignés sur le râtelier et les trois plaques au pied. À gauche, suspends la clef par son anneau ajouré. Ses deux dents se balancent devant le bois.",
+        "Keep the tools aligned on the rack with three plates along the foot. At the left, hang the key by its hollow ring. Its two teeth swing in front of the wood."
+      ],
+      "pattern": [
+        0,
+        0,
+        144,
+        273,
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "at": [
+        1,
+        1
+      ],
+      "tile": [
+        0,
+        1
+      ],
+      "correct": 4,
+      "par": 37,
+      "camera": {
+        "sky": "dusk",
+        "yaw": 0.378,
+        "pitch": -0.192,
+        "motion": 0.7083333333333334
+      },
+      "inspection": "../vigies.html?world=Nexus%20de%20Convergence&atelier=2&artisan=2&sky=dusk",
+      "register": "../progression.html?map=artisans&world=Nexus%20de%20Convergence&atelier=2&artisan=2&face=4",
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "swing",
+          "pivot": [
+            -0.316,
+            1.379,
+            0.22
+          ],
+          "gain": 0.317
+        },
+        "display": {
+          "kind": "swing",
+          "pivot": [
+            -0.229416,
+            2.0331539999999997,
+            0.15972
+          ],
+          "gain": 0.317
+        }
+      }
+    },
+    {
+      "file": "outil-pump.png",
+      "world": "Thalassa Mnémique",
+      "lot": 2,
+      "bench": 2,
+      "name": [
+        "Sas des Archives de Sel",
+        "Salt Archives Lock"
+      ],
+      "item": "pump",
+      "label": [
+        "Pompe jumelle",
+        "Twin pump"
+      ],
+      "brief": [
+        "Garde les deux cylindres cerclés, le volant à trois branches à droite et les cinq repères du manomètre. Sépare la pointe corail et son axe noir. L’aiguille balaie un arc au-dessus des réservoirs.",
+        "Keep the two banded cylinders, three-spoke valve at right and five marks on the pressure gauge. Separate the coral pointer with its black pin. The needle sweeps an arc above the tanks."
+      ],
+      "pattern": [
+        0,
+        0,
+        341,
+        21,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "at": [
+        10,
+        5
+      ],
+      "tile": [
+        10,
+        4
+      ],
+      "correct": 3,
+      "par": 57,
+      "camera": {
+        "sky": "dawn",
+        "yaw": -0.258,
+        "pitch": -0.192,
+        "motion": 0.85
+      },
+      "inspection": "../vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=2&sky=dawn",
+      "register": "../progression.html?map=artisans&world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=2&face=3",
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "swing",
+          "pivot": [
+            0,
+            1.703,
+            0.257
+          ],
+          "gain": 0.892
+        },
+        "display": {
+          "kind": "swing",
+          "pivot": [
+            0,
+            2.2683780000000002,
+            0.186582
+          ],
+          "gain": 0.892
+        }
+      }
+    },
+    {
+      "file": "outil-aquarium.png",
+      "world": "Thalassa Mnémique",
+      "lot": 2,
+      "bench": 3,
+      "name": [
+        "Sas des Archives de Sel",
+        "Salt Archives Lock"
+      ],
+      "item": "aquarium",
+      "label": [
+        "Aquarium",
+        "Fish tank"
+      ],
+      "brief": [
+        "Réserve le bleu le plus sombre à la paroi arrière. Garde les silhouettes des poissons claires et fixes. Détache les quatre bulles avec leurs reflets blancs et anime-les verticalement entre les deux cadres dorés.",
+        "Save the darkest blue for the rear pane. Keep the pale fish silhouettes still. Lift the four bubbles with their white glints between the two gold frames."
+      ],
+      "pattern": [
+        0,
+        0,
+        0,
+        320,
+        325,
+        10,
+        0,
+        0,
+        0
+      ],
+      "at": [
+        0,
+        5
+      ],
+      "tile": [
+        0,
+        4
+      ],
+      "correct": 1,
+      "par": 57,
+      "camera": {
+        "sky": "night",
+        "yaw": 0.144,
+        "pitch": -0.192,
+        "motion": 0.9916666666666667
+      },
+      "inspection": "../vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=3&sky=night",
+      "register": "../progression.html?map=artisans&world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=3&face=1",
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "rise",
+          "pivot": [
+            -0.3,
+            1.266,
+            0.253
+          ],
+          "gain": 0.169
+        },
+        "display": {
+          "kind": "rise",
+          "pivot": [
+            -0.2178,
+            1.9511159999999999,
+            0.183678
+          ],
+          "gain": 0.12269400000000001
+        }
+      }
+    },
+    {
+      "file": "outil-seed.png",
+      "world": "Thalassa Mnémique",
+      "lot": 1,
+      "bench": 2,
+      "name": [
+        "Corail-mémoire",
+        "Memory Coral"
+      ],
+      "item": "seed",
+      "label": [
+        "Pousse en pot",
+        "Potted shoot"
+      ],
+      "brief": [
+        "Superpose les bagues du cache-pot et les perles de métal. Détache les grandes feuilles anguleuses du bourgeon bleu. Fais tourner les cinq pointes de la corolle sur la tige.",
+        "Stack the bands and metal beads of the pot. Separate the angular leaves from the blue bud. Rotate all five tips of the flower around the stem."
+      ],
+      "pattern": [
+        48,
+        16,
+        16,
+        0,
+        64,
+        32,
+        64,
+        32,
+        0
+      ],
+      "at": [
+        0,
+        2
+      ],
+      "tile": [
+        0,
+        1
+      ],
+      "correct": 1,
+      "par": 43,
+      "camera": {
+        "sky": "day",
+        "yaw": -0.523,
+        "pitch": -0.51,
+        "motion": 0.13333333333333333
+      },
+      "inspection": "../vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=1&artisan=2&sky=day",
+      "register": "../progression.html?map=artisans&world=Thalassa%20Mn%C3%A9mique&atelier=1&artisan=2&face=1",
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "yaw",
+          "pivot": [
+            0,
+            1.915,
+            0
+          ],
+          "gain": 6.283185307179586
+        },
+        "display": {
+          "kind": "yaw",
+          "pivot": [
+            0,
+            2.4222900000000003,
+            0
+          ],
+          "gain": 6.283185307179586
+        }
+      }
+    },
+    {
+      "file": "outil-clock.png",
+      "world": "Thalassa Mnémique",
+      "lot": 3,
+      "bench": 2,
+      "name": [
+        "Moteur de marée",
+        "Tidal Engine"
+      ],
+      "item": "clock",
+      "label": [
+        "Pendule à balancier",
+        "Pendulum clock"
+      ],
+      "brief": [
+        "Dresse le caisson émaillé entre ses montants d’or. Garde les douze traits sur le cercle ivoire et les grandes aiguilles noires sur le cadran. Fais tourner la fine aiguille corail autour du point turquoise.",
+        "Frame the enamel case with gilt uprights. Keep twelve marks on the ivory disc and the broad dark hands on its face. Spin the thin coral hand around the turquoise pin."
+      ],
+      "pattern": [
+        8,
+        20,
+        16,
+        80,
+        64,
+        128,
+        0,
+        0,
+        0
+      ],
+      "at": [
+        8,
+        0
+      ],
+      "tile": [
+        9,
+        0
+      ],
+      "correct": 2,
+      "par": 49,
+      "camera": {
+        "sky": "dusk",
+        "yaw": 0.378,
+        "pitch": -0.192,
+        "motion": 0.275
+      },
+      "inspection": "../vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=3&artisan=2&sky=dusk",
+      "register": "../progression.html?map=artisans&world=Thalassa%20Mn%C3%A9mique&atelier=3&artisan=2&face=2",
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "roll",
+          "pivot": [
+            0,
+            1.663,
+            0.375
+          ],
+          "gain": 6.283185307179586
+        },
+        "display": {
+          "kind": "roll",
+          "pivot": [
+            0,
+            2.239338,
+            0.27225
+          ],
+          "gain": 6.283185307179586
+        }
+      }
+    },
+    {
+      "file": "outil-urn.png",
+      "world": "Méridien Creux",
+      "lot": 1,
+      "bench": 2,
+      "name": [
+        "Grand Cadran",
+        "Grand Dial"
+      ],
+      "item": "urn",
+      "label": [
+        "Amphore tournée",
+        "Turned amphora"
+      ],
+      "brief": [
+        "Trace la panse à douze pans, le col étroit et les deux anses brisées. Sépare le couvercle bleu au bouton de laiton. Les deux oreilles claires passent tour à tour devant le col.",
+        "Shape twelve facets around the belly, a slender neck and two angular handles. Cut out the blue lid with its brass knob. Its two pale tabs pass in front of the neck in turn."
+      ],
+      "pattern": [
+        16,
+        48,
+        0,
+        16,
+        16,
+        0,
+        32,
+        32,
+        0
+      ],
+      "at": [
+        0,
+        4
+      ],
+      "tile": [
+        0,
+        5
+      ],
+      "correct": 1,
+      "par": 41,
+      "camera": {
+        "sky": "dawn",
+        "yaw": -0.258,
+        "pitch": -0.51,
+        "motion": 0.4166666666666667
+      },
+      "inspection": "../vigies.html?world=M%C3%A9ridien%20Creux&atelier=1&artisan=2&sky=dawn",
+      "register": "../progression.html?map=artisans&world=M%C3%A9ridien%20Creux&atelier=1&artisan=2&face=1",
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "yaw",
+          "pivot": [
+            0,
+            1.967,
+            0
+          ],
+          "gain": 6.283185307179586
+        },
+        "display": {
+          "kind": "yaw",
+          "pivot": [
+            0,
+            2.460042,
+            0
+          ],
+          "gain": 6.283185307179586
+        }
+      }
+    },
+    {
+      "file": "outil-chimes.png",
+      "world": "Méridien Creux",
+      "lot": 1,
+      "bench": 4,
+      "name": [
+        "Grand Cadran",
+        "Grand Dial"
+      ],
+      "item": "chimes",
+      "label": [
+        "Carillon tubulaire",
+        "Tube chimes"
+      ],
+      "brief": [
+        "Respecte l’espacement des tubes fins et la hauteur de chaque bague. Suspends le battant à la poutre supérieure. Fais osciller le battant étoilé avec sa tige devant les tubes.",
+        "Respect the spacing of the narrow tubes and each collar height. Hang the striker from the top beam. Swing the star-tipped weight with its rod in front of the tubes."
+      ],
+      "pattern": [
+        0,
+        4,
+        2,
+        2,
+        6,
+        2,
+        4,
+        0,
+        0
+      ],
+      "at": [
+        6,
+        0
+      ],
+      "tile": [
+        5,
+        0
+      ],
+      "correct": 1,
+      "par": 41,
+      "camera": {
+        "sky": "night",
+        "yaw": 0.144,
+        "pitch": -0.192,
+        "motion": 0.5583333333333333
+      },
+      "inspection": "../vigies.html?world=M%C3%A9ridien%20Creux&atelier=1&artisan=4&sky=night",
+      "register": "../progression.html?map=artisans&world=M%C3%A9ridien%20Creux&atelier=1&artisan=4&face=1",
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "swing",
+          "pivot": [
+            0,
+            1.814,
+            0.238
+          ],
+          "gain": 0.536
+        },
+        "display": {
+          "kind": "swing",
+          "pivot": [
+            0,
+            2.348964,
+            0.172788
+          ],
+          "gain": 0.536
+        }
+      }
+    },
+    {
+      "file": "outil-basket.png",
+      "world": "Viridienne Ultime",
+      "lot": 4,
+      "bench": 3,
+      "name": [
+        "Pépinière prismatique",
+        "Prism Nursery"
+      ],
+      "item": "basket",
+      "label": [
+        "Panier de fruits",
+        "Fruit basket"
+      ],
+      "brief": [
+        "Dessine les huit côtes obliques, les joncs pâles et l’arceau de cuivre. Garde les fruits empilés sous l’anse. Fais osciller la feuille bicolore et son étoile dorée au sommet du panier.",
+        "Draw eight splayed ribs, pale bands and a copper hoop. Keep the fruit stacked under the handle. Swing the two-tone leaf and its gold star at the top of the basket."
+      ],
+      "pattern": [
+        0,
+        0,
+        0,
+        128,
+        32,
+        16,
+        8,
+        4,
+        2
+      ],
+      "at": [
+        5,
+        1
+      ],
+      "tile": [
+        5,
+        0
+      ],
+      "correct": 3,
+      "par": 43,
+      "camera": {
+        "sky": "day",
+        "yaw": -0.523,
+        "pitch": -0.51,
+        "motion": 0.7
+      },
+      "inspection": "../vigies.html?world=Viridienne%20Ultime&atelier=4&artisan=3&sky=day",
+      "register": "../progression.html?map=artisans&world=Viridienne%20Ultime&atelier=4&artisan=3&face=3",
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "swing",
+          "pivot": [
+            0,
+            1.568,
+            0.066
+          ],
+          "gain": 0.576
+        },
+        "display": {
+          "kind": "swing",
+          "pivot": [
+            0,
+            2.170368,
+            0.047916
+          ],
+          "gain": 0.576
+        }
+      }
+    },
+    {
+      "file": "outil-vault.png",
+      "world": "Neon Requiem",
+      "lot": 3,
+      "bench": 1,
+      "name": [
+        "Cathédrale OMNIA",
+        "OMNIA Cathedral"
+      ],
+      "item": "vault",
+      "label": [
+        "Coffre à tiroirs",
+        "Strongbox"
+      ],
+      "brief": [
+        "Pose deux tiroirs à poignée sur chaque face du coffre cerclé. Découpe l’anneau à trois rayons du verrou au-dessus des tiroirs avant. Son étoile tourne avec le volant.",
+        "Give every face of the banded chest two drawers with handles. Cut out the three-spoke lock above the front drawers. Its star turns with the handwheel."
+      ],
+      "pattern": [
+        256,
+        384,
+        192,
+        96,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "at": [
+        0,
+        9
+      ],
+      "tile": [
+        0,
+        10
+      ],
+      "correct": 4,
+      "par": 49,
+      "camera": {
+        "sky": "dusk",
+        "yaw": 0.378,
+        "pitch": -0.192,
+        "motion": 0.8416666666666667
+      },
+      "inspection": "../vigies.html?world=Neon%20Requiem&atelier=3&artisan=1&sky=dusk",
+      "register": "../progression.html?map=artisans&world=Neon%20Requiem&atelier=3&artisan=1&face=4",
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "roll",
+          "pivot": [
+            0,
+            1.529,
+            0.549
+          ],
+          "gain": 6.283185307179586
+        },
+        "display": {
+          "kind": "roll",
+          "pivot": [
+            0,
+            2.142054,
+            0.39857400000000004
+          ],
+          "gain": 6.283185307179586
+        }
+      }
+    },
+    {
+      "file": "outil-loom.png",
+      "world": "Neon Requiem",
+      "lot": 3,
+      "bench": 3,
+      "name": [
+        "Cathédrale OMNIA",
+        "OMNIA Cathedral"
+      ],
+      "item": "loom",
+      "label": [
+        "Métier à tisser",
+        "Loom"
+      ],
+      "brief": [
+        "Alterne les huit fils de chaîne et leurs bagues. Garde la traverse oblique derrière le fil tendu. Le fil et le poids en losange oscillent ensemble sous la broche centrale.",
+        "Alternate eight warp threads and their collars. Set the diagonal crosspiece behind the taut cord. The cord and diamond weight swing together below the middle pin."
+      ],
+      "pattern": [
+        0,
+        0,
+        1,
+        6,
+        12,
+        24,
+        0,
+        0,
+        0
+      ],
+      "at": [
+        6,
+        2
+      ],
+      "tile": [
+        7,
+        2
+      ],
+      "correct": 1,
+      "par": 49,
+      "camera": {
+        "sky": "dawn",
+        "yaw": -0.258,
+        "pitch": -0.192,
+        "motion": 0.9833333333333333
+      },
+      "inspection": "../vigies.html?world=Neon%20Requiem&atelier=3&artisan=3&sky=dawn",
+      "register": "../progression.html?map=artisans&world=Neon%20Requiem&atelier=3&artisan=3&face=1",
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "swing",
+          "pivot": [
+            0,
+            1.239,
+            0.263
+          ],
+          "gain": 0.352
+        },
+        "display": {
+          "kind": "swing",
+          "pivot": [
+            0,
+            1.931514,
+            0.190938
+          ],
+          "gain": 0.352
+        }
+      }
+    },
+    {
+      "file": "outil-stove.png",
+      "world": "The Aether Crown",
+      "lot": 2,
+      "bench": 2,
+      "name": [
+        "Fonderie de la Couronne",
+        "Crown Foundry"
+      ],
+      "item": "stove",
+      "label": [
+        "Poêle en fonte",
+        "Iron stove"
+      ],
+      "brief": [
+        "Détache le foyer lumineux derrière les croisillons de fonte. Pose le conduit au-dessus du corps. Fais osciller la petite commande à tête ambrée sur la face du conduit.",
+        "Set the glowing fire behind cast-iron bars. Raise the flue above the stove body. Swing the small amber-headed damper handle on the front of the flue."
+      ],
+      "pattern": [
+        0,
+        0,
+        0,
+        124,
+        7,
+        0,
+        0,
+        0,
+        0
+      ],
+      "at": [
+        5,
+        1
+      ],
+      "tile": [
+        5,
+        0
+      ],
+      "correct": 2,
+      "par": 43,
+      "camera": {
+        "sky": "night",
+        "yaw": 0.144,
+        "pitch": -0.192,
+        "motion": 0.125
+      },
+      "inspection": "../vigies.html?world=The%20Aether%20Crown&atelier=2&artisan=2&sky=night",
+      "register": "../progression.html?map=artisans&world=The%20Aether%20Crown&atelier=2&artisan=2&face=2",
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "swing",
+          "pivot": [
+            0,
+            1.831,
+            0.093
+          ],
+          "gain": 0.885
+        },
+        "display": {
+          "kind": "swing",
+          "pivot": [
+            0,
+            2.361306,
+            0.067518
+          ],
+          "gain": 0.885
+        }
+      }
+    }
+  ],
+  "sides": [
+    {
+      "file": "lunette-0.png",
+      "world": "Thalassa Mnémique",
+      "lot": 2,
+      "bench": 1,
+      "name": [
+        "Sas des Archives de Sel",
+        "Salt Archives Lock"
+      ],
+      "item": "lens",
+      "label": [
+        "Lunette sur pied",
+        "Tripod telescope"
+      ],
+      "brief": [
+        "Laisse du vide entre les trois jambes. Conserve les trois frettes du tube, les cercles bleus, le croissant pâle et les deux éclats du verre. Seule la couronne aux quatre taquets d’or tourne autour de la lentille.",
+        "Leave air between the three legs. Keep three brass collars on the tube, blue rings, a pale crescent and two glints on the glass. Only the crown with four gold tabs turns around the lens."
+      ],
+      "pattern": [
+        56,
+        214,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "at": [
+        8,
+        1
+      ],
+      "tile": [
+        9,
+        1
+      ],
+      "correct": 2,
+      "par": 57,
+      "camera": {
+        "sky": "dusk",
+        "yaw": 0,
+        "pitch": -0.104,
+        "motion": 0
+      },
+      "inspection": "../vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1&sky=dusk&face=1",
+      "register": "../progression.html?map=artisans&world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1&face=2",
+      "face": 1,
+      "width": 976,
+      "height": 984,
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "roll",
+          "pivot": [
+            0,
+            1.713,
+            0.46
+          ],
+          "gain": 6.283185307179586
+        },
+        "display": {
+          "kind": "roll",
+          "pivot": [
+            0,
+            2.275638,
+            0.33396
+          ],
+          "gain": 6.283185307179586
+        }
+      }
+    },
+    {
+      "file": "lunette-1.png",
+      "world": "Thalassa Mnémique",
+      "lot": 2,
+      "bench": 1,
+      "name": [
+        "Sas des Archives de Sel",
+        "Salt Archives Lock"
+      ],
+      "item": "lens",
+      "label": [
+        "Lunette sur pied",
+        "Tripod telescope"
+      ],
+      "brief": [
+        "Laisse du vide entre les trois jambes. Conserve les trois frettes du tube, les cercles bleus, le croissant pâle et les deux éclats du verre. Seule la couronne aux quatre taquets d’or tourne autour de la lentille.",
+        "Leave air between the three legs. Keep three brass collars on the tube, blue rings, a pale crescent and two glints on the glass. Only the crown with four gold tabs turns around the lens."
+      ],
+      "pattern": [
+        56,
+        214,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "at": [
+        8,
+        1
+      ],
+      "tile": [
+        9,
+        1
+      ],
+      "correct": 2,
+      "par": 57,
+      "camera": {
+        "sky": "dusk",
+        "yaw": 1.5707963267948966,
+        "pitch": -0.104,
+        "motion": 0
+      },
+      "inspection": "../vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1&sky=dusk&face=2",
+      "register": "../progression.html?map=artisans&world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1&face=2",
+      "face": 2,
+      "width": 976,
+      "height": 984,
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "roll",
+          "pivot": [
+            0,
+            1.713,
+            0.46
+          ],
+          "gain": 6.283185307179586
+        },
+        "display": {
+          "kind": "roll",
+          "pivot": [
+            0,
+            2.275638,
+            0.33396
+          ],
+          "gain": 6.283185307179586
+        }
+      }
+    },
+    {
+      "file": "lunette-2.png",
+      "world": "Thalassa Mnémique",
+      "lot": 2,
+      "bench": 1,
+      "name": [
+        "Sas des Archives de Sel",
+        "Salt Archives Lock"
+      ],
+      "item": "lens",
+      "label": [
+        "Lunette sur pied",
+        "Tripod telescope"
+      ],
+      "brief": [
+        "Laisse du vide entre les trois jambes. Conserve les trois frettes du tube, les cercles bleus, le croissant pâle et les deux éclats du verre. Seule la couronne aux quatre taquets d’or tourne autour de la lentille.",
+        "Leave air between the three legs. Keep three brass collars on the tube, blue rings, a pale crescent and two glints on the glass. Only the crown with four gold tabs turns around the lens."
+      ],
+      "pattern": [
+        56,
+        214,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "at": [
+        8,
+        1
+      ],
+      "tile": [
+        9,
+        1
+      ],
+      "correct": 2,
+      "par": 57,
+      "camera": {
+        "sky": "dusk",
+        "yaw": 3.141592653589793,
+        "pitch": -0.104,
+        "motion": 0
+      },
+      "inspection": "../vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1&sky=dusk&face=3",
+      "register": "../progression.html?map=artisans&world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1&face=2",
+      "face": 3,
+      "width": 976,
+      "height": 984,
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "roll",
+          "pivot": [
+            0,
+            1.713,
+            0.46
+          ],
+          "gain": 6.283185307179586
+        },
+        "display": {
+          "kind": "roll",
+          "pivot": [
+            0,
+            2.275638,
+            0.33396
+          ],
+          "gain": 6.283185307179586
+        }
+      }
+    },
+    {
+      "file": "lunette-3.png",
+      "world": "Thalassa Mnémique",
+      "lot": 2,
+      "bench": 1,
+      "name": [
+        "Sas des Archives de Sel",
+        "Salt Archives Lock"
+      ],
+      "item": "lens",
+      "label": [
+        "Lunette sur pied",
+        "Tripod telescope"
+      ],
+      "brief": [
+        "Laisse du vide entre les trois jambes. Conserve les trois frettes du tube, les cercles bleus, le croissant pâle et les deux éclats du verre. Seule la couronne aux quatre taquets d’or tourne autour de la lentille.",
+        "Leave air between the three legs. Keep three brass collars on the tube, blue rings, a pale crescent and two glints on the glass. Only the crown with four gold tabs turns around the lens."
+      ],
+      "pattern": [
+        56,
+        214,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "at": [
+        8,
+        1
+      ],
+      "tile": [
+        9,
+        1
+      ],
+      "correct": 2,
+      "par": 57,
+      "camera": {
+        "sky": "dusk",
+        "yaw": 4.71238898038469,
+        "pitch": -0.104,
+        "motion": 0
+      },
+      "inspection": "../vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1&sky=dusk&face=4",
+      "register": "../progression.html?map=artisans&world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1&face=2",
+      "face": 4,
+      "width": 976,
+      "height": 984,
+      "joints": {
+        "height": 1.032,
+        "scale": 0.726,
+        "action": {
+          "kind": "roll",
+          "pivot": [
+            0,
+            1.713,
+            0.46
+          ],
+          "gain": 6.283185307179586
+        },
+        "display": {
+          "kind": "roll",
+          "pivot": [
+            0,
+            2.275638,
+            0.33396
+          ],
+          "gain": 6.283185307179586
+        }
+      }
+    }
+  ]
+}
