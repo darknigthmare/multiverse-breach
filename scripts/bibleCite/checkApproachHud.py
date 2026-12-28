@@ -25,7 +25,7 @@ def layouts(browser):
     total=0
     for ix,text in enumerate(markup):
         page.set_content('<!doctype html><meta charset="utf-8"><style>'+
-            (BASE/'pace.css').read_text()+'</style><dialog class="pa-approach">'+text+'</dialog>')
+            (BASE/'pace.css').read_text()+'*{transition-duration:.01ms!important}</style><dialog class="pa-approach">'+text+'</dialog>')
         page.evaluate("""() => {
           const d=document.querySelector('dialog'),find=k=>d.querySelector('[data-pa='+k+']');
           d.showModal()

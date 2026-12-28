@@ -12,6 +12,12 @@ Les nouvelles mesures et les huit images de la Cité sont détaillées dans le [
 
 ## Ajouts depuis `9a4f51b93`
 
+### Les quatre approches du FPS
+
+[Essayer le passage A de Thalassa](extinction.html?world=Thalassa%20Mn%C3%A9mique&mission=extraction&walk=3) · [Lire les deux plans](progression.html?world=Thalassa%20Mn%C3%A9mique&map=arena&mission=hunt&lot=7&goal=4&at=50) · [Commandes et six captures](terrasses/approches.md) · [2 100 plans et leurs trajectoires](terrasses/plans-arenes.zip)
+
+Depuis le choix de mission d’Extinction, ouvre **Les quatre approches**. Rejoins les deux cercles et les passages A et B à pied, sans toucher les tremplins. Le chrono, la distance et l’arrivée valent chacun une étoile. Tu peux reprendre la main pendant une démo et revoir ton record. Les essais accompagnés restent séparés du classement.
+
 ### Les quatorze adresses du FPS
 
 [Comparer les 40 images](terrasses/arene/index.html) · [Plan et modèles à Thalassa](extinction.html?world=Thalassa%20Mn%C3%A9mique&lot=1&sky=dusk) · [Fiche de fabrication](terrasses/arenes.md) · [Kit de Thalassa](terrasses/arene/thalassa.zip)
@@ -146,6 +152,9 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 
 | Domaine | Contrôle | Couverture |
 | --- | --- | ---: |
+| FPS | Trajets à pied avec trois étoiles obtenues et record relu en simulation | **8 400/8 400 · 100 %** |
+| FPS | Cercles avec nom local et effet dans les deux langues | **1 050/1 050 · 100 %** |
+| FPS | Dispositions de l’entraînement sur 36 formats et dans les deux langues | **360/360 · 100 %** |
 | FPS | Configurations avec une rue locale, quatre variantes par monde | **2 100/2 100 · 100 %** |
 | FPS | Adresses extérieures avec un cadrage 3D vérifié | **7 350/7 350 · 100 %** |
 | FPS | Implantations de la rue choisies individuellement pour le FPS | **525/525 · 100 %** |
@@ -155,7 +164,7 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | FPS | Dispositions d’alertes calculées sur ces écrans sans intersection avec le radar ou les commandes | **768/768 · 100 %** |
 | Cité | Vitraux nommés avec grille individuelle et trois calques vectoriels | **525/525 · 100 %** |
 | Cité | Circulations distinctes dans les deux salles de chaque atrium | **1 050/1 050 · 100 %** |
-| Cité | Plans du registre dans ses sept onglets, dont 1 588 salles | **4 738/4 738 · 100 %** |
+| Cité | Plans du registre dans ses huit onglets, dont 1 588 salles et 2 100 terrains FPS | **6 838/6 838 · 100 %** |
 | Cité | Ateliers avec un parcours résolu et rejoué dans les deux rondes | **1 588/1 588 · 100 %** |
 | Cité | Vitrines accessibles et consultables en volume | **4 764/4 764 · 100 %** |
 | Cité | Ateliers avec placement des vitrines et récit de maquette réalisés à la main | **76/1 588 · 4,79 %** |

@@ -1,6 +1,6 @@
 # Les six modes d’un quartier
 
-[Ouvrir l’atlas interactif](terrains.html) · [Quartiers et modèles FPS](terrasses/arenes.md) · [Déplacements en FPS](terrasses/visee.md) · [Jouer aux Veilleurs](veilleurs.html) · [Ouvrir le garage](garage.html) · [Jouer dans le souterrain du Nexus](interieurs.html?world=Nexus%20de%20Convergence&depths=1) · [Guide de la Cité](CITE.md) · [Retour à la bible](index.html)
+[Ouvrir l’atlas interactif](terrains.html) · [Trajets à pied dans les arènes](terrasses/approches.md) · [Quartiers et modèles FPS](terrasses/arenes.md) · [Déplacements en FPS](terrasses/visee.md) · [Jouer aux Veilleurs](veilleurs.html) · [Ouvrir le garage](garage.html) · [Jouer dans le souterrain du Nexus](interieurs.html?world=Nexus%20de%20Convergence&depths=1) · [Guide de la Cité](CITE.md) · [Retour à la bible](index.html)
 
 Tape le nom d’un univers, d’une borne ou d’un terrain. Les flèches parcourent les résultats. Compare le départ du kart, les accès sous la passerelle, les obstacles du FPS et les enchaînements du RPG. Les liens en bas de page ouvrent directement le quartier, son annexe ou son comptoir. Conserve les fichiers HTML ensemble après décompression.
 
@@ -159,6 +159,8 @@ Les 41 univers déjà couverts gardent leurs identifiants. Les 484 nouveaux plat
 - Une sonde Node complémentaire a joué chacun des 484 nouveaux plateaux depuis le déploiement jusqu’à la victoire. Elle a effectué 9 992 déplacements animés et le moteur a compté 19 479 tours. Un seul agent de test disposait de statistiques élevées, face à un adversaire local passif. Les verrous sont attaqués par le calcul d’attaque du moteur depuis une case voisine. Cet essai vérifie les trajets et la résolution de mission sans téléportation. Il ne mesure pas l’équilibrage.
 
 ## Extinction — 525 univers en Résonance
+
+[Les quatre approches](terrasses/approches.md) relient la préparation au jeu. Le [registre des terrains](progression.html?map=arena) dessine les deux cercles, les passages, les trois tremplins et les obstacles pour chaque mission. Change le terrain avant de tracer ta route. Les couverts peuvent changer de place.
 
 **Accès.** Depuis le Hub, ouvre Zone d’Extinction. Choisis Solo Extraction, Dernier Signal, Infestation ou Chasse au Champion, puis Résonance. Par défaut le terrain suit ta signature. Si tu as débloqué des résidents de plusieurs mondes, « Univers de la simulation » te permet de partir ailleurs. Il faut une signature débloquée du monde visité et un combattant autorisé. Les 22 mondes peuplés uniquement de personnages pacifiques accueillent ainsi un visiteur, par exemple l’Ancre. Les 101 personnages non combattants restent hors du sélecteur de combattant. L’accès suit les univers installés et visibles du profil.
 

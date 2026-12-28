@@ -1,4 +1,6 @@
-.pa-approach,.pa-approach *{box-sizing:border-box}
+/* The game's reduced-motion sheet gives all elements a tiny transition
+   duration. Even one frame at the menu width can hide a turn key. */
+.pa-approach,.pa-approach *{box-sizing:border-box;transition-property:none!important}
 .pa-approach {
   --pa-white:#fbf8e8;--pa-amber:#ffd071;--pa-mint:#8bf2da;--pa-fog:#c3d6e0;
   --pa-border:#7babb85e;--pa-gap:clamp(12px,2.4vmin,30px);--pa-key:clamp(48px,7vw,72px);

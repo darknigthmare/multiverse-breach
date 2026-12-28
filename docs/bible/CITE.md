@@ -64,6 +64,7 @@ Le [registre](progression.html) relie les plans jouables d’un quartier. Chaque
 | Hauteurs | Les numéros suivent l’ordre des vigies. Le disque est sur le monument et le point blanc sur la dalle d’intervention. Les couleurs indiquent les feux des hauts chemins. |
 | Allumeurs | A, B et C sont les leviers. Les numéros suivent la descente. Les pointillés montrent les pas déjà effectués, le trait plein mène au prochain geste. D marque le portail. |
 | Ateliers | Les trois vitrines entourent le pupitre. Avance les pas et les rotations séparément pour reprendre le geste de ton choix. |
+| [FPS](terrasses/approches.md) | Les quatorze adresses entourent le terrain. Le curseur suit la marche vers un cercle ou un passage. Clique sur l’exercice pour essayer le chemin. |
 | Circuit | D repère la ligne. Les ronds montrent les neuf portes de la tournée et leurs voies. Le pont est jaune, le tunnel mauve. La largeur de la route suit le champ du circuit. |
 
 Les coordonnées de salle partent de zéro au coin nord-ouest. L’est est à droite, le sud en bas. Les emplacements viennent des données de collision et des passages. Les traits et les symboles sont agrandis pour la lecture. Chaque fiche livre aussi la grille JSON et les liens de conception disponibles. L’évaluation visuelle de chaque lieu par rapport aux références reste distincte de ces mesures.
@@ -81,12 +82,13 @@ Les 67 349 actions enregistrées sont comparées aux pas, aux changements de c
 - [2 625 plans en SVG](terrasses/plans.zip), cinq par quartier. Chaque plan de 960 × 640 unités comporte des groupes nommés. Le plan de l’atrium est au tour 0. Le registre permet d’enregistrer chacun des six états.
 - [1 050 cartes et 525 journaux des allumeurs](terrasses/plans-allumeurs.zip). Les deux cartes montrent le départ et le retour. Le journal JSON détaille les cases, les altitudes, les positions des leviers, les passages, les commandes et les orientations des trois aiguilles.
 - [1 588 plans et 1 588 carnets d’atelier](terrasses/plans-ateliers.zip). Chaque SVG est accompagné de ses commandes de visite et de réglage dans un fichier JSON.
+- [2 100 plans d’arènes FPS](terrasses/plans-arenes.zip), avec leurs quatre voies d’approche et les coordonnées des quatorze adresses de chaque rue.
 - [2 100 SVG de vitraux](terrasses/vitraux.zip), un assemblage et trois calques par quartier. Superpose **plomb**, **verre**, **éclats** dans cet ordre sur le même carré transparent de 450 unités. Le point central est (225, 225). Ces facettes reprennent les neuf rangées du dessin de jeu. Le petit vitrail de l’atrium conserve son format initial de 45 × 45.
-- Les quatre archives contiennent un index CSV et une notice bilingue. Le préfixe de fichier permet de retrouver le même quartier.
+- Les cinq archives contiennent un index CSV et une notice bilingue. Le préfixe de fichier permet de retrouver le même quartier.
 
 Sur les 137 550 paires possibles de grilles, aucune n’est identique. Les 477 dessins de la seconde série diffèrent tous des autres d’au moins trois carreaux. Les 525 dessins totalisent 18 324 carreaux éclairés. Les 1 050 grilles d’intérieur ont aussi été comparées en distinguant les cases permanentes libres des autres.
 
-Pour reconstruire ce relevé, lance `node scripts/bibleCite/register.mjs`. L’option `--check` vérifie le HTML. Les commandes `node scripts/bibleCite/registerSheets.mjs maps plans.zip`, `node scripts/bibleCite/registerSheets.mjs lanterns plans-allumeurs.zip`, `node scripts/bibleCite/registerSheets.mjs rooms plans-ateliers.zip` et `node scripts/bibleCite/registerSheets.mjs glass vitraux.zip` reproduisent les documents en ZIP sans compression. Pour vérifier le curseur, les changements de langue et le téléchargement sur quatre formats, lance `python3 scripts/bibleCite/checkRegister.py` avec Chromium et Playwright.
+Pour reconstruire ce relevé, lance `node scripts/bibleCite/register.mjs`. L’option `--check` vérifie le HTML. Les commandes `node scripts/bibleCite/registerSheets.mjs maps plans.zip`, `node scripts/bibleCite/registerSheets.mjs lanterns plans-allumeurs.zip`, `node scripts/bibleCite/registerSheets.mjs rooms plans-ateliers.zip`, `node scripts/bibleCite/registerSheets.mjs arena plans-arenes.zip` et `node scripts/bibleCite/registerSheets.mjs glass vitraux.zip` reproduisent les documents en ZIP sans compression. Pour vérifier le curseur, les changements de langue et le téléchargement sur quatre formats, lance `python3 scripts/bibleCite/checkRegister.py` avec Chromium et Playwright.
 
 ## Ronde des vigies
 

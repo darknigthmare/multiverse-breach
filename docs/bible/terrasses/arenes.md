@@ -1,6 +1,6 @@
 # Derrière les remparts
 
-[Comparer les 40 images](arene/index.html) · [Ouvrir Thalassa dans la Bible](../extinction.html?world=Thalassa%20Mn%C3%A9mique&lot=1&sky=dusk) · [Télécharger le kit de Thalassa](arene/thalassa.zip) · [Positions et mesures](arene/rapport.json)
+[Travailler les quatre approches](approches.md) · [Comparer les 40 images](arene/index.html) · [Ouvrir Thalassa dans la Bible](../extinction.html?world=Thalassa%20Mn%C3%A9mique&lot=1&sky=dusk) · [Télécharger le kit de Thalassa](arene/thalassa.zip) · [Positions et mesures](arene/rapport.json)
 
 Dans le Nexus, la grande pierre suspendue au-dessus du perron reste dans l’axe du départ. Le soir, le feu des deux balcons se reflète dans la piste. À Thalassa, tourne vers les Archives de Sel pour voir les fanaux et les coraux entre les câbles.
 
