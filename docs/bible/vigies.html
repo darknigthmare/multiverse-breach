@@ -21830,645 +21830,8 @@ function watchMapPick(plan,u,v){
 
 return {paintWatchMap,watchCrest,watchMapPick};
 })();
-// scripts/bibleCite/glb.js
-const street111=(()=>{
-const align=n=>(n+3)&~3;
-
-// GLB chunks and vertex data are little-endian. Keep attributes interleaved
-// so an editor can reuse one position and normal stream for every copy.
-function binary(gltf){
-  const blocks=[];
-  let offset=0;
-  function view(bytes,geometry){
-    const info={buffer:0,byteOffset:offset,byteLength:bytes.byteLength,...geometry};
-    blocks.push([offset,bytes]);
-    offset+=align(bytes.length);
-    return gltf.bufferViews.push(info)-1;
-  }
-  function finish(){
-    gltf.buffers=[{byteLength:offset}];
-    const json=new TextEncoder().encode(JSON.stringify(gltf));
-    const at=20+align(json.length),out=new Uint8Array(at+8+offset);
-    const data=new DataView(out.buffer);
-    const write=(i,n)=>data.setUint32(i,n,true);
-    write(0,0x46546c67);write(4,2);write(8,out.length);
-    write(12,at-20);write(16,0x4e4f534a);
-    out.fill(32,20,at);out.set(json,20);
-    write(at,offset);write(at+4,0x004e4942);
-    for(const [off,bytes] of blocks)out.set(bytes,at+8+off);
-    return out;
-  }
-  return {view,finish};
-}
-
-return {binary};
-})();
-// scripts/bibleCite/watchModel.js
-const street112=(()=>{
-const {binary}=street111;
-const {colorRgba}=street11;
-const {lightPart}=street95;
-const {watchLamps}=street101;
-const {surface}=street88;
-const {east,south,rise,spacing}=street98;
-const {near,far,watchView}=street99;
-const {ridgeWidth,ridgeHeight}=street92;
-const {watches}=street109;
-
-const linear=x=>x<=.04045?Math.max(0,x)/12.92:((Math.min(x,1)+.055)/1.055)**2.4;
-const axis=([x,y,z])=>{const d=Math.hypot(x,y,z);return [x/d,y/d,z/d];};
-
-function tangent(v,i){
-  const du=v[i+16]-v[i+6],dv=v[i+17]-v[i+7],su=v[i+26]-v[i+6],sv=v[i+27]-v[i+7];
-  const det=du*sv-dv*su;
-  if(Math.abs(det)<1e-10)throw Error('Missing watch UVs');
-  const U=[],V=[];
-  for(let j=i;j<i+3;j++){
-    const a=v[j+10]-v[j],b=v[j+20]-v[j];
-    U.push((sv*a-dv*b)/det);
-    V.push((du*b-su*a)/det);
-  }
-  const [a,b,c]=axis([v[i+3],v[i+4],v[i+5]]);
-  const dot=U[0]*a+U[1]*b+U[2]*c;
-  const [x,y,z]=axis([U[0]-dot*a,U[1]-dot*b,U[2]-dot*c]);
-  const sign=(b*z-c*y)*V[0]+(c*x-a*z)*V[1]+(a*y-b*x)*V[2];
-  return [x,y,z,sign<0?-1:1];
-}
-
-function primitive(gltf,writer,source,group){
-  const {triangles,material,sign}=group;
-  const count=3*triangles.length,byteStride=sign?60:36;
-  const bytes=new Uint8Array(count*byteStride),data=new DataView(bytes.buffer);
-  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
-  let at=0;
-  function put(n){
-    if(!Number.isFinite(n))throw Error('Invalid street vertex');
-    data.setFloat32(at,n,true);at+=4;
-  }
-  for(const first of triangles){
-    const frame=sign?tangent(source,first):null;
-    for(let i=first;i<first+30;i+=10){
-      for(let j=0;j<3;j++){
-        const p=source[i+j];
-        min[j]=Math.min(min[j],p);max[j]=Math.max(max[j],p);put(p);
-      }
-      const n=axis([source[i+3],source[i+4],source[i+5]]);
-      put(n[0]);put(n[1]);put(n[2]);
-      const color=group.color;
-      for(let j=0;j<3;j++)put(linear(sign?source[i+8]:color?color[j]:source[i+6+j]));
-      if(sign){
-        put(source[i+6]);put(source[i+7]*2);
-        for(const v of frame)put(v);
-      }
-    }
-  }
-  const bufferView=writer.view(bytes,{byteStride,target:34962});
-  const field=(byteOffset,type,bounds)=>gltf.accessors.push({
-    bufferView,byteOffset,count,type,componentType:5126,...bounds
-  })-1;
-  const attributes={
-    POSITION:field(0,'VEC3',{min,max}),NORMAL:field(12,'VEC3'),COLOR_0:field(24,'VEC3')
-  };
-  if(sign){
-    attributes.TEXCOORD_0=field(36,'VEC2');
-    attributes.TANGENT=field(44,'VEC4');
-  }
-  return {attributes,material};
-}
-
-const watchMaps=['albedo','normal','orm','emission'];
-
-function paints(gltf,writer,maps,state){
-  const lookup=new Map();
-  gltf.images=watchMaps.map(name=>{
-    if(!maps[name]?.length)throw Error('Missing watch surface '+name);
-    return {name,mimeType:'image/png',bufferView:writer.view(maps[name])};
-  });
-  gltf.samplers=[{wrapS:33071,wrapT:33071,minFilter:9987,magFilter:9729}];
-  gltf.textures=watchMaps.map((name,source)=>({name,sampler:0,source}));
-  function brush(v,i){
-    const tag=v[i+9];
-    const sign=tag===surface.facade;
-    const brass=tag===surface.brass,water=tag===surface.water;
-    let color=null,name=tag<0?'Feuillage':sign?'Façades':brass?'Laiton':water?'Bassin':
-      tag===surface.wall?'Maçonnerie':tag===surface.planks?'Platelage':tag===surface.paving?'Dallage':'Volume';
-    if(tag===surface.lamp){
-      color=[v[i+6],v[i+7],v[i+8]];name='Lanterne';
-    }else if(tag>=surface.signal){
-      const slot=tag>=surface.marker?tag-surface.marker:tag-surface.signal;
-      color=state.finish||slot<state.index?[.26,1,.76]:slot===state.index?[1,.794,.295]:[.45,.63,.84];
-      name='Vigie '+(slot+1);
-    }
-    const key=name+(color?color.map(n=>Math.round(255*n)).join('-'):'');
-    if(!lookup.has(key)){
-      const style={name,doubleSided:true,pbrMetallicRoughness:{
-        metallicFactor:brass?.71:0,roughnessFactor:brass?.31:water?.135:.75
-      }};
-      if(sign){
-        style.pbrMetallicRoughness={baseColorTexture:{index:0},metallicRoughnessTexture:{index:2}};
-        style.normalTexture={index:1,scale:.46};
-        style.occlusionTexture={index:2,strength:.76};
-        style.emissiveTexture={index:3};
-        style.emissiveFactor=[.49,.32,.174];
-      }else if(color)style.emissiveFactor=color.map(n=>linear(n)*.66);
-      lookup.set(key,{material:gltf.materials.push(style)-1,sign,color});
-    }
-    return lookup.get(key);
-  }
-  return brush;
-}
-
-function cameraRotation(yaw,pitch){
-  const c=Math.cos(yaw/2),s=Math.sin(yaw/2),a=Math.cos(pitch/2),b=Math.sin(pitch/2);
-  return [c*b,-s*a,s*b,c*a];
-}
-
-function lightSurvey(plan,state,point){
-  const stops=plan.street;
-  return {mode:'lanterns',phase:state.phase??0,colours:['amber','blue'],
-    switches:plan.switches.map((tile,i)=>({letter:'ABC'[i],tile,position:point(tile)})),
-    bridges:stops.bridges.map(tile=>{
-      const site=stops.sites[stops.gates[tile]-1];
-      const post=plan.posts.findIndex(p=>p.index===site.index),phase=site.phase;
-      return {tile,position:point(tile),station:post+1,phase,closed:lightPart({post,phase},state)};
-    })
-  };
-}
-
-function watchSurvey(scene,state){
-  const {plan}=scene,s=plan.street;
-  const point=tile=>[east(tile),s.height[tile]*rise,south(tile)];
-  return {
-    version:plan.version,world:plan.world,course:scene.track.id,route:plan.slot,par:plan.par,entrance:point(s.initial),
-    ...(plan.lanterns?lightSurvey(plan,state,point):{}),
-    axes:{east:'+X',up:'+Y',south:'+Z',unit:'metre'},
-    title:s.title,ending:s.final,roofs:scene.roofs,grid:{width:ridgeWidth,height:ridgeHeight,spacing,rise,origin:point(0)},
-    legend:['void','perimeter','street','landing','bridge','plinth'],
-    tiles:Array.from(s.floor),levels:Array.from(s.height),
-    posts:plan.posts.map((p,i)=>({
-      label:p.name,station:i+1,...(plan.lanterns?{phase:p.phase}:{}),part:watches[p.code].name,code:p.code,landing:point(p.at),
-      centre:point(p.centre),floor:p.h,serviced:state.index>i,model:'landmark-'+i,kiosk:'fitting-'+i
-    })),
-    street:s.tiles.map(tile=>({tile,position:point(tile),neighbours:Array.from(s.neighbours.subarray(tile*4,tile*4+4))})),
-    models:scene.models.filter(m=>lightPart(m.when,state)).map(m=>({name:m.name,triangles:m.count/3,instances:m.poses.length}))
-  };
-}
-
-function encodeWatchModel(scene,maps,frame){
-  const {plan}=scene,{state,camera,light,width,height,object}=frame;
-  const view=object?camera:watchView(camera.eye,camera.yaw,camera.pitch,width,height);
-  const nodes=[],roots=[],lights=[],meshes=[],materials=[];
-  const gltf={asset:{version:'2.0',generator:'Multiverse Breach · Ronde des vigies'},
-    scene:0,scenes:[{name:plan.world,nodes:roots,extras:{
-      route:plan.slot,course:scene.track.id,entry:plan.street.initial,place:state.at,level:plan.street.height[state.at],
-      completed:state.index,time:light.hour,axes:'X east, Y up, Z south',metresPerTile:spacing,rise
-    }}],accessors:[],bufferViews:[],nodes,meshes,materials,
-    extensionsUsed:['KHR_lights_punctual'],extensions:{KHR_lights_punctual:{lights}}};
-  if(plan.lanterns&&!object){
-    gltf.asset.generator='Multiverse Breach · Ronde des allumeurs';
-    Object.assign(gltf.scenes[0].extras,lightSurvey(plan,state,a=>[east(a),plan.street.height[a]*rise,south(a)]));
-  }
-  if(object){
-    gltf.scenes[0].name=plan.world+' · '+object.block.name;
-    gltf.scenes[0].extras={world:plan.world,...object.block,unit:'metre',pivot:[0,0,0],time:light.hour};
-  }
-  const writer=binary(gltf),paint=paints(gltf,writer,maps,state);
-  for(const {name,vertices,poses,when} of object?object.parts:scene.models){
-    if(!lightPart(when,state))continue;
-    const groups=new Map();
-    for(let i=0;i<vertices.length;i+=30){
-      const brush=paint(vertices,i);
-      if(!groups.has(brush.material))groups.set(brush.material,{...brush,triangles:[]});
-      groups.get(brush.material).triangles.push(i);
-    }
-    const primitives=[...groups.values()].map(g=>primitive(gltf,writer,vertices,g));
-    const mesh=meshes.push({name,primitives})-1;
-    const children=[],entry={name,children};
-    roots.push(nodes.push(entry)-1);
-    const roof=scene.roofs.find(r=>r.name===name);
-    if(roof)entry.extras={...roof};
-    if(when)entry.extras={...when};
-    const slot=/^(?:landmark|fitting|plate)-(\d+)$/.exec(name);
-    if(slot){
-      const post=plan.posts[Number(slot[1])];
-      entry.extras={label:post.name,...(plan.lanterns?{phase:post.phase}:{}),part:watches[post.code].name,code:post.code,landing:post.at,height:post.h};
-    }
-    poses.forEach(([x,y,z,rotation,k],i)=>{
-      const node={name:name+'-'+(i+1),mesh,translation:[x,y,z]};
-      if(rotation)node.rotation=[0,Math.sin(rotation*.5),0,Math.cos(rotation*.5)];
-      if(k!==1)node.scale=[k,k,k];
-      children.push(nodes.push(node)-1);
-    });
-  }
-  function lamp(name,spec,pose){
-    const light=lights.push({name,...spec})-1;
-    return nodes.push({name,...pose,extensions:{KHR_lights_punctual:{light}}})-1;
-  }
-  const lamps=(object?[]:watchLamps(scene,state.phase)).map(([x,y,z,range,cool],i)=>{
-    const tint=colorRgba(cool?scene.paint.mint:scene.paint.amber).slice(0,3).map(linear);
-    return lamp('Veilleuse '+(i+1),{type:'point',range,color:tint,intensity:6+29*light.night},{translation:[x,y,z]});
-  });
-  const [x,y,z]=light.sun;
-  lamps.push(lamp('Heure locale',{type:'directional',intensity:3.1-1.6*light.night,color:light.light.map(v=>Math.min(1,v))},
-    {rotation:cameraRotation(Math.atan2(-x,z),-Math.asin(y))}));
-  roots.push(nodes.push({name:'Éclairage',children:lamps})-1);
-  gltf.cameras=[{name:object?'Atelier':'Ronde',type:'perspective',
-    perspective:{aspectRatio:width/height,yfov:2*Math.atan(height*.5/view.focus),znear:near,zfar:far}}];
-  roots.push(nodes.push({name:object?'Vue du bâtiment':'Vue du marcheur',camera:0,translation:camera.eye,rotation:cameraRotation(camera.yaw,camera.pitch)})-1);
-  return writer.finish();
-}
-
-return {encodeWatchModel,watchMaps,watchSurvey};
-})();
-// scripts/bibleCite/watchKit.js
-const street113=(()=>{
-const {png,sheet}=street105;
-const {frontageAtlas,frontageMaps,facadeWidth,facadeHeight}=street12;
-const {racePanorama}=street14;
-const {watchLight}=street99;
-const {paintWatchMap,watchCrest}=street110;
-const {encodeWatchModel,watchSurvey,watchMaps}=street112;
-const {packPatternArchive}=street104;
-
-
-
-function watchSurfacePlane(p,bytes,key){
-  const size=facadeWidth*facadeHeight*4;
-  if(bytes.length!==size*2||p.length!==size||!watchMaps.includes(key))throw Error('Invalid watch atlas');
-  if(key==='albedo'){p.set(bytes.subarray(0,size));return;}
-  for(let i=0,k=size;i<size;i+=4,k+=4){
-    const glow=bytes[k+3];
-    if(key==='orm'){
-      p[i]=bytes[k+2];
-      p[i+1]=Math.round(181-.21*glow);
-      p[i+2]=0;
-    }else if(key==='normal'){
-      const x=(bytes[k]-128)/127,y=(bytes[k+1]-128)/127;
-      p[i]=bytes[k];p[i+1]=256-bytes[k+1];
-      p[i+2]=128+127*Math.sqrt(Math.max(0,1-x*x-y*y));
-    }else{
-      for(let j=0;j<3;j++)p[i+j]=Math.round(bytes[i+j]*glow/255);
-    }
-    p[i+3]=255;
-  }
-}
-
-function notes(data,lang){
-  const fr=lang==='fr',k=fr?0:1,t=(a,b)=>fr?a:b;
-  const lines=[
-    data.world+' · '+data.title[k],data.ending[k],'',
-    t('L’unité du GLB est le mètre. Les coordonnées suivent X vers l’est, Y vers le haut et Z vers le sud.',
-      'GLB units are metres. X points east, Y up, Z south.'),
-    t('Les copies d’un groupe partagent un maillage. Rends la copie indépendante avant d’en modifier les sommets.',
-      'Copies in one group share geometry. Make a copy independent before editing its vertices.'),
-    t('Chaque case mesure 4 m. Un palier ajoute 0,88 m, en quatre marches. Dans le JSON, les voisins sont classés nord, est, sud, ouest. La valeur −1 marque un bord fermé.',
-      'Each square spans 4 m. One landing rises 0.88 m in four steps. JSON neighbours are listed north, east, south, west. A value of −1 marks a closed edge.'),
-    t('Les quatre cartes de façade sont intégrées au modèle. ORM utilise le rouge pour l’occlusion, le vert pour la rugosité et le bleu pour le métal.',
-      'Four facade textures are embedded. ORM uses red for occlusion, green for roughness and blue for metallic.'),
-    t('La lumière et la caméra sont fixes. Le vent, les particules, les reflets du moteur et les commandes restent dans la page jouable.',
-      'Lights and camera are fixed. Wind, particles, engine reflections and controls remain in the playable page.'),''
-  ];
-  if(data.mode==='lanterns'){
-    lines.push(t('Ronde des allumeurs','Lamplighter rounds')+' · '+data.colours[data.phase],
-      t('Chaque levier inverse la flamme. Une croix lumineuse signale une passerelle fermée. Une vigie réparée maintient ses passages ouverts pour les deux couleurs.',
-        'Each switch reverses the flame. A light cross marks a closed bridge. A repaired post keeps its crossings open to both colours.'),
-      t('Pour les calques, isole le socle, le bras articulé, la poignée et la lentille. La lentille ambre est ronde, la bleue en losange. Conserve les croix indépendantes des arches.',
-        'Separate the base, pivoting arm, handle and lens. The amber lens is round, the blue lens diamond-shaped. Keep the crosses separate from the arches.'));
-    for(const s of data.switches)lines.push(s.letter+' · '+s.position.join(' / ')+' m');
-    lines.push('');
-  }
-  for(const p of data.posts){
-    lines.push(p.station+' · '+p.label[k]+' · '+p.part[k]+(data.colours?' · '+data.colours[p.phase]:''),
-      p.model+' + '+p.kiosk+' · '+p.landing.join(' / ')+' m',
-      t('Pour un sprite indépendant, conserve le profil et les ouvertures de la maquette. Place le pivot au centre du socle. Isole le pupitre, les parties mobiles et les points lumineux. Prévois une passe opaque et une passe émissive sur fond transparent.',
-        'For a separate sprite, preserve the silhouette and openings of the model. Centre the pivot at the foot of the plinth. Separate the control desk, moving parts and light sources. Supply opaque and emissive passes with transparent backgrounds.'),'');
-  }
-  lines.push(t('Autour du quartier','District perimeter'),'');
-  for(const roof of data.roofs){
-    const deck=[];
-    if(roof.outbound)deck.push(t('balcon d’aller doré','gold outbound balcony'));
-    if(roof.returning)deck.push(t('balcon de retour bleu','blue return balcony'));
-    lines.push(roof.name+' · '+roof.title[k],
-      t('Secteur de la traverse ','Traverse sector ')+roof.sector+'/9 · '+t('palier ','level ')+roof.level,
-      t('Hauteur sous la toiture ','Height to cornice ')+roof.height.toFixed(2)+' m',
-      deck.join(' + ')||t('Aucun balcon de collecte','No pickup balcony'),'');
-  }
-  return lines.join('\n');
-}
-
-async function watchSurfaces(track,doc,entries){
-  const atlas=frontageAtlas(track,doc);
-  const bytes=frontageMaps(atlas.data),maps={};
-  const paint=sheet(doc,facadeWidth,facadeHeight),ctx=paint.getContext('2d');
-  const image=ctx.createImageData(facadeWidth,facadeHeight);
-  for(const key of watchMaps){
-    watchSurfacePlane(image.data,bytes,key);
-    ctx.putImageData(image,0,0);
-    maps[key]=await png(paint);
-    if(entries)entries.push([key+'.png',maps[key]]);
-  }
-  return maps;
-}
-
-async function watchPackage(game,preferences,lang,archive,doc=document){
-  const {scene,session}=game,{track,plan}=scene,snap=session.snapshot();
-  const camera=session.camera();
-  const still=preferences.gameMotion==='reduced'||Boolean(doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
-  const light=watchLight(scene,snap.time,still,preferences);
-  const canvas=game.capture();
-  if(!canvas)throw Error('Missing view');
-  const {width,height}=canvas;
-  const entries=[];
-  // Read before yielding. WebGL can discard the drawing buffer between frames.
-  if(archive)entries.push(['vue.png',await png(canvas)]);
-  const maps=await watchSurfaces(track,doc,archive?entries:null);
-  const glb=encodeWatchModel(scene,maps,{state:snap.s,camera,light,width,height});
-  if(!archive)return new Blob([glb],{type:'model/gltf-binary'});
-  const data=watchSurvey(scene,snap.s);
-  const map=sheet(doc,1440,1056);
-  paintWatchMap(map.getContext('2d'),plan,snap);
-  const crest=sheet(doc,520,520);
-  watchCrest(crest.getContext('2d'),plan.world);
-  const skyline=racePanorama(track,track.environment,doc);
-  const encoder=new TextEncoder();
-  entries.push(['quartier.glb',glb],['plan.png',await png(map)],['vitrail.png',await png(crest)]);
-  if(skyline)entries.push(['horizon.png',await png(skyline)]);
-  entries.push(['quartier.json',encoder.encode(JSON.stringify(data))],
-    ['guide.txt',encoder.encode(notes(data,lang))]);
-  return packPatternArchive(entries);
-}
-
-return {png,sheet,watchPackage,watchSurfaces};
-})();
-// scripts/bibleCite/roofExport.js
-const street114=(()=>{
-const {packPatternArchive}=street104;
-const {png,sheet,watchSurfaces}=street113;
-const {encodeWatchModel}=street112;
-const {roofCell,roofPin,roofCols,roofRows,roofObject,roofCamera}=street103;
-
-const fileCode=i=>'secteur-'+String(i).padStart(2,'0');
-
-function printRoofFrame(canvas,draw,obj,bearing,layer){
-  const c=canvas.getContext('2d');
-  const picture=c.createImageData(roofCell,roofCell);
-  picture.data.set(draw(obj,bearing,layer));
-  c.putImageData(picture,0,0);
-}
-
-function report(scene,obj,bearing,light){
-  const frames=Array.from({length:roofCols*roofRows},(_,n)=>{
-    const view=roofCamera(obj,n);
-    return {bearing:n,x:n%roofCols*roofCell,y:Math.floor(n/roofCols)*roofCell,
-      eye:view.eye,yaw:view.yaw,pitch:view.pitch,focus:view.focus};
-  });
-  const copies=scene.models.find(m=>m.name===obj.model.name).poses;
-  return {version:1,world:scene.plan.world,track:scene.track.id,block:obj.block,
-    unit:'metre',pin:roofPin,cell:[roofCell,roofCell],cols:roofCols,rows:roofRows,
-    selected:bearing,scale:obj.scale,hour:light.hour,frames,copies,
-    parts:obj.parts.map(p=>({layer:p.name,triangles:p.count/3}))};
-}
-
-function directions(data,lang){
-  const {block,world}=data;
-  const fr=lang==='fr',t=(a,b)=>fr?a:b;
-  return [
-    world+' · '+block.sector+'/9 · '+block.title[fr?0:1],
-    t('Pour un sprite de remplacement, reprends la silhouette du bâtiment entier sur les huit angles de la planche all.',
-      'For a replacement sprite, trace the outline of the full building at the eight angles of the all sheet.'),
-    t('Conserve une corniche à ','Keep the cornice at ')+block.height.toFixed(2)+' m. '+
-      t('Respecte le profil du toit, la profondeur des baies et le rythme des ouvertures.',
-        'Keep the roof profile, window recesses and spacing of the openings.'),
-    block.outbound?t('Face avant, isole les feux dorés du balcon d’aller.','Separate the gold lamps of the outbound balcony on the front.'):null,
-    block.returning?t('Au dos, garde les lampes bleues du retour.','Keep the blue return lamps on the back.'):null,
-    t('Fond transparent, sans légende. Quatre colonnes et deux rangées de 384 × 384 pixels. Place le pied à (192, 305) dans chaque case.',
-      'Transparent background without captions. Four columns and two rows of 384 × 384 pixels. Anchor the foot at (192, 305) in each cell.'),
-    t('La première vue fait face à la rue. Les suivantes tournent de 45° en 45° vers la droite du bâtiment.',
-      'Start with the street front and orbit in 45° increments towards the right side of the building.'),
-    t('Les éléments isolés conservent leurs faces cachées. Pour le jeu, utilise la planche all ou le GLB, qui gère les recouvrements en profondeur.',
-      'Individual parts include hidden surfaces. Use the all sheet or GLB for correct depth ordering in the game.'),
-    t('Dans le relevé, chaque copie indique X, Y, Z, rotation autour de Y en radians et échelle. Dans orm.png, rouge pour l’occlusion, vert pour la rugosité et bleu pour le métal.',
-      'Each placement lists X, Y, Z, rotation around Y in radians and scale. The ORM texture stores occlusion in red, roughness in green and metallic in blue.'),''
-  ].filter(x=>x!==null).join('\n');
-}
-
-// Work in batches of two images so closing the dialog can stop a large
-// print run. The job owns its canvases and never borrows the live HUD.
-async function exportRoofs(job,kind,step=async()=>{},doc=document){
-  const {scene,object,draw,bearing,layer,light}=job;
-  const small=kind==='png'||kind==='angles';
-  const archive=kind==='zip'||kind==='district';
-  const set=kind==='district'?scene.roofs.map(b=>roofObject(scene,b.sector)):[object];
-  const layers=obj=>['all',...obj.parts.map(p=>p.name)];
-  const size=kind==='png'?1:kind==='angles'?8:archive?set.reduce((a,obj)=>a+8*layers(obj).length,0):0;
-  let done=0;
-  const entries=[],text=new TextEncoder();
-  const maps=small?null:await watchSurfaces(scene.track,doc,archive?entries:null);
-  const c=sheet(doc,roofCell*roofCols,roofCell*roofRows);
-  const ctx=c.getContext('2d'),image=ctx.createImageData(roofCell,roofCell);
-  async function frames(obj,part){
-    for(let i=0;i<8;i++){
-      if(!(i%2))await step(done,size);
-      image.data.set(draw(obj,i,part));
-      ctx.putImageData(image,i%roofCols*roofCell,Math.floor(i/roofCols)*roofCell);
-      done++;
-    }
-    return png(c);
-  }
-  if(small){
-    if(kind==='angles')return new Blob([await frames(object,layer)],{type:'image/png'});
-    const frame=sheet(doc,roofCell,roofCell);
-    printRoofFrame(frame,draw,object,bearing,layer);
-    return new Blob([await png(frame)],{type:'image/png'});
-  }
-  for(const obj of set){
-    await step(done,size);
-    const id=fileCode(obj.block.sector),camera=roofCamera(obj,bearing);
-    const model=encodeWatchModel(scene,maps,{object:obj,camera,width:roofCell,height:roofCell,
-      light,state:{at:scene.plan.street.initial,index:0}});
-    if(!archive)return new Blob([model],{type:'model/gltf-binary'});
-    entries.push([id+'.glb',model]);
-    const data=report(scene,obj,bearing,light);
-    entries.push([id+'.json',text.encode(JSON.stringify(data))],[id+'.txt',text.encode(directions(data,job.lang))]);
-    for(const part of layers(obj))entries.push([id+'-'+part+'.png',await frames(obj,part)]);
-  }
-  await step(done,size);
-  return packPatternArchive(entries);
-}
-
-return {exportRoofs,printRoofFrame};
-})();
-// scripts/bibleCite/roofRoom.js
-const street115=(()=>{
-const {frontageAtlas}=street12;
-const {watchLight}=street99;
-const {roofPainter,roofObject}=street103;
-const {printRoofFrame,exportRoofs}=street114;
-
-function roofRoom({by,t,lang,prefs,query,project,link}){
-  const button=by('roofs'),room=by('roof-room'),sector=by('roof-sector'),preview=by('roof-preview');
-  const layer=by('roof-layer'),sky=by('roof-sky');
-  const outputs=[...room.querySelectorAll('[data-print]')];
-  const busy=[sector,layer,sky,...outputs,by('roof-prev'),by('roof-next')];
-  const write=(id,value)=>{by('roof-'+id).textContent=value;};
-  let bearing=1,selected=1,object,light,draw,game,stamp=0,printing=false;
-  const n=()=>lang.value==='fr'?0:1;
-  function labels(){
-    const name=t('Atelier des toits','Rooftop workshop');
-    button.setAttribute('aria-label',name);
-    button.querySelector('span').textContent=t('Toits','Roofs');
-    write('name',name);
-    write('close',t('Revenir','Return'));
-    write('location',t('Secteur de la traverse','Street sector'));
-    write('material',t('Calque','Layer'));
-    write('time',t('Lumière','Light'));
-    write('png',t('Vue · PNG','View · PNG'));
-    write('angles',t('8 vues · PNG','8 views · PNG'));
-    write('glb',t('Bâtiment · GLB','Building · GLB'));
-    write('zip',t('Calques · ZIP','Layers · ZIP'));
-    write('district',t('Les neuf secteurs · ZIP','All nine sectors · ZIP'));
-    write('help',t('Les PNG suivent le calque affiché. Le GLB et les ZIP contiennent toutes les pièces. La croix indique le point d’appui et reste hors des fichiers.',
-      'PNG follows your selected layer. GLB and ZIP include every part. The cross marks the anchor and stays out of exports.'));
-    by('roof-prev').setAttribute('aria-label',t('Tourner à gauche','Rotate left'));
-    by('roof-next').setAttribute('aria-label',t('Tourner à droite','Rotate right'));
-    const times=t(['Aube','Midi','Couchant','Nuit'],['Dawn','Noon','Dusk','Night']);
-    times.forEach((value,i)=>{sky.options[i].textContent=value;});
-  }
-  function params(p){
-    if(!room.open||!game)return;
-    p.set('roof',sector.value);p.set('angle',String(bearing));
-    p.set('part',layer.value);p.set('lamp',sky.value);
-  }
-  function disable(value){
-    printing=value;
-    for(const field of busy)field.disabled=value;
-    write('close',value?t('Annuler','Cancel'):t('Revenir','Return'));
-  }
-  function display(){
-    const {block}=object;
-    const direction=t(['Face','Avant droit','Droite','Dos droit','Dos','Dos gauche','Gauche','Avant gauche'],
-      ['Front','Front right','Right','Back right','Back','Back left','Left','Front left'])[bearing];
-    write('orientation',direction+' · '+(bearing+1)+'/8');
-    write('status','');
-    preview.setAttribute('aria-label',[block.title[n()],direction,layer.options[layer.selectedIndex]?.textContent].join(' · '));
-    printRoofFrame(preview,draw,object,bearing,layer.value);
-    link();
-  }
-  function updateLight(){
-    light=watchLight(game.scene,0,true,{...prefs(),gameSky:sky.value});
-    draw=roofPainter(frontageAtlas(game.scene.track,document),light,Number(prefs().gameEffects));
-  }
-  function choose(part='all'){
-    selected=Number(sector.value);
-    object=roofObject(game.scene,selected);
-    const {block}=object;
-    const names={
-      all:t('Ensemble','Complete'),structure:t('Structure','Structure'),roof:t('Toit','Roof'),
-      windows:t('Baies','Windows'),balconies:t('Balcons','Balconies')
-    };
-    layer.replaceChildren();
-    const available=['all',...object.parts.map(p=>p.name)];
-    for(const key of available)layer.add(new Option(names[key],key));
-    layer.value=available.includes(part)?part:'all';
-    const stops=[];
-    if(block.outbound)stops.push(t('aller doré','gold outbound'));
-    if(block.returning)stops.push(t('retour bleu','blue return'));
-    const deck=stops.length?stops.join(' · '):t('sans point de collecte','no pickups');
-    write('address',t('Palier ','Level ')+block.level+' · '+deck);
-    const number=game.scene.models.find(m=>m.name===block.name).poses.length;
-    write('metrics',number+t(' exemplaires · ',' copies · ')+t('corniche à ','cornice at ')+
-      block.height.toFixed(2)+' m · 384 × 384 px · '+t('pied ','pivot ')+'(192, 305)');
-    display();
-  }
-  function turn(delta){
-    if(printing||!game)return;
-    bearing=(bearing+delta+8)%8;
-    display();
-  }
-  function open(initial){
-    if(room.open||!project())return;
-    game=project();
-    game.pause(true);
-    labels();
-    write('world',game.scene.plan.world);
-    disable(false);
-    room.showModal();
-    try{
-      const hour=initial&&query.has('lamp')?query.get('lamp'):prefs().gameSky;
-      sky.value=[...sky.options].some(o=>o.value===hour)?hour:'day';
-      sector.replaceChildren();
-      for(const row of game.scene.roofs)sector.add(new Option('0'+row.sector+'   '+row.title[n()],String(row.sector)));
-      if(initial){
-        selected=Number(query.get('roof'));
-        const k=Number(query.get('angle'));
-        bearing=Number.isInteger(k)&&k>=0&&k<8&&query.has('angle')?k:1;
-      }
-      sector.value=String(selected);
-      updateLight();
-      choose(initial?query.get('part'):'all');
-      sector.focus({preventScroll:true});
-    }catch(error){
-      write('status',t('Vue indisponible','Preview unavailable')+' · '+error.message);
-    }
-  }
-  async function save(kind){
-    if(printing||!game||!object)return;
-    const token=++stamp;
-    disable(true);
-    write('status',t('Préparation…','Preparing…'));
-    async function step(done,total){
-      if(total)write('status',t('Impression des vues ','Printing views ')+done+' / '+total);
-      await new Promise(resolve=>window.requestAnimationFrame(resolve));
-      if(token!==stamp||!room.open)throw Error('Cancelled');
-    }
-    try{
-      const job={scene:game.scene,object,light,draw,bearing,layer:layer.value,lang:lang.value};
-      const blob=await exportRoofs(job,kind,step);
-      if(stamp!==token||!room.open)return;
-      const prefix='toits-'+game.scene.plan.id;
-      const unit=prefix+'-'+selected;
-      const name=kind==='district'?prefix+'.zip':
-        kind==='zip'||kind==='glb'?unit+'.'+kind:unit+'-'+layer.value+'-'+(kind==='angles'?'8v':bearing)+'.png';
-      const url=URL.createObjectURL(blob),a=document.createElement('a');
-      a.href=url;a.download=name;
-      room.append(a);a.click();a.remove();
-      window.setTimeout(()=>URL.revokeObjectURL(url),4000);
-      write('status',t('Fichier prêt','File ready')+' · '+Math.ceil(blob.size/1024)+' KiB');
-    }catch(error){
-      if(stamp===token)write('status',t('Export indisponible','Export unavailable')+' · '+error.message);
-    }finally{
-      if(stamp===token)disable(false);
-    }
-  }
-  room.addEventListener('keydown',e=>{
-    if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-      e.preventDefault();turn(e.key==='ArrowLeft'?-1:1);
-    }
-  });
-  room.addEventListener('close',()=>{
-    stamp++;
-    disable(false);
-    game?.pause(false);
-    game=null;object=null;draw=null;light=null;
-    link();
-    by('watch').focus({preventScroll:true});
-  });
-  button.addEventListener('click',()=>open(false));
-  by('roof-close').addEventListener('click',()=>room.close());
-  by('roof-prev').addEventListener('click',()=>turn(-1));
-  by('roof-next').addEventListener('click',()=>turn(1));
-  for(const out of outputs)out.addEventListener('click',()=>save(out.dataset.print));
-  sky.addEventListener('change',()=>{updateLight();display();});
-  sector.addEventListener('change',()=>choose(layer.value));
-  layer.addEventListener('change',display);
-  return {labels,params,restore:()=>{if(/^[1-9]$/.test(query.get('roof')))open(true);}};
-}
-
-return {roofRoom};
-})();
 // src/game/watch/roomCards.js
-const street116=(()=>{
+const street111=(()=>{
 const {ridgeWorks}=street91;
 
 // Four fitting bays per room, in order NW, NE, SW, SE. Each list gives
@@ -22568,7 +21931,7 @@ function roomCard(view,post){
 return {roomCard};
 })();
 // src/game/watch/roomOrders.js
-const street117=(()=>{
+const street112=(()=>{
 // Rebuild with node scripts/bibleCite/layoutRooms.mjs
 const places={
   "universe-28-days-later":["761","645","735"],
@@ -23101,9 +22464,9 @@ const places={
 return {places};
 })();
 // src/game/watch/roomPlans.js
-const street118=(()=>{
-const {roomCard}=street116;
-const {places}=street117;
+const street113=(()=>{
+const {roomCard}=street111;
+const {places}=street112;
 
 // The three displays are real stops, one tile from the visitor. The
 // operator stands at @ facing north. # is the instrument and its handrail.
@@ -23315,11 +22678,645 @@ function roomRoute(room,from,destination){
   return null;
 }
 
-return {roomNext,roomPlan,roomRoute,roomStep,roomWalkable,roomX,roomY,roomZ};
+return {roomNext,roomPlan,roomRoute,roomStep,roomWalkable,roomWidth,roomX,roomY,roomZ};
+})();
+// src/game/watch/roomMap.js
+const street114=(()=>{
+const {roomWalkable}=street113;
+
+// Both the pocket chart and the export use a 12 x 12 drawing. The
+// half-cell border is reserved for the compass and never accepts input.
+function roomPick(x,y){
+  const u=Math.floor(x*12-.5),v=Math.floor(y*12-.5);
+  return u>=0&&v>=0&&u<11&&v<11?u+v*11:null;
+}
+
+const point=tile=>[tile%11+1,Math.floor(tile/11)+1];
+function line(ctx,points,color,w){
+  ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();
+  points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.stroke();
+}
+function polygon(ctx,points,color){
+  ctx.fillStyle=color;ctx.beginPath();
+  points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.closePath();ctx.fill();
+}
+function circle(ctx,x,y,r,color){
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+
+function relief(c,x,y,cell){
+  c.fillStyle=cell==='~'?'#224c65':cell==='+'?'#587686':roomWalkable(cell)?'#335064':'#122636';
+  c.fillRect(x-.484,y-.484,.968,.968);
+  if(cell==='~'){
+    for(const d of [-.169,.126]){
+      const points=[-.358,-.179,0,.179,.358].map((h,i)=>[x+h,y+d+(i%2?.054:-.054)]);
+      line(c,points,'#80ccea',.053);
+    }
+  }else if(cell==='+'){
+    for(const d of [-.193,0,.193])line(c,[[x-.31,y+d],[x+.31,y+d]],'#87adbe',.043);
+  }else if(cell==='o'){
+    circle(c,x,y,.285,'#806945');circle(c,x,y,.183,'#b19b7c');
+  }else if(cell==='p'){
+    polygon(c,[[x-.29,y+.15],[x-.144,y-.248],[x+.297,y-.284],[x+.234,y+.218],[x,y+.291]],'#74bd98');
+    line(c,[[x-.27,y+.267],[x+.166,y-.133]],'#1b4e43',.044);
+  }else if(cell==='c'||cell==='k'){
+    c.fillStyle='#715643';c.fillRect(x-.315,y-.321,.63,.639);
+    for(const d of [-.201,0,.201])line(c,[[x-.236,y+d],[x+.236,y+d]],'#d79d61',.044);
+  }
+}
+
+function operator(c){
+  c.fillStyle='#244055';c.fillRect(3.622,3.588,4.76,2.822);
+  c.fillStyle='#b69250';c.fillRect(3.679,5.683,4.642,.532);
+  for(const [j,x] of [4.507,6,7.493].entries()){
+    circle(c,x,4.762,.581,'#ab8654');
+    circle(c,x,4.762,.502,'#0a1a29');
+    const a=j*.893-.744;
+    line(c,[[x,4.762],[x+Math.sin(a)*.341,4.762-Math.cos(a)*.341]],'#65e6d3',.092);
+    circle(c,x,4.762,.092,'#fff0c1');
+    for(let i=0;i<=j;i++){
+      c.fillStyle='#153144';c.fillRect(x-.051+(i-j*.5)*.178,5.764,.102,.362);
+    }
+  }
+}
+
+function paintRoomMap(c,room,visit,small=false){
+  const {width:w,height:h}=c.canvas;
+  const {state,yaw=0}=visit;
+  c.save();c.scale(w/12,h/12);
+  c.fillStyle='#071727';c.fillRect(0,0,12,12);
+  c.lineCap='round';c.lineJoin='round';
+  for(let n=0;n<room.map.length;n++)relief(c,...point(n),room.map[n]);
+  operator(c);
+  const marker=visit.marker??-1;
+  const path=visit.queue||visit.route||'';
+  if(path){
+    let t=state.at;
+    const points=[point(t)];
+    for(const key of path){
+      t=room.steps[t*4+'URDL'.indexOf(key)];
+      if(t<0)break;
+      points.push(point(t));
+    }
+    line(c,points,'#122333',small?.317:.245);
+    line(c,points,'#ffdb85',small?.161:.101);
+  }
+  for(const [i,tile] of [...room.stops,room.start].entries()){
+    const [x,y]=point(tile),done=i===3?state.finish:state.lit&(1<<i);
+    const color=done?'#65f2cf':i===3?'#a6d7fd':'#ffd584';
+    const r=small?.477:.435;
+    if(tile===marker)circle(c,x,y,.582,'#fff5d5');
+    circle(c,x,y,r,color);
+    if(i===3)polygon(c,[[x,y-.297],[x+.233,y],[x,y+.297],[x-.233,y]],'#0b1c2b');
+    else if(done)line(c,[[x-.24,y],[x-.067,y+.156],[x+.224,y-.172]],'#132b35',.12);
+    else if(small){
+      for(let j=0;j<=i;j++){
+        c.fillStyle='#132133';
+        c.fillRect(x-.056+(j-i*.5)*.201,y-.213,.112,.426);
+      }
+    }else{
+      c.font='800 .632px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+      c.fillStyle='#0c2436';c.fillText(String(i+1),x,y);
+    }
+  }
+  if(marker>=0&&roomWalkable(room.map[marker])){
+    const [x,y]=point(marker);
+    circle(c,x,y,.193,'#feeba6');
+  }
+  if(!small){
+    line(c,[[.651,.243],[5.611,.243]],'#436175',.024);
+    line(c,[[6.389,.243],[11.349,.243]],'#436175',.024);
+    polygon(c,[[5.805,.344],[6,.073],[6.195,.344],[6,.274]],'#ffe0a2');
+  }
+  c.translate(...point(state.at));c.rotate(yaw);
+  const arrow=(r,col)=>polygon(c,[[0,-r],[r*.7,r*.73],[0,r*.454],[-r*.7,r*.73]],col);
+  arrow(small?.684:.554,'#04182a');
+  arrow(small?.532:.416,'#fffef1');
+  c.restore();
+}
+
+return {paintRoomMap,roomPick};
+})();
+// src/game/watch/roomSmith.js
+const street115=(()=>{
+const {addBox:box,addCylinder:cylinder,addQuad:quad,addTriangle:tri,mergePlaced,meshBuilder,beam}=street24;
+const {material,mixColor,surface}=street88;
+
+const compassAngle=Math.PI/2;
+const around=(x,y,z,a,r)=>[x+Math.sin(a)*r,y+Math.cos(a)*r,z];
+
+// Relief is cut from matte enamel, polished rims and two readable colours.
+// Keep the district palette for the housing. The pointer and destination
+// use the same pair of signals in every workshop and on the HUD.
+function roomEnamel(p){
+  const enamel=mixColor(p.deep,p.mint,.225);
+  return {...p,enamel,ivory:mixColor(p.trim,'#fffae5',.63),
+    rim:material(mixColor('#feca74',p.brass,.25),surface.brass),
+    iron:material(mixColor(p.base,'#647786',.43),surface.brass),
+    accent:material(mixColor(p.brick,p.amber,.23),surface.brass),
+    dial:mixColor('#10243d',p.ink,.38),steel:mixColor('#305374',p.tile,.35),
+    porcelain:material('#fff3bf',surface.lamp),
+    target:material('#ffb233',surface.lamp),needle:material('#54ffdb',surface.lamp),
+    rose:material('#ff735c',surface.lamp)};
+}
+
+// The instrument faces +Z. This is a true rotation of the vertical
+// primitive, including each triangle normal, winding and front bevel.
+function lathe(m,x,y,z,r,depth,c,n=16,top=r){
+  const first=m.positions.length;
+  cylinder(m,0,0,0,r,depth,c,n,top);
+  const a=m.positions,b=m.normals;
+  for(let i=first;i<a.length;i+=3){
+    const t=a[i+1],ny=b[i+1];
+    a[i]+=x;a[i+1]=y-a[i+2];a[i+2]=z+t;
+    b[i+1]=-b[i+2];b[i+2]=ny;
+  }
+}
+
+// A hollow turned band. No coplanar caps on the dial or on the toothed
+// wheels. Both edges can be seen from the reverse side of a cabinet.
+function ring(m,x,y,z,r,w,h,c,n=24){
+  for(let i=0;i<n;i++){
+    const a=4*compassAngle*i/n,b=4*compassAngle*(i+1)/n;
+    const point=(u,t=0,k=0)=>around(x,y,z+h*k,u,r-w*t);
+    const A=point(a),B=point(b),C=point(b,1),D=point(a,1);
+    const e=point(a,0,1),f=point(b,0,1),g=point(b,1,1),j=point(a,1,1);
+    quad(m,A,B,C,D,c);quad(m,e,j,g,f,c);
+    quad(m,A,e,f,B,c);quad(m,C,g,j,D,c);
+  }
+}
+
+function cog(m,x,y,z,r,p,n=12){
+  const h=.18*r;
+  for(let i=0;i<n;i++){
+    const a=compassAngle*4*i/n;
+    const tip=around(x,y,z,a,r);
+    beam(m,around(x,y,z,a,.848*r),tip,.855*r/n,p.rim);
+  }
+  ring(m,x,y,z-h*.5,.858*r,.14*r,h,p.accent,n*2);
+  ring(m,x,y,z+h*.5,.79*r,.03*r,h*.16,p.rim,n*2);
+  for(let i=0;i<6;i++)beam(m,around(x,y,z,compassAngle*2*i/3,r*.16),
+    around(x,y,z,compassAngle*2*i/3,r*.746),r*.054,p.brass);
+  lathe(m,x,y,z-h*.7,r*.22,h*1.52,p.iron,10);
+  lathe(m,x,y,z+h*.82,r*.14,h*.3,p.rim,6);
+  lathe(m,x,y,z+h*1.12,r*.072,h*.14,p.dial,6);
+}
+
+function star(m,x,y,z,r,c){
+  const high=[x,y+r,z],low=[x,y-r,z],left=[x-r*.72,y,z],right=[x+r*.72,y,z];
+  const tip=[x,y,z+.38*r];
+  for(const [a,b] of [[high,left],[left,low],[low,right],[right,high]])tri(m,a,b,tip,c);
+  quad(m,low,left,high,right,c);
+}
+
+function raisedNumber(m,x,y,z,n,p,scale=1){
+  const w=.051*scale,h=.185*scale;
+  for(let k=0;k<n;k++){
+    const q=x+(k-(n-1)/2)*w*1.74;
+    box(m,q,y-h/2,z,w,h,w*.66,p);
+  }
+}
+
+function radial(m,n,make){
+  const unit=meshBuilder();
+  make(unit);
+  for(let i=0;i<n;i++)mergePlaced(m,unit,0,0,0,4*compassAngle*i/n);
+}
+
+return {around,cog,compassAngle,lathe,radial,raisedNumber,ring,roomEnamel,star};
+})();
+// src/game/watch/roomExhibit.js
+const street116=(()=>{
+const {addBox:box,addCylinder:cylinder,addQuad:quad,addTriangle:tri}=street24;
+const {instanceMap,material,mixColor,surface}=street88;
+const {radial,raisedNumber}=street115;
+
+const exhibitNames=['maquette','glass','gears'];
+
+// Pin one unmodified display to a calibrated turntable. The original
+// scale, UVs and pivot of the street model survive the second placement.
+function exhibitBounds(model){
+  const [pose]=model.poses,k=pose[4],v=model.vertices;
+  let low=Infinity,high=-Infinity,width=0;
+  for(let i=0;i<v.length;i+=10){
+    const y=v[i+1]*k+pose[1],d=k*k*(v[i]**2+v[i+2]**2);
+    low=Math.min(low,y);high=Math.max(high,y);width=Math.max(width,d);
+  }
+  const centre=(high+low)*.5;
+  let radius=0;
+  for(let i=0;i<v.length;i+=10){
+    const y=v[i+1]*k+pose[1]-centre;
+    radius=Math.max(radius,k*k*(v[i]**2+v[i+2]**2)+y*y);
+  }
+  return {low,high,centre,radius:Math.sqrt(radius),reach:Math.sqrt(width)};
+}
+
+function turntable(m,shape,p,n){
+  const r=shape.reach+.089,h=shape.low;
+  cylinder(m,0,-.17,0,r*.88,h-.048,p.iron,32,r*.753);
+  cylinder(m,0,h-.242,0,r*.816,.131,p.brass,36,r);
+  cylinder(m,0,h-.111,0,r,.059,p.dial,40);
+  cylinder(m,0,h-.105,0,r+.002,.017,p.blue,40);
+  cylinder(m,0,h-.053,0,r,.053,p.rim,40,r-.038);
+  cylinder(m,0,h-.014,0,r-.049,.015,p.ink,40);
+  for(let i=0;i<48;i++){
+    const a=i*Math.PI/24,c=Math.cos(a),s=Math.sin(a);
+    const wide=i%6===0,k=wide?.029:.013;
+    const pos=(u,y)=>[s*(r+.003)+c*u,h+y,c*(r+.003)-s*u];
+    quad(m,pos(-k,-.091),pos(k,-.091),pos(k,wide?-.048:-.068),pos(-k,wide?-.048:-.068),wide?p.porcelain:p.brass);
+  }
+  const z=r*.873;
+  box(m,0,h-.269,z,.32,.151,.093,p.iron);
+  box(m,0,h-.246,z+.044,.279,.112,.033,p.dial);
+  raisedNumber(m,0,h-.19,z+.064,n,p.target,.403);
+}
+
+function rotunda(m,p){
+  const base=material(mixColor('#061426',p.ink,.376),surface.wall);
+  const bay=mixColor(p.ink,p.enamel,.316);
+  cylinder(m,0,-.24,0,4.7,.105,material(p.enamel,surface.paving),32);
+  radial(m,24,t=>{
+    const a=4.426*Math.tan(Math.PI/24);
+    box(t,0,-.154,4.438,2*a+.006,6.71,.114,base);
+    box(t,0,.257,4.362,1.053,4.018,.107,bay);
+    box(t,0,.318,4.294,.94,3.966,.043,p.dial);
+    box(t,a-.033,-.071,4.36,.065,5.797,.167,p.iron);
+    box(t,0,.12,4.219,a*2,.049,.043,p.rim);
+    box(t,0,3.845,4.197,a*2,.076,.056,p.accent);
+  });
+  radial(m,8,t=>{
+    for(const s of [-1,1]){
+      const x=s*.112;
+      box(t,x,1.44,4.231,.024,.193,.038,p.iron);
+      box(t,x,1.972,4.231,.024,.193,.038,p.iron);
+    }
+    tri(t,[0,1.559,4.211],[0,2.025,4.211],[.165,1.78,4.205],p.steel);
+    tri(t,[0,1.559,4.211],[-.165,1.78,4.205],[0,2.025,4.211],p.brass);
+    box(t,0,-.13,3.062,.023,.01,2.364,p.rim);
+    box(t,0,4.261,4.196,.043,.461,.068,p.fire);
+  });
+}
+
+function buildExhibit(hall,index){
+  const model=hall.models.find(m=>m.name===exhibitNames[index]);
+  if(!model)throw Error('Missing local exhibit');
+  const bounds=exhibitBounds(model);
+  const {plan,track,terrain,paint,room,tint}=hall;
+  const groups=instanceMap(),[pose]=model.poses;
+  groups.items.set(model.name,{...model,poses:[[0,pose[1],0,0,pose[4]]]});
+  groups.place('turntable',m=>turntable(m,bounds,paint,index+1),0,0,0);
+  groups.place('rotunda',m=>rotunda(m,paint),0,0,0);
+  const welcome=[
+    [-.854,2.267,.623,2.11,0,0],[.754,1.86,-.745,1.732,1,0]
+  ];
+  return {plan,room,exhibit:index,bounds,track,terrain,paint,models:groups.finish(),joints:[],
+    water:false,welcome,tint,extent:16,revision:0};
+}
+
+// The smallest half-angle of the compact camera is 30.9 degrees. At
+// neutral zoom the entire object fits, even between two of its corners.
+function exhibitView(scene,orbit){
+  const {centre,radius}=scene.bounds;
+  const {yaw,pitch,zoom}=orbit;
+  const d=radius*2.176/zoom,along=d*Math.cos(pitch);
+  const eye=[-Math.sin(yaw)*along,centre-d*Math.sin(pitch),Math.cos(yaw)*along];
+  return {eye,yaw,pitch};
+}
+
+return {buildExhibit,exhibitNames,exhibitView};
+})();
+// scripts/bibleCite/glb.js
+const street117=(()=>{
+const align=n=>(n+3)&~3;
+
+// GLB chunks and vertex data are little-endian. Keep attributes interleaved
+// so an editor can reuse one position and normal stream for every copy.
+function binary(gltf){
+  const blocks=[];
+  let offset=0;
+  function view(bytes,geometry){
+    const info={buffer:0,byteOffset:offset,byteLength:bytes.byteLength,...geometry};
+    blocks.push([offset,bytes]);
+    offset+=align(bytes.length);
+    return gltf.bufferViews.push(info)-1;
+  }
+  function finish(){
+    gltf.buffers=[{byteLength:offset}];
+    const json=new TextEncoder().encode(JSON.stringify(gltf));
+    const at=20+align(json.length),out=new Uint8Array(at+8+offset);
+    const data=new DataView(out.buffer);
+    const write=(i,n)=>data.setUint32(i,n,true);
+    write(0,0x46546c67);write(4,2);write(8,out.length);
+    write(12,at-20);write(16,0x4e4f534a);
+    out.fill(32,20,at);out.set(json,20);
+    write(at,offset);write(at+4,0x004e4942);
+    for(const [off,bytes] of blocks)out.set(bytes,at+8+off);
+    return out;
+  }
+  return {view,finish};
+}
+
+return {binary};
+})();
+// scripts/bibleCite/watchModel.js
+const street118=(()=>{
+const {binary}=street117;
+const {colorRgba}=street11;
+const {lightPart}=street95;
+const {watchLamps}=street101;
+const {surface}=street88;
+const {east,south,rise,spacing}=street98;
+const {near,far,watchView}=street99;
+const {ridgeWidth,ridgeHeight}=street92;
+const {watches}=street109;
+
+const linear=x=>x<=.04045?Math.max(0,x)/12.92:((Math.min(x,1)+.055)/1.055)**2.4;
+const axis=([x,y,z])=>{const d=Math.hypot(x,y,z);return [x/d,y/d,z/d];};
+
+function tangent(v,i){
+  const du=v[i+16]-v[i+6],dv=v[i+17]-v[i+7],su=v[i+26]-v[i+6],sv=v[i+27]-v[i+7];
+  const det=du*sv-dv*su;
+  if(Math.abs(det)<1e-10)throw Error('Missing watch UVs');
+  const U=[],V=[];
+  for(let j=i;j<i+3;j++){
+    const a=v[j+10]-v[j],b=v[j+20]-v[j];
+    U.push((sv*a-dv*b)/det);
+    V.push((du*b-su*a)/det);
+  }
+  const [a,b,c]=axis([v[i+3],v[i+4],v[i+5]]);
+  const dot=U[0]*a+U[1]*b+U[2]*c;
+  const [x,y,z]=axis([U[0]-dot*a,U[1]-dot*b,U[2]-dot*c]);
+  const sign=(b*z-c*y)*V[0]+(c*x-a*z)*V[1]+(a*y-b*x)*V[2];
+  return [x,y,z,sign<0?-1:1];
+}
+
+function primitive(gltf,writer,source,group){
+  const {triangles,material,sign}=group;
+  const count=3*triangles.length,byteStride=sign?60:36;
+  const bytes=new Uint8Array(count*byteStride),data=new DataView(bytes.buffer);
+  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+  let at=0;
+  function put(n){
+    if(!Number.isFinite(n))throw Error('Invalid street vertex');
+    data.setFloat32(at,n,true);at+=4;
+  }
+  for(const first of triangles){
+    const frame=sign?tangent(source,first):null;
+    for(let i=first;i<first+30;i+=10){
+      for(let j=0;j<3;j++){
+        const p=source[i+j];
+        min[j]=Math.min(min[j],p);max[j]=Math.max(max[j],p);put(p);
+      }
+      const n=axis([source[i+3],source[i+4],source[i+5]]);
+      put(n[0]);put(n[1]);put(n[2]);
+      const color=group.color;
+      for(let j=0;j<3;j++)put(linear(sign?source[i+8]:color?color[j]:source[i+6+j]));
+      if(sign){
+        put(source[i+6]);put(source[i+7]*2);
+        for(const v of frame)put(v);
+      }
+    }
+  }
+  const bufferView=writer.view(bytes,{byteStride,target:34962});
+  const field=(byteOffset,type,bounds)=>gltf.accessors.push({
+    bufferView,byteOffset,count,type,componentType:5126,...bounds
+  })-1;
+  const attributes={
+    POSITION:field(0,'VEC3',{min,max}),NORMAL:field(12,'VEC3'),COLOR_0:field(24,'VEC3')
+  };
+  if(sign){
+    attributes.TEXCOORD_0=field(36,'VEC2');
+    attributes.TANGENT=field(44,'VEC4');
+  }
+  return {attributes,material};
+}
+
+const watchMaps=['albedo','normal','orm','emission'];
+
+function paints(gltf,writer,maps,state){
+  const lookup=new Map();
+  if(maps){
+    gltf.images=watchMaps.map(name=>{
+      if(!maps[name]?.length)throw Error('Missing watch surface '+name);
+      return {name,mimeType:'image/png',bufferView:writer.view(maps[name])};
+    });
+    gltf.samplers=[{wrapS:33071,wrapT:33071,minFilter:9987,magFilter:9729}];
+    gltf.textures=watchMaps.map((name,source)=>({name,sampler:0,source}));
+  }
+  function brush(v,i){
+    const tag=v[i+9];
+    const sign=tag===surface.facade;
+    if(sign&&!maps)throw Error('Untextured façade');
+    const brass=tag===surface.brass,water=tag===surface.water;
+    let color=null,name=tag<0?'Feuillage':sign?'Façades':brass?'Laiton':water?'Bassin':
+      tag===surface.wall?'Maçonnerie':tag===surface.planks?'Platelage':tag===surface.paving?'Dallage':'Volume';
+    if(tag===surface.lamp){
+      color=[v[i+6],v[i+7],v[i+8]];name='Lanterne';
+    }else if(tag>=surface.signal){
+      const slot=tag>=surface.marker?tag-surface.marker:tag-surface.signal;
+      color=state.finish||slot<state.index?[.26,1,.76]:slot===state.index?[1,.794,.295]:[.45,.63,.84];
+      name='Vigie '+(slot+1);
+    }
+    const key=name+(color?color.map(n=>Math.round(255*n)).join('-'):'');
+    if(!lookup.has(key)){
+      const style={name,doubleSided:true,pbrMetallicRoughness:{
+        metallicFactor:brass?.71:0,roughnessFactor:brass?.31:water?.135:.75
+      }};
+      if(sign){
+        style.pbrMetallicRoughness={baseColorTexture:{index:0},metallicRoughnessTexture:{index:2}};
+        style.normalTexture={index:1,scale:.46};
+        style.occlusionTexture={index:2,strength:.76};
+        style.emissiveTexture={index:3};
+        style.emissiveFactor=[.49,.32,.174];
+      }else if(color)style.emissiveFactor=color.map(n=>linear(n)*.66);
+      lookup.set(key,{material:gltf.materials.push(style)-1,sign,color});
+    }
+    return lookup.get(key);
+  }
+  return brush;
+}
+
+function cameraRotation(yaw,pitch){
+  const c=Math.cos(yaw/2),s=Math.sin(yaw/2),a=Math.cos(pitch/2),b=Math.sin(pitch/2);
+  return [c*b,-s*a,s*b,c*a];
+}
+
+function lightSurvey(plan,state,point){
+  const stops=plan.street;
+  return {mode:'lanterns',phase:state.phase??0,colours:['amber','blue'],
+    switches:plan.switches.map((tile,i)=>({letter:'ABC'[i],tile,position:point(tile)})),
+    bridges:stops.bridges.map(tile=>{
+      const site=stops.sites[stops.gates[tile]-1];
+      const post=plan.posts.findIndex(p=>p.index===site.index),phase=site.phase;
+      return {tile,position:point(tile),station:post+1,phase,closed:lightPart({post,phase},state)};
+    })
+  };
+}
+
+function watchSurvey(scene,state){
+  const {plan}=scene,s=plan.street;
+  const point=tile=>[east(tile),s.height[tile]*rise,south(tile)];
+  return {
+    version:plan.version,world:plan.world,course:scene.track.id,route:plan.slot,par:plan.par,entrance:point(s.initial),
+    ...(plan.lanterns?lightSurvey(plan,state,point):{}),
+    axes:{east:'+X',up:'+Y',south:'+Z',unit:'metre'},
+    title:s.title,ending:s.final,roofs:scene.roofs,grid:{width:ridgeWidth,height:ridgeHeight,spacing,rise,origin:point(0)},
+    legend:['void','perimeter','street','landing','bridge','plinth'],
+    tiles:Array.from(s.floor),levels:Array.from(s.height),
+    posts:plan.posts.map((p,i)=>({
+      label:p.name,station:i+1,...(plan.lanterns?{phase:p.phase}:{}),part:watches[p.code].name,code:p.code,landing:point(p.at),
+      centre:point(p.centre),floor:p.h,serviced:state.index>i,model:'landmark-'+i,kiosk:'fitting-'+i
+    })),
+    street:s.tiles.map(tile=>({tile,position:point(tile),neighbours:Array.from(s.neighbours.subarray(tile*4,tile*4+4))})),
+    models:scene.models.filter(m=>lightPart(m.when,state)).map(m=>({name:m.name,triangles:m.count/3,instances:m.poses.length}))
+  };
+}
+
+function encodeWatchModel(scene,maps,frame){
+  const {plan}=scene,{state,camera,light,width,height,object,work}=frame;
+  const view=object?camera:watchView(camera.eye,camera.yaw,camera.pitch,width,height);
+  const nodes=[],roots=[],lights=[],meshes=[],materials=[];
+  const gltf={asset:{version:'2.0',generator:'Multiverse Breach · Ronde des vigies'},
+    scene:0,scenes:[{name:plan.world,nodes:roots,extras:{
+      route:plan.slot,course:scene.track.id,entry:plan.street.initial,place:state.at,level:plan.street.height[state.at],
+      completed:state.index,time:light.hour,axes:'X east, Y up, Z south',metresPerTile:spacing,rise
+    }}],accessors:[],bufferViews:[],nodes,meshes,materials,
+    extensionsUsed:['KHR_lights_punctual'],extensions:{KHR_lights_punctual:{lights}}};
+  if(work){
+    gltf.asset.generator='Multiverse Breach · Ateliers des vigies';
+    gltf.scenes[0].name=work.title;
+    gltf.scenes[0].extras={...work.extras,time:light.hour};
+  }else if(plan.lanterns&&!object){
+    gltf.asset.generator='Multiverse Breach · Ronde des allumeurs';
+    Object.assign(gltf.scenes[0].extras,lightSurvey(plan,state,a=>[east(a),plan.street.height[a]*rise,south(a)]));
+  }
+  if(object){
+    gltf.scenes[0].name=plan.world+' · '+object.block.name;
+    gltf.scenes[0].extras={world:plan.world,...object.block,unit:'metre',pivot:[0,0,0],time:light.hour};
+  }
+  const writer=binary(gltf),paint=paints(gltf,writer,maps,state);
+  for(const {name,vertices,poses,when} of object?object.parts:work?.models||scene.models){
+    if(!lightPart(when,state))continue;
+    const groups=new Map();
+    for(let i=0;i<vertices.length;i+=30){
+      const brush=paint(vertices,i);
+      if(!groups.has(brush.material))groups.set(brush.material,{...brush,triangles:[]});
+      groups.get(brush.material).triangles.push(i);
+    }
+    const primitives=[...groups.values()].map(g=>primitive(gltf,writer,vertices,g));
+    const mesh=meshes.push({name,primitives})-1;
+    const children=[],entry={name,children};
+    roots.push(nodes.push(entry)-1);
+    work?.node(name,entry,nodes.length-1);
+    const roof=scene.roofs?.find(r=>r.name===name);
+    if(roof)entry.extras={...roof};
+    if(when)entry.extras={...when};
+    const slot=/^(?:landmark|fitting|plate)-(\d+)$/.exec(name);
+    if(slot){
+      const post=plan.posts[Number(slot[1])];
+      entry.extras={label:post.name,...(plan.lanterns?{phase:post.phase}:{}),part:watches[post.code].name,code:post.code,landing:post.at,height:post.h};
+    }
+    poses.forEach(([x,y,z,rotation,k],i)=>{
+      const node={name:name+'-'+(i+1),mesh,translation:[x,y,z]};
+      if(rotation)node.rotation=[0,Math.sin(rotation*.5),0,Math.cos(rotation*.5)];
+      if(k!==1)node.scale=[k,k,k];
+      children.push(nodes.push(node)-1);
+    });
+  }
+  function lamp(name,spec,pose){
+    const light=lights.push({name,...spec})-1;
+    return nodes.push({name,...pose,extensions:{KHR_lights_punctual:{light}}})-1;
+  }
+  const lamps=(object||work?.isolate?[]:watchLamps(scene,state.phase)).map(([x,y,z,range,cool],i)=>{
+    const tint=colorRgba(cool?scene.paint.mint:scene.paint.amber).slice(0,3).map(linear);
+    return lamp('Veilleuse '+(i+1),{type:'point',range,color:tint,intensity:6+29*light.night},{translation:[x,y,z]});
+  });
+  const [x,y,z]=light.sun;
+  lamps.push(lamp('Heure locale',{type:'directional',intensity:3.1-1.6*light.night,color:light.light.map(v=>Math.min(1,v))},
+    {rotation:cameraRotation(Math.atan2(-x,z),-Math.asin(y))}));
+  roots.push(nodes.push({name:'Éclairage',children:lamps})-1);
+  gltf.cameras=[{name:object||work?'Atelier':'Ronde',type:'perspective',
+    perspective:{aspectRatio:width/height,yfov:2*Math.atan(height*.5/view.focus),znear:near,zfar:far}}];
+  roots.push(nodes.push({name:object?'Vue du bâtiment':work?'Vue de l’atelier':'Vue du marcheur',camera:0,translation:camera.eye,rotation:cameraRotation(camera.yaw,camera.pitch)})-1);
+  work?.finish(gltf,writer);
+  return writer.finish();
+}
+
+return {cameraRotation,encodeWatchModel,watchMaps,watchSurvey};
+})();
+// src/game/watch/roomMotion.js
+const street119=(()=>{
+const {compassAngle}=street115;
+const {watchNeedles}=street109;
+
+// One identity pose for each articulated part. Keep a rest copy only for
+// these pieces, so the software and GPU paths share geometry and never
+// integrate floating-point error across operations.
+function roomJoint(groups,name,make,pivot,shaft,kind='hand',gain=1,shift=0){
+  groups.place(name,make,0,0,0);
+  const model=groups.items.get(name);
+  if(model.poses.length!==1)throw Error('Repeated joint '+name);
+  model.motion={pivot,shaft,kind,gain,shift};
+  model.rest=model.vertices.slice();
+  model.revision=0;
+  model.radius+=Math.hypot(...model.centre.map((a,i)=>a-pivot[i]))+2*Math.abs(gain);
+  model.centre=pivot;
+}
+
+function jointPose(motion,turns,selected,seen,solved){
+  const {kind,shaft,gain,shift}=motion;
+  const q=turns[shaft]*compassAngle;
+  const alpha=q+shift;
+  let roll=0,yaw=0,rise=0;
+  if(kind==='hand')roll=q*gain+shift;
+  else if(kind==='swing')roll=Math.sin(alpha)*gain;
+  else if(kind==='turn')yaw=q*gain+shift;
+  else if(kind==='lift')rise=Math.sin(alpha)*gain;
+  else if(kind==='index')rise=shaft===selected?gain:0;
+  else if(kind==='case')rise=(seen>>shaft)&1?gain:0;
+  else if(kind==='medal')rise=solved?gain:0;
+  return {roll,yaw,rise};
+}
+
+function pivot(model,pose){
+  const {roll,yaw,rise}=pose;
+  const {last,rest,vertices}=model;
+  if(last&&last.roll===roll&&last.yaw===yaw&&last.rise===rise)return false;
+  const [a,b,d]=model.motion.pivot;
+  const c=Math.cos(roll),s=Math.sin(roll),u=Math.cos(yaw),v=Math.sin(yaw);
+  for(let i=0;i<vertices.length;i+=10){
+    const x=rest[i]-a,y=rest[i+1]-b,z=rest[i+2]-d;
+    const nx=rest[i+3],ny=rest[i+4],nz=rest[i+5];
+    const h=c*x+s*y,g=c*nx+s*ny;
+    vertices[i]=a+u*h+v*z;
+    vertices[i+1]=b+c*y-s*x+rise;
+    vertices[i+2]=d+u*z-v*h;
+    vertices[i+3]=u*g+v*nz;
+    vertices[i+4]=c*ny-s*nx;
+    vertices[i+5]=u*nz-v*g;
+  }
+  model.last=pose;
+  model.revision++;
+  return true;
+}
+
+function roomArticulate(scene,turns=watchNeedles(scene.room.post.start),selected=0,seen=0,solved=false){
+  let changed=false;
+  for(const m of scene.joints){
+    const pose=jointPose(m.motion,turns,selected,seen,solved);
+    if(pivot(m,pose))changed=true;
+  }
+  if(changed)scene.revision++;
+  return changed;
+}
+
+return {jointPose,roomArticulate,roomJoint};
 })();
 // src/game/watch/roomTour.js
-const street119=(()=>{
-const {roomWalkable}=street118;
+const street120=(()=>{
+const {roomWalkable}=street113;
 
 const size=121,keys='URDL',directions=[2,3,0,1];
 const tourLimit=384;
@@ -23433,202 +23430,12 @@ function tourSave(room,record,walk){
 
 return {tourAction,tourGuide,tourLimit,tourRecord,tourReplay,tourSave,tourStart,tourStep};
 })();
-// src/game/watch/roomNotebook.js
-const street120=(()=>{
-const {tourRecord}=street119;
-
-// The two rounds can lead to the same building. A second window may
-// improve the record while another player is still walking. Never replace
-// their more recent unfinished walk when merging a late personal best.
-function roomNotebook(win,book=false){
-  const prefix=book?'multiverse-bible-ateliers-v1.':'multiverse-city-ateliers-v1.';
-  const key=room=>prefix+encodeURIComponent(room.world)+'.'+room.post.index;
-  function read(room){
-    try{
-      const data=win.localStorage.getItem(key(room));
-      return data&&data.length<=1536?tourRecord(room,JSON.parse(data)):null;
-    }catch{return null;}
-  }
-  function save(room,before,next){
-    const checked=tourRecord(room,next);
-    if(!checked)return false;
-    const latest=read(room);
-    const stale=(latest?.walk||'')!==(before?.walk||'');
-    const improved=checked.best&&(!latest?.best||checked.best.length<latest.best.length);
-    if(stale&&!improved)return false;
-    const best=improved?checked.best:latest?.best||'';
-    const merged={...checked,walk:stale?latest?.walk||'':checked.walk,best};
-    try{win.localStorage.setItem(key(room),JSON.stringify(merged));}
-    catch{return false;}
-    return merged;
-  }
-  return {read,save};
-}
-
-return {roomNotebook};
-})();
-// src/game/watch/roomSmith.js
-const street121=(()=>{
-const {addBox:box,addCylinder:cylinder,addQuad:quad,addTriangle:tri,mergePlaced,meshBuilder,beam}=street24;
-const {material,mixColor,surface}=street88;
-
-const compassAngle=Math.PI/2;
-const around=(x,y,z,a,r)=>[x+Math.sin(a)*r,y+Math.cos(a)*r,z];
-
-// Relief is cut from matte enamel, polished rims and two readable colours.
-// Keep the district palette for the housing. The pointer and destination
-// use the same pair of signals in every workshop and on the HUD.
-function roomEnamel(p){
-  const enamel=mixColor(p.deep,p.mint,.225);
-  return {...p,enamel,ivory:mixColor(p.trim,'#fffae5',.63),
-    rim:material(mixColor('#feca74',p.brass,.25),surface.brass),
-    iron:material(mixColor(p.base,'#647786',.43),surface.brass),
-    accent:material(mixColor(p.brick,p.amber,.23),surface.brass),
-    dial:mixColor('#10243d',p.ink,.38),steel:mixColor('#305374',p.tile,.35),
-    porcelain:material('#fff3bf',surface.lamp),
-    target:material('#ffb233',surface.lamp),needle:material('#54ffdb',surface.lamp),
-    rose:material('#ff735c',surface.lamp)};
-}
-
-// The instrument faces +Z. This is a true rotation of the vertical
-// primitive, including each triangle normal, winding and front bevel.
-function lathe(m,x,y,z,r,depth,c,n=16,top=r){
-  const first=m.positions.length;
-  cylinder(m,0,0,0,r,depth,c,n,top);
-  const a=m.positions,b=m.normals;
-  for(let i=first;i<a.length;i+=3){
-    const t=a[i+1],ny=b[i+1];
-    a[i]+=x;a[i+1]=y-a[i+2];a[i+2]=z+t;
-    b[i+1]=-b[i+2];b[i+2]=ny;
-  }
-}
-
-// A hollow turned band. No coplanar caps on the dial or on the toothed
-// wheels. Both edges can be seen from the reverse side of a cabinet.
-function ring(m,x,y,z,r,w,h,c,n=24){
-  for(let i=0;i<n;i++){
-    const a=4*compassAngle*i/n,b=4*compassAngle*(i+1)/n;
-    const point=(u,t=0,k=0)=>around(x,y,z+h*k,u,r-w*t);
-    const A=point(a),B=point(b),C=point(b,1),D=point(a,1);
-    const e=point(a,0,1),f=point(b,0,1),g=point(b,1,1),j=point(a,1,1);
-    quad(m,A,B,C,D,c);quad(m,e,j,g,f,c);
-    quad(m,A,e,f,B,c);quad(m,C,g,j,D,c);
-  }
-}
-
-function cog(m,x,y,z,r,p,n=12){
-  const h=.18*r;
-  for(let i=0;i<n;i++){
-    const a=compassAngle*4*i/n;
-    const tip=around(x,y,z,a,r);
-    beam(m,around(x,y,z,a,.848*r),tip,.855*r/n,p.rim);
-  }
-  ring(m,x,y,z-h*.5,.858*r,.14*r,h,p.accent,n*2);
-  ring(m,x,y,z+h*.5,.79*r,.03*r,h*.16,p.rim,n*2);
-  for(let i=0;i<6;i++)beam(m,around(x,y,z,compassAngle*2*i/3,r*.16),
-    around(x,y,z,compassAngle*2*i/3,r*.746),r*.054,p.brass);
-  lathe(m,x,y,z-h*.7,r*.22,h*1.52,p.iron,10);
-  lathe(m,x,y,z+h*.82,r*.14,h*.3,p.rim,6);
-  lathe(m,x,y,z+h*1.12,r*.072,h*.14,p.dial,6);
-}
-
-function star(m,x,y,z,r,c){
-  const high=[x,y+r,z],low=[x,y-r,z],left=[x-r*.72,y,z],right=[x+r*.72,y,z];
-  const tip=[x,y,z+.38*r];
-  for(const [a,b] of [[high,left],[left,low],[low,right],[right,high]])tri(m,a,b,tip,c);
-  quad(m,low,left,high,right,c);
-}
-
-function raisedNumber(m,x,y,z,n,p,scale=1){
-  const w=.051*scale,h=.185*scale;
-  for(let k=0;k<n;k++){
-    const q=x+(k-(n-1)/2)*w*1.74;
-    box(m,q,y-h/2,z,w,h,w*.66,p);
-  }
-}
-
-function radial(m,n,make){
-  const unit=meshBuilder();
-  make(unit);
-  for(let i=0;i<n;i++)mergePlaced(m,unit,0,0,0,4*compassAngle*i/n);
-}
-
-return {around,cog,compassAngle,lathe,radial,raisedNumber,ring,roomEnamel,star};
-})();
-// src/game/watch/roomMotion.js
-const street122=(()=>{
-const {compassAngle}=street121;
-const {watchNeedles}=street109;
-
-// One identity pose for each articulated part. Keep a rest copy only for
-// these pieces, so the software and GPU paths share geometry and never
-// integrate floating-point error across operations.
-function roomJoint(groups,name,make,pivot,shaft,kind='hand',gain=1,shift=0){
-  groups.place(name,make,0,0,0);
-  const model=groups.items.get(name);
-  if(model.poses.length!==1)throw Error('Repeated joint '+name);
-  model.motion={pivot,shaft,kind,gain,shift};
-  model.rest=model.vertices.slice();
-  model.revision=0;
-  model.radius+=Math.hypot(...model.centre.map((a,i)=>a-pivot[i]))+2*Math.abs(gain);
-  model.centre=pivot;
-}
-
-function jointPose(motion,turns,selected,seen,solved){
-  const {kind,shaft,gain,shift}=motion;
-  const q=turns[shaft]*compassAngle;
-  const alpha=q+shift;
-  let roll=0,yaw=0,rise=0;
-  if(kind==='hand')roll=q*gain+shift;
-  else if(kind==='swing')roll=Math.sin(alpha)*gain;
-  else if(kind==='turn')yaw=q*gain+shift;
-  else if(kind==='lift')rise=Math.sin(alpha)*gain;
-  else if(kind==='index')rise=shaft===selected?gain:0;
-  else if(kind==='case')rise=(seen>>shaft)&1?gain:0;
-  else if(kind==='medal')rise=solved?gain:0;
-  return {roll,yaw,rise};
-}
-
-function pivot(model,pose){
-  const {roll,yaw,rise}=pose;
-  const {last,rest,vertices}=model;
-  if(last&&last.roll===roll&&last.yaw===yaw&&last.rise===rise)return false;
-  const [a,b,d]=model.motion.pivot;
-  const c=Math.cos(roll),s=Math.sin(roll),u=Math.cos(yaw),v=Math.sin(yaw);
-  for(let i=0;i<vertices.length;i+=10){
-    const x=rest[i]-a,y=rest[i+1]-b,z=rest[i+2]-d;
-    const nx=rest[i+3],ny=rest[i+4],nz=rest[i+5];
-    const h=c*x+s*y,g=c*nx+s*ny;
-    vertices[i]=a+u*h+v*z;
-    vertices[i+1]=b+c*y-s*x+rise;
-    vertices[i+2]=d+u*z-v*h;
-    vertices[i+3]=u*g+v*nz;
-    vertices[i+4]=c*ny-s*nx;
-    vertices[i+5]=u*nz-v*g;
-  }
-  model.last=pose;
-  model.revision++;
-  return true;
-}
-
-function roomArticulate(scene,turns=watchNeedles(scene.room.post.start),selected=0,seen=0,solved=false){
-  let changed=false;
-  for(const m of scene.joints){
-    const pose=jointPose(m.motion,turns,selected,seen,solved);
-    if(pivot(m,pose))changed=true;
-  }
-  if(changed)scene.revision++;
-  return changed;
-}
-
-return {roomArticulate,roomJoint};
-})();
 // src/game/watch/roomConsole.js
-const street123=(()=>{
+const street121=(()=>{
 const {addBox:box,addCylinder:cylinder,addTaperedBlock:bevel,addTriangle:tri,beam}=street24;
 const {watchNeedles}=street109;
-const {roomJoint}=street122;
-const {compassAngle,ring,lathe,around,raisedNumber,star}=street121;
+const {roomJoint}=street119;
+const {compassAngle,ring,lathe,around,raisedNumber,star}=street115;
 
 const dialCentres=[-1.42,0,1.42];
 const faceHeight=1.526;
@@ -23737,10 +23544,10 @@ function roomConsole(groups,room,p){
 return {dialCentres,dialFace,faceHeight,roomConsole};
 })();
 // src/game/watch/roomView.js
-const street124=(()=>{
-const {roomX,roomZ,roomY}=street118;
+const street122=(()=>{
+const {roomX,roomZ,roomY}=street113;
 const {watchEyeHeight,watchView,projectWatchPoint,saturate}=street99;
-const {dialCentres,dialFace,faceHeight}=street123;
+const {dialCentres,dialFace,faceHeight}=street121;
 
 // Two steps of 17 cm occupy the last 29 cm before the high floor.
 // The camera follows the walkable surface in both directions.
@@ -23772,11 +23579,1041 @@ function pickDial(room,width,height,x,y){
 
 return {deskCamera,pickDial,roomEye};
 })();
-// src/game/watch/roomStudy.js
+// scripts/bibleCite/workshopClips.js
+const street123=(()=>{
+const {jointPose}=street119;
+const {watchTurns}=street109;
+const {tourStart,tourStep,tourAction}=street120;
+const {roomEye}=street122;
+const {roomX,roomZ}=street113;
+const {dialYaw,wrapAngle}=street99;
+const {cameraRotation}=street118;
+
+const smooth=t=>t*t*(3-2*t);
+const same=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<1e-8);
+
+// The game turns positive angles clockwise on the front (+Z) plane.
+// glTF's positive Z rotation is counterclockwise. Apply -roll, then yaw.
+function spindlePose(motion,turns,selected,seen,solved){
+  const [x,y,z]=motion.pivot;
+  const {roll,yaw,rise}=jointPose(motion,turns,selected,seen,solved);
+  const c=Math.cos(yaw/2),s=Math.sin(yaw/2),a=Math.cos(roll/2),b=Math.sin(roll/2);
+  return {translation:[x,y+rise,z],rotation:[-s*b,s*a,-c*b,c*a]};
+}
+
+function sample(gltf,writer,values,type,bounds){
+  const floats=new Float32Array(values.flat());
+  const bufferView=writer.view(new Uint8Array(floats.buffer));
+  return gltf.accessors.push({bufferView,type,count:values.length,componentType:5126,...bounds})-1;
+}
+
+function trackSet(gltf,writer,name,keys,extras){
+  const input=sample(gltf,writer,keys,'SCALAR',{min:[0],max:[Math.fround(keys.at(-1))]});
+  const samplers=[],channels=[],seen=new Map();
+  gltf.animations.push({name,channels,samplers,extras});
+  return (node,path,frames,base)=>{
+    if(base&&frames.every(row=>same(row,base)))return;
+    if(path==='rotation'){
+      // Flip antipodal quaternions at branch cuts. Otherwise readers
+      // interpolating across a full revolution can reverse the shaft.
+      for(let i=1;i<frames.length;i++){
+        const dot=frames[i].reduce((n,v,k)=>n+v*frames[i-1][k],0);
+        if(dot<0)frames[i]=frames[i].map(x=>-x);
+      }
+    }
+    const key=path+frames.join();
+    if(!seen.has(key)){
+      const output=sample(gltf,writer,frames,path==='rotation'?'VEC4':'VEC3');
+      seen.set(key,samplers.push({input,output,interpolation:'LINEAR'})-1);
+    }
+    channels.push({sampler:seen.get(key),target:{node,path}});
+  };
+}
+
+function transmission(gltf,writer,joints,data,sequence,name){
+  const {machine,tour}=data;
+  let turns=machine.turns,selected=machine.selected;
+  const keys=[0],states=[{turns,selected}];
+  for(let n=0;n<sequence.length;n++){
+    const k=watchTurns.indexOf(sequence[n]),shaft=k%3;
+    const delta=machine.gears[shaft].map(t=>k<3?t:-t);
+    for(let i=1;i<=12;i++){
+      const u=i/12;
+      keys.push(.35*n+.221*u);
+      states.push({turns:turns.map((v,j)=>v+smooth(u)*delta[j]),selected:shaft});
+    }
+    turns=states.at(-1).turns;
+    selected=shaft;
+    keys.push(.35*(n+1));
+    states.push({turns,selected});
+  }
+  const add=trackSet(gltf,writer,name,keys,{sequence,moveSeconds:.221,interval:.35});
+  for(const [node,motion] of joints){
+    if(motion.kind==='case'||motion.kind==='medal')continue;
+    const poses=states.map(s=>spindlePose(motion,s.turns,s.selected,tour.seen,tour.solved));
+    for(const path of ['rotation','translation'])add(node,path,poses.map(p=>p[path]),gltf.nodes[node][path]);
+  }
+}
+
+// A second camera keeps the player's actual snapshot intact and allows
+// a full guided visit to be played from the entrance in a DCC editor.
+function tourFrames(room,guide){
+  const rows=[];
+  let state=tourStart(room),time=0,yaw=0,pitch=.158;
+  function record(eye,a,b,progress=0,stamp=-1){
+    rows.push({time,eye,rotation:cameraRotation(a,b),stamp,progress,lit:state.lit,done:state.finish});
+  }
+  record(roomEye(room,state.at),yaw,pitch);
+  for(const key of guide){
+    const from=state.at,at=room.nearby[from],stamp=key==='E'?tourAction(room,state):-1;
+    const next=tourStep(room,state,key);
+    const to=next.at,tile=at>=0?room.stops[at]:null;
+    const view=stamp===3?0:stamp>=0?
+      Math.atan2(roomX(tile)-roomX(from),roomZ(from)-roomZ(tile)):dialYaw('URDL'.indexOf(key));
+    const turn=wrapAngle(view-yaw);
+    const tilt=stamp===3?.158:stamp>=0?(room.map[from]==='+'?-.304:-.104):-.141;
+    const duration=.111+.303*Math.abs(turn);
+    for(let i=1;i<=8;i++){
+      const f=smooth(i/8);
+      time+=duration/8;
+      record(roomEye(room,from),yaw+f*turn,pitch+(tilt-pitch)*f);
+    }
+    yaw+=turn;pitch=tilt;
+    for(let i=1;i<=12;i++){
+      time+=(stamp<0?.378:.321)/12;
+      record(roomEye(room,to,from,smooth(i/12)),yaw,pitch,smooth(i/12),stamp);
+    }
+    state=next;
+    if(stamp>=0){
+      time+=.864;
+      record(roomEye(room,to),yaw,pitch);
+    }
+  }
+  return rows;
+}
+
+function guidedVisit(gltf,writer,room,guide,joints){
+  const frames=tourFrames(room,guide),start=frames[0];
+  const camera=gltf.cameras.push({...gltf.cameras[0],name:'Visite guidée'})-1;
+  const node=gltf.nodes.push({name:'Visite guidée',camera,translation:start.eye,rotation:start.rotation})-1;
+  gltf.scenes[0].nodes.push(node);
+  const add=trackSet(gltf,writer,'Parcours',frames.map(f=>f.time),{guide,camera});
+  add(node,'translation',frames.map(f=>f.eye));
+  add(node,'rotation',frames.map(f=>f.rotation));
+  for(const [index,motion] of joints){
+    if(motion.kind!=='case'&&motion.kind!=='medal')continue;
+    const mark=motion.kind==='case'?motion.shaft:3;
+    const [x,y,z]=motion.pivot;
+    add(index,'translation',frames.map(f=>{
+      const up=mark===3?f.done:(f.lit>>mark)&1;
+      const t=up?1:mark===f.stamp?f.progress:0;
+      return [x,y+t*motion.gain,z];
+    }));
+  }
+}
+
+function workshopClips(gltf,writer,room,data,joints,article){
+  gltf.animations=[];
+  if(data.exhibit>=0){
+    const keys=Array.from({length:33},(_,i)=>i/8);
+    const add=trackSet(gltf,writer,'Plateau',keys,{revolutions:1});
+    add(article,'rotation',keys.map(t=>[0,Math.sin(t*Math.PI/4),0,Math.cos(t*Math.PI/4)]));
+    return;
+  }
+  for(const [i,key] of Array.from(watchTurns).entries()){
+    transmission(gltf,writer,joints,data,key,'Axe '+(i%3+1)+(i<3?' +':' −'));
+  }
+  if(data.machine.solution)transmission(gltf,writer,joints,data,data.machine.solution,'Réglage');
+  guidedVisit(gltf,writer,room,data.tour.guide,joints);
+}
+
+return {spindlePose,workshopClips};
+})();
+// scripts/bibleCite/workshopModel.js
+const street124=(()=>{
+const {surface}=street88;
+const {exhibitNames}=street116;
+const {encodeWatchModel}=street118;
+const {spindlePose,workshopClips}=street123;
+
+function needsFrontage(models){
+  for(const {vertices} of models){
+    for(let i=9;i<vertices.length;i+=30)if(vertices[i]===surface.facade)return true;
+  }
+  return false;
+}
+
+// Rest geometry is in room coordinates. Move only articulated parts to
+// their local pivots. Children retain the exact instance placements.
+function atPivot(model){
+  if(!model.motion)return model;
+  const vertices=model.rest.slice(),{pivot}=model.motion;
+  for(let i=0;i<vertices.length;i+=10){
+    for(let j=0;j<3;j++)vertices[i+j]-=pivot[j];
+  }
+  return {...model,vertices};
+}
+
+function encodeWorkshop(scene,maps,frame,data,isolate=false){
+  const {world,exhibit,lot,machine,tour,entry}=data;
+  const item=data.displays[exhibit];
+  const joints=new Map(),moving=new Map(scene.joints.map(m=>[m.name,m.motion]));
+  let article;
+  const models=scene.models.map(atPivot);
+  const title=world+' · '+entry.name[0]+(item?' · '+item.label[0]:'');
+  let {camera}=frame;
+  const extras={world,route:data.route,unit:'metre',axes:data.grid.axes,lot,entry,exhibit,model:item,
+    card:data.card,machine,seen:tour.seen,solved:tour.solved,guide:tour.guide};
+  if(isolate){
+    if(!item)throw Error('Choose a display first');
+    const model=models.find(m=>m.name===item.name),[pose]=model.poses;
+    const dy=scene.bounds.low;
+    models.splice(0,models.length,{...model,poses:[[0,pose[1]-dy,0,0,pose[4]]]});
+    const [x,y,z]=camera.eye;
+    camera={...camera,eye:[x,y-dy,z]};
+    extras.pivot=[0,0,0];extras.stand=dy;
+  }
+  const work={
+    title,models,extras,isolate,
+    node(name,entry,index){
+      const motion=moving.get(name);
+      if(motion){
+        joints.set(index,motion);
+        entry.extras={motion};
+        Object.assign(entry,spindlePose(motion,machine.turns,machine.selected,tour.seen,tour.solved));
+      }
+      if(name===exhibitNames[exhibit])article=index;
+      const label=data.displays.find(d=>name===d.name);
+      if(label)entry.extras=label;
+    },
+    finish(gltf,writer){
+      workshopClips(gltf,writer,scene.room,data,joints,article);
+    }
+  };
+  return encodeWatchModel(scene,needsFrontage(models)?maps:null,{...frame,camera,work});
+}
+
+return {encodeWorkshop,needsFrontage};
+})();
+// src/game/watch/roomStories.js
 const street125=(()=>{
-const {roomRoute,roomX,roomZ}=street118;
-const {tourStart,tourStep,tourAction,tourReplay,tourGuide,tourSave,tourRecord,tourLimit}=street119;
-const {roomEye}=street124;
+// Notes left by the resident craft crews, in street order. Each object
+// has one small observation about the work needed before that round ends.
+const artisanNotes={
+  nexus:[
+    ['Les deux fils de la Route X se touchent dans la lentille. Un éclat bleu marque leur point de croisement.',
+      'The two threads of Route X touch inside the lens. A blue spark marks the crossing.'],
+    ['La bobine de gauche porte le poids du départ. Le fil de retour se range à droite, dans la gorge libre.',
+      'The left spool carries the outbound load. The return thread rides in the empty groove on the right.'],
+    ['Une étiquette gondole dans le tiroir immobile. Son encre garde la chaleur de la dernière Ancre.',
+      'A label curls in the motionless drawer. Its ink still holds the warmth of the last Anchor.'],
+    ['Chaque paire de boucles écoute une rive. Le fil central reste muet tant que l’Ancre est seule.',
+      'Each pair of loops listens to one shore. The middle wire stays quiet while the Anchor is alone.']
+  ],
+  tide:[
+    ['Les plongeurs nouent un fil aux branches neuves. Après la plongée, le corail restitue la voix qui a fait le nœud.',
+      'Divers tie a thread to each new branch. After the dive, the coral gives back the voice of whoever tied the knot.'],
+    ['La croûte blanche sur le verrou donne le niveau de la dernière marée. En dessous, les noms restent lisibles.',
+      'The white crust on the bolt marks the last high tide. Below it, the names are still legible.'],
+    ['Un grain de sel pris entre deux dents retarde le reflux. La dent bleue doit passer sous le balancier.',
+      'A grain of salt between two teeth delays the ebb. The blue tooth must pass beneath the pendulum.'],
+    ['Les lettres sont gravées à l’envers. Il faut regarder les marches à marée basse pour les lire dans le bon sens.',
+      'The letters are engraved backwards. Look down at the steps at low tide to read them in order.']
+  ],
+  bank:[
+    ['Entre midi et midi une, le cadran garde une fente. Les ouvriers de nuit y glissent leur jeton au petit matin.',
+      'There is a slot between noon and one minute past. The night shift drops its tokens there at dawn.'],
+    ['Le dernier reçu du guichet porte deux empreintes du même doigt, séparées d’une minute.',
+      'The last receipt at the counter bears two prints of the same finger, one minute apart.'],
+    ['La réserve s’écoule goutte à goutte. Soixante petites encoches indiquent la part de chaque ouvrier.',
+      'The reserve drains one drop at a time. Sixty little notches mark each worker’s share.']
+  ],
+  seeds:[
+    ['Une face de la racine nourrit les feuilles. L’autre garde assez de lumière pour le retour des semences.',
+      'One face of the root feeds the leaves. The other saves enough light for the seeds to return.'],
+    ['Chaque tour de roue présente une nouvelle écorce au pollen. Une poussière dorée suit déjà la rainure.',
+      'Each turn offers fresh bark to the pollen. A line of golden dust already follows the groove.'],
+    ['Au creux du germe, une côte minuscule se couvre de vert à chaque passage de la sève.',
+      'Inside the seed, a tiny coastline turns green whenever the sap runs through.'],
+    ['Les prismes séparent les courants de sève. La rigole claire conduit le pollen jusqu’à la verrière.',
+      'The prisms part the streams of sap. The clear channel carries pollen to the skylight.']
+  ],
+  rental:[
+    ['Sous la toile, les marchands tendent des coupelles numérotées. Une goutte sans prix roule entre les étals.',
+      'Merchants set out numbered cups under the awning. A drop with no price rolls between the stalls.'],
+    ['Le ticket de location marque un retour hier. Dans le tiroir, la pellicule déroule encore la scène de demain.',
+      'The rental stub says it came back yesterday. The film in the drawer is still playing tomorrow’s scene.'],
+    ['Le battant central vibre quand un souvenir change de mains. Ce soir, la pluie devance chaque coup.',
+      'The middle clapper trembles when a memory changes hands. Tonight the rain anticipates every stroke.']
+  ],
+  valves:[
+    ['Les porteurs serrent le frein du pont au premier sifflet. Les paniers de cuivre passent juste sous le tablier.',
+      'Porters set the bridge brake at the first whistle. Their copper baskets pass just beneath the deck.'],
+    ['Une ligne de suie indique le tirage qui chauffe le creuset tout en gardant de la vapeur pour les quais.',
+      'A soot line marks the draught that heats the crucible and still leaves steam for the docks.'],
+    ['Les amarres se soulèvent avant la coque. C’est le signal pour ouvrir l’arrivée de vapeur au Léviathan.',
+      'The mooring lines rise before the hull does. That is the signal to open the steam feed to the Leviathan.']
+  ],
+  twin:[
+    ['Les horlogers ont laissé une dent sans dorure. Lorsque son ombre touche le bronze, la place change d’heure.',
+      'The clockmakers left one tooth ungilded. When its shadow meets the bronze, the square changes hour.'],
+    ['Une étoile traverse la roue à rebours. Vue depuis la place, elle rejoint la grande aiguille à midi.',
+      'One star crosses the wheel backwards. Seen from the square, it meets the long hand at noon.'],
+    ['Le câble porte une bague de craie à une dent du frein. Le poids doit s’arrêter à cette hauteur.',
+      'A chalk ring marks the cable one tooth from the brake. The weight must stop at that height.']
+  ],
+  moor:[
+    ['Dans le puits du bunker, un sac de courrier pend au dernier câble encore sec sous la cendre.',
+      'In the bunker shaft a mailbag hangs from the last cable still dry beneath the ash.'],
+    ['La consigne de nuit tient sur le bord du poste. Trois impulsions brèves annoncent le retour du courrier.',
+      'The night orders fit on the edge of the receiver. Three short pulses announce the returning courier.'],
+    ['La presse découpe les lettres de piste dans une plaque d’aluminium. Les creux restent visibles sous la suie.',
+      'The press cuts runway letters into an aluminium sheet. The recesses remain visible under soot.']
+  ],
+  expo:[
+    ['Une tache pâle traverse la coupole en plein jour. Le pavillon reçoit déjà le reflet du site de lancement.',
+      'A pale patch crosses the dome in daylight. The pavilion is already catching the launch site’s reflection.'],
+    ['Derrière les ailettes de HELIO-1, la peinture a viré au blanc. C’est la trace du premier allumage en public.',
+      'Behind HELIO-1’s fins the paint has turned white. It bears the mark of the first public ignition.'],
+    ['La trappe tire deux fois sur son câble. Entre les deux secousses, la fanfare laisse passer la voix de la Lune.',
+      'The hatch tugs twice on its cable. Between the jolts, the band pauses to let the Moon speak.']
+  ],
+  barque:[
+    ['Le scribe a tracé deux colonnes de poids égal. Sur la dernière ligne, un peu de poussière dessine une plume.',
+      'The scribe drew two columns of equal weight. On the last line a little dust takes the shape of a feather.'],
+    ['Le disque rouge porte une encoche tournée vers le fleuve. À travers elle, une seule rive reste éclairée.',
+      'The red disc has a notch facing the river. Through it a single bank stays lit.'],
+    ['Un filet d’eau court dans le bois de la proue. Quand la balance s’immobilise, il contourne le banc de sable.',
+      'A trickle runs through the wood of the prow. When the scales settle, it curves around the sandbar.']
+  ],
+  forum:[
+    ['Du dernier rang, on entend la cloche avant de voir la flamme. Les orateurs attendent que la porte s’ouvre.',
+      'In the back row the bell reaches you before the flame comes into sight. Speakers wait for the gate to open.'],
+    ['Au pied du foyer, les gardiennes ont laissé un tesson. Son bord noir indique où doit finir la braise.',
+      'The keepers left a shard at the foot of the hearth. Its black edge marks the limit of the embers.'],
+    ['Un même câble soulève les deux battants. Une rainure dans le seuil prolonge la ligne de vue du Forum.',
+      'One cable raises both leaves. A groove in the threshold continues the sight line from the Forum.']
+  ],
+  loom:[
+    ['À chaque battement, le dédale déplace une issue. Le fil clair reste pris dans la même dent de l’anneau.',
+      'With every tick the maze moves one exit. The pale thread stays caught on the same tooth of the ring.'],
+    ['La marque des Moires passe entre deux montants. Au bord de la presse, un brin glisse sous la lame.',
+      'The Moirai’s mark travels between two posts. At the edge of the press, a strand slips under the blade.'],
+    ['Le reflet au pied de la falaise a encore un pas d’avance. Le miroir renvoie sa trace jusqu’au métier.',
+      'The reflection below the cliff is still one step ahead. The mirror casts its trail all the way to the loom.']
+  ],
+  span:[
+    ['Sur la cassure, trois facettes regardent la rive opposée. Des marcheurs y guettent le retour du feu.',
+      'Three facets on the break face the far bank. Walkers there are waiting for the fire to return.'],
+    ['La sève atteint la branche haute en longeant une racine prise dans la glace. Une fissure suit son trajet.',
+      'Sap reaches the upper branch along a root trapped in ice. A crack follows its course.'],
+    ['Sous la glace, les courants de la Mer-Anneau se rejoignent. Le dernier sas rend le passage aux marcheurs.',
+      'The currents of the Ring Sea meet beneath the ice. The last lock gives the walkers a passage across.']
+  ],
+  terraces:[
+    ['Une corde à nœuds longe le canal. Chaque boucle indique la terrasse où le prochain filet d’eau doit s’arrêter.',
+      'A knotted cord runs beside the channel. Each loop marks the terrace that receives the next trickle of water.'],
+    ['Les deux moitiés du disque se font face sur la pierre. Au centre, le reflet descend dans le puits.',
+      'The two halves of the disc face one another on the stone. Between them the reflection travels down the shaft.'],
+    ['Une pellicule d’eau couvre la pierre du fond. Si elle reste immobile, les deux demi-soleils se rejoignent.',
+      'A film of water covers the lowest stone. If it stays still, the two halves of the sun meet.']
+  ],
+  parade:[
+    ['Un cordon rouge entoure une pousse. À la nuit tombée, sa feuille prend la forme du dernier lampion.',
+      'A red cord encircles a shoot. After dark its leaf takes the shape of the last lantern.'],
+    ['Les porteurs ont accroché le contrepoids au montant renversé. Quand il descend, la procession relève ses lanternes.',
+      'The bearers hung the counterweight from the inverted post. As it falls, the procession lifts its lanterns.'],
+    ['Sur la centième ligne, un nom a laissé un creux. La lumière rasante du lampion en révèle le premier trait.',
+      'On the hundredth line a name has left a dent. Glancing light from the lantern reveals its first stroke.']
+  ],
+  bureau:[
+    ['Deux lanternes se reflètent dans le même canal. Leurs lueurs réunies donnent la couleur du sceau de passage.',
+      'Two lanterns reflect in one canal. Together their lights give the colour of the travel seal.'],
+    ['Le rouleau du dessus attend un second cachet. La place laissée libre a exactement la largeur de l’autre rive.',
+      'The top scroll awaits a second stamp. The space left open is exactly as wide as the other bank.'],
+    ['Les anneaux du treuil passent entre les dents du dragon. Au dernier cran, son souffle atteint les rouleaux.',
+      'The winch rings run between the dragon’s teeth. At the last notch its breath reaches the scrolls.']
+  ],
+  voice:[
+    ['Les marches du temple ont le creux d’une cloche. Même le pas le plus léger y réveille une note.',
+      'The temple steps are hollow like bells. Even the lightest footfall wakes a note inside.'],
+    ['La lumière dessine un trait au sol. En suivant son reflet, on peut lire le signe avec ses pieds.',
+      'Light draws a stroke on the ground. Follow its reflection and you can read the sign with your feet.'],
+    ['La première page attend son titre. À chaque son du temple, l’encre gagne une lettre dans la marge.',
+      'The first page awaits a title. With each sound from the temple a new letter appears in the margin.']
+  ],
+  fleet:[
+    ['Une amarre file sous la jetée et ressort du côté des épaves. Le treuil en remonte des copeaux de bouée.',
+      'A line runs under the jetty and emerges among the wrecks. The winch brings up splinters from a buoy.'],
+    ['Sur la corde, trois nœuds espacés guident la main du sonneur. Le troisième libère les amarres.',
+      'Three spaced knots guide the bell ringer’s hand. The third releases the moorings.'],
+    ['Même sans vent, le niveau baisse dans la cale. Une bouée se dégage lentement des membrures.',
+      'Even without wind, the level in the hold is falling. A buoy slowly works free of the ribs.']
+  ],
+  seals:[
+    ['Les sorts ont usé le bord des pages à force de rentrer par la marge. Une feuille est restée lisse.',
+      'The spells wore down the edges of the pages by slipping back through the margins. One sheet stayed smooth.'],
+    ['Sept rais traversent la cour de l’académie. Dans leur reflet, une place vide a la forme d’un livre ouvert.',
+      'Seven rays cross the academy court. In their reflection a gap takes the shape of an open book.'],
+    ['Le cercle laisse passer un temps de silence à chaque tour. La page blanche franchit la reliure à cet instant.',
+      'The circle leaves one silent beat in every turn. That is when the blank page crosses the binding.']
+  ],
+  debt:[
+    ['Les contrats du marché passent sous la presse par trois. La dernière empreinte compte les marches jusqu’au Trône.',
+      'Market contracts pass under the press in threes. The final imprint counts the steps up to the Throne.'],
+    ['Au-dessus des braises, les quittances se recourbent une marche à la fois. La plus courte touche presque la cendre.',
+      'Receipts curl up over the embers one step at a time. The shortest is almost touching the ash.'],
+    ['Un Auditeur compte les pas, un autre les paliers, le dernier le prix de la montée. Les colonnes doivent se rejoindre.',
+      'One Auditor counts steps, another landings, the third the price of ascent. The columns must balance.']
+  ],
+  choir:[
+    ['Sous la croûte de Nym, une veine s’éclaire à chaque vote. Une branche se replie pour laisser passer le silence.',
+      'A vein under Nym’s crust lights with each vote. One branch folds back to let the silence through.'],
+    ['Le premier siège reçoit le son par le plancher. La vibration doit franchir les cinq secteurs en une mesure.',
+      'The first seat receives sound through the floor. The vibration must cross all five sectors in one measure.'],
+    ['La dernière maille du treillis est ouverte. Lorsque la presse descend, cette lacune réserve une mesure à Nym.',
+      'The final cell of the lattice is open. When the press descends, the gap reserves one measure for Nym.']
+  ],
+  cape:[
+    ['Le gardien a couvert la face aveugle de noir de fumée. À la marée haute, un cercle sec y apparaît.',
+      'The keeper coated the blind face with lampblack. At high tide a dry circle appears on it.'],
+    ['Une boucle de cuivre reçoit le signal de Greywake par ses deux extrémités. L’une indique le fond de la mer.',
+      'A copper loop receives the Greywake signal at both ends. One points to the seabed.'],
+    ['L’eau monte jusqu’à la cloche. Il reste assez d’air sous la voûte pour laisser passer un seul coup.',
+      'The water rises to the bell. Enough air remains under the vault for a single stroke.']
+  ],
+  anvil:[
+    ['Les gens de la Cité Libre ont suspendu l’enclume au carrefour. Sept chemins y ramènent la lumière du Pic.',
+      'The citizens of the Free City hung their anvil at the crossing. Seven roads bring light back from the Peak.'],
+    ['Un souffle remonte du creux du Pic. Le forgeron ouvre l’évent juste assez pour en tirer une étincelle.',
+      'A breath rises from the hollow Peak. The smith opens the vent just wide enough to draw out a spark.'],
+    ['Chaque fragment renvoie un éclat du trône. Leur point de rencontre se trouve sur la table de l’enclume.',
+      'Each fragment returns a glint of the throne. Their meeting point lies on the face of the anvil.']
+  ],
+  station:[
+    ['Au premier coup de minuit, le poinçon mord deux fois le billet. La seconde date reste en relief sous le pouce.',
+      'At the first stroke of midnight the punch bites twice into the ticket. A second date stands out under your thumb.'],
+    ['Le rappel s’est décalé d’un quai. Il faut écouter le Second Minuit depuis le bord de l’horloge.',
+      'The alarm has slipped one platform over. Listen for Second Midnight at the edge of the clock.'],
+    ['Sur le registre du troisième quai, le même billet occupe quatre lignes. Une seule attend encore le poinçon.',
+      'On the third platform ledger one ticket fills four lines. Only one line still awaits the punch.'],
+    ['Le contrepoids retient la dernière frappe. Une fois le câble libre, les quatre minuits auront sonné dans l’ordre.',
+      'The counterweight holds back the last stroke. Once the cable runs free, the four midnights will have rung in order.']
+  ]
+};
+
+return {artisanNotes};
+})();
+// src/game/watch/roomLabels.js
+const street126=(()=>{
+const {courtGlass}=street9;
+const {artisanNotes}=street125;
+const {watches}=street109;
+
+const bayNames=[
+  ['Maquette','Vitrail','Transmission','Pupitre'],
+  ['Scale model','Stained glass','Gear train','Console']
+];
+
+function displayLabels(plan,room,k){
+  const {post}=room,fr=!k,t=(a,b)=>fr?a:b;
+  const {key,notes}=plan.street.view;
+  const note=notes?.[post.index];
+  const art=courtGlass(plan.world);
+  let glass=0;
+  for(const row of art)for(let bit=1;bit<512;bit*=2)if(bit&row)glass++;
+  const device=watches[post.code];
+  const rules=device.gears.map((row,i)=>{
+    const drivers=row.flatMap((n,j)=>n?[device.parts[j][k]+' '+(n>0?'+':'−')+Math.abs(n)]:[]);
+    return ['I','II','III'][i]+' → '+drivers.join(', ');
+  });
+  const locale=note?t(note.fr,note.en)+'. '+t(note.noteFr,note.noteEn):plan.street.final[k];
+  const height=Math.min(22,post.prop.height*10.36/Math.max(post.prop.width,post.prop.depth));
+  const size=height.toFixed(1).replace('.',fr?',':'.');
+  return {
+    names:bayNames[k],
+    titles:[post.name[k],plan.world,device.name[k]],
+    notes:[
+      artisanNotes[key]?.[post.index][k]||t('À l’extérieur, le monument mesure '+size+' m au-dessus du socle. Palier '+post.h+'.',
+        'Outside, the monument stands '+size+' m above its base. Look for it on level '+post.h+'.'),
+      t(glass+' éclats éclairés. ',glass+' lit panes. ')+locale,
+      t('Un cran à droite par molette. ','One clockwise notch per dial. ')+rules.join(' · ')
+    ]
+  };
+}
+
+return {displayLabels};
+})();
+// scripts/bibleCite/workshopData.js
+const street127=(()=>{
+const {roomWidth,roomStep,roomX,roomY,roomZ}=street113;
+const {tourGuide,tourStart}=street120;
+const {watchNeedles,watchSolution,watches}=street109;
+const {exhibitNames}=street116;
+const {displayLabels}=street126;
+const {courtGlass}=street9;
+
+const legend={'#':'mechanism','~':'water',o:'column',c:'cabinet',p:'planter',k:'shelf',
+  S:'maquette',L:'glass',R:'gears','.':'aisle','+':'landing','@':'desk'};
+
+// Tiles and the walk in this record belong to the room, never the outer
+// round. The hall stored on disk can be used without a copy of the game.
+function workshopSurvey(scene,snap){
+  const {plan,room,exhibit=-1}=scene,{post,world,code}=room;
+  const {station,s,selected}=snap;
+  const {visit,turns,solved,best,seen,log}=station;
+  const {state,walk}=visit||log||{state:tourStart(room),walk:''};
+  const {at}=state,position=tile=>[roomX(tile),roomY(room,tile),roomZ(tile)];
+  const grid={
+    width:roomWidth,height:roomWidth,origin:position(0),spacing:roomStep,rise:.34,axes:'X east, Y up, Z south',
+    unit:'metre',entry:room.start,stops:room.stops,
+    diagram:room.map.match(/.{11}/g),legend,order:'URDL',firstTile:0,
+    tiles:Array.from(room.tiles,tile=>({tile,position:position(tile),
+      neighbours:Array.from(room.steps.subarray(4*tile,4*tile+4)),display:room.nearby[tile]}))
+  };
+  const labels=[displayLabels(plan,room,0),displayLabels(plan,room,1)];
+  const guide=tourGuide(room);
+  const displays=exhibitNames.map((name,i)=>({name,tile:room.stops[i],position:position(room.stops[i]),
+    examined:Boolean(seen>>i&1),label:labels.map(x=>x.names[i]),title:labels.map(x=>x.titles[i]),note:labels.map(x=>x.notes[i])}));
+  return {
+    version:1,world,district:plan.id,route:plan.slot,mode:plan.mode,course:scene.track.id,lot:post.index,
+    entry:{name:post.name,level:post.h,landing:post.at,centre:post.centre,phase:post.phase,index:s.index},
+    card:{...room.card,cabinets:Array.from(room.map).flatMap((c,i)=>c==='c'||c==='k'?[i]:[])},
+    grid,displays,glass:Array.from(courtGlass(world)),exhibit,orbit:visit?.orbit||null,
+    machine:{code,...watches[code],start:watchNeedles(post.start),current:watchNeedles(s.dials),turns,
+      goal:watchNeedles(post.goal),selected,solution:watchSolution(code,s.dials,post.goal),par:post.length},
+    tour:{par:guide.length,guide,active:Boolean(visit),walk,at,position:position(at),seen,solved,best,finished:state.finish,
+      next:tourGuide(room,state),yaw:visit?.yaw??0},
+    models:scene.models.map(({name,count,poses,motion})=>({name,poses,motion,triangles:count/3}))
+  };
+}
+
+function workshopVisit(data){
+  const {at,seen,finished,yaw,next}=data.tour;
+  return {state:{at,lit:seen,finish:finished},yaw,route:next.split('E')[0]};
+}
+
+return {workshopSurvey,workshopVisit};
+})();
+// scripts/bibleCite/workshopKit.js
+const street128=(()=>{
+const {png,sheet}=street105;
+const {watchCrest}=street110;
+const {paintRoomMap}=street114;
+const {encodeWorkshop,needsFrontage}=street124;
+const {workshopSurvey,workshopVisit}=street127;
+const {packPatternArchive}=street104;
+
+const stock={
+  urn:['amphores tournées','turned amphorae'],lens:['lentilles montées','mounted lenses'],
+  seed:['plants en pot','potted shoots'],clock:['pendules','clocks'],loom:['métiers à tisser','looms'],
+  folio:['livres reliés','bound volumes'],vault:['coffres','strongboxes']
+};
+const windows={
+  arch:['arcade','arch'],screen:['claustra','lattice'],steps:['gradins','steps'],port:['hublot','porthole'],
+  lancet:['lancette','lancet'],radius:['rosace','rose'],truss:['ferme','truss'],leaf:['feuille','leaf']
+};
+
+function workshopNotes(data,lang){
+  const k=lang==='fr'?0:1,t=(a,b)=>k?b:a;
+  const {world,entry,machine,exhibit,tour,card,grid}=data;
+  const lines=[
+    world+' · '+entry.name[k],machine.name[k]+' · '+machine.note[k],'',
+    t('Le nord est en haut du plan. X pointe vers l’est, Y vers le haut et Z vers le sud.',
+      'North is up on the plan. X points east, Y up, Z south.'),
+    t('Le plan comporte 11 × 11 cases de 1,4 m. Un palier monte de 34 cm en deux marches.',
+      'The plan spans 11 × 11 squares of 1.4 m. A landing rises 34 cm in two steps.'),
+    t('Le premier indice vaut zéro, en haut à gauche. Compte de gauche à droite. Les voisins suivent l’ordre nord, est, sud, ouest. −1 indique un obstacle.',
+      'Index zero is at the top left. Count from left to right. Neighbours are listed north, east, south, west. −1 means blocked.'),
+    '',...grid.diagram,'',
+    t('Visite depuis le losange bleu','From the blue diamond')+' · '+tour.par+' · '+tour.guide,
+    t('U nord, R est, D sud, L ouest, E examiner ou signer.','U north, R east, D south, L west, E inspect or sign in.'),
+    t('Chemin restant','Remaining route')+' · '+(tour.next||'✓'),''
+  ];
+  for(const d of data.displays)lines.push(d.label[k]+' · '+d.title[k]+' · '+d.position.join(' / ')+' m',d.note[k],'');
+  if(exhibit<0){
+    lines.push(t('La première caméra conserve ton cadrage. La seconde suit le parcours complet avec l’animation « Parcours ».',
+      'The first camera preserves your shot. Play “Parcours” with the second camera to follow a complete tour.'),
+    t('Les six clips Axe reproduisent un cran, en avant (+) et en arrière (−). Les lettres a, b et c tournent les axes I, II et III. Les majuscules inversent le sens.',
+      'The six Axe clips move one notch forward (+) or back (−). Letters a, b and c turn shafts I, II and III. Capital letters reverse them.'),
+    machine.solution?t('La séquence « Réglage » rejoint la cible en ','The “Réglage” sequence reaches the target in ')+machine.solution.length+' · '+machine.solution:
+      t('Les aiguilles sont déjà en position.','The dials already match.'),
+    t('État des trois repères','Dial positions')+' · '+machine.current.join(' / ')+' → '+machine.goal.join(' / '),'');
+  }else{
+    lines.push(t('La vitrine conserve la caméra, le socle et la galerie circulaire. Le fichier objet.glb isole la pièce et place son point le plus bas à Y = 0.',
+      'The display keeps the camera, pedestal and rotunda. The file objet.glb isolates the exhibit with its lowest point at Y = 0.'),
+    t('Plateau effectue un tour en quatre secondes.','Plateau makes one revolution in four seconds.'),'');
+  }
+  lines.push(t('Consignes de dessin','Drawing instructions'),
+    t('Reprends la vue et le plan comme références. Détache le plancher, les marches, les poteaux, les meubles et les vitres.',
+      'Use the view and plan as references. Separate floor, steps, columns, furniture and glazing.'),
+    t('Découpe les baies en forme de ','Use this window profile · ')+windows[card.opening][k]+t('. Garde les ','. Keep the ')+stock[card.stock][k]+
+      t(' sur les étagères aux cases ',' on the shelves at tiles ')+card.cabinets.join(', ')+'.',
+    exhibit>=0?t('Sépare le pied de la pièce et le support circulaire. Aligne les vues sur le centre du plateau.',
+      'Keep the foot of the exhibit separate from the round base. Align the views on the turntable centre.'):
+    t('Garde les axes et leurs aiguilles sur des calques transparents indépendants. Ancre chaque axe sur motion.pivot du JSON. Conserve le sens horaire du cadran.',
+      'Keep the shafts and hands on independent transparent layers. Pin each shaft to motion.pivot in the JSON file. Keep the dial clockwise.'),
+    t('Chaque éclat du vitrail suit la matrice 9 × 9 du quartier. Les reflets, l’atmosphère et le halo du moteur apparaissent seulement dans la capture.',
+      'Each pane follows the district’s 9 × 9 glass matrix. Engine reflections, atmosphere and glow are in the snapshot only.'));
+  if(data.frontage)lines.push(t('Les quatre textures de façade sont intégrées. Les canaux de la carte ORM codent l’occlusion, la rugosité et le métal.',
+    'Four facade textures are embedded. ORM packs occlusion, roughness and metallic in RGB.'));
+  return lines.join('\n')+'\n';
+}
+
+async function workshopKit(scene,snap,frame,canvas,lang,archive,doc,surfaces){
+  const entries=[],data=workshopSurvey(scene,snap);
+  const {camera,width,height,light}=frame;
+  const name=data.exhibit===-1?'atelier':'vitrine';
+  data.frame={camera,width,height,hour:light.hour};
+  data.frontage=needsFrontage(scene.models);
+  // Snapshot before yielding to the browser. The caller has stopped the clock.
+  if(archive)entries.push(['vue.png',await png(canvas)]);
+  const maps=data.frontage?await surfaces(scene.track,doc,archive?entries:null):null;
+  const glb=encodeWorkshop(scene,maps,frame,data);
+  if(!archive)return new Blob([glb],{type:'model/gltf-binary'});
+  const map=sheet(doc,1056,1056),crest=sheet(doc,520,520);
+  paintRoomMap(map.getContext('2d'),scene.room,workshopVisit(data));
+  watchCrest(crest.getContext('2d'),scene.plan.world);
+  entries.push([name+'.glb',glb],['plan.png',await png(map)],['vitrail.png',await png(crest)]);
+  if(data.exhibit!==-1)entries.push(['objet.glb',encodeWorkshop(scene,maps,frame,data,true)]);
+  const encoder=new TextEncoder();
+  entries.push([name+'.json',encoder.encode(JSON.stringify(data))],['guide.txt',encoder.encode(workshopNotes(data,lang))]);
+  return packPatternArchive(entries);
+}
+
+return {workshopKit};
+})();
+// scripts/bibleCite/watchKit.js
+const street129=(()=>{
+const {png,sheet}=street105;
+const {workshopKit}=street128;
+const {frontageAtlas,frontageMaps,facadeWidth,facadeHeight}=street12;
+const {racePanorama}=street14;
+const {watchLight}=street99;
+const {paintWatchMap,watchCrest}=street110;
+const {encodeWatchModel,watchSurvey,watchMaps}=street118;
+const {packPatternArchive}=street104;
+
+
+
+function watchSurfacePlane(p,bytes,key){
+  const size=facadeWidth*facadeHeight*4;
+  if(bytes.length!==size*2||p.length!==size||!watchMaps.includes(key))throw Error('Invalid watch atlas');
+  if(key==='albedo'){p.set(bytes.subarray(0,size));return;}
+  for(let i=0,k=size;i<size;i+=4,k+=4){
+    const glow=bytes[k+3];
+    if(key==='orm'){
+      p[i]=bytes[k+2];
+      p[i+1]=Math.round(181-.21*glow);
+      p[i+2]=0;
+    }else if(key==='normal'){
+      const x=(bytes[k]-128)/127,y=(bytes[k+1]-128)/127;
+      p[i]=bytes[k];p[i+1]=256-bytes[k+1];
+      p[i+2]=128+127*Math.sqrt(Math.max(0,1-x*x-y*y));
+    }else{
+      for(let j=0;j<3;j++)p[i+j]=Math.round(bytes[i+j]*glow/255);
+    }
+    p[i+3]=255;
+  }
+}
+
+function notes(data,lang){
+  const fr=lang==='fr',k=fr?0:1,t=(a,b)=>fr?a:b;
+  const lines=[
+    data.world+' · '+data.title[k],data.ending[k],'',
+    t('L’unité du GLB est le mètre. Les coordonnées suivent X vers l’est, Y vers le haut et Z vers le sud.',
+      'GLB units are metres. X points east, Y up, Z south.'),
+    t('Les copies d’un groupe partagent un maillage. Rends la copie indépendante avant d’en modifier les sommets.',
+      'Copies in one group share geometry. Make a copy independent before editing its vertices.'),
+    t('Chaque case mesure 4 m. Un palier ajoute 0,88 m, en quatre marches. Dans le JSON, les voisins sont classés nord, est, sud, ouest. La valeur −1 marque un bord fermé.',
+      'Each square spans 4 m. One landing rises 0.88 m in four steps. JSON neighbours are listed north, east, south, west. A value of −1 marks a closed edge.'),
+    t('Les quatre cartes de façade sont intégrées au modèle. ORM utilise le rouge pour l’occlusion, le vert pour la rugosité et le bleu pour le métal.',
+      'Four facade textures are embedded. ORM uses red for occlusion, green for roughness and blue for metallic.'),
+    t('La lumière et la caméra sont fixes. Le vent, les particules, les reflets du moteur et les commandes restent dans la page jouable.',
+      'Lights and camera are fixed. Wind, particles, engine reflections and controls remain in the playable page.'),''
+  ];
+  if(data.mode==='lanterns'){
+    lines.push(t('Ronde des allumeurs','Lamplighter rounds')+' · '+data.colours[data.phase],
+      t('Chaque levier inverse la flamme. Une croix lumineuse signale une passerelle fermée. Une vigie réparée maintient ses passages ouverts pour les deux couleurs.',
+        'Each switch reverses the flame. A light cross marks a closed bridge. A repaired post keeps its crossings open to both colours.'),
+      t('Pour les calques, isole le socle, le bras articulé, la poignée et la lentille. La lentille ambre est ronde, la bleue en losange. Conserve les croix indépendantes des arches.',
+        'Separate the base, pivoting arm, handle and lens. The amber lens is round, the blue lens diamond-shaped. Keep the crosses separate from the arches.'));
+    for(const s of data.switches)lines.push(s.letter+' · '+s.position.join(' / ')+' m');
+    lines.push('');
+  }
+  for(const p of data.posts){
+    lines.push(p.station+' · '+p.label[k]+' · '+p.part[k]+(data.colours?' · '+data.colours[p.phase]:''),
+      p.model+' + '+p.kiosk+' · '+p.landing.join(' / ')+' m',
+      t('Pour un sprite indépendant, conserve le profil et les ouvertures de la maquette. Place le pivot au centre du socle. Isole le pupitre, les parties mobiles et les points lumineux. Prévois une passe opaque et une passe émissive sur fond transparent.',
+        'For a separate sprite, preserve the silhouette and openings of the model. Centre the pivot at the foot of the plinth. Separate the control desk, moving parts and light sources. Supply opaque and emissive passes with transparent backgrounds.'),'');
+  }
+  lines.push(t('Autour du quartier','District perimeter'),'');
+  for(const roof of data.roofs){
+    const deck=[];
+    if(roof.outbound)deck.push(t('balcon d’aller doré','gold outbound balcony'));
+    if(roof.returning)deck.push(t('balcon de retour bleu','blue return balcony'));
+    lines.push(roof.name+' · '+roof.title[k],
+      t('Secteur de la traverse ','Traverse sector ')+roof.sector+'/9 · '+t('palier ','level ')+roof.level,
+      t('Hauteur sous la toiture ','Height to cornice ')+roof.height.toFixed(2)+' m',
+      deck.join(' + ')||t('Aucun balcon de collecte','No pickup balcony'),'');
+  }
+  return lines.join('\n');
+}
+
+async function watchSurfaces(track,doc,entries){
+  const atlas=frontageAtlas(track,doc);
+  const bytes=frontageMaps(atlas.data),maps={};
+  const paint=sheet(doc,facadeWidth,facadeHeight),ctx=paint.getContext('2d');
+  const image=ctx.createImageData(facadeWidth,facadeHeight);
+  for(const key of watchMaps){
+    watchSurfacePlane(image.data,bytes,key);
+    ctx.putImageData(image,0,0);
+    maps[key]=await png(paint);
+    if(entries)entries.push([key+'.png',maps[key]]);
+  }
+  return maps;
+}
+
+async function watchPackage(game,preferences,lang,archive,doc=document){
+  const snap=game.session.snapshot();
+  const still=preferences.gameMotion==='reduced'||Boolean(doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  const canvas=game.capture();
+  if(!canvas)throw Error('Missing view');
+  const {width,height}=canvas;
+  const scene=game.active||game.scene,{track,plan}=scene;
+  const camera=game.frameView||game.session.camera();
+  const light=watchLight(scene,snap.time,still,preferences);
+  if(scene.room){
+    return workshopKit(scene,snap,{state:snap.s,camera,light,width,height},canvas,lang,archive,doc,watchSurfaces);
+  }
+  const entries=[];
+  // Read before yielding. WebGL can discard the drawing buffer between frames.
+  if(archive)entries.push(['vue.png',await png(canvas)]);
+  const maps=await watchSurfaces(track,doc,archive?entries:null);
+  const glb=encodeWatchModel(scene,maps,{state:snap.s,camera,light,width,height});
+  if(!archive)return new Blob([glb],{type:'model/gltf-binary'});
+  const data=watchSurvey(scene,snap.s);
+  const map=sheet(doc,1440,1056);
+  paintWatchMap(map.getContext('2d'),plan,snap);
+  const crest=sheet(doc,520,520);
+  watchCrest(crest.getContext('2d'),plan.world);
+  const skyline=racePanorama(track,track.environment,doc);
+  const encoder=new TextEncoder();
+  entries.push(['quartier.glb',glb],['plan.png',await png(map)],['vitrail.png',await png(crest)]);
+  if(skyline)entries.push(['horizon.png',await png(skyline)]);
+  entries.push(['quartier.json',encoder.encode(JSON.stringify(data))],
+    ['guide.txt',encoder.encode(notes(data,lang))]);
+  return packPatternArchive(entries);
+}
+
+return {png,sheet,watchPackage,watchSurfaces};
+})();
+// scripts/bibleCite/roofExport.js
+const street130=(()=>{
+const {packPatternArchive}=street104;
+const {png,sheet,watchSurfaces}=street129;
+const {encodeWatchModel}=street118;
+const {roofCell,roofPin,roofCols,roofRows,roofObject,roofCamera}=street103;
+
+const fileCode=i=>'secteur-'+String(i).padStart(2,'0');
+
+function printRoofFrame(canvas,draw,obj,bearing,layer){
+  const c=canvas.getContext('2d');
+  const picture=c.createImageData(roofCell,roofCell);
+  picture.data.set(draw(obj,bearing,layer));
+  c.putImageData(picture,0,0);
+}
+
+function report(scene,obj,bearing,light){
+  const frames=Array.from({length:roofCols*roofRows},(_,n)=>{
+    const view=roofCamera(obj,n);
+    return {bearing:n,x:n%roofCols*roofCell,y:Math.floor(n/roofCols)*roofCell,
+      eye:view.eye,yaw:view.yaw,pitch:view.pitch,focus:view.focus};
+  });
+  const copies=scene.models.find(m=>m.name===obj.model.name).poses;
+  return {version:1,world:scene.plan.world,track:scene.track.id,block:obj.block,
+    unit:'metre',pin:roofPin,cell:[roofCell,roofCell],cols:roofCols,rows:roofRows,
+    selected:bearing,scale:obj.scale,hour:light.hour,frames,copies,
+    parts:obj.parts.map(p=>({layer:p.name,triangles:p.count/3}))};
+}
+
+function directions(data,lang){
+  const {block,world}=data;
+  const fr=lang==='fr',t=(a,b)=>fr?a:b;
+  return [
+    world+' · '+block.sector+'/9 · '+block.title[fr?0:1],
+    t('Pour un sprite de remplacement, reprends la silhouette du bâtiment entier sur les huit angles de la planche all.',
+      'For a replacement sprite, trace the outline of the full building at the eight angles of the all sheet.'),
+    t('Conserve une corniche à ','Keep the cornice at ')+block.height.toFixed(2)+' m. '+
+      t('Respecte le profil du toit, la profondeur des baies et le rythme des ouvertures.',
+        'Keep the roof profile, window recesses and spacing of the openings.'),
+    block.outbound?t('Face avant, isole les feux dorés du balcon d’aller.','Separate the gold lamps of the outbound balcony on the front.'):null,
+    block.returning?t('Au dos, garde les lampes bleues du retour.','Keep the blue return lamps on the back.'):null,
+    t('Fond transparent, sans légende. Quatre colonnes et deux rangées de 384 × 384 pixels. Place le pied à (192, 305) dans chaque case.',
+      'Transparent background without captions. Four columns and two rows of 384 × 384 pixels. Anchor the foot at (192, 305) in each cell.'),
+    t('La première vue fait face à la rue. Les suivantes tournent de 45° en 45° vers la droite du bâtiment.',
+      'Start with the street front and orbit in 45° increments towards the right side of the building.'),
+    t('Les éléments isolés conservent leurs faces cachées. Pour le jeu, utilise la planche all ou le GLB, qui gère les recouvrements en profondeur.',
+      'Individual parts include hidden surfaces. Use the all sheet or GLB for correct depth ordering in the game.'),
+    t('Dans le relevé, chaque copie indique X, Y, Z, rotation autour de Y en radians et échelle. Dans orm.png, rouge pour l’occlusion, vert pour la rugosité et bleu pour le métal.',
+      'Each placement lists X, Y, Z, rotation around Y in radians and scale. The ORM texture stores occlusion in red, roughness in green and metallic in blue.'),''
+  ].filter(x=>x!==null).join('\n');
+}
+
+// Work in batches of two images so closing the dialog can stop a large
+// print run. The job owns its canvases and never borrows the live HUD.
+async function exportRoofs(job,kind,step=async()=>{},doc=document){
+  const {scene,object,draw,bearing,layer,light}=job;
+  const small=kind==='png'||kind==='angles';
+  const archive=kind==='zip'||kind==='district';
+  const set=kind==='district'?scene.roofs.map(b=>roofObject(scene,b.sector)):[object];
+  const layers=obj=>['all',...obj.parts.map(p=>p.name)];
+  const size=kind==='png'?1:kind==='angles'?8:archive?set.reduce((a,obj)=>a+8*layers(obj).length,0):0;
+  let done=0;
+  const entries=[],text=new TextEncoder();
+  const maps=small?null:await watchSurfaces(scene.track,doc,archive?entries:null);
+  const c=sheet(doc,roofCell*roofCols,roofCell*roofRows);
+  const ctx=c.getContext('2d'),image=ctx.createImageData(roofCell,roofCell);
+  async function frames(obj,part){
+    for(let i=0;i<8;i++){
+      if(!(i%2))await step(done,size);
+      image.data.set(draw(obj,i,part));
+      ctx.putImageData(image,i%roofCols*roofCell,Math.floor(i/roofCols)*roofCell);
+      done++;
+    }
+    return png(c);
+  }
+  if(small){
+    if(kind==='angles')return new Blob([await frames(object,layer)],{type:'image/png'});
+    const frame=sheet(doc,roofCell,roofCell);
+    printRoofFrame(frame,draw,object,bearing,layer);
+    return new Blob([await png(frame)],{type:'image/png'});
+  }
+  for(const obj of set){
+    await step(done,size);
+    const id=fileCode(obj.block.sector),camera=roofCamera(obj,bearing);
+    const model=encodeWatchModel(scene,maps,{object:obj,camera,width:roofCell,height:roofCell,
+      light,state:{at:scene.plan.street.initial,index:0}});
+    if(!archive)return new Blob([model],{type:'model/gltf-binary'});
+    entries.push([id+'.glb',model]);
+    const data=report(scene,obj,bearing,light);
+    entries.push([id+'.json',text.encode(JSON.stringify(data))],[id+'.txt',text.encode(directions(data,job.lang))]);
+    for(const part of layers(obj))entries.push([id+'-'+part+'.png',await frames(obj,part)]);
+  }
+  await step(done,size);
+  return packPatternArchive(entries);
+}
+
+return {exportRoofs,printRoofFrame};
+})();
+// scripts/bibleCite/roofRoom.js
+const street131=(()=>{
+const {frontageAtlas}=street12;
+const {watchLight}=street99;
+const {roofPainter,roofObject}=street103;
+const {printRoofFrame,exportRoofs}=street130;
+
+function roofRoom({by,t,lang,prefs,query,project,link}){
+  const button=by('roofs'),room=by('roof-room'),sector=by('roof-sector'),preview=by('roof-preview');
+  const layer=by('roof-layer'),sky=by('roof-sky');
+  const outputs=[...room.querySelectorAll('[data-print]')];
+  const busy=[sector,layer,sky,...outputs,by('roof-prev'),by('roof-next')];
+  const write=(id,value)=>{by('roof-'+id).textContent=value;};
+  let bearing=1,selected=1,object,light,draw,game,stamp=0,printing=false;
+  const n=()=>lang.value==='fr'?0:1;
+  function labels(){
+    const name=t('Atelier des toits','Rooftop workshop');
+    button.setAttribute('aria-label',name);
+    button.querySelector('span').textContent=t('Toits','Roofs');
+    write('name',name);
+    write('close',t('Revenir','Return'));
+    write('location',t('Secteur de la traverse','Street sector'));
+    write('material',t('Calque','Layer'));
+    write('time',t('Lumière','Light'));
+    write('png',t('Vue · PNG','View · PNG'));
+    write('angles',t('8 vues · PNG','8 views · PNG'));
+    write('glb',t('Bâtiment · GLB','Building · GLB'));
+    write('zip',t('Calques · ZIP','Layers · ZIP'));
+    write('district',t('Les neuf secteurs · ZIP','All nine sectors · ZIP'));
+    write('help',t('Les PNG suivent le calque affiché. Le GLB et les ZIP contiennent toutes les pièces. La croix indique le point d’appui et reste hors des fichiers.',
+      'PNG follows your selected layer. GLB and ZIP include every part. The cross marks the anchor and stays out of exports.'));
+    by('roof-prev').setAttribute('aria-label',t('Tourner à gauche','Rotate left'));
+    by('roof-next').setAttribute('aria-label',t('Tourner à droite','Rotate right'));
+    const times=t(['Aube','Midi','Couchant','Nuit'],['Dawn','Noon','Dusk','Night']);
+    times.forEach((value,i)=>{sky.options[i].textContent=value;});
+  }
+  function params(p){
+    if(!room.open||!game)return;
+    p.set('roof',sector.value);p.set('angle',String(bearing));
+    p.set('part',layer.value);p.set('lamp',sky.value);
+  }
+  function disable(value){
+    printing=value;
+    for(const field of busy)field.disabled=value;
+    write('close',value?t('Annuler','Cancel'):t('Revenir','Return'));
+  }
+  function display(){
+    const {block}=object;
+    const direction=t(['Face','Avant droit','Droite','Dos droit','Dos','Dos gauche','Gauche','Avant gauche'],
+      ['Front','Front right','Right','Back right','Back','Back left','Left','Front left'])[bearing];
+    write('orientation',direction+' · '+(bearing+1)+'/8');
+    write('status','');
+    preview.setAttribute('aria-label',[block.title[n()],direction,layer.options[layer.selectedIndex]?.textContent].join(' · '));
+    printRoofFrame(preview,draw,object,bearing,layer.value);
+    link();
+  }
+  function updateLight(){
+    light=watchLight(game.scene,0,true,{...prefs(),gameSky:sky.value});
+    draw=roofPainter(frontageAtlas(game.scene.track,document),light,Number(prefs().gameEffects));
+  }
+  function choose(part='all'){
+    selected=Number(sector.value);
+    object=roofObject(game.scene,selected);
+    const {block}=object;
+    const names={
+      all:t('Ensemble','Complete'),structure:t('Structure','Structure'),roof:t('Toit','Roof'),
+      windows:t('Baies','Windows'),balconies:t('Balcons','Balconies')
+    };
+    layer.replaceChildren();
+    const available=['all',...object.parts.map(p=>p.name)];
+    for(const key of available)layer.add(new Option(names[key],key));
+    layer.value=available.includes(part)?part:'all';
+    const stops=[];
+    if(block.outbound)stops.push(t('aller doré','gold outbound'));
+    if(block.returning)stops.push(t('retour bleu','blue return'));
+    const deck=stops.length?stops.join(' · '):t('sans point de collecte','no pickups');
+    write('address',t('Palier ','Level ')+block.level+' · '+deck);
+    const number=game.scene.models.find(m=>m.name===block.name).poses.length;
+    write('metrics',number+t(' exemplaires · ',' copies · ')+t('corniche à ','cornice at ')+
+      block.height.toFixed(2)+' m · 384 × 384 px · '+t('pied ','pivot ')+'(192, 305)');
+    display();
+  }
+  function turn(delta){
+    if(printing||!game)return;
+    bearing=(bearing+delta+8)%8;
+    display();
+  }
+  function open(initial){
+    if(room.open||!project())return;
+    game=project();
+    game.pause(true);
+    labels();
+    write('world',game.scene.plan.world);
+    disable(false);
+    room.showModal();
+    try{
+      const hour=initial&&query.has('lamp')?query.get('lamp'):prefs().gameSky;
+      sky.value=[...sky.options].some(o=>o.value===hour)?hour:'day';
+      sector.replaceChildren();
+      for(const row of game.scene.roofs)sector.add(new Option('0'+row.sector+'   '+row.title[n()],String(row.sector)));
+      if(initial){
+        selected=Number(query.get('roof'));
+        const k=Number(query.get('angle'));
+        bearing=Number.isInteger(k)&&k>=0&&k<8&&query.has('angle')?k:1;
+      }
+      sector.value=String(selected);
+      updateLight();
+      choose(initial?query.get('part'):'all');
+      sector.focus({preventScroll:true});
+    }catch(error){
+      write('status',t('Vue indisponible','Preview unavailable')+' · '+error.message);
+    }
+  }
+  async function save(kind){
+    if(printing||!game||!object)return;
+    const token=++stamp;
+    disable(true);
+    write('status',t('Préparation…','Preparing…'));
+    async function step(done,total){
+      if(total)write('status',t('Impression des vues ','Printing views ')+done+' / '+total);
+      await new Promise(resolve=>window.requestAnimationFrame(resolve));
+      if(token!==stamp||!room.open)throw Error('Cancelled');
+    }
+    try{
+      const job={scene:game.scene,object,light,draw,bearing,layer:layer.value,lang:lang.value};
+      const blob=await exportRoofs(job,kind,step);
+      if(stamp!==token||!room.open)return;
+      const prefix='toits-'+game.scene.plan.id;
+      const unit=prefix+'-'+selected;
+      const name=kind==='district'?prefix+'.zip':
+        kind==='zip'||kind==='glb'?unit+'.'+kind:unit+'-'+layer.value+'-'+(kind==='angles'?'8v':bearing)+'.png';
+      const url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download=name;
+      room.append(a);a.click();a.remove();
+      window.setTimeout(()=>URL.revokeObjectURL(url),4000);
+      write('status',t('Fichier prêt','File ready')+' · '+Math.ceil(blob.size/1024)+' KiB');
+    }catch(error){
+      if(stamp===token)write('status',t('Export indisponible','Export unavailable')+' · '+error.message);
+    }finally{
+      if(stamp===token)disable(false);
+    }
+  }
+  room.addEventListener('keydown',e=>{
+    if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();turn(e.key==='ArrowLeft'?-1:1);
+    }
+  });
+  room.addEventListener('close',()=>{
+    stamp++;
+    disable(false);
+    game?.pause(false);
+    game=null;object=null;draw=null;light=null;
+    link();
+    by('watch').focus({preventScroll:true});
+  });
+  button.addEventListener('click',()=>open(false));
+  by('roof-close').addEventListener('click',()=>room.close());
+  by('roof-prev').addEventListener('click',()=>turn(-1));
+  by('roof-next').addEventListener('click',()=>turn(1));
+  for(const out of outputs)out.addEventListener('click',()=>save(out.dataset.print));
+  sky.addEventListener('change',()=>{updateLight();display();});
+  sector.addEventListener('change',()=>choose(layer.value));
+  layer.addEventListener('change',display);
+  return {labels,params,restore:()=>{if(/^[1-9]$/.test(query.get('roof')))open(true);}};
+}
+
+return {roofRoom};
+})();
+// src/game/watch/roomNotebook.js
+const street132=(()=>{
+const {tourRecord}=street120;
+
+// The two rounds can lead to the same building. A second window may
+// improve the record while another player is still walking. Never replace
+// their more recent unfinished walk when merging a late personal best.
+function roomNotebook(win,book=false){
+  const prefix=book?'multiverse-bible-ateliers-v1.':'multiverse-city-ateliers-v1.';
+  const key=room=>prefix+encodeURIComponent(room.world)+'.'+room.post.index;
+  function read(room){
+    try{
+      const data=win.localStorage.getItem(key(room));
+      return data&&data.length<=1536?tourRecord(room,JSON.parse(data)):null;
+    }catch{return null;}
+  }
+  function save(room,before,next){
+    const checked=tourRecord(room,next);
+    if(!checked)return false;
+    const latest=read(room);
+    const stale=(latest?.walk||'')!==(before?.walk||'');
+    const improved=checked.best&&(!latest?.best||checked.best.length<latest.best.length);
+    if(stale&&!improved)return false;
+    const best=improved?checked.best:latest?.best||'';
+    const merged={...checked,walk:stale?latest?.walk||'':checked.walk,best};
+    try{win.localStorage.setItem(key(room),JSON.stringify(merged));}
+    catch{return false;}
+    return merged;
+  }
+  return {read,save};
+}
+
+return {roomNotebook};
+})();
+// src/game/watch/roomStudy.js
+const street133=(()=>{
+const {roomRoute,roomX,roomZ}=street113;
+const {tourStart,tourStep,tourAction,tourReplay,tourGuide,tourSave,tourRecord,tourLimit}=street120;
+const {roomEye}=street122;
 const {cardinal,dialYaw,wrapAngle,clamp}=street99;
 
 const keys='URDL',steps=['forward','right','back','left'];
@@ -24007,7 +24844,7 @@ function roomStudy(room,notebook,notify=()=>{},cue=()=>{}){
     const visit=open?{state,walk,panel:page||(plaque===-1?'gallery':'exhibit'),plaque,queue,marker,unsaved,
       orbit:plaque>=0?orbit:null,
       yaw,pitch,route:route(),goal,action:action(),nearby:room.nearby[state.at]}:null;
-    return {visit,par,best,resume:state.finish?0:walk.length,seen:state.lit,solved:Boolean(best),walking:Boolean(move)};
+    return {visit,log:{state,walk},par,best,resume:state.finish?0:walk.length,seen:state.lit,solved:Boolean(best),walking:Boolean(move)};
   }
   return {toggle,send,guide,flush,suspend,camera,look,tick,snapshot,get active(){return open;}};
 }
@@ -24015,9 +24852,9 @@ function roomStudy(room,notebook,notify=()=>{},cue=()=>{}){
 return {roomStudy};
 })();
 // src/game/watch/roomDesk.js
-const street126=(()=>{
-const {roomStudy}=street125;
-const {roomPlan}=street118;
+const street134=(()=>{
+const {roomStudy}=street133;
+const {roomPlan}=street113;
 const {watchNeedles,watchTurns,watches}=street109;
 
 // The puzzle state commits immediately. Only the visible shafts take time
@@ -24057,10 +24894,10 @@ function roomDesk(plan,post,dials,events={},notify){
 return {roomDesk};
 })();
 // src/game/watch/session.js
-const street127=(()=>{
+const street135=(()=>{
 const {watchReplay,watchStart,watchRecord,watchSave,watchStep,watchTarget,watchLimit,watchRoute,watchTurns,watchSolution,onLever}=street109;
-const {roomDesk}=street126;
-const {deskCamera}=street124;
+const {roomDesk}=street134;
+const {deskCamera}=street122;
 const {switchYaw,switchPitch}=street95;
 const {cardinal,dialYaw,wrapAngle,walkEye,clamp}=street99;
 
@@ -24359,130 +25196,11 @@ function watchKey(event,inside){
 
 return {watchKey,watchSession};
 })();
-// src/game/watch/roomMap.js
-const street128=(()=>{
-const {roomWalkable}=street118;
-
-// Both the pocket chart and the export use a 12 x 12 drawing. The
-// half-cell border is reserved for the compass and never accepts input.
-function roomPick(x,y){
-  const u=Math.floor(x*12-.5),v=Math.floor(y*12-.5);
-  return u>=0&&v>=0&&u<11&&v<11?u+v*11:null;
-}
-
-const point=tile=>[tile%11+1,Math.floor(tile/11)+1];
-function line(ctx,points,color,w){
-  ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();
-  points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
-  ctx.stroke();
-}
-function polygon(ctx,points,color){
-  ctx.fillStyle=color;ctx.beginPath();
-  points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
-  ctx.closePath();ctx.fill();
-}
-function circle(ctx,x,y,r,color){
-  ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-}
-
-function relief(c,x,y,cell){
-  c.fillStyle=cell==='~'?'#224c65':cell==='+'?'#587686':roomWalkable(cell)?'#335064':'#122636';
-  c.fillRect(x-.484,y-.484,.968,.968);
-  if(cell==='~'){
-    for(const d of [-.169,.126]){
-      const points=[-.358,-.179,0,.179,.358].map((h,i)=>[x+h,y+d+(i%2?.054:-.054)]);
-      line(c,points,'#80ccea',.053);
-    }
-  }else if(cell==='+'){
-    for(const d of [-.193,0,.193])line(c,[[x-.31,y+d],[x+.31,y+d]],'#87adbe',.043);
-  }else if(cell==='o'){
-    circle(c,x,y,.285,'#806945');circle(c,x,y,.183,'#b19b7c');
-  }else if(cell==='p'){
-    polygon(c,[[x-.29,y+.15],[x-.144,y-.248],[x+.297,y-.284],[x+.234,y+.218],[x,y+.291]],'#74bd98');
-    line(c,[[x-.27,y+.267],[x+.166,y-.133]],'#1b4e43',.044);
-  }else if(cell==='c'||cell==='k'){
-    c.fillStyle='#715643';c.fillRect(x-.315,y-.321,.63,.639);
-    for(const d of [-.201,0,.201])line(c,[[x-.236,y+d],[x+.236,y+d]],'#d79d61',.044);
-  }
-}
-
-function operator(c){
-  c.fillStyle='#244055';c.fillRect(3.622,3.588,4.76,2.822);
-  c.fillStyle='#b69250';c.fillRect(3.679,5.683,4.642,.532);
-  for(const [j,x] of [4.507,6,7.493].entries()){
-    circle(c,x,4.762,.581,'#ab8654');
-    circle(c,x,4.762,.502,'#0a1a29');
-    const a=j*.893-.744;
-    line(c,[[x,4.762],[x+Math.sin(a)*.341,4.762-Math.cos(a)*.341]],'#65e6d3',.092);
-    circle(c,x,4.762,.092,'#fff0c1');
-    for(let i=0;i<=j;i++){
-      c.fillStyle='#153144';c.fillRect(x-.051+(i-j*.5)*.178,5.764,.102,.362);
-    }
-  }
-}
-
-function paintRoomMap(c,room,visit,small=false){
-  const {width:w,height:h}=c.canvas;
-  const {state,yaw=0}=visit;
-  c.save();c.scale(w/12,h/12);
-  c.fillStyle='#071727';c.fillRect(0,0,12,12);
-  c.lineCap='round';c.lineJoin='round';
-  for(let n=0;n<room.map.length;n++)relief(c,...point(n),room.map[n]);
-  operator(c);
-  const marker=visit.marker??-1;
-  const path=visit.queue||visit.route||'';
-  if(path){
-    let t=state.at;
-    const points=[point(t)];
-    for(const key of path){
-      t=room.steps[t*4+'URDL'.indexOf(key)];
-      if(t<0)break;
-      points.push(point(t));
-    }
-    line(c,points,'#122333',small?.317:.245);
-    line(c,points,'#ffdb85',small?.161:.101);
-  }
-  for(const [i,tile] of [...room.stops,room.start].entries()){
-    const [x,y]=point(tile),done=i===3?state.finish:state.lit&(1<<i);
-    const color=done?'#65f2cf':i===3?'#a6d7fd':'#ffd584';
-    const r=small?.477:.435;
-    if(tile===marker)circle(c,x,y,.582,'#fff5d5');
-    circle(c,x,y,r,color);
-    if(i===3)polygon(c,[[x,y-.297],[x+.233,y],[x,y+.297],[x-.233,y]],'#0b1c2b');
-    else if(done)line(c,[[x-.24,y],[x-.067,y+.156],[x+.224,y-.172]],'#132b35',.12);
-    else if(small){
-      for(let j=0;j<=i;j++){
-        c.fillStyle='#132133';
-        c.fillRect(x-.056+(j-i*.5)*.201,y-.213,.112,.426);
-      }
-    }else{
-      c.font='800 .632px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
-      c.fillStyle='#0c2436';c.fillText(String(i+1),x,y);
-    }
-  }
-  if(marker>=0&&roomWalkable(room.map[marker])){
-    const [x,y]=point(marker);
-    circle(c,x,y,.193,'#feeba6');
-  }
-  if(!small){
-    line(c,[[.651,.243],[5.611,.243]],'#436175',.024);
-    line(c,[[6.389,.243],[11.349,.243]],'#436175',.024);
-    polygon(c,[[5.805,.344],[6,.073],[6.195,.344],[6,.274]],'#ffe0a2');
-  }
-  c.translate(...point(state.at));c.rotate(yaw);
-  const arrow=(r,col)=>polygon(c,[[0,-r],[r*.7,r*.73],[0,r*.454],[-r*.7,r*.73]],col);
-  arrow(small?.684:.554,'#04182a');
-  arrow(small?.532:.416,'#fffef1');
-  c.restore();
-}
-
-return {paintRoomMap,roomPick};
-})();
 // src/game/watch/controls.js
-const street129=(()=>{
-const {watchKey}=street127;
-const {roomPick}=street128;
-const {pickDial}=street124;
+const street136=(()=>{
+const {watchKey}=street135;
+const {roomPick}=street114;
+const {pickDial}=street122;
 const {watchMapPick}=street110;
 
 const repeatable=new Set(['turnLeft','forward','turnRight','left','back','right']);
@@ -24640,259 +25358,10 @@ function watchControls(root,refs,plan,session,run){
 
 return {watchControls};
 })();
-// src/game/watch/roomStories.js
-const street130=(()=>{
-// Notes left by the resident craft crews, in street order. Each object
-// has one small observation about the work needed before that round ends.
-const artisanNotes={
-  nexus:[
-    ['Les deux fils de la Route X se touchent dans la lentille. Un éclat bleu marque leur point de croisement.',
-      'The two threads of Route X touch inside the lens. A blue spark marks the crossing.'],
-    ['La bobine de gauche porte le poids du départ. Le fil de retour se range à droite, dans la gorge libre.',
-      'The left spool carries the outbound load. The return thread rides in the empty groove on the right.'],
-    ['Une étiquette gondole dans le tiroir immobile. Son encre garde la chaleur de la dernière Ancre.',
-      'A label curls in the motionless drawer. Its ink still holds the warmth of the last Anchor.'],
-    ['Chaque paire de boucles écoute une rive. Le fil central reste muet tant que l’Ancre est seule.',
-      'Each pair of loops listens to one shore. The middle wire stays quiet while the Anchor is alone.']
-  ],
-  tide:[
-    ['Les plongeurs nouent un fil aux branches neuves. Après la plongée, le corail restitue la voix qui a fait le nœud.',
-      'Divers tie a thread to each new branch. After the dive, the coral gives back the voice of whoever tied the knot.'],
-    ['La croûte blanche sur le verrou donne le niveau de la dernière marée. En dessous, les noms restent lisibles.',
-      'The white crust on the bolt marks the last high tide. Below it, the names are still legible.'],
-    ['Un grain de sel pris entre deux dents retarde le reflux. La dent bleue doit passer sous le balancier.',
-      'A grain of salt between two teeth delays the ebb. The blue tooth must pass beneath the pendulum.'],
-    ['Les lettres sont gravées à l’envers. Il faut regarder les marches à marée basse pour les lire dans le bon sens.',
-      'The letters are engraved backwards. Look down at the steps at low tide to read them in order.']
-  ],
-  bank:[
-    ['Entre midi et midi une, le cadran garde une fente. Les ouvriers de nuit y glissent leur jeton au petit matin.',
-      'There is a slot between noon and one minute past. The night shift drops its tokens there at dawn.'],
-    ['Le dernier reçu du guichet porte deux empreintes du même doigt, séparées d’une minute.',
-      'The last receipt at the counter bears two prints of the same finger, one minute apart.'],
-    ['La réserve s’écoule goutte à goutte. Soixante petites encoches indiquent la part de chaque ouvrier.',
-      'The reserve drains one drop at a time. Sixty little notches mark each worker’s share.']
-  ],
-  seeds:[
-    ['Une face de la racine nourrit les feuilles. L’autre garde assez de lumière pour le retour des semences.',
-      'One face of the root feeds the leaves. The other saves enough light for the seeds to return.'],
-    ['Chaque tour de roue présente une nouvelle écorce au pollen. Une poussière dorée suit déjà la rainure.',
-      'Each turn offers fresh bark to the pollen. A line of golden dust already follows the groove.'],
-    ['Au creux du germe, une côte minuscule se couvre de vert à chaque passage de la sève.',
-      'Inside the seed, a tiny coastline turns green whenever the sap runs through.'],
-    ['Les prismes séparent les courants de sève. La rigole claire conduit le pollen jusqu’à la verrière.',
-      'The prisms part the streams of sap. The clear channel carries pollen to the skylight.']
-  ],
-  rental:[
-    ['Sous la toile, les marchands tendent des coupelles numérotées. Une goutte sans prix roule entre les étals.',
-      'Merchants set out numbered cups under the awning. A drop with no price rolls between the stalls.'],
-    ['Le ticket de location marque un retour hier. Dans le tiroir, la pellicule déroule encore la scène de demain.',
-      'The rental stub says it came back yesterday. The film in the drawer is still playing tomorrow’s scene.'],
-    ['Le battant central vibre quand un souvenir change de mains. Ce soir, la pluie devance chaque coup.',
-      'The middle clapper trembles when a memory changes hands. Tonight the rain anticipates every stroke.']
-  ],
-  valves:[
-    ['Les porteurs serrent le frein du pont au premier sifflet. Les paniers de cuivre passent juste sous le tablier.',
-      'Porters set the bridge brake at the first whistle. Their copper baskets pass just beneath the deck.'],
-    ['Une ligne de suie indique le tirage qui chauffe le creuset tout en gardant de la vapeur pour les quais.',
-      'A soot line marks the draught that heats the crucible and still leaves steam for the docks.'],
-    ['Les amarres se soulèvent avant la coque. C’est le signal pour ouvrir l’arrivée de vapeur au Léviathan.',
-      'The mooring lines rise before the hull does. That is the signal to open the steam feed to the Leviathan.']
-  ],
-  twin:[
-    ['Les horlogers ont laissé une dent sans dorure. Lorsque son ombre touche le bronze, la place change d’heure.',
-      'The clockmakers left one tooth ungilded. When its shadow meets the bronze, the square changes hour.'],
-    ['Une étoile traverse la roue à rebours. Vue depuis la place, elle rejoint la grande aiguille à midi.',
-      'One star crosses the wheel backwards. Seen from the square, it meets the long hand at noon.'],
-    ['Le câble porte une bague de craie à une dent du frein. Le poids doit s’arrêter à cette hauteur.',
-      'A chalk ring marks the cable one tooth from the brake. The weight must stop at that height.']
-  ],
-  moor:[
-    ['Dans le puits du bunker, un sac de courrier pend au dernier câble encore sec sous la cendre.',
-      'In the bunker shaft a mailbag hangs from the last cable still dry beneath the ash.'],
-    ['La consigne de nuit tient sur le bord du poste. Trois impulsions brèves annoncent le retour du courrier.',
-      'The night orders fit on the edge of the receiver. Three short pulses announce the returning courier.'],
-    ['La presse découpe les lettres de piste dans une plaque d’aluminium. Les creux restent visibles sous la suie.',
-      'The press cuts runway letters into an aluminium sheet. The recesses remain visible under soot.']
-  ],
-  expo:[
-    ['Une tache pâle traverse la coupole en plein jour. Le pavillon reçoit déjà le reflet du site de lancement.',
-      'A pale patch crosses the dome in daylight. The pavilion is already catching the launch site’s reflection.'],
-    ['Derrière les ailettes de HELIO-1, la peinture a viré au blanc. C’est la trace du premier allumage en public.',
-      'Behind HELIO-1’s fins the paint has turned white. It bears the mark of the first public ignition.'],
-    ['La trappe tire deux fois sur son câble. Entre les deux secousses, la fanfare laisse passer la voix de la Lune.',
-      'The hatch tugs twice on its cable. Between the jolts, the band pauses to let the Moon speak.']
-  ],
-  barque:[
-    ['Le scribe a tracé deux colonnes de poids égal. Sur la dernière ligne, un peu de poussière dessine une plume.',
-      'The scribe drew two columns of equal weight. On the last line a little dust takes the shape of a feather.'],
-    ['Le disque rouge porte une encoche tournée vers le fleuve. À travers elle, une seule rive reste éclairée.',
-      'The red disc has a notch facing the river. Through it a single bank stays lit.'],
-    ['Un filet d’eau court dans le bois de la proue. Quand la balance s’immobilise, il contourne le banc de sable.',
-      'A trickle runs through the wood of the prow. When the scales settle, it curves around the sandbar.']
-  ],
-  forum:[
-    ['Du dernier rang, on entend la cloche avant de voir la flamme. Les orateurs attendent que la porte s’ouvre.',
-      'In the back row the bell reaches you before the flame comes into sight. Speakers wait for the gate to open.'],
-    ['Au pied du foyer, les gardiennes ont laissé un tesson. Son bord noir indique où doit finir la braise.',
-      'The keepers left a shard at the foot of the hearth. Its black edge marks the limit of the embers.'],
-    ['Un même câble soulève les deux battants. Une rainure dans le seuil prolonge la ligne de vue du Forum.',
-      'One cable raises both leaves. A groove in the threshold continues the sight line from the Forum.']
-  ],
-  loom:[
-    ['À chaque battement, le dédale déplace une issue. Le fil clair reste pris dans la même dent de l’anneau.',
-      'With every tick the maze moves one exit. The pale thread stays caught on the same tooth of the ring.'],
-    ['La marque des Moires passe entre deux montants. Au bord de la presse, un brin glisse sous la lame.',
-      'The Moirai’s mark travels between two posts. At the edge of the press, a strand slips under the blade.'],
-    ['Le reflet au pied de la falaise a encore un pas d’avance. Le miroir renvoie sa trace jusqu’au métier.',
-      'The reflection below the cliff is still one step ahead. The mirror casts its trail all the way to the loom.']
-  ],
-  span:[
-    ['Sur la cassure, trois facettes regardent la rive opposée. Des marcheurs y guettent le retour du feu.',
-      'Three facets on the break face the far bank. Walkers there are waiting for the fire to return.'],
-    ['La sève atteint la branche haute en longeant une racine prise dans la glace. Une fissure suit son trajet.',
-      'Sap reaches the upper branch along a root trapped in ice. A crack follows its course.'],
-    ['Sous la glace, les courants de la Mer-Anneau se rejoignent. Le dernier sas rend le passage aux marcheurs.',
-      'The currents of the Ring Sea meet beneath the ice. The last lock gives the walkers a passage across.']
-  ],
-  terraces:[
-    ['Une corde à nœuds longe le canal. Chaque boucle indique la terrasse où le prochain filet d’eau doit s’arrêter.',
-      'A knotted cord runs beside the channel. Each loop marks the terrace that receives the next trickle of water.'],
-    ['Les deux moitiés du disque se font face sur la pierre. Au centre, le reflet descend dans le puits.',
-      'The two halves of the disc face one another on the stone. Between them the reflection travels down the shaft.'],
-    ['Une pellicule d’eau couvre la pierre du fond. Si elle reste immobile, les deux demi-soleils se rejoignent.',
-      'A film of water covers the lowest stone. If it stays still, the two halves of the sun meet.']
-  ],
-  parade:[
-    ['Un cordon rouge entoure une pousse. À la nuit tombée, sa feuille prend la forme du dernier lampion.',
-      'A red cord encircles a shoot. After dark its leaf takes the shape of the last lantern.'],
-    ['Les porteurs ont accroché le contrepoids au montant renversé. Quand il descend, la procession relève ses lanternes.',
-      'The bearers hung the counterweight from the inverted post. As it falls, the procession lifts its lanterns.'],
-    ['Sur la centième ligne, un nom a laissé un creux. La lumière rasante du lampion en révèle le premier trait.',
-      'On the hundredth line a name has left a dent. Glancing light from the lantern reveals its first stroke.']
-  ],
-  bureau:[
-    ['Deux lanternes se reflètent dans le même canal. Leurs lueurs réunies donnent la couleur du sceau de passage.',
-      'Two lanterns reflect in one canal. Together their lights give the colour of the travel seal.'],
-    ['Le rouleau du dessus attend un second cachet. La place laissée libre a exactement la largeur de l’autre rive.',
-      'The top scroll awaits a second stamp. The space left open is exactly as wide as the other bank.'],
-    ['Les anneaux du treuil passent entre les dents du dragon. Au dernier cran, son souffle atteint les rouleaux.',
-      'The winch rings run between the dragon’s teeth. At the last notch its breath reaches the scrolls.']
-  ],
-  voice:[
-    ['Les marches du temple ont le creux d’une cloche. Même le pas le plus léger y réveille une note.',
-      'The temple steps are hollow like bells. Even the lightest footfall wakes a note inside.'],
-    ['La lumière dessine un trait au sol. En suivant son reflet, on peut lire le signe avec ses pieds.',
-      'Light draws a stroke on the ground. Follow its reflection and you can read the sign with your feet.'],
-    ['La première page attend son titre. À chaque son du temple, l’encre gagne une lettre dans la marge.',
-      'The first page awaits a title. With each sound from the temple a new letter appears in the margin.']
-  ],
-  fleet:[
-    ['Une amarre file sous la jetée et ressort du côté des épaves. Le treuil en remonte des copeaux de bouée.',
-      'A line runs under the jetty and emerges among the wrecks. The winch brings up splinters from a buoy.'],
-    ['Sur la corde, trois nœuds espacés guident la main du sonneur. Le troisième libère les amarres.',
-      'Three spaced knots guide the bell ringer’s hand. The third releases the moorings.'],
-    ['Même sans vent, le niveau baisse dans la cale. Une bouée se dégage lentement des membrures.',
-      'Even without wind, the level in the hold is falling. A buoy slowly works free of the ribs.']
-  ],
-  seals:[
-    ['Les sorts ont usé le bord des pages à force de rentrer par la marge. Une feuille est restée lisse.',
-      'The spells wore down the edges of the pages by slipping back through the margins. One sheet stayed smooth.'],
-    ['Sept rais traversent la cour de l’académie. Dans leur reflet, une place vide a la forme d’un livre ouvert.',
-      'Seven rays cross the academy court. In their reflection a gap takes the shape of an open book.'],
-    ['Le cercle laisse passer un temps de silence à chaque tour. La page blanche franchit la reliure à cet instant.',
-      'The circle leaves one silent beat in every turn. That is when the blank page crosses the binding.']
-  ],
-  debt:[
-    ['Les contrats du marché passent sous la presse par trois. La dernière empreinte compte les marches jusqu’au Trône.',
-      'Market contracts pass under the press in threes. The final imprint counts the steps up to the Throne.'],
-    ['Au-dessus des braises, les quittances se recourbent une marche à la fois. La plus courte touche presque la cendre.',
-      'Receipts curl up over the embers one step at a time. The shortest is almost touching the ash.'],
-    ['Un Auditeur compte les pas, un autre les paliers, le dernier le prix de la montée. Les colonnes doivent se rejoindre.',
-      'One Auditor counts steps, another landings, the third the price of ascent. The columns must balance.']
-  ],
-  choir:[
-    ['Sous la croûte de Nym, une veine s’éclaire à chaque vote. Une branche se replie pour laisser passer le silence.',
-      'A vein under Nym’s crust lights with each vote. One branch folds back to let the silence through.'],
-    ['Le premier siège reçoit le son par le plancher. La vibration doit franchir les cinq secteurs en une mesure.',
-      'The first seat receives sound through the floor. The vibration must cross all five sectors in one measure.'],
-    ['La dernière maille du treillis est ouverte. Lorsque la presse descend, cette lacune réserve une mesure à Nym.',
-      'The final cell of the lattice is open. When the press descends, the gap reserves one measure for Nym.']
-  ],
-  cape:[
-    ['Le gardien a couvert la face aveugle de noir de fumée. À la marée haute, un cercle sec y apparaît.',
-      'The keeper coated the blind face with lampblack. At high tide a dry circle appears on it.'],
-    ['Une boucle de cuivre reçoit le signal de Greywake par ses deux extrémités. L’une indique le fond de la mer.',
-      'A copper loop receives the Greywake signal at both ends. One points to the seabed.'],
-    ['L’eau monte jusqu’à la cloche. Il reste assez d’air sous la voûte pour laisser passer un seul coup.',
-      'The water rises to the bell. Enough air remains under the vault for a single stroke.']
-  ],
-  anvil:[
-    ['Les gens de la Cité Libre ont suspendu l’enclume au carrefour. Sept chemins y ramènent la lumière du Pic.',
-      'The citizens of the Free City hung their anvil at the crossing. Seven roads bring light back from the Peak.'],
-    ['Un souffle remonte du creux du Pic. Le forgeron ouvre l’évent juste assez pour en tirer une étincelle.',
-      'A breath rises from the hollow Peak. The smith opens the vent just wide enough to draw out a spark.'],
-    ['Chaque fragment renvoie un éclat du trône. Leur point de rencontre se trouve sur la table de l’enclume.',
-      'Each fragment returns a glint of the throne. Their meeting point lies on the face of the anvil.']
-  ],
-  station:[
-    ['Au premier coup de minuit, le poinçon mord deux fois le billet. La seconde date reste en relief sous le pouce.',
-      'At the first stroke of midnight the punch bites twice into the ticket. A second date stands out under your thumb.'],
-    ['Le rappel s’est décalé d’un quai. Il faut écouter le Second Minuit depuis le bord de l’horloge.',
-      'The alarm has slipped one platform over. Listen for Second Midnight at the edge of the clock.'],
-    ['Sur le registre du troisième quai, le même billet occupe quatre lignes. Une seule attend encore le poinçon.',
-      'On the third platform ledger one ticket fills four lines. Only one line still awaits the punch.'],
-    ['Le contrepoids retient la dernière frappe. Une fois le câble libre, les quatre minuits auront sonné dans l’ordre.',
-      'The counterweight holds back the last stroke. Once the cable runs free, the four midnights will have rung in order.']
-  ]
-};
-
-return {artisanNotes};
-})();
-// src/game/watch/roomLabels.js
-const street131=(()=>{
-const {courtGlass}=street9;
-const {artisanNotes}=street130;
-const {watches}=street109;
-
-const bayNames=[
-  ['Maquette','Vitrail','Transmission','Pupitre'],
-  ['Scale model','Stained glass','Gear train','Console']
-];
-
-function displayLabels(plan,room,k){
-  const {post}=room,fr=!k,t=(a,b)=>fr?a:b;
-  const {key,notes}=plan.street.view;
-  const note=notes?.[post.index];
-  const art=courtGlass(plan.world);
-  let glass=0;
-  for(const row of art)for(let bit=1;bit<512;bit*=2)if(bit&row)glass++;
-  const device=watches[post.code];
-  const rules=device.gears.map((row,i)=>{
-    const drivers=row.flatMap((n,j)=>n?[device.parts[j][k]+' '+(n>0?'+':'−')+Math.abs(n)]:[]);
-    return ['I','II','III'][i]+' → '+drivers.join(', ');
-  });
-  const locale=note?t(note.fr,note.en)+'. '+t(note.noteFr,note.noteEn):plan.street.final[k];
-  const height=Math.min(22,post.prop.height*10.36/Math.max(post.prop.width,post.prop.depth));
-  const size=height.toFixed(1).replace('.',fr?',':'.');
-  return {
-    names:bayNames[k],
-    titles:[post.name[k],plan.world,device.name[k]],
-    notes:[
-      artisanNotes[key]?.[post.index][k]||t('À l’extérieur, le monument mesure '+size+' m au-dessus du socle. Palier '+post.h+'.',
-        'Outside, the monument stands '+size+' m above its base. Look for it on level '+post.h+'.'),
-      t(glass+' éclats éclairés. ',glass+' lit panes. ')+locale,
-      t('Un cran à droite par molette. ','One clockwise notch per dial. ')+rules.join(' · ')
-    ]
-  };
-}
-
-return {displayLabels};
-})();
 // src/game/watch/roomHud.js
-const street132=(()=>{
-const {paintRoomMap}=street128;
-const {displayLabels}=street131;
+const street137=(()=>{
+const {paintRoomMap}=street114;
+const {displayLabels}=street126;
 
 function roomHud(plan,k,root,refs,controls,set,label){
   const t=(a,b)=>k?b:a;
@@ -24973,7 +25442,7 @@ function roomHud(plan,k,root,refs,controls,set,label){
 return {roomHud};
 })();
 // src/game/watch/markup.js
-const street133=(()=>{
+const street138=(()=>{
 // All HTML comes from these fixed strings. District names and journal
 // entries are assigned as text after the controls have been mounted.
 const marks={
@@ -25129,11 +25598,11 @@ function watchInterface(fr,lanterns=false){
 return {watchInterface};
 })();
 // src/game/watch/hud.js
-const street134=(()=>{
+const street139=(()=>{
 const {watchTurns,watches,watchNeedles}=street109;
 const {cardinal,dialYaw,wrapAngle}=street99;
-const {roomHud}=street132;
-const {watchInterface}=street133;
+const {roomHud}=street137;
+const {watchInterface}=street138;
 const {watchCrest,paintWatchMap}=street110;
 
 const panels=['walk','mechanism','gallery','exhibit','floor','retryTour','map','pause','reset','complete'];
@@ -25345,7 +25814,7 @@ function watchHud(root,plan,lang){
 return {watchHud};
 })();
 // src/game/watch/resolve.js
-const street135=(()=>{
+const street140=(()=>{
 const {colorRgba}=street11;
 const {precipitation,weatherVertices}=street15;
 const {AIR}=street16;
@@ -25444,7 +25913,7 @@ function watchResolve(buffer,target,smoothEdges){
 return {watchPrecipitation,watchResolve,weatherScale};
 })();
 // src/game/graphicsProfile.js
-const street136=(()=>{
+const street141=(()=>{
 // Resolution is a renderer choice. No setting or adaptive decision may touch
 // simulation time, hit tests, input coordinates, camera FOV or the player's save.
 const graphicsDefaults=Object.freeze({
@@ -25518,114 +25987,14 @@ function rasterSize(width,height,profile,ratio=1){
 
 return {FrameBudget,edgeSmoothingEnabled,initialTier,rasterSize};
 })();
-// src/game/watch/roomExhibit.js
-const street137=(()=>{
-const {addBox:box,addCylinder:cylinder,addQuad:quad,addTriangle:tri}=street24;
-const {instanceMap,material,mixColor,surface}=street88;
-const {radial,raisedNumber}=street121;
-
-const exhibitNames=['maquette','glass','gears'];
-
-// Pin one unmodified display to a calibrated turntable. The original
-// scale, UVs and pivot of the street model survive the second placement.
-function exhibitBounds(model){
-  const [pose]=model.poses,k=pose[4],v=model.vertices;
-  let low=Infinity,high=-Infinity,width=0;
-  for(let i=0;i<v.length;i+=10){
-    const y=v[i+1]*k+pose[1],d=k*k*(v[i]**2+v[i+2]**2);
-    low=Math.min(low,y);high=Math.max(high,y);width=Math.max(width,d);
-  }
-  const centre=(high+low)*.5;
-  let radius=0;
-  for(let i=0;i<v.length;i+=10){
-    const y=v[i+1]*k+pose[1]-centre;
-    radius=Math.max(radius,k*k*(v[i]**2+v[i+2]**2)+y*y);
-  }
-  return {low,high,centre,radius:Math.sqrt(radius),reach:Math.sqrt(width)};
-}
-
-function turntable(m,shape,p,n){
-  const r=shape.reach+.089,h=shape.low;
-  cylinder(m,0,-.17,0,r*.88,h-.048,p.iron,32,r*.753);
-  cylinder(m,0,h-.242,0,r*.816,.131,p.brass,36,r);
-  cylinder(m,0,h-.111,0,r,.059,p.dial,40);
-  cylinder(m,0,h-.105,0,r+.002,.017,p.blue,40);
-  cylinder(m,0,h-.053,0,r,.053,p.rim,40,r-.038);
-  cylinder(m,0,h-.014,0,r-.049,.015,p.ink,40);
-  for(let i=0;i<48;i++){
-    const a=i*Math.PI/24,c=Math.cos(a),s=Math.sin(a);
-    const wide=i%6===0,k=wide?.029:.013;
-    const pos=(u,y)=>[s*(r+.003)+c*u,h+y,c*(r+.003)-s*u];
-    quad(m,pos(-k,-.091),pos(k,-.091),pos(k,wide?-.048:-.068),pos(-k,wide?-.048:-.068),wide?p.porcelain:p.brass);
-  }
-  const z=r*.873;
-  box(m,0,h-.269,z,.32,.151,.093,p.iron);
-  box(m,0,h-.246,z+.044,.279,.112,.033,p.dial);
-  raisedNumber(m,0,h-.19,z+.064,n,p.target,.403);
-}
-
-function rotunda(m,p){
-  const base=material(mixColor('#061426',p.ink,.376),surface.wall);
-  const bay=mixColor(p.ink,p.enamel,.316);
-  cylinder(m,0,-.24,0,4.7,.105,material(p.enamel,surface.paving),32);
-  radial(m,24,t=>{
-    const a=4.426*Math.tan(Math.PI/24);
-    box(t,0,-.154,4.438,2*a+.006,6.71,.114,base);
-    box(t,0,.257,4.362,1.053,4.018,.107,bay);
-    box(t,0,.318,4.294,.94,3.966,.043,p.dial);
-    box(t,a-.033,-.071,4.36,.065,5.797,.167,p.iron);
-    box(t,0,.12,4.219,a*2,.049,.043,p.rim);
-    box(t,0,3.845,4.197,a*2,.076,.056,p.accent);
-  });
-  radial(m,8,t=>{
-    for(const s of [-1,1]){
-      const x=s*.112;
-      box(t,x,1.44,4.231,.024,.193,.038,p.iron);
-      box(t,x,1.972,4.231,.024,.193,.038,p.iron);
-    }
-    tri(t,[0,1.559,4.211],[0,2.025,4.211],[.165,1.78,4.205],p.steel);
-    tri(t,[0,1.559,4.211],[-.165,1.78,4.205],[0,2.025,4.211],p.brass);
-    box(t,0,-.13,3.062,.023,.01,2.364,p.rim);
-    box(t,0,4.261,4.196,.043,.461,.068,p.fire);
-  });
-}
-
-function buildExhibit(hall,index){
-  const model=hall.models.find(m=>m.name===exhibitNames[index]);
-  if(!model)throw Error('Missing local exhibit');
-  const bounds=exhibitBounds(model);
-  const {plan,track,terrain,paint,room,tint}=hall;
-  const groups=instanceMap(),[pose]=model.poses;
-  groups.items.set(model.name,{...model,poses:[[0,pose[1],0,0,pose[4]]]});
-  groups.place('turntable',m=>turntable(m,bounds,paint,index+1),0,0,0);
-  groups.place('rotunda',m=>rotunda(m,paint),0,0,0);
-  const welcome=[
-    [-.854,2.267,.623,2.11,0,0],[.754,1.86,-.745,1.732,1,0]
-  ];
-  return {plan,room,exhibit:index,bounds,track,terrain,paint,models:groups.finish(),joints:[],
-    water:false,welcome,tint,extent:16,revision:0};
-}
-
-// The smallest half-angle of the compact camera is 30.9 degrees. At
-// neutral zoom the entire object fits, even between two of its corners.
-function exhibitView(scene,orbit){
-  const {centre,radius}=scene.bounds;
-  const {yaw,pitch,zoom}=orbit;
-  const d=radius*2.176/zoom,along=d*Math.cos(pitch);
-  const eye=[-Math.sin(yaw)*along,centre-d*Math.sin(pitch),Math.cos(yaw)*along];
-  return {eye,yaw,pitch};
-}
-
-return {buildExhibit,exhibitView};
-})();
 // src/game/watch/roomCabinets.js
-const street138=(()=>{
+const street142=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street24;
 const {courtGlass}=street9;
 const {watches}=street109;
-const {roomJoint}=street122;
-const {roomX,roomZ,roomNext,roomWalkable}=street118;
-const {star,lathe,raisedNumber,cog,radial,compassAngle}=street121;
+const {roomJoint}=street119;
+const {roomX,roomZ,roomNext,roomWalkable}=street113;
+const {star,lathe,raisedNumber,cog,radial,compassAngle}=street115;
 
 function folio(m,p){
   box(m,0,.259,0,1.015,1.597,.409,p.brick);
@@ -25840,11 +26209,11 @@ function roomDisplays(groups,room,street,p,lights){
 return {roomCabinet,roomDisplays};
 })();
 // src/game/watch/roomWorks.js
-const street139=(()=>{
+const street143=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,beam}=street24;
-const {roomJoint}=street122;
-const {cog,ring,star,lathe}=street121;
-const {dialCentres}=street123;
+const {roomJoint}=street119;
+const {cog,ring,star,lathe}=street115;
+const {dialCentres}=street121;
 
 // Every dial drives a different, visible axis above the console. Unless
 // noted otherwise the shafts turn clockwise when seen from the aisle.
@@ -26089,15 +26458,15 @@ function roomWorks(groups,room,p){
 return {roomWorks};
 })();
 // src/game/watch/roomHall.js
-const street140=(()=>{
+const street144=(()=>{
 const {addBox:box,addCylinder:cylinder,addSphere:globe,addTaperedBlock:bevel,addTriangle:tri,addQuad:quad,beam}=street24;
 const {instanceMap,material,mixColor,surface}=street88;
-const {roomY,roomX,roomZ,roomStep,roomNext,roomWalkable}=street118;
-const {compassAngle,roomEnamel,star,ring}=street121;
-const {roomCabinet,roomDisplays}=street138;
-const {roomConsole}=street123;
-const {roomWorks}=street139;
-const {roomArticulate,roomJoint}=street122;
+const {roomY,roomX,roomZ,roomStep,roomNext,roomWalkable}=street113;
+const {compassAngle,roomEnamel,star,ring}=street115;
+const {roomCabinet,roomDisplays}=street142;
+const {roomConsole}=street121;
+const {roomWorks}=street143;
+const {roomArticulate,roomJoint}=street119;
 
 const basin=-.312;
 
@@ -26362,7 +26731,7 @@ function buildWatchRoom(street,room){
 return {buildWatchRoom};
 })();
 // src/game/watch/reflection.js
-const street141=(()=>{
+const street145=(()=>{
 const {REFLECTION}=street16;
 const {surface}=street88;
 const {waterLine}=street98;
@@ -26396,7 +26765,7 @@ function watchReflection(){
 return {watchReflection};
 })();
 // src/game/planarReflection.js
-const street142=(()=>{
+const street146=(()=>{
 function surfaceTexture(gl) {
   const id=gl.createTexture();
   if(!id)throw Error('texture');
@@ -26430,7 +26799,7 @@ function makeMirror(gl,width,height,divisor=2){
 return {freeMirror,makeMirror,surfaceTexture};
 })();
 // src/game/lightBloom.js
-const street143=(()=>{
+const street147=(()=>{
 // Quarter-resolution bright pass and separable blur. The source is the
 // rendered world only, before UI and screen-space accessibility overlays.
 const vertex=`
@@ -26593,7 +26962,7 @@ class LightBloom {
 return {LightBloom};
 })();
 // src/game/watch/shaders.js
-const street144=(()=>{
+const street148=(()=>{
 const {OPTICS}=street16;
 
 // Materials come from mesh.surface. The same geometry is reused across
@@ -26829,18 +27198,18 @@ void main(){
 return {watchDepth,watchFragment,watchSkyFragment,watchSkyVertex,watchVertex};
 })();
 // src/game/watch/gl.js
-const street145=(()=>{
+const street149=(()=>{
 const {frontageMaps,facadeWidth}=street12;
 const {colorRgba,multiply4,scale4}=street11;
-const {makeMirror,freeMirror,surfaceTexture}=street142;
+const {makeMirror,freeMirror,surfaceTexture}=street146;
 const {AIR,BLOOM,REFLECTION,RELIEF,effectUniforms}=street16;
-const {LightBloom}=street143;
+const {LightBloom}=street147;
 const {precipitation,weatherVertices,SKY_PARTICLE_VERTEX,SKY_PARTICLE_FRAGMENT}=street15;
 const {lightPart}=street95;
 const {waterLine}=street98;
-const {weatherScale}=street135;
+const {weatherScale}=street140;
 const {watchView}=street99;
-const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street144;
+const {watchVertex,watchDepth,watchFragment,watchSkyVertex,watchSkyFragment}=street148;
 
 function program(gl,vertex,fragment,attributes){
   const id=gl.createProgram();
@@ -27146,21 +27515,21 @@ function buildWatchGL(gl,scene,textures){
 return {buildWatchGL};
 })();
 // src/game/watch/display.js
-const street146=(()=>{
-const {watchPrecipitation,watchResolve}=street135;
-const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street136;
+const street150=(()=>{
+const {watchPrecipitation,watchResolve}=street140;
+const {FrameBudget,initialTier,edgeSmoothingEnabled,rasterSize}=street141;
 const {sceneEffects,RELIEF,AIR,REFLECTION}=street16;
 const {lightPart}=street95;
 const {buildWatchStreet}=street98;
-const {buildExhibit,exhibitView}=street137;
-const {buildWatchRoom}=street140;
-const {roomArticulate}=street122;
+const {buildExhibit,exhibitView}=street116;
+const {buildWatchRoom}=street144;
+const {roomArticulate}=street119;
 const {watchTextures,watchView,watchLight}=street99;
 const {watchInstances,rasterWatch,watchGBuffer,watchFront}=street100;
 const {backdropData,shadeWatch}=street102;
 const {lightHeights,watchLightField}=street101;
-const {watchReflection}=street141;
-const {buildWatchGL}=street145;
+const {watchReflection}=street145;
+const {buildWatchGL}=street149;
 
 function watchResolution(w,h,dpr,tier,software,smooth,moving,study=false){
   // Supersample a still exhibit or a desk on small screens. Stop when a
@@ -27347,12 +27716,12 @@ function mountWatchDisplay(host,plan,softOnly=false){
 return {mountWatchDisplay};
 })();
 // src/game/watch/mount.js
-const street147=(()=>{
-const {roomNotebook}=street120;
-const {watchSession}=street127;
-const {watchControls}=street129;
-const {watchHud}=street134;
-const {mountWatchDisplay}=street146;
+const street151=(()=>{
+const {roomNotebook}=street132;
+const {watchSession}=street135;
+const {watchControls}=street136;
+const {watchHud}=street139;
+const {mountWatchDisplay}=street150;
 
 function downloadWatch(canvas,world,done){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -27454,12 +27823,12 @@ function mountWatch(root,plan,options){
 return {mountWatch};
 })();
 // scripts/bibleCite/watchReader.js
-const street148=(()=>{
-const {roofRoom}=street115;
-const {watchPackage}=street113;
+const street152=(()=>{
+const {roofRoom}=street131;
+const {watchPackage}=street129;
 const {horizonWorlds}=street6;
 const {watchPlan,watchRecord,storeWatch}=street109;
-const {mountWatch}=street147;
+const {mountWatch}=street151;
 
 const by=key=>document.getElementById(key);
 const world=by('watch-world'),lang=by('lang'),root=by('watch'),dialog=by('optics');
@@ -27586,8 +27955,19 @@ lang.value=query.get('lang')==='en'?'en':'fr';
 world.addEventListener('change',open);
 by('lamps').addEventListener('click',()=>{lanterns=!lanterns;open();});
 lang.addEventListener('change',open);
+function exportView(project){
+  const desk=project?.session.snapshot().station;
+  if(!desk)return {name:t('Quartier','District'),suffix:''};
+  const item=desk.visit?.plaque??-1;
+  const index=desk.room.post.index+1;
+  return {name:item<0?t('Atelier','Workshop'):t('Vitrine','Display'),
+    suffix:'-atelier-'+index+(item<0?'':'-vitrine-'+(item+1))};
+}
 by('options').addEventListener('click',()=>{
   current?.pause(true);
+  const {name,suffix}=exportView(current);
+  set('glb',name+' 3D · GLB');
+  set('kit',suffix?t('Scène animée · ZIP','Animated scene · ZIP'):t('Scène et calques · ZIP','Scene and layers · ZIP'));
   const scene=root.querySelector('[data-watch-ref="scene"]'),canvas=scene?.querySelector('canvas');
   set('details',canvas?[(scene.dataset.backend==='webgl'?'WebGL':t('Logiciel','Software')),canvas.width+' × '+canvas.height,
     scene.dataset.quality,scene.dataset.instanced==='1'?t('Instances GPU','GPU instancing'):'',
@@ -27606,14 +27986,14 @@ let exporting=false;
 async function saveScene(archive){
   if(exporting||!current)return;
   exporting=true;
-  const project=current;
+  const project=current,{suffix}=exportView(project);
   by('glb').disabled=by('kit').disabled=true;
   set('export-state',t('Préparation des surfaces…','Preparing textures…'));
   try{
     const blob=await watchPackage(project,prefs(),lang.value,archive);
     if(project!==current)return;
     const url=URL.createObjectURL(blob),link=document.createElement('a');
-    link.download=(project.scene.plan.lanterns?'allumeurs-':'vigies-')+project.scene.plan.id+(archive?'.zip':'.glb');
+    link.download=(project.scene.plan.lanterns?'allumeurs-':'vigies-')+project.scene.plan.id+suffix+(archive?'.zip':'.glb');
     link.href=url;dialog.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),4000);
     set('export-state',t('Fichier prêt','File ready')+' · '+Math.ceil(blob.size/1024)+' KiB');

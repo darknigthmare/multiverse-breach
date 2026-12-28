@@ -1,4 +1,5 @@
 import { png, sheet } from './sheets.js';
+import { workshopKit } from './workshopKit.js';
 import { frontageAtlas,frontageMaps,facadeWidth,facadeHeight } from '../../src/game/kart/kartFrontageArt.js';
 import { racePanorama } from '../../src/game/kart/kartPanorama.js';
 import { watchLight } from '../../src/game/watch/view.js';
@@ -87,13 +88,17 @@ export async function watchSurfaces(track,doc,entries){
 }
 
 export async function watchPackage(game,preferences,lang,archive,doc=document){
-  const {scene,session}=game,{track,plan}=scene,snap=session.snapshot();
-  const camera=session.camera();
+  const snap=game.session.snapshot();
   const still=preferences.gameMotion==='reduced'||Boolean(doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
-  const light=watchLight(scene,snap.time,still,preferences);
   const canvas=game.capture();
   if(!canvas)throw Error('Missing view');
   const {width,height}=canvas;
+  const scene=game.active||game.scene,{track,plan}=scene;
+  const camera=game.frameView||game.session.camera();
+  const light=watchLight(scene,snap.time,still,preferences);
+  if(scene.room){
+    return workshopKit(scene,snap,{state:snap.s,camera,light,width,height},canvas,lang,archive,doc,watchSurfaces);
+  }
   const entries=[];
   // Read before yielding. WebGL can discard the drawing buffer between frames.
   if(archive)entries.push(['vue.png',await png(canvas)]);

@@ -2,6 +2,9 @@
 from argparse import ArgumentParser
 from json import dumps, loads
 from pathlib import Path
+from io import BytesIO
+from struct import unpack_from
+from zipfile import ZipFile
 from shutil import which
 from subprocess import check_output
 from tempfile import TemporaryDirectory
@@ -11,6 +14,7 @@ from playwright.sync_api import sync_playwright, expect
 
 parser=ArgumentParser()
 parser.add_argument('--out',type=Path)
+parser.add_argument('--kits',type=Path,help='Keep workshop archives')
 parser.add_argument('--city',help='City fixture URL')
 args=parser.parse_args()
 if args.out:
@@ -27,6 +31,47 @@ const p=watchPlan('Thalassa Mnémique');
 const walk=watchRoute(p,watchStart(p))+'E';
 console.log(JSON.stringify(['multiverse-bible-vigies-v1.'+p.id,{version:1,walk,best:'',world:p.world}]));
 """],cwd=root))
+
+def export_view(page,target,part,lang):
+    name='atelier' if part<0 else 'vitrine'
+    page.locator('#options').tap()
+    expect(page.locator('#glb')).to_have_text(('Atelier' if part<0 else 'Vitrine')+' 3D · GLB' if lang=='fr'
+        else ('Workshop' if part<0 else 'Display')+' 3D · GLB')
+    with TemporaryDirectory() as work:
+        for tool,ext in [('glb','glb'),('kit','zip')]:
+            with page.expect_download(timeout=60000) as save:
+                page.locator('#'+tool).tap()
+            filename=save.value.suggested_filename
+            assert '-atelier-' in filename and ('-vitrine-' in filename)==(part>=0)
+            save.value.save_as(Path(work)/('scene.'+ext))
+        page.locator('#apply').tap()
+        with ZipFile(Path(work)/'scene.zip') as archive:
+            assert archive.testzip() is None
+            assert not any('quartier' in key for key in archive.namelist())
+            primary=archive.read(name+'.glb')
+            assert primary==(Path(work)/'scene.glb').read_bytes()
+            data=loads(archive.read(name+'.json'))
+            assert data['world']==sea and data['exhibit']==part and data['machine']['code']=='v'
+            assert len(data['grid']['diagram'])==11 and data['tour']['par']==34
+            assert len(archive.read('guide.txt').decode())>900
+            for key,wh in [('plan',(1056,1056)),('vitrail',(520,520)),('vue',(data['frame']['width'],data['frame']['height']))]:
+                with Image.open(BytesIO(archive.read(key+'.png'))) as im:
+                    assert im.size==wh
+                    assert any(lo!=hi for lo,hi in im.convert('RGB').getextrema())
+            assert ('objet.glb' in archive.namelist())==(part>=0)
+            n=unpack_from('<I',primary,12)[0]
+            g=loads(primary[20:20+n])
+            assert g['scenes'][0]['extras']['exhibit']==part
+            assert next(node['translation'] for node in g['nodes'] if node.get('camera')==0)==data['frame']['camera']['eye']
+            assert len(g['animations'])==(1 if part>=0 else 7+bool(data['machine']['solution']))
+            assert bool(g.get('images'))==data['frontage']
+            for im in g.get('images',[]):
+                buffer=g['bufferViews'][im['bufferView']]
+                start=28+n+buffer['byteOffset']
+                assert primary[start:start+buffer['byteLength']]==archive.read(im['name']+'.png')
+            if target:
+                target.parent.mkdir(parents=True,exist_ok=True)
+                target.write_bytes((Path(work)/'scene.zip').read_bytes())
 
 def run(browser,w,h,engine,lang,live=False,full=False):
     key='city' if live else engine+'-'+str(w)
@@ -92,7 +137,11 @@ def run(browser,w,h,engine,lang,live=False,full=False):
     expect(canvas).to_have_attribute('data-interior','v')
     if not live:
         expect(canvas).to_have_attribute('data-backend','software' if engine=='cpu' else 'webgl')
+    def kit(prefix,part=-1):
+        if not live and full:
+            export_view(page,args.kits/(key+'-'+prefix+'.zip') if args.kits else None,part,lang)
     shot('desk')
+    kit('desk')
     start=get('dials')
     rect=canvas.bounding_box()
     for i in range(3):
@@ -133,6 +182,7 @@ def run(browser,w,h,engine,lang,live=False,full=False):
         seen.add(which)
         expect(canvas).to_have_attribute('data-exhibit',which)
         shot('object-'+which)
+        kit('object-'+which,int(which))
         moveCount=get('visit-count')
         if not n:
             click('turnLeft')
@@ -179,6 +229,7 @@ def run(browser,w,h,engine,lang,live=False,full=False):
         expect(ui).to_have_attribute('data-tour-done','true')
         assert len(seen)==3 and int(get('visit-best'))==int(get('visit-count'))==par
         shot('badge')
+        kit('badge')
         assert ui.evaluate('u=>u.contains(document.activeElement)')
         assert ui.locator('.vig-end button span').evaluate_all('ss=>ss.every(s=>s.clientHeight<30)')
         page.keyboard.press('e')

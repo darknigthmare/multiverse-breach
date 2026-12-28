@@ -73,15 +73,18 @@ export const watchMaps=['albedo','normal','orm','emission'];
 
 function paints(gltf,writer,maps,state){
   const lookup=new Map();
-  gltf.images=watchMaps.map(name=>{
-    if(!maps[name]?.length)throw Error('Missing watch surface '+name);
-    return {name,mimeType:'image/png',bufferView:writer.view(maps[name])};
-  });
-  gltf.samplers=[{wrapS:33071,wrapT:33071,minFilter:9987,magFilter:9729}];
-  gltf.textures=watchMaps.map((name,source)=>({name,sampler:0,source}));
+  if(maps){
+    gltf.images=watchMaps.map(name=>{
+      if(!maps[name]?.length)throw Error('Missing watch surface '+name);
+      return {name,mimeType:'image/png',bufferView:writer.view(maps[name])};
+    });
+    gltf.samplers=[{wrapS:33071,wrapT:33071,minFilter:9987,magFilter:9729}];
+    gltf.textures=watchMaps.map((name,source)=>({name,sampler:0,source}));
+  }
   function brush(v,i){
     const tag=v[i+9];
     const sign=tag===surface.facade;
+    if(sign&&!maps)throw Error('Untextured façade');
     const brass=tag===surface.brass,water=tag===surface.water;
     let color=null,name=tag<0?'Feuillage':sign?'Façades':brass?'Laiton':water?'Bassin':
       tag===surface.wall?'Maçonnerie':tag===surface.planks?'Platelage':tag===surface.paving?'Dallage':'Volume';
@@ -111,7 +114,7 @@ function paints(gltf,writer,maps,state){
   return brush;
 }
 
-function cameraRotation(yaw,pitch){
+export function cameraRotation(yaw,pitch){
   const c=Math.cos(yaw/2),s=Math.sin(yaw/2),a=Math.cos(pitch/2),b=Math.sin(pitch/2);
   return [c*b,-s*a,s*b,c*a];
 }
@@ -148,7 +151,7 @@ export function watchSurvey(scene,state){
 }
 
 export function encodeWatchModel(scene,maps,frame){
-  const {plan}=scene,{state,camera,light,width,height,object}=frame;
+  const {plan}=scene,{state,camera,light,width,height,object,work}=frame;
   const view=object?camera:watchView(camera.eye,camera.yaw,camera.pitch,width,height);
   const nodes=[],roots=[],lights=[],meshes=[],materials=[];
   const gltf={asset:{version:'2.0',generator:'Multiverse Breach · Ronde des vigies'},
@@ -157,7 +160,11 @@ export function encodeWatchModel(scene,maps,frame){
       completed:state.index,time:light.hour,axes:'X east, Y up, Z south',metresPerTile:spacing,rise
     }}],accessors:[],bufferViews:[],nodes,meshes,materials,
     extensionsUsed:['KHR_lights_punctual'],extensions:{KHR_lights_punctual:{lights}}};
-  if(plan.lanterns&&!object){
+  if(work){
+    gltf.asset.generator='Multiverse Breach · Ateliers des vigies';
+    gltf.scenes[0].name=work.title;
+    gltf.scenes[0].extras={...work.extras,time:light.hour};
+  }else if(plan.lanterns&&!object){
     gltf.asset.generator='Multiverse Breach · Ronde des allumeurs';
     Object.assign(gltf.scenes[0].extras,lightSurvey(plan,state,a=>[east(a),plan.street.height[a]*rise,south(a)]));
   }
@@ -166,7 +173,7 @@ export function encodeWatchModel(scene,maps,frame){
     gltf.scenes[0].extras={world:plan.world,...object.block,unit:'metre',pivot:[0,0,0],time:light.hour};
   }
   const writer=binary(gltf),paint=paints(gltf,writer,maps,state);
-  for(const {name,vertices,poses,when} of object?object.parts:scene.models){
+  for(const {name,vertices,poses,when} of object?object.parts:work?.models||scene.models){
     if(!lightPart(when,state))continue;
     const groups=new Map();
     for(let i=0;i<vertices.length;i+=30){
@@ -178,7 +185,8 @@ export function encodeWatchModel(scene,maps,frame){
     const mesh=meshes.push({name,primitives})-1;
     const children=[],entry={name,children};
     roots.push(nodes.push(entry)-1);
-    const roof=scene.roofs.find(r=>r.name===name);
+    work?.node(name,entry,nodes.length-1);
+    const roof=scene.roofs?.find(r=>r.name===name);
     if(roof)entry.extras={...roof};
     if(when)entry.extras={...when};
     const slot=/^(?:landmark|fitting|plate)-(\d+)$/.exec(name);
@@ -197,7 +205,7 @@ export function encodeWatchModel(scene,maps,frame){
     const light=lights.push({name,...spec})-1;
     return nodes.push({name,...pose,extensions:{KHR_lights_punctual:{light}}})-1;
   }
-  const lamps=(object?[]:watchLamps(scene,state.phase)).map(([x,y,z,range,cool],i)=>{
+  const lamps=(object||work?.isolate?[]:watchLamps(scene,state.phase)).map(([x,y,z,range,cool],i)=>{
     const tint=colorRgba(cool?scene.paint.mint:scene.paint.amber).slice(0,3).map(linear);
     return lamp('Veilleuse '+(i+1),{type:'point',range,color:tint,intensity:6+29*light.night},{translation:[x,y,z]});
   });
@@ -205,8 +213,9 @@ export function encodeWatchModel(scene,maps,frame){
   lamps.push(lamp('Heure locale',{type:'directional',intensity:3.1-1.6*light.night,color:light.light.map(v=>Math.min(1,v))},
     {rotation:cameraRotation(Math.atan2(-x,z),-Math.asin(y))}));
   roots.push(nodes.push({name:'Éclairage',children:lamps})-1);
-  gltf.cameras=[{name:object?'Atelier':'Ronde',type:'perspective',
+  gltf.cameras=[{name:object||work?'Atelier':'Ronde',type:'perspective',
     perspective:{aspectRatio:width/height,yfov:2*Math.atan(height*.5/view.focus),znear:near,zfar:far}}];
-  roots.push(nodes.push({name:object?'Vue du bâtiment':'Vue du marcheur',camera:0,translation:camera.eye,rotation:cameraRotation(camera.yaw,camera.pitch)})-1);
+  roots.push(nodes.push({name:object?'Vue du bâtiment':work?'Vue de l’atelier':'Vue du marcheur',camera:0,translation:camera.eye,rotation:cameraRotation(camera.yaw,camera.pitch)})-1);
+  work?.finish(gltf,writer);
   return writer.finish();
 }

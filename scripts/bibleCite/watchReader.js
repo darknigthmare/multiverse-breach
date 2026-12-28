@@ -129,8 +129,19 @@ lang.value=query.get('lang')==='en'?'en':'fr';
 world.addEventListener('change',open);
 by('lamps').addEventListener('click',()=>{lanterns=!lanterns;open();});
 lang.addEventListener('change',open);
+function exportView(project){
+  const desk=project?.session.snapshot().station;
+  if(!desk)return {name:t('Quartier','District'),suffix:''};
+  const item=desk.visit?.plaque??-1;
+  const index=desk.room.post.index+1;
+  return {name:item<0?t('Atelier','Workshop'):t('Vitrine','Display'),
+    suffix:'-atelier-'+index+(item<0?'':'-vitrine-'+(item+1))};
+}
 by('options').addEventListener('click',()=>{
   current?.pause(true);
+  const {name,suffix}=exportView(current);
+  set('glb',name+' 3D · GLB');
+  set('kit',suffix?t('Scène animée · ZIP','Animated scene · ZIP'):t('Scène et calques · ZIP','Scene and layers · ZIP'));
   const scene=root.querySelector('[data-watch-ref="scene"]'),canvas=scene?.querySelector('canvas');
   set('details',canvas?[(scene.dataset.backend==='webgl'?'WebGL':t('Logiciel','Software')),canvas.width+' × '+canvas.height,
     scene.dataset.quality,scene.dataset.instanced==='1'?t('Instances GPU','GPU instancing'):'',
@@ -149,14 +160,14 @@ let exporting=false;
 async function saveScene(archive){
   if(exporting||!current)return;
   exporting=true;
-  const project=current;
+  const project=current,{suffix}=exportView(project);
   by('glb').disabled=by('kit').disabled=true;
   set('export-state',t('Préparation des surfaces…','Preparing textures…'));
   try{
     const blob=await watchPackage(project,prefs(),lang.value,archive);
     if(project!==current)return;
     const url=URL.createObjectURL(blob),link=document.createElement('a');
-    link.download=(project.scene.plan.lanterns?'allumeurs-':'vigies-')+project.scene.plan.id+(archive?'.zip':'.glb');
+    link.download=(project.scene.plan.lanterns?'allumeurs-':'vigies-')+project.scene.plan.id+suffix+(archive?'.zip':'.glb');
     link.href=url;dialog.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),4000);
     set('export-state',t('Fichier prêt','File ready')+' · '+Math.ceil(blob.size/1024)+' KiB');

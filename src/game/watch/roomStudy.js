@@ -231,7 +231,7 @@ export function roomStudy(room,notebook,notify=()=>{},cue=()=>{}){
     const visit=open?{state,walk,panel:page||(plaque===-1?'gallery':'exhibit'),plaque,queue,marker,unsaved,
       orbit:plaque>=0?orbit:null,
       yaw,pitch,route:route(),goal,action:action(),nearby:room.nearby[state.at]}:null;
-    return {visit,par,best,resume:state.finish?0:walk.length,seen:state.lit,solved:Boolean(best),walking:Boolean(move)};
+    return {visit,log:{state,walk},par,best,resume:state.finish?0:walk.length,seen:state.lit,solved:Boolean(best),walking:Boolean(move)};
   }
   return {toggle,send,guide,flush,suspend,camera,look,tick,snapshot,get active(){return open;}};
 }
