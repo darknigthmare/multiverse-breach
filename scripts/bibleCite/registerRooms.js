@@ -1,8 +1,27 @@
+import { glassGuide,glassStart,glassStep,glassAction } from '../../src/game/watch/glassTour.js';
+import { glassPieces,restoredGlass } from '../../src/game/watch/glassPieces.js';
+import { craftName } from '../../src/game/watch/shopFloor.js';
 import { monumentSize } from '../../src/game/watch/monumentSize.js';
 import { roomPlan } from '../../src/game/watch/roomPlans.js';
 import { tourGuide,tourStart,tourAction,tourStep } from '../../src/game/watch/roomTour.js';
 import { watchStep,watchSolution,watches } from '../../src/game/watch/round.js';
 import { displayLabels } from '../../src/game/watch/roomLabels.js';
+
+function surveyArtisans(room){
+  const walk=glassGuide(room),calls=[];
+  let state=glassStart(room);
+  for(let n=0;n<walk.length;n++){
+    if('abcdE'.includes(walk[n]))calls.push([n,glassAction(room,state)]);
+    state=glassStep(room,state,walk[n]);
+  }
+  const {mark,panels}=glassPieces(room);
+  const benches=panels.map(({item,tile,at,face,sides})=>({item,name:craftName[item],tile,at,face,sides}));
+  const restored=restoredGlass(room,state.lit);
+  if(!state.finish||state.misses||calls.length!==5||mark.some((row,j)=>row!==restored[j])){
+    throw Error('Unfinished window in '+room.world);
+  }
+  return {walk,calls,benches};
+}
 
 // Keep the input log, rather than a second copy of the simulation. The
 // register interpolates nothing. A frame ends on a real game action.
@@ -26,7 +45,7 @@ export function surveyRooms(plan){
     return {
       lot:post.index+1,post:index,code:post.code,grid:room.map,cells:room.tiles.length,
       monument:monumentSize(post.prop),start:room.start,stops:room.stops,stock:room.card.stock,window:room.card.opening,
-      walk,calls,dials,poses,gears,parts,note,notes:room.stops.map((_,i)=>words.map(w=>w.notes[i]))
+      artisans:surveyArtisans(room),walk,calls,dials,poses,gears,parts,note,notes:room.stops.map((_,i)=>words.map(w=>w.notes[i]))
     };
   }).sort((a,b)=>a.lot-b.lot);
 }

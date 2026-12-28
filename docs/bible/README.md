@@ -32,7 +32,7 @@ Dans **Directive · Commandes**, choisis les boutons, le joystick ou le clavier.
 
 ### Les quatre artisans
 
-[Choisir un établi à Thalassa](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=plan) · [Examiner la lunette](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1) · [Lire les règles](CITE.md#les-quatre-artisans)
+[Choisir un établi à Thalassa](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=plan) · [Examiner la lunette](vigies.html?world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1) · [Vérifier la deuxième face sur le plan](progression.html?map=artisans&world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1&face=2&side=glass) · [1 588 plans de restauration](terrasses/plans-artisans.zip) · [Lire les règles](CITE.md#les-quatre-artisans)
 
 Appuie sur **T** au pupitre pour retrouver les quatre fragments du vitrail du quartier. Chaque meuble porte quatre motifs. Tourne le socle, compare les carreaux et pose le bon fragment. Une restauration conserve son propre carnet, son nombre de gestes et son record.
 
@@ -170,7 +170,7 @@ Ces essais utilisent une progression séparée. Ouvre le [carnet de captures](in
 | FPS | Dispositions d’alertes calculées sur ces écrans sans intersection avec le radar ou les commandes | **768/768 · 100 %** |
 | Cité | Vitraux nommés avec grille individuelle et trois calques vectoriels | **525/525 · 100 %** |
 | Cité | Circulations distinctes dans les deux salles de chaque atrium | **1 050/1 050 · 100 %** |
-| Cité | Plans du registre dans ses huit onglets, dont 1 588 salles et 2 100 terrains FPS | **6 838/6 838 · 100 %** |
+| Cité | Plans du registre dans ses neuf onglets, dont 1 588 visites, 1 588 restaurations et 2 100 terrains FPS | **8 426/8 426 · 100 %** |
 | Cité | Ateliers avec un parcours résolu et rejoué dans les deux rondes | **1 588/1 588 · 100 %** |
 | Cité | Vitrines accessibles et consultables en volume | **4 764/4 764 · 100 %** |
 | Cité | Ateliers avec placement des vitrines et récit de maquette réalisés à la main | **1 588/1 588 · 100 %** |

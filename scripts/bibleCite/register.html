@@ -79,7 +79,11 @@ figcaption,#key{font-size:.94em}
 #tour #visit{accent-color:var(--sky)}
 #reading{color:var(--light)}
 @media(max-width:610px){#tour{grid-template-columns:100%}}
-#plate [data-address]{cursor:pointer}
+#plate [data-address],#plate [data-bench]{cursor:pointer}
+#plate [data-bench]:hover{filter:brightness(1.34)}
+#plate[data-view="glass"] svg{max-width:352px;margin:auto}
+#bench-zoom{grid-column:1/-1}
+#bench-zoom button{flex:1;min-height:44px;font-size:.95em;padding:6px;overflow-wrap:anywhere}
 #plate [data-address]:hover{filter:brightness(1.42)}
 #field-panel{display:grid;grid-template-columns:100%;margin-top:12px;gap:7px}
 #field-panel label{display:grid;gap:2px;min-width:0;font-size:.93rem}
@@ -210,6 +214,7 @@ footer{padding-top:16px;border-top:1px solid var(--line);margin-top:18px}
     <button type="button" data-map="walk" data-en="Heights">Hauteurs</button>
     <button type="button" data-map="lanterns" data-en="Lamplighters">Allumeurs</button>
     <button type="button" data-map="rooms" data-en="Workshops">Ateliers</button>
+    <button type="button" data-map="artisans" data-en="Artisans">Artisans</button>
     <button type="button" data-map="arena" data-en="FPS">FPS</button>
     <button type="button" data-map="kart" data-en="Circuit">Circuit</button>
   </div>
@@ -244,7 +249,7 @@ footer{padding-top:16px;border-top:1px solid var(--line);margin-top:18px}
           <label for="workshop" data-en="Workshop">Atelier</label>
           <select id="workshop"></select>
           <div>
-            <label for="visit" data-en="Tour">Visite</label>
+            <label id="visit-label" for="visit" data-en="Tour">Visite</label>
             <output id="visit-count" for="visit"></output>
             <div class="adjust">
               <button id="visit-back" type="button" aria-label="Geste précédent / Previous move">−</button>
@@ -253,7 +258,7 @@ footer{padding-top:16px;border-top:1px solid var(--line);margin-top:18px}
             </div>
           </div>
           <div>
-            <label for="setting" data-en="Dial adjustment">Réglage</label>
+            <label id="setting-label" for="setting" data-en="Dial adjustment">Réglage</label>
             <output id="turn-count" for="setting"></output>
             <div class="adjust">
               <button id="click-back" type="button" aria-label="Cran précédent / Previous notch">−</button>
@@ -261,7 +266,12 @@ footer{padding-top:16px;border-top:1px solid var(--line);margin-top:18px}
               <button id="click-next" type="button" aria-label="Cran suivant / Next notch">+</button>
             </div>
           </div>
-          <output id="reading" for="setting"></output>
+          <output id="reading" for="visit setting"></output>
+          <div class="cluster" id="bench-zoom" hidden>
+            <button type="button" data-view="all" data-en="Both">Ensemble</button>
+            <button type="button" data-view="floor" data-en="Floor">Salle</button>
+            <button type="button" data-view="glass" data-en="Glass">Vitrail</button>
+          </div>
         </div>
         <div id="walkthrough" hidden>
           <div class="cluster">
@@ -306,6 +316,7 @@ footer{padding-top:16px;border-top:1px solid var(--line);margin-top:18px}
 <footer>
   <div class="cluster">
     <a href="terrasses/vitraux.zip" download data-en="All stained glass · ZIP">Tous les vitraux · ZIP</a>
+    <a href="terrasses/plans-artisans.zip" download data-en="1,588 artisan maps · ZIP">1 588 plans des artisans · ZIP</a>
     <a href="terrasses/plans-arenes.zip" download data-en="2,100 FPS maps · ZIP">2 100 plans FPS · ZIP</a>
     <a href="terrasses/plans-ateliers.zip" download data-en="1,588 workshops · ZIP">1 588 ateliers · ZIP</a>
     <a href="terrasses/plans.zip" download data-en="Five district maps · ZIP">Cinq plans par quartier · ZIP</a>

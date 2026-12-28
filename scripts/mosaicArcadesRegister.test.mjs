@@ -7,6 +7,10 @@ import { getExtinctionArena,hasExtinctionWalkPath,advanceExtinctionPlayer } from
 import { createExtinctionResonance } from '../src/game/extinctionResonance.js';
 import { quarterPlan } from '../src/game/extinctionWard/plan.js';
 import { briefingStride } from '../src/game/extinctionWard/footpaths.js';
+import { benchFrame } from './bibleCite/registerBenchArt.js';
+import { craftName } from '../src/game/watch/shopFloor.js';
+import { mismatch,glassPieces,restoredGlass } from '../src/game/watch/glassPieces.js';
+import { glassGuide,glassStart,glassStep,glassAction } from '../src/game/watch/glassTour.js';
 import { roomFrame,dialFrame } from './bibleCite/registerRoomArt.js';
 import { roomPlan } from '../src/game/watch/roomPlans.js';
 import { tourStart,tourStep } from '../src/game/watch/roomTour.js';
@@ -277,4 +281,61 @@ test('All four FPS fields draw their own district and 8,400 paths walk to each t
   assert.deepEqual([total,gates,pads],[8400,4200,6300]);
   assert.equal(total,summary.approaches);
   t.diagnostic(JSON.stringify({fields:ids.size,gates,pads,walks:total,samples,steps,least,longest}));
+});
+
+test('The four artisans follow the same 68,032 actions and reconstruct all 1,588 original panes',t=>{
+  const {rows,summary}=register();
+  let actions=0,benches=0,faces=0,signatures=0;
+  const plans=new Set(),paths=new Set();
+  for(const row of rows){
+    const plan=watchPlan(row.name);
+    for(const w of row.rooms){
+      const hall=roomPlan(plan,plan.posts[w.post]),craft=w.artisans;
+      const {panels}=glassPieces(hall);
+      const chart=registerPlan(row,'artisans',-1,0,w.lot,0);
+      assert.ok(chart.includes('id="artisans-'+w.lot+'"'));
+      assert.equal((chart.match(/data-bench="/g)||[]).length,4);
+      assert.equal(craft.calls.length,5);
+      assert.equal(craft.walk,glassGuide(hall));
+      plans.add(inside(chart));
+      paths.add(craft.walk);
+      let state=glassStart(hall);
+      for(let n=0;n<=craft.walk.length;n++){
+        const frame=benchFrame(w,n);
+        assert.equal(frame.at,state.at);
+        assert.equal(frame.lit,state.lit);
+        assert.equal(frame.done,state.finish);
+        assert.deepEqual(frame.fitted,restoredGlass(hall,state.lit));
+        if(state.finish){assert.deepEqual(frame.fitted,row.glass);signatures++;break;}
+        const key=craft.walk[n];
+        if('abcd'.includes(key)){
+          const k=glassAction(hall,state);
+          const b=panels[k];
+          assert.equal(frame.index,k);
+          assert.equal(state.at,b.at);
+          assert.equal(frame.bench.tile,b.tile);
+          assert.deepEqual(frame.bench.name,craftName[b.item]);
+          assert.equal('abcd'[b.face],key);
+          for(let side=0;side<4;side++){
+            const picked=benchFrame(w,n,side,k);
+            assert.deepEqual(picked.sample,b.sides[side]);
+            assert.deepEqual(picked.pattern,b.pattern);
+            assert.equal(picked.errors,mismatch(b.pattern,b.sides[side]).length);
+            assert.equal(picked.errors===0,side===b.face);
+            faces++;
+          }
+          benches++;
+        }
+        state=glassStep(hall,state,key);
+        actions++;
+      }
+      assert.equal(state.misses,0);
+    }
+  }
+  assert.equal(benches,summary.benches);
+  assert.equal(actions,summary.reassembly);
+  assert.equal(faces,summary.impressions);
+  assert.equal(signatures,summary.restorations);
+  assert.equal(plans.size,1588);assert.equal(paths.size,1588);
+  t.diagnostic(JSON.stringify({signatures,actions,benches,faces}));
 });

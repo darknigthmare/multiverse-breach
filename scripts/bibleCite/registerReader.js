@@ -1,4 +1,6 @@
 import { approachPoint } from './registerArenaArt.js';
+import { benchFrame } from './registerBenchArt.js';
+import { craftBrief } from './craftBrief.js';
 import { roomFrame,dialFrame } from './registerRoomArt.js';
 import { glassPlate,registerPlan,lightFrame } from './registerArt.js';
 
@@ -37,7 +39,7 @@ const time=steps=>(steps/60).toFixed(2).replace('.',t(',','.'))+' s';
 const pad=n=>String(n).padStart(3,'0');
 let scrollWorld=null,action=0;
 const turn=()=>Number(by('turn').value);
-const frame=()=>mode==='rooms'?visit:mode==='lanterns'?action:turn();
+const frame=()=>inRoom()?currentStep():mode==='lanterns'?action:turn();
 const say=(key,s)=>{by(key).textContent=s;};
 const el=(tagName,text)=>{const a=document.createElement(tagName);a.textContent=text;return a;};
 const labels=(name,entries,value)=>{
@@ -70,7 +72,10 @@ function metrics(){
     [t('Passerelles des allumeurs','Lamplighter crossings'),summary.lightGates,3111],
     [t('Plans d’atelier distincts','Distinct workshop layouts'),summary.workshops,summary.marks],
     [t('Visites avec retour au pupitre','Tours returning to the desk'),summary.visits,summary.marks],
-    [t('Vitrines reliées aux ateliers','Displays linked to workshops'),summary.displays,3*summary.marks]
+    [t('Vitrines reliées aux ateliers','Displays linked to workshops'),summary.displays,3*summary.marks],
+    [t('Restaurations avec trajet distinct','Distinct restoration routes'),summary.restorations,summary.marks],
+    [t('Établis avec point d’accès','Benches with approach tiles'),summary.benches,4*summary.marks],
+    [t('Faces de socle à comparer','Base faces to compare'),summary.impressions,16*summary.marks]
   ];
   by('metrics').replaceChildren(...counts.map(([name,n,total])=>{
     const row=el('tr','');
@@ -99,6 +104,64 @@ function params(){
 }
 let roomWorld=null,lot=1,visit=0,rotation=0;
 const selectedRoom=()=>item.rooms[lot-1];
+let glassStep=0,glassFace=0,glassSide='all';
+const inRoom=()=>mode==='artisans'||mode==='rooms';
+const currentStep=()=>mode==='artisans'?glassStep:visit;
+const currentSetting=()=>mode==='artisans'?glassFace:rotation;
+const drawing=()=>registerPlan(item,mode,highlight,frame(),lot,currentSetting(),lang);
+function benchTab(room){
+  const {walk,calls,benches}=room.artisans;
+  function stop(n,i){
+    return t('Geste ','Move ')+(n+1)+' · '+(i===4?t('Signer','Sign in'):t('Face ','Face ')+('abcd'.indexOf(walk[n])+1));
+  }
+  const action=i=>calls.find(q=>q[1]===i)[0];
+  const sign=t('Pupitre','Console');
+  points([...benches.map((b,i)=>[i+1,L(b.name),stop(action(i),i)]),['◆',sign,stop(action(4),4)]]);
+}
+
+function benchNow(){
+  const room=selectedRoom(),{walk}=room.artisans;
+  const s=benchFrame(room,glassStep,glassFace,highlight),p=item.walk.posts[room.post];
+  const action=s.done?t('Vitrail signé','Signed window'):s.next==='E'?t('Signer','Sign in'):
+    'abcd'.includes(s.next)?t('Poser la face ','Fit face ')+('abcd'.indexOf(s.next)+1):
+      t(['Nord','Est','Sud','Ouest'],['North','East','South','West'])['URDL'.indexOf(s.next)];
+  const url='vigies.html?'+params()+'&atelier='+lot;
+  caption(L(p.name),L(s.bench.name)+'   /   '+walk.length+t(' gestes',' moves'),
+    t('Touche un meuble pour rejoindre sa marque au sol. Le vitrail montre les pièces posées. Compare la grille dorée à la face bleue. Les écarts sont cerclés de rouge.',
+      'Pick a bench to reach its floor mark. The window shows the fitted pieces. Compare the gold grid with the blue face. Red squares show differences.'),
+    L(craftBrief[s.bench.item]),t('Restaurer à partir d’ici','Restore from here'),url+'&artisan=libre&pas='+s.n,
+    t('Voir la face en 3D','Inspect the face in 3D'),url+'&artisan='+(s.index+1)+'&face='+(s.face+1));
+  by('visit').value=String(glassStep);by('setting').value=String(glassFace);
+  by('visit-back').disabled=!glassStep;by('visit-next').disabled=s.done;
+  by('click-back').disabled=by('click-next').disabled=false;
+  say('visit-count',glassStep+' / '+walk.length+' · '+action);
+  say('turn-count',t('Établi ','Bench ')+(s.index+1)+' · '+(s.face+1)+' / 4');
+  say('reading',L(s.bench.name)+' · '+(s.errors?s.errors+t(' écarts',' differences'):
+    t('Motifs identiques','Exact match'))+' · '+Math.min(s.count,4)+t(' / 4 fragments posés',' / 4 panes fitted'));
+  for(const b of by('bench-zoom').querySelectorAll('button')){
+    b.setAttribute('aria-pressed',String(b.dataset.view===glassSide));
+  }
+  by('plate').dataset.view=glassSide;
+  const svg=by('plate').firstElementChild;
+  if(glassSide!=='all'){
+    const box=glassSide==='glass'?[622,19,316,602]:[20,20,600,600];
+    svg.setAttribute('viewBox',box.join(' '));
+    svg.setAttribute('width',String(box[2]));
+    svg.setAttribute('height',String(box[3]));
+  }
+}
+
+function seekBench(i){
+  if(!Number.isInteger(i)||i<0||i>4)return;
+  highlight=i;
+  glassStep=selectedRoom().artisans.calls.find(q=>q[1]===i)[0];
+  Array.from(by('points').children).forEach((li,k)=>li.firstChild.setAttribute('aria-pressed',String(i===k)));
+  draw();
+}
+for(const button of by('bench-zoom').querySelectorAll('button')){
+  button.onclick=()=>{glassSide=button.dataset.view;draw();};
+}
+
 function workshops(r){
   if(roomWorld!==r.name){
     const value=(key,lo,hi)=>{
@@ -106,15 +169,34 @@ function workshops(r){
       return roomWorld===null&&/^\d{1,2}$/.test(s)?Math.max(lo,Math.min(hi,Number(s))):lo;
     };
     lot=value('atelier',1,r.rooms.length);
-    visit=value('step',0,selectedRoom().walk.length);
+    const first=roomWorld===null&&query.get('map')===mode;
+    if(first&&mode==='artisans'){
+      glassStep=value('pas',0,selectedRoom().artisans.walk.length);
+      glassFace=value('face',1,4)-1;
+      highlight=value('artisan',0,5)-1;
+      if(highlight>=0&&!query.has('pas')){
+        glassStep=selectedRoom().artisans.calls.find(q=>q[1]===highlight)[0];
+      }
+      glassSide=['floor','glass'].includes(query.get('side'))?query.get('side'):'all';
+    }else{
+      glassStep=glassFace=0;
+      glassSide='all';
+    }
+    visit=first&&mode==='rooms'?value('step',0,selectedRoom().walk.length):0;
     rotation=value('cran',0,selectedRoom().dials.length);
     roomWorld=r.name;
   }
   by('workshop').replaceChildren(...r.rooms.map(w=>new Option(w.lot+' · '+L(r.walk.posts[w.post].name),w.lot)));
   by('workshop').value=String(lot);
   const a=selectedRoom(),p=r.walk.posts[a.post];
-  by('visit').max=String(a.walk.length);
-  by('setting').max=String(a.dials.length);
+  const maker=mode==='artisans';
+  say('visit-label',maker?t('Restauration','Restoration'):t('Visite','Tour'));
+  say('setting-label',maker?t('Face du socle','Pedestal face'):t('Réglage','Dial adjustment'));
+  by('click-back').setAttribute('aria-label',maker?t('Face précédente','Previous face'):t('Cran précédent','Previous notch'));
+  by('click-next').setAttribute('aria-label',maker?t('Face suivante','Next face'):t('Cran suivant','Next notch'));
+  by('visit').max=String(maker?a.artisans.walk.length:a.walk.length);
+  by('setting').max=String(maker?3:a.dials.length);
+  if(maker){benchTab(a);return;}
   const names=t(['Maquette','Vitrail','Transmission','Pupitre'],['Scale model','Stained glass','Gear train','Console']);
   caption(L(p.name),L(p.tool)+'   /   '+a.cells+t(' cases · ',' tiles · ')+a.walk.length+t(' gestes',' moves'),
     t('Le trait ambre mène à la prochaine vitrine. Les points bleus marquent le trajet parcouru. Les volets clairs signalent les paliers surélevés.',
@@ -145,13 +227,15 @@ function visitNow(){
   say('extra',pin<3?t('Examiner en 3D','Inspect in 3D'):t('Régler le pupitre','Adjust console'));
 }
 function moveVisit(n){
-  visit=Math.max(0,Math.min(selectedRoom().walk.length,n));
+  if(mode==='artisans')glassStep=Math.max(0,Math.min(selectedRoom().artisans.walk.length,n));
+  else visit=Math.max(0,Math.min(selectedRoom().walk.length,n));
   highlight=-1;
   for(const li of by('points').children)li.firstChild.setAttribute('aria-pressed','false');
   draw();
 }
 function moveSetting(n){
-  rotation=Math.max(0,Math.min(selectedRoom().dials.length,n));
+  if(mode==='artisans')glassFace=(n+4)%4;
+  else rotation=Math.max(0,Math.min(selectedRoom().dials.length,n));
   draw();
 }
 
@@ -228,6 +312,7 @@ by('field-mission').onchange=e=>{fieldMission=Number(e.target.value);fieldJump(0
 for(const b of by('field-zoom').querySelectorAll('button'))b.onclick=()=>{fieldSide=b.dataset.side;draw();};
 by('plate').addEventListener('click',e=>{
   if(mode==='arena')fieldSelect(Number(e.target.closest('[data-address]')?.dataset.address));
+  if(mode==='artisans')seekBench(Number(e.target.closest('[data-bench]')?.dataset.bench)-1);
 });
 
 function address(){
@@ -237,6 +322,13 @@ function address(){
   if(groupKey!=='all')p.set('filter',groupKey);
   if(part!=='all')p.set('pane',part);
   if(turn())p.set('turn',String(turn()));
+  if(mode==='artisans'){
+    p.set('atelier',String(lot));
+    if(glassStep)p.set('pas',String(glassStep));
+    if(glassFace)p.set('face',String(glassFace+1));
+    if(highlight>=0)p.set('artisan',String(highlight+1));
+    if(glassSide!=='all')p.set('side',glassSide);
+  }
   if(mode==='rooms'){
     p.set('atelier',String(lot));
     if(visit)p.set('step',String(visit));
@@ -253,10 +345,13 @@ function address(){
   try{history.replaceState(null,'','?'+p);}catch{ /* Local links keep working. */ }
 }
 function draw(){
-  by('plate').innerHTML=mode==='arena'?fieldDrawing():registerPlan(item,mode,highlight,frame(),lot,rotation);
+  by('plate').innerHTML=mode==='arena'?fieldDrawing():drawing();
   by('field-panel').hidden=mode!=='arena';
   if(mode==='arena')fieldRead();
-  by('tour').hidden=mode!=='rooms';
+  delete by('plate').dataset.view;
+  by('tour').hidden=!inRoom();
+  by('bench-zoom').hidden=mode!=='artisans';
+  if(mode==='artisans')benchNow();
   if(mode==='rooms')visitNow();
   by('walkthrough').hidden=mode!=='lanterns';
   if(mode==='lanterns')describeStep();
@@ -279,6 +374,7 @@ function points(items){
     button.setAttribute('aria-pressed',String(i===highlight));
     button.addEventListener('click',()=>{
       if(mode==='arena'){fieldSelect(i+1);return;}
+      if(mode==='artisans'){seekBench(i);return;}
       highlight=highlight===i?-1:i;
       if(mode==='rooms')visit=selectedRoom().calls[i][0];
       if(mode==='lanterns')action=item.lanterns.calls[i][0];
@@ -419,6 +515,7 @@ function credits(r){
   const extra=r.original?'originalUniversesManifest.json':'kart/kartTrackDesigns.js';
   const sources=[...new Set([base+extra,...r.sources,base+(r.newGlass?'mosaicCourtDrawings.js':'mosaicCourtGlass.js')])];
   if(mode==='arena')sources.push(base+'extinctionWard/plan.js',base+'extinctionWard/streets.js',base+'extinctionWard/footpaths.js');
+  if(mode==='artisans')sources.push(base+'watch/shopFloor.js',base+'watch/craftDetails.js',base+'watch/glassPieces.js',base+'watch/glassTour.js');
   if(mode==='rooms')sources.push(base+'watch/roomPlans.js',base+'watch/roomOrders.js',base+'watch/roomTour.js',base+'watch/roomWorks.js');
   if(mode==='lanterns')sources.push(base+'watch/lanternCharts.js',base+'watch/lanternPath.js');
   by('links').replaceChildren(...sources.map((href,i)=>{
@@ -439,7 +536,7 @@ function paint(){
   if(mode==='walk')hill(item);
   if(mode==='lanterns')lamps(item);
   if(mode==='kart')kart(item);
-  if(mode==='rooms')workshops(item);
+  if(inRoom())workshops(item);
   if(mode==='arena')fieldTabs(item);
   credits(item);draw();
 }
@@ -452,8 +549,11 @@ function filter(){
   by('empty').hidden=!!list.length;
   say('counts',list.length+' / '+rows.length);
   if(list.length){
-    if(!list.includes(item))item=list[0];
-    highlight=-1;paint();
+    if(!list.includes(item)){
+      item=list[0];
+      highlight=-1;
+    }
+    paint();
   }else address();
 }
 function jump(n){
@@ -484,7 +584,7 @@ function csv(){
     ['Temps en centièmes','Time in centiseconds'],['Cases des allumeurs','Lamplighter tiles'],
     ['Passages','Crossings'],['Bascules','Flips'],['Minimum allumeurs','Min. lamp route'],
     ['Ateliers','Workshops'],['Cases praticables en atelier','Workshop tiles'],['Vitrines','Displays'],
-    ['Gestes de visite','Tour actions'],['Crans','Notches'],
+    ['Gestes de visite','Tour actions'],['Crans','Notches'],['Établis','Benches'],['Gestes de restauration','Restoration actions'],
     ['Arènes','Fields'],['Adresses FPS','FPS addresses'],['Accès à pied','Walks on foot'],['Vérification visuelle','Visual review'],['ID','ID']
   ];
   const payload=[labels.map(L),...list.map(r=>[
@@ -495,6 +595,7 @@ function csv(){
     r.lanterns.calls.length-r.lanterns.posts.length-1,r.lanterns.walk.length,
     r.rooms.length,r.rooms.reduce((n,w)=>n+w.cells,0),3*r.rooms.length,
     r.rooms.reduce((n,w)=>n+w.walk.length,0),r.rooms.reduce((n,w)=>n+w.dials.length,0),
+    4*r.rooms.length,r.rooms.reduce((n,w)=>n+w.artisans.walk.length,0),
     r.arena.missions.length,r.arena.lots.length,r.arena.missions.reduce((n,m)=>n+m.walks.length,0),
     t('À examiner','Pending'),r.id
   ])];
@@ -504,14 +605,14 @@ function csv(){
 by('turn').value=/^[0-5]$/.test(query.get('turn'))?query.get('turn'):'0';
 by('find').value=(query.get('q')||'').slice(0,160);
 by('workshop').addEventListener('change',()=>{
-  lot=Number(by('workshop').value);visit=rotation=0;highlight=-1;paint();
+  lot=Number(by('workshop').value);visit=rotation=glassStep=glassFace=0;highlight=-1;paint();
 });
 by('visit').addEventListener('input',()=>moveVisit(Number(by('visit').value)));
-by('visit-back').addEventListener('click',()=>moveVisit(visit-1));
-by('visit-next').addEventListener('click',()=>moveVisit(visit+1));
+by('visit-back').addEventListener('click',()=>moveVisit(currentStep()-1));
+by('visit-next').addEventListener('click',()=>moveVisit(currentStep()+1));
 by('setting').addEventListener('input',()=>moveSetting(Number(by('setting').value)));
-by('click-back').addEventListener('click',()=>moveSetting(rotation-1));
-by('click-next').addEventListener('click',()=>moveSetting(rotation+1));
+by('click-back').addEventListener('click',()=>moveSetting(currentSetting()-1));
+by('click-next').addEventListener('click',()=>moveSetting(currentSetting()+1));
 by('turn').addEventListener('input',draw);
 by('lamp-step').addEventListener('input',()=>seekStep(Number(by('lamp-step').value)));
 by('step-back').addEventListener('click',()=>seekStep(action-1));
@@ -533,8 +634,8 @@ by('save').addEventListener('click',()=>{
     const name=[item.id,fieldData().id,'r'+fieldLot,'p'+fieldGoal,fieldPercent].join('-');
     file(name+'.svg',fieldDrawing(),'image/svg+xml');return;
   }
-  const suffix=mode==='rooms'?'-'+lot+'-'+visit+'-'+rotation:mode==='hall'||mode==='lanterns'?'-'+frame():'';
-  file(item.id+'-'+mode+suffix+'.svg',registerPlan(item,mode,highlight,frame(),lot,rotation),'image/svg+xml');
+  const suffix=mode==='artisans'?'-'+lot+'-'+glassStep+'-'+(glassFace+1):mode==='rooms'?'-'+lot+'-'+visit+'-'+rotation:mode==='hall'||mode==='lanterns'?'-'+frame():'';
+  file(item.id+'-'+mode+suffix+'.svg',drawing(),'image/svg+xml');
 });
 by('raw').addEventListener('click',()=>file(item.id+'.json',JSON.stringify(item,null,2)+'\n','application/json'));
 language();

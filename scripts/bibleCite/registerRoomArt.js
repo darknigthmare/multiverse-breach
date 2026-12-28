@@ -4,22 +4,26 @@ const offsets={U:-11,R:1,D:11,L:-1};
 const clampStep=(n,size)=>Math.max(0,Math.min(size,Math.trunc(n)||0));
 
 export function roomFrame(room,step){
+  return floorFrame(room,room.start,3,step);
+}
+
+export function floorFrame(room,start,total,step){
   const n=clampStep(step,room.walk.length);
-  const past=[room.start];
-  let at=room.start,lit=0,count=0;
+  const past=[start];
+  let at=start,lit=0,count=0;
   for(let i=0;i<n;i++){
     const key=room.walk[i];
-    if(key!=='E'){
+    if(offsets[key]){
       at+=offsets[key];
       past.push(at);
     }else{
       const k=room.calls[count++][1];
-      if(k<3)lit|=1<<k;
+      if(k<total)lit|=1<<k;
     }
   }
   const route=[at];
   for(let i=n;offsets[room.walk[i]];i++)route.push(route.at(-1)+offsets[room.walk[i]]);
-  return {at,lit,n,route,past,count,done:count===4,next:room.walk[n]||'',target:room.calls[count]?.[1]??3};
+  return {at,lit,n,route,past,count,done:count===total+1,next:room.walk[n]||'',target:room.calls[count]?.[1]??total};
 }
 
 const compass=n=>[n&3,(n>>2)&3,(n>>4)&3];
@@ -47,7 +51,7 @@ const drawings={
   l:'M0 27Q-9 17 -31 17V-22Q-8 -22 0 -13Q8 -22 31 -22V17Q9 17 0 27V-13M-23 -10L-9 -6M-23 0L-9 4M23 -10L9 -6M23 0L9 4'
 };
 
-const cellPos=i=>[60+52*(i%11),60+52*Math.floor(i/11)];
+export const cellPos=i=>[60+52*(i%11),60+52*Math.floor(i/11)];
 const dotLine=tiles=>'M'+tiles.map(tile=>cellPos(tile).join(' ')).join('L');
 
 function roomFloor(room){
@@ -100,26 +104,17 @@ function glassDetail(row){
   return group('vitrail',panes);
 }
 
-export function roomDiagram(row,room,focus,step,setting){
-  const s=roomFrame(room,step),dial=dialFrame(room,setting);
+export function workshopFloor(room,s,signs,key,home){
   const roomPlate=rect(26,26,588,588,'#68838b',9)+rect(29,29,582,582,ink,8)+
     rect(628,26,302,588,'#3c5a6d',9)+rect(631,29,296,582,'#162f3d',8);
   const instrument=rect(195,195,250,146,'#8c764b',6)+rect(199,199,242,138,ink,5)+
     spot(320,262,52,'#30445a')+spot(320,262,48,'#14283a')+
     tag('g',{transform:'translate(320 262)'},trail(drawings[room.code],sun,4))+
     trail('M215 263H251M389 263H425M218 326H422',sun,3);
-  const next=room.calls[s.count]?.[1];
-  let signs='';
-  for(const [i,tile] of room.stops.entries()){
-    const [x,y]=cellPos(tile);
-    const color=s.lit>>i&1?mint:i===next?sun:paper;
-    if(focus===i)signs+=rect(x-25,y-25,50,50,plum,8);
-    signs+=pin(x,y,i+1,color,18);
-  }
   let paths='';
   if(s.past.length>1)paths+=trail(dotLine(s.past),ice,6,'3 11');
   if(s.route.length>1)paths+=trail(dotLine(s.route),ink,12)+trail(dotLine(s.route),sun,6);
-  if(focus===3){
+  if(home){
     const [x,y]=cellPos(room.start);
     signs+=trail('M'+x+' '+(y-25)+'l25 25 -25 25 -25 -25Z',plum,4);
   }
@@ -129,7 +124,20 @@ export function roomDiagram(row,room,focus,step,setting){
     (arrow<0?label(x,y+7,20,s.done?'★':'E',ink):
       tag('g',{transform:'translate('+x+' '+y+') rotate('+(90*arrow)+')'},
         polygon([[0,-12],[10,9],[0,5],[-10,9]],ink)));
+  return group('cadre',roomPlate)+roomFloor(room)+group('instrument',instrument)+
+    group('parcours',paths)+group(key,signs)+group('visiteur',player);
+}
+
+export function roomDiagram(row,room,focus,step,setting){
+  const s=roomFrame(room,step),dial=dialFrame(room,setting);
+  const next=room.calls[s.count]?.[1];
+  let signs='';
+  for(const [i,tile] of room.stops.entries()){
+    const [x,y]=cellPos(tile);
+    const color=s.lit>>i&1?mint:i===next?sun:paper;
+    if(focus===i)signs+=rect(x-25,y-25,50,50,plum,8);
+    signs+=pin(x,y,i+1,color,18);
+  }
   const dials=group('molettes',[0,1,2].map(i=>dialPlate(dial,i)).join(''));
-  return group('atelier-'+room.lot,group('cadre',roomPlate)+roomFloor(room)+group('instrument',instrument)+
-    group('parcours',paths)+group('vitrines',signs)+group('visiteur',player)+glassDetail(row)+dials);
+  return group('atelier-'+room.lot,workshopFloor(room,s,signs,'vitrines',focus===3)+glassDetail(row)+dials);
 }

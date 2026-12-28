@@ -71,7 +71,9 @@ function audit(rows){
   const summary={fields:0,perimeter:0,approaches:0,districts:rows.length,glass:0,newGlass:0,levels:0,doors:0,sectors:0,
     doorsOut:0,doorsBack:0,rides:0,stops:0,steps:0,bridges:0,founders:0,handPlaced:0,
     marks:0,replays:0,couriers:0,glassPairs:0,minNewDistance:81,designSources:0,
-    lamps:0,lightSteps:0,lightGates:0,changes:0,actions:0,rooms:0,cells:0,displays:0,inspections:0,clicks:0};
+    lamps:0,lightSteps:0,lightGates:0,changes:0,actions:0,rooms:0,cells:0,displays:0,inspections:0,clicks:0,
+    benches:0,impressions:0,reassembly:0};
+  const restorations=new Set();
   const fires=new Set(),routes=new Set(),visits=new Set(),plates=new Set();
   const known=new Set(),motifs=new Set(),lower=new Set(),upper=new Set(),paths=new Set();
   for(const [i,r] of rows.entries()){
@@ -114,6 +116,11 @@ function audit(rows){
       summary.displays+=hall.stops.length;
       summary.inspections+=hall.walk.length;
       summary.clicks+=hall.dials.length;
+      const {benches,walk}=hall.artisans;
+      restorations.add(walk);
+      summary.reassembly+=walk.length;
+      summary.benches+=benches.length;
+      for(const bench of benches)summary.impressions+=bench.sides.length;
     }
     paths.add(r.lanes.path.join(','));
     summary.doors+=r.lanes.doors.length;
@@ -130,6 +137,9 @@ function audit(rows){
   }
   summary.visits=visits.size;
   if(summary.fields!==2100||summary.approaches!==8400||summary.perimeter!==7350)throw Error('Missing arena survey');
+  summary.restorations=restorations.size;
+  if(summary.restorations!==1588||summary.benches!==6352||summary.impressions!==25408||
+    summary.reassembly!==68032)throw Error('Missing workbench survey');
   summary.workshops=plates.size;
   if(summary.rooms!==1588||summary.visits!==1588||summary.workshops!==1588||summary.inspections!==54886||
      summary.cells!==124786||summary.displays!==4764||summary.clicks!==4943)throw Error('Incomplete workshop register');

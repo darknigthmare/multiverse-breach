@@ -1,3 +1,4 @@
+import { craftBrief } from './craftBrief.js';
 import { registerPlan,glassPlate } from './registerArt.js';
 
 const modes=['hall','floor','lane','walk','kart'];
@@ -139,6 +140,45 @@ function* workshopSheets(rows){
   yield ['LIRE.txt',encoder.encode([...legend,...shopGuide].join('\n'))];
 }
 
+function* artisanSheets(rows){
+  const encoder=new TextEncoder();
+  const csv=[['Fichiers','Quartier','Atelier','Gestes','Chemin','Établi 1','Établi 2','Établi 3','Établi 4',
+    'Faces par établi','Identifiant'].map(column).join(';')];
+  for(const [i,row] of rows.entries())for(const w of row.rooms){
+    const p=row.walk.posts[w.post];
+    const name=String(i+1).padStart(3,'0')+'-'+row.course.id.slice(5,-9)+'-'+w.lot;
+    const link='vigies.html?world='+encodeURIComponent(row.name)+'&atelier='+w.lot+'&artisan=';
+    const {walk,benches,calls}=w.artisans;
+    const record={district:row.name,world:row.id,name:p.name,tool:p.tool,lot:w.lot,level:p.level,
+      width:11,spacing:1.4,rise:.34,grid:w.grid.match(/.{11}/g),glass:row.glass,palette:row.palette,
+      entry:w.start,tiles:w.cells,walk,par:walk.length,calls,
+      benches:benches.map((b,j)=>({...b,pattern:b.sides[b.face],brief:craftBrief[b.item],
+        faces:b.sides.map((_,k)=>link+(j+1)+'&face='+(k+1))})),
+      links:{plan:link+'plan',practice:link+'libre',stops:calls.map(([n])=>link+'libre&pas='+n)}};
+    csv.push([name,row.name,p.name[0],walk.length,walk,...benches.map(b=>b.name[0]),
+      benches.map(b=>b.face+1).join(' · '),row.id].map(column).join(';'));
+    yield [name+'.svg',encoder.encode(registerPlan(row,'artisans',-1,0,w.lot)+'\n')];
+    yield [name+'.json',encoder.encode(JSON.stringify(record)+'\n')];
+  }
+  yield ['index.csv',encoder.encode('\ufeff'+csv.join('\r\n')+'\r\n')];
+  yield ['LIRE.txt',encoder.encode([...legend,
+    'Chaque plan indique le sol, le pupitre, quatre établis et le prochain fragment.',
+    'La barre au bord d’un établi indique la case où se placer. Le losange marque le pupitre.',
+    'Les cases sont numérotées de 0 à 120, de gauche à droite puis de haut en bas.',
+    'URDL signifie nord, est, sud, ouest. Les lettres a, b, c et d posent les faces 1 à 4.',
+    'E signe au pupitre. Les couples de calls indiquent le geste et la station, à partir de zéro.',
+    'La station 4 désigne le pupitre. Les indices face du JSON commencent à zéro. Les liens et le CSV commencent à 1.',
+    'Les neuf entiers de chaque face représentent les lignes de haut en bas. Le bit 8 est à gauche.',
+    'Les liens partent de la Bible. Un essai ne modifie aucun record.','',
+    'The plan shows the room, console, four benches and the next pane. A short bar marks each approach.',
+    'The blue diamond is the console. Tiles run 0 to 120 in reading order. URDL means north, east, south, west.',
+    'Letters a through d fit sides 1 to 4. E signs at the console. Calls are zero-based move and bench pairs.',
+    'Station 4 is the desk. Face indices start at zero in JSON and one in CSV and links.',
+    'Each pane uses nine rows from top to bottom. Bit 8 is the left tile.',
+    'Open the links from the field book folder. Practice keeps existing records intact.',''
+  ].join('\n'))];
+}
+
 function* arenaSheets(rows){
   const encoder=new TextEncoder();
   const csv=[['Fichiers','Quartier','Mission','Lieu','Cercle 1','Cercle 2','Accès 1 (m)','Accès 2 (m)','Accès A (m)','Accès B (m)','Identifiant'].map(column).join(';')];
@@ -185,8 +225,9 @@ function* arenaSheets(rows){
 
 export function* registerSheets(rows,type){
   if(type==='arena'){yield* arenaSheets(rows);return;}
+  if(type==='artisans'){yield* artisanSheets(rows);return;}
   if(type==='rooms'){yield* workshopSheets(rows);return;}
-  if(type!=='maps'&&type!=='glass'&&type!=='lanterns')throw Error('Use maps, glass, lanterns, arena or rooms');
+  if(type!=='maps'&&type!=='glass'&&type!=='lanterns')throw Error('Use maps, glass, lanterns, arena, rooms or artisans');
   const sheets=type==='maps'?modes:panes;
   const encoder=new TextEncoder();
   const lamps=type==='lanterns';

@@ -83,6 +83,7 @@ Le [registre](progression.html) relie les plans jouables d’un quartier. Chaque
 | Hauteurs | Les numéros suivent l’ordre des vigies. Le disque est sur le monument et le point blanc sur la dalle d’intervention. Les couleurs indiquent les feux des hauts chemins. |
 | Allumeurs | A, B et C sont les leviers. Les numéros suivent la descente. Les pointillés montrent les pas déjà effectués, le trait plein mène au prochain geste. D marque le portail. |
 | Ateliers | Les trois vitrines entourent le pupitre. Avance les pas et les rotations séparément pour reprendre le geste de ton choix. |
+| Artisans | Touche l’un des quatre meubles pour atteindre son repère au sol. Tourne le socle jusqu’à faire coïncider le motif bleu avec le modèle doré. |
 | [FPS](terrasses/approches.md) | Les quatorze adresses entourent le terrain. Le curseur suit la marche vers un cercle ou un passage. Clique sur l’exercice pour essayer le chemin. |
 | Circuit | D repère la ligne. Les ronds montrent les neuf portes de la tournée et leurs voies. Le pont est jaune, le tunnel mauve. La largeur de la route suit le champ du circuit. |
 
@@ -96,18 +97,27 @@ Utilise **−** ou **+** pour changer d’une action. Les deux boutons **Arrêt*
 
 Les 67 349 actions enregistrées sont comparées aux pas, aux changements de couleur et aux réglages du moteur, y compris les 6 531 lectures des cadrans. Le registre conserve les 3 058 arrêts manuels avant validation du carnet, portiques compris.
 
+### Lire le plan d’une restauration
+
+[La deuxième face de la lunette](progression.html?map=artisans&world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1&face=2) · [Gros plan du vitrail](progression.html?map=artisans&world=Thalassa%20Mn%C3%A9mique&atelier=2&artisan=1&face=2&side=glass)
+
+Dans le Sas des Archives de Sel, regarde la case blanche à l’ouest de la lunette. Au geste 19, le visiteur y arrive après avoir posé le fragment de la pompe. Le motif de la deuxième face coïncide avec la grille dorée. Avance d’un geste pour voir le vitrail recevoir ces carreaux. La signature au retour compte comme le 57ᵉ geste.
+
+Le curseur **Restauration** suit le chemin le plus court. **Face du socle** permet d’essayer les quatre faces indépendamment de ce trajet. **Voir la face en 3D** ouvre le meuble dans la même orientation. **Restaurer à partir d’ici** reprend les gestes déjà effectués dans un essai indépendant. Le bouton **Plan · SVG** enregistre toute la feuille, même quand tu as agrandi la salle ou le vitrail.
+
 ### Planches à télécharger
 
 - [2 625 plans en SVG](terrasses/plans.zip), cinq par quartier. Chaque plan de 960 × 640 unités comporte des groupes nommés. Le plan de l’atrium est au tour 0. Le registre permet d’enregistrer chacun des six états.
 - [1 050 cartes et 525 journaux des allumeurs](terrasses/plans-allumeurs.zip). Les deux cartes montrent le départ et le retour. Le journal JSON détaille les cases, les altitudes, les positions des leviers, les passages, les commandes et les orientations des trois aiguilles.
 - [1 588 plans et 1 588 carnets d’atelier](terrasses/plans-ateliers.zip). Chaque SVG est accompagné de ses commandes de visite et de réglage dans un fichier JSON.
+- [1 588 plans de restauration](terrasses/plans-artisans.zip), avec les 6 352 cases d’approche, les 25 408 faces, les liens d’inspection et les consignes de dessin des seize meubles.
 - [2 100 plans d’arènes FPS](terrasses/plans-arenes.zip), avec leurs quatre voies d’approche et les coordonnées des quatorze adresses de chaque rue.
 - [2 100 SVG de vitraux](terrasses/vitraux.zip), un assemblage et trois calques par quartier. Superpose **plomb**, **verre**, **éclats** dans cet ordre sur le même carré transparent de 450 unités. Le point central est (225, 225). Ces facettes reprennent les neuf rangées du dessin de jeu. Le petit vitrail de l’atrium conserve son format initial de 45 × 45.
-- Les cinq archives contiennent un index CSV et une notice bilingue. Le préfixe de fichier permet de retrouver le même quartier.
+- Les six archives contiennent un index CSV et une notice bilingue. Le préfixe de fichier permet de retrouver le même quartier.
 
 Sur les 137 550 paires possibles de grilles, aucune n’est identique. Les 477 dessins de la seconde série diffèrent tous des autres d’au moins trois carreaux. Les 525 dessins totalisent 18 324 carreaux éclairés. Les 1 050 grilles d’intérieur ont aussi été comparées en distinguant les cases permanentes libres des autres.
 
-Pour reconstruire ce relevé, lance `node scripts/bibleCite/register.mjs`. L’option `--check` vérifie le HTML. Les commandes `node scripts/bibleCite/registerSheets.mjs maps plans.zip`, `node scripts/bibleCite/registerSheets.mjs lanterns plans-allumeurs.zip`, `node scripts/bibleCite/registerSheets.mjs rooms plans-ateliers.zip`, `node scripts/bibleCite/registerSheets.mjs arena plans-arenes.zip` et `node scripts/bibleCite/registerSheets.mjs glass vitraux.zip` reproduisent les documents en ZIP sans compression. Pour vérifier le curseur, les changements de langue et le téléchargement sur quatre formats, lance `python3 scripts/bibleCite/checkRegister.py` avec Chromium et Playwright.
+Pour reconstruire ce relevé, lance `node scripts/bibleCite/register.mjs`. L’option `--check` vérifie le HTML. Les commandes `node scripts/bibleCite/registerSheets.mjs maps plans.zip`, `node scripts/bibleCite/registerSheets.mjs lanterns plans-allumeurs.zip`, `node scripts/bibleCite/registerSheets.mjs rooms plans-ateliers.zip`, `node scripts/bibleCite/registerSheets.mjs artisans plans-artisans.zip`, `node scripts/bibleCite/registerSheets.mjs arena plans-arenes.zip` et `node scripts/bibleCite/registerSheets.mjs glass vitraux.zip` reproduisent les documents en ZIP sans compression. Pour vérifier le curseur, les changements de langue et le téléchargement sur quatre formats, lance `python3 scripts/bibleCite/checkRegister.py` avec Chromium et Playwright.
 
 ## Ronde des vigies
 
