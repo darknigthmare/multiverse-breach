@@ -18,10 +18,28 @@ const sourceRoot = sourceIndex >= 0 ? path.resolve(argumentsList[sourceIndex + 1
 const provenance = await json(path.join(root, 'scripts/artReview/provenance.json'));
 const promptIndex = argumentsList.indexOf('--prompts');
 const promptsPath = promptIndex >= 0 ? path.resolve(argumentsList[promptIndex + 1] || '') : path.join(root, 'scripts/artReview/prompts.json');
-const prompts = await json(promptsPath);
+const prompts = new Map();
+const promptFiles = [promptsPath, ...new Set(provenance.families.filter(family => family.batch > 1).map(family => path.join(root, `scripts/artReview/prompts-wave-${String(family.batch).padStart(2, '0')}.json`)))];
+for (const file of promptFiles) {
+  if (!existsSync(file)) continue;
+  const rows = await json(file);
+  for (const [id, value] of Array.isArray(rows) ? rows.map(item => [item.id, item.prompt]) : Object.entries(rows)) {
+    const prompt = typeof value === 'string' ? value : value?.prompt || '';
+    if (prompts.has(id) && prompts.get(id) !== prompt) throw Error(`Deux prompts différents pour ${id}`);
+    prompts.set(id, prompt);
+  }
+}
 const previous = existsSync(path.join(output, 'catalogue.json')) ? await json(path.join(output, 'catalogue.json')) : null;
-const reviewPath = path.join(output, 'visual-review.json');
-const visualReview = existsSync(reviewPath) ? await json(reviewPath) : null;
+const batches = provenance.batches || [{ id: 1, label: 'Vague 1', review: { markdown: 'visual-review.md', json: 'visual-review.json', capture: 'review-captures/scales.png' } }];
+const reviews = new Map();
+const attemptLogs = new Map();
+for (const batch of batches) {
+  const file = path.join(output, batch.review.json);
+  if (existsSync(file)) reviews.set(batch.id, await json(file));
+  const attemptName = `attempts-wave-${String(batch.id).padStart(2, '0')}.json`;
+  const attemptFile = path.join(root, 'scripts/artReview', attemptName);
+  if (existsSync(attemptFile)) attemptLogs.set(batch.id, { name: attemptName, data: await json(attemptFile) });
+}
 
 async function metadata(file) {
   const data = await readFile(file);
@@ -29,7 +47,7 @@ async function metadata(file) {
   return { sha256: hash(data), bytes: data.length, width: meta.width, height: meta.height, alpha: Boolean(meta.hasAlpha) };
 }
 
-async function preserve(sourcePath, relative) {
+async function preserve(sourcePath, relative, sourceCommit) {
   const target = path.join(output, relative);
   const source = path.join(sourceRoot, sourcePath);
   if (!existsSync(target)) {
@@ -40,7 +58,7 @@ async function preserve(sourcePath, relative) {
   const data = await metadata(target);
   if (existsSync(source) && hash(await readFile(source)) !== data.sha256) throw Error(`Source modifiée ${sourcePath}`);
   const bytes = await readFile(target);
-  const sourceGitBlob = execFileSync('git', ['rev-parse', `HEAD:${sourcePath}`], { cwd: root, encoding: 'utf8' }).trim();
+  const sourceGitBlob = execFileSync('git', ['rev-parse', `${sourceCommit}:${sourcePath}`], { cwd: root, encoding: 'utf8' }).trim();
   const actualGitBlob = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
   if (actualGitBlob !== sourceGitBlob) throw Error(`La comparaison ne correspond pas au fichier Git ${sourcePath}`);
   return { src: relative, sourcePath, sourceSha256: data.sha256, sourceGitBlob, ...data };
@@ -62,23 +80,28 @@ async function measureCandidate(file) {
 
 const entries = [];
 for (const family of provenance.families) for (const category of kinds) {
+  const batch = family.batch || 1;
+  const batchRecord = batches.find(item => item.id === batch);
+  if (!batchRecord) throw Error(`Vague inconnue ${batch}`);
+  const visualReview = reviews.get(batch);
+  const sourceCommit = family.sourceCommit || provenance.sourceCommit;
   const id = `${family.id}-${category}`;
   const source = family.sources[category];
   const referenceSource = family.referenceSources[category];
   const oldFile = family.oldFileNames?.[category] || `old-${category}${path.extname(source)}`;
-  const old = await preserve(source, `assets/${family.id}/${oldFile}`);
-  const reference = await preserve(referenceSource, `assets/${family.id}/reference-${category}${path.extname(referenceSource)}`);
+  const old = await preserve(source, `assets/${family.id}/${oldFile}`, sourceCommit);
+  const reference = await preserve(referenceSource, `assets/${family.id}/reference-${category}${path.extname(referenceSource)}`, sourceCommit);
   const historical = [];
-  for (const item of family.historicalSources?.[category] || []) historical.push({ ...await preserve(item.sourcePath, `assets/${family.id}/${item.file}`), label: item.label });
+  for (const item of family.historicalSources?.[category] || []) historical.push({ ...await preserve(item.sourcePath, `assets/${family.id}/${item.file}`, sourceCommit), label: item.label });
   const candidatePath = `assets/${family.id}/${category}.png`;
   const generated = existsSync(path.join(output, candidatePath));
-  const generation = family.generation?.[category] || { status: generated ? 'generated' : 'queued' };
+  const generation = { ...family.generation?.[category], status: family.generation?.[category]?.status === 'blocked' ? 'blocked' : generated ? 'generated' : 'queued' };
   const measured = generated ? await measureCandidate(path.join(output, candidatePath)) : {};
   const reviewed = visualReview?.entries.find(entry => entry.id === id && entry.sha256 === measured.sha256);
+  const attempts = attemptLogs.get(batch)?.data.entries.filter(entry => entry.entryId === id) || [];
   const brief = family.briefs[category];
-  const promptRecord = Array.isArray(prompts) ? prompts.find(item => item.id === id) : prompts[id];
-  const prompt = typeof promptRecord === 'string' ? promptRecord : promptRecord?.prompt || '';
-  if (!prompt) throw Error(`Prompt exact absent ${id}`);
+  const prompt = prompts.get(id) || '';
+  if (!prompt && generated) throw Error(`Prompt exact absent ${id}`);
   const checks = [
     { label: 'Ancien fichier conservé avec empreinte SHA-256', passed: Boolean(old.sha256) },
     { label: 'Référence locale disponible et version documentée', passed: Boolean(reference.sha256 && family.continuity) },
@@ -90,11 +113,12 @@ for (const family of provenance.families) for (const category of kinds) {
     { label: 'Transparence réelle', passed: generated && measured.alpha && measured.transparentPixels > 0 },
     { label: 'Marge transparente sur les quatre côtés', passed: generated && measured.margins && Object.values(measured.margins).every(value => value >= 4) }
   );
-  entries.push({ id, universe: family.universe, universeId: family.id, category, title: family.titles[category], continuity: family.continuity,
+  entries.push({ id, batch, universe: family.universe, universeId: family.id, sourceCommit, category, title: family.titles[category], continuity: family.continuityOverrides?.[category] || family.continuity,
     status: generation.status === 'blocked' ? 'blocked' : generated ? 'generated' : 'queued', generation, old: { ...old, label: 'Version du projet conservée' },
     ...(historical.length ? { historical } : {}),
+    ...(attempts.length ? { attempts, attemptLog: attemptLogs.get(batch).name } : {}),
     candidate: { src: candidatePath, label: 'Nouvelle étude à revoir', ...measured, ...(category === 'sprite' ? { animationFrames: 1, classification: 'single-pose-study', runtimeAtlasReady: false } : {}) },
-    reference: { ...reference, url: family.referenceUrl, label: 'Référence du projet et source de continuité' },
+    reference: { ...reference, url: family.referenceUrlOverrides?.[category] || family.referenceUrl, label: 'Référence du projet et source de continuité' },
     brief, prompt, checks, notes: [
       'Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.',
       ...(category === 'sprite' ? ['Nouvelle étude en pose unique. L’ancien atlas animé reste conservé. Cette image ne remplace pas ses animations.', `Atlas antérieur documenté ${family.spriteLayout.columns} × ${family.spriteLayout.rows} (${family.spriteLayout.frames} poses).`] : []),
@@ -103,8 +127,10 @@ for (const family of provenance.families) for (const category of kinds) {
       ...(category === 'prop' && family.id === 'halo' ? ['La nouvelle puce physique diffère de la représentation holographique antérieure. La forme exacte et sa continuité restent à revoir.'] : []),
       ...(category === 'sprite' && generated ? [`Étude native ${measured.width} × ${measured.height} en pose fixe. L’export de contrôle à 256 pixels est réservé au développement.`] : []),
       ...(reviewed?.observations || []),
+      ...(family.notes?.[category] || []),
       ...(generation.status === 'blocked' ? [generation.reason] : [])
-    ], ...(reviewed ? { visualReview: { reviewedAt: visualReview.reviewedAt, sha256: reviewed.sha256, status: reviewed.reviewStatus, report: 'visual-review.json' } } : {}),
+    ], reviewDocument: batchRecord.review.markdown, reviewData: batchRecord.review.json,
+    ...(reviewed ? { visualReview: { reviewedAt: visualReview.reviewedAt, sha256: reviewed.sha256, status: reviewed.reviewStatus, report: batchRecord.review.json } } : {}),
     ...(category === 'sprite' ? { oldLayout: family.spriteLayout } : {}), runtimeIntegrated: false, artisticReview: 'pending', canonicalFidelityApproved: false });
 }
 
@@ -129,6 +155,7 @@ const backlog = { version: 1, updatedAt: provenance.updatedAt, scope: 'Revue vis
     return { category, status: entry?.status === 'generated' ? 'review-required' : entry?.status === 'blocked' ? 'blocked' : entry ? 'queued' : 'not-audited', ...(entry ? { entryId: entry.id } : {}) };
   }) })) };
 const catalogue = { version: 1, updatedAt: provenance.updatedAt, scope: provenance.scope, sourceCommit: provenance.sourceCommit,
+  batches,
   inventory: { universes: worlds.length, declaredReviewSlots: worlds.length * kinds.length, candidateTarget: entries.length,
     generatedCandidates: entries.filter(item => item.status === 'generated').length, blockedCandidates: entries.filter(item => item.status === 'blocked').length, visuallyApprovedCandidates: 0,
     sources: inventories, note: 'Les inventaires mesurent les chemins déclarés. Le registre de revue ne prouve ni absence de fichier ni fidélité artistique.' }, entries };
@@ -137,6 +164,13 @@ for (const [file, value] of [['catalogue.json', catalogue], ['backlog.json', bac
   const target = path.join(output, file);
   if (check) {
     if (await readFile(target, 'utf8') !== rendered) throw Error(`${file} doit être régénéré.`);
+  } else await writeFile(target, rendered);
+}
+for (const { name, data } of attemptLogs.values()) {
+  const rendered = JSON.stringify(data, null, 2) + '\n';
+  const target = path.join(output, name);
+  if (check) {
+    if (await readFile(target, 'utf8') !== rendered) throw Error(`${name} doit être régénéré.`);
   } else await writeFile(target, rendered);
 }
 console.log(JSON.stringify({ checked: check, universes: worlds.length, reviewSlots: worlds.length * 4, candidates: entries.length, generated: catalogue.inventory.generatedCandidates, artisticApproval: 0 }));

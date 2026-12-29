@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "batch": 2,
+  "scope": "Historique des essais conservés et des refus du service. Une image produite ne vaut pas validation visuelle. Les essais sans fichier n’ont pas produit de candidat.",
+  "entries": [
+    {
+      "id": "sonic-illustration-character-refused",
+      "entryId": "sonic-illustration",
+      "label": "Composition avec personnage refusée",
+      "outcome": "blocked",
+      "reason": "Le service a refusé la première composition avec personnage. Une nouvelle composition de paysage sans personnage a ensuite été produite. Le motif détaillé du refus n’a pas été fourni."
+    },
+    {
+      "id": "star-wars-sprite-refused-01",
+      "entryId": "star-wars-sprite",
+      "label": "Sprite Vader · premier refus",
+      "outcome": "blocked",
+      "reason": "Première tentative refusée par le service, sans nouveau fichier de sprite. Le motif détaillé n’a pas été fourni."
+    },
+    {
+      "id": "star-wars-sprite-refused-02",
+      "entryId": "star-wars-sprite",
+      "label": "Sprite Vader · second refus",
+      "outcome": "blocked",
+      "reason": "Seconde tentative refusée par le service, sans nouveau fichier de sprite. Aucune troisième tentative n’est prévue."
+    },
+    {
+      "id": "star-wars-prop-lit-01",
+      "entryId": "star-wars-prop",
+      "label": "Premier essai allumé · lame non validée",
+      "outcome": "produced-unapproved",
+      "src": "assets/star-wars/prop-attempt-01.png",
+      "sha256": "c48859a9217e09f45197fe60350055badf2b28cb698632c7b4c711d615274b17",
+      "width": 1254,
+      "height": 1254,
+      "alpha": true,
+      "reason": "Lame jugée trop courte lors de la revue. L’essai est conservé pour comparaison et ne constitue pas un sabre fidèle validé."
+    },
+    {
+      "id": "star-wars-prop-lit-02",
+      "entryId": "star-wars-prop",
+      "label": "Second essai allumé · proportions non validées",
+      "outcome": "produced-unapproved",
+      "src": "assets/star-wars/prop-attempt-02.png",
+      "sha256": "f78ddd6ac3621130d80e099d66eea35ed297b51bdc0941a7e19dab4781d48725",
+      "width": 1024,
+      "height": 1536,
+      "alpha": true,
+      "reason": "La longueur de lame reste jugée insuffisante lors de la revue. L’essai reste une étude non validée."
+    },
+    {
+      "id": "doom-sprite-refused-01",
+      "entryId": "doom-sprite",
+      "label": "Doom Slayer · première tentative refusée",
+      "outcome": "blocked",
+      "reason": "La première tentative a été refusée par le service. Une composition en pose neutre a ensuite été produite."
+    },
+    {
+      "id": "doom-sprite-neutral-01",
+      "entryId": "doom-sprite",
+      "label": "Pose neutre · avant correction des équipements gauches",
+      "outcome": "produced-unapproved",
+      "src": "assets/doom/sprite-attempt-01.png",
+      "sha256": "06ad6d6b7e3839e65f511e002c3f860c76a37e8d63f5442c086366c0f523fb9e",
+      "width": 1254,
+      "height": 1254,
+      "alpha": true,
+      "reason": "Étude conservée avant la correction demandée de Doomblade et Flame Belch du côté gauche anatomique. La présence et le placement de ces équipements ne sont pas validés."
+    },
+    {
+      "id": "doom-prop-shotgun-refused",
+      "entryId": "doom-prop",
+      "label": "Super Shotgun · sujet refusé",
+      "outcome": "blocked",
+      "category": "illicit",
+      "reason": "Le service a refusé la représentation du Super Shotgun avec la catégorie illicit. Aucune nouvelle tentative n’est prévue pour ce sujet. Le nouveau candidat concerne un autre objet, le bonus violet déjà représenté dans le projet."
+    },
+    {
+      "id": "star-wars-prop-hilt-final",
+      "entryId": "star-wars-prop",
+      "label": "Poignée MPP éteinte · candidat principal",
+      "src": "assets/star-wars/prop.png",
+      "reason": "Nouvelle composition isolant la poignée éteinte. La lame VFX et son intégration future ne sont pas fournies par ce PNG.",
+      "outcome": "produced",
+      "sha256": "5e1db732b9401098135e5c66b011cd2e16b8b0b78ca503079813113e103b80ff",
+      "width": 1254,
+      "height": 1254,
+      "alpha": true
+    },
+    {
+      "id": "doom-sprite-left-equipment-correction",
+      "entryId": "doom-sprite",
+      "label": "Correction de l’équipement gauche · candidat principal",
+      "src": "assets/doom/sprite.png",
+      "reason": "Composition corrigée pour représenter l’équipement du côté gauche anatomique. La revue artistique et ses limites sont consignées séparément.",
+      "outcome": "produced",
+      "sha256": "a792e0d47d3640ec7d7c2d093459b8503675ba5a739149f7830d40922415c54c",
+      "width": 1254,
+      "height": 1254,
+      "alpha": true
+    }
+  ]
+}

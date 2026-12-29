@@ -3,12 +3,32 @@
   "updatedAt": "2026-12-29",
   "scope": "Études graphiques de développement. Aucun remplacement automatique des images du jeu.",
   "sourceCommit": "0a6a0986f",
+  "batches": [
+    {
+      "id": 1,
+      "label": "Vague 1",
+      "review": {
+        "markdown": "visual-review.md",
+        "json": "visual-review.json",
+        "capture": "review-captures/scales.png"
+      }
+    },
+    {
+      "id": 2,
+      "label": "Vague 2",
+      "review": {
+        "markdown": "reviews/wave-02.md",
+        "json": "reviews/wave-02.json",
+        "capture": "reviews/wave-02-captures/scales.png"
+      }
+    }
+  ],
   "inventory": {
     "universes": 525,
     "declaredReviewSlots": 2100,
-    "candidateTarget": 16,
-    "generatedCandidates": 15,
-    "blockedCandidates": 1,
+    "candidateTarget": 32,
+    "generatedCandidates": 30,
+    "blockedCandidates": 2,
     "visuallyApprovedCandidates": 0,
     "sources": [
       {
@@ -47,8 +67,10 @@
   "entries": [
     {
       "id": "naruto-illustration",
+      "batch": 1,
       "universe": "Naruto",
       "universeId": "naruto",
+      "sourceCommit": "0a6a0986f",
       "category": "illustration",
       "title": "Konoha · vue d’ensemble",
       "continuity": "Naruto, première partie, avant l’ellipse de Shippuden et avant la destruction de Konoha. Quatre visages des Hokage.",
@@ -148,6 +170,8 @@
         "La falaise porte quatre visages, la tour rouge centrale, les toits orange et les rues au sol dégagé restent lisibles.",
         "La composition et les distances entre repères sont nouvelles. Le tracé canonique de Konoha ne peut pas être validé à partir de cette image."
       ],
+      "reviewDocument": "visual-review.md",
+      "reviewData": "visual-review.json",
       "visualReview": {
         "reviewedAt": "2026-12-29",
         "sha256": "8db7b8cc0fdbe76f00aedddf74ad6471f27ff0cef184b5ee33713b1538b491e0",
@@ -160,8 +184,10 @@
     },
     {
       "id": "naruto-sprite",
+      "batch": 1,
       "universe": "Naruto",
       "universeId": "naruto",
+      "sourceCommit": "0a6a0986f",
       "category": "sprite",
       "title": "Naruto · tenue de la première partie",
       "continuity": "Naruto, première partie, avant l’ellipse de Shippuden et avant la destruction de Konoha. Quatre visages des Hokage.",
@@ -260,6 +286,8 @@
         "La tenue orange avec épaules bleues, le col clair, le bandeau, les cheveux et les sandales suivent la référence locale de la première partie. Le corps et les deux pieds sont entiers.",
         "Une seule pose est fournie. Les animations, le pivot de moteur et la stabilité entre images restent à produire et à vérifier."
       ],
+      "reviewDocument": "visual-review.md",
+      "reviewData": "visual-review.json",
       "visualReview": {
         "reviewedAt": "2026-12-29",
         "sha256": "cd5aeff8d962f694f090b648a6d64ca5bf7db074347c4f3321e7415a268bc352",
@@ -278,8 +306,10 @@
     },
     {
       "id": "naruto-decor",
+      "batch": 1,
       "universe": "Naruto",
       "universeId": "naruto",
+      "sourceCommit": "0a6a0986f",
       "category": "decor",
       "title": "Ichiraku · échoppe indépendante",
       "continuity": "Naruto, première partie, avant l’ellipse de Shippuden et avant la destruction de Konoha. Quatre visages des Hokage.",
@@ -373,6 +403,8 @@
         "La façade ouverte, les cinq tabourets, le rideau et les matériaux se lisent à petite échelle.",
         "L’architecture détaillée est une reconstruction du stand. Les dimensions, la toiture, la signalétique et la géométrie exacte d’Ichiraku restent à comparer à des vues canoniques."
       ],
+      "reviewDocument": "visual-review.md",
+      "reviewData": "visual-review.json",
       "visualReview": {
         "reviewedAt": "2026-12-29",
         "sha256": "724faa82093faa291115aea86ba34d29c3893bedce74c3b35f2246a4f8339416",
@@ -385,8 +417,10 @@
     },
     {
       "id": "naruto-prop",
+      "batch": 1,
       "universe": "Naruto",
       "universeId": "naruto",
+      "sourceCommit": "0a6a0986f",
       "category": "prop",
       "title": "Kunai de shinobi",
       "continuity": "Naruto, première partie, avant l’ellipse de Shippuden et avant la destruction de Konoha. Quatre visages des Hokage.",
@@ -479,6 +513,8 @@
         "Le kunai entier possède une pointe, une poignée bandée et un anneau lisibles à 96 pixels.",
         "La silhouette et la longueur relative de la lame doivent encore être comparées à une vue précise de l’accessoire canonique."
       ],
+      "reviewDocument": "visual-review.md",
+      "reviewData": "visual-review.json",
       "visualReview": {
         "reviewedAt": "2026-12-29",
         "sha256": "ad95152628ffb2e42751a8c906ecb2076f689845860ef1f45ab2b540980dbd94",
@@ -491,8 +527,10 @@
     },
     {
       "id": "halo-illustration",
+      "batch": 1,
       "universe": "Halo",
       "universeId": "halo",
+      "sourceCommit": "0a6a0986f",
       "category": "illustration",
       "title": "Zeta Halo · vallée et anneau",
       "continuity": "Halo Infinite, John-117 en MJOLNIR Mark VI GEN3. Aucun mélange avec les tenues GEN2, Mark V ou la série télévisée.",
@@ -592,6 +630,8 @@
         "Les conifères, les plates-formes, les murs angulaires, le ciel et le sol continu construisent une vallée clairement traversable visuellement.",
         "L’anneau et les ouvrages forment une nouvelle composition. Aucun relevé de terrain ni plan de niveau canonique ne prouve une correspondance géométrique 1:1."
       ],
+      "reviewDocument": "visual-review.md",
+      "reviewData": "visual-review.json",
       "visualReview": {
         "reviewedAt": "2026-12-29",
         "sha256": "c74b0ee89fa2f479e1b25786599bc51604e78ce486df87e10759fda09227d329",
@@ -604,8 +644,10 @@
     },
     {
       "id": "halo-sprite",
+      "batch": 1,
       "universe": "Halo",
       "universeId": "halo",
+      "sourceCommit": "0a6a0986f",
       "category": "sprite",
       "title": "John-117 · pose de combat",
       "continuity": "Halo Infinite, John-117 en MJOLNIR Mark VI GEN3. Aucun mélange avec les tenues GEN2, Mark V ou la série télévisée.",
@@ -688,6 +730,8 @@
         "Atlas antérieur documenté 4 × 8 (32 poses).",
         "Deux tentatives ont été refusées par l’outil de génération. Le résultat ne précise pas le motif. Aucun nouveau sprite n’a été produit."
       ],
+      "reviewDocument": "visual-review.md",
+      "reviewData": "visual-review.json",
       "oldLayout": {
         "columns": 4,
         "rows": 8,
@@ -700,8 +744,10 @@
     },
     {
       "id": "halo-decor",
+      "batch": 1,
       "universe": "Halo",
       "universeId": "halo",
+      "sourceCommit": "0a6a0986f",
       "category": "decor",
       "title": "Forerunner · portail indépendant",
       "continuity": "Halo Infinite, John-117 en MJOLNIR Mark VI GEN3. Aucun mélange avec les tenues GEN2, Mark V ou la série télévisée.",
@@ -795,6 +841,8 @@
         "Les facettes grises, la faible émission cyan et l’ouverture réellement transparente se lisent sur les trois fonds.",
         "Ce module est une proposition Forerunner. Son dessin précis et son implantation ne correspondent pas à un élément canonique identifié et mesuré."
       ],
+      "reviewDocument": "visual-review.md",
+      "reviewData": "visual-review.json",
       "visualReview": {
         "reviewedAt": "2026-12-29",
         "sha256": "c4a1ee08667bf8f9ceab57b8158e0918a690f6547e825650c1437e49e66cc13a",
@@ -807,8 +855,10 @@
     },
     {
       "id": "halo-prop",
+      "batch": 1,
       "universe": "Halo",
       "universeId": "halo",
+      "sourceCommit": "0a6a0986f",
       "category": "prop",
       "title": "Puce d’interface IA",
       "continuity": "Halo Infinite, John-117 en MJOLNIR Mark VI GEN3. Aucun mélange avec les tenues GEN2, Mark V ou la série télévisée.",
@@ -902,6 +952,8 @@
         "La carte physique et ses contacts restent lisibles à 96 pixels.",
         "La référence locale montre une projection holographique sur un socle. Le candidat présente une carte physique seule. Les deux objets sont à distinguer et la forme canonique de la puce reste à vérifier."
       ],
+      "reviewDocument": "visual-review.md",
+      "reviewData": "visual-review.json",
       "visualReview": {
         "reviewedAt": "2026-12-29",
         "sha256": "9bf83ffcd3766fbcd4fbfe14efacb94f890e1544c02a2dc9d9f7d1e3fe212273",
@@ -914,8 +966,10 @@
     },
     {
       "id": "resident-evil-illustration",
+      "batch": 1,
       "universe": "Resident Evil",
       "universeId": "resident-evil",
+      "sourceCommit": "0a6a0986f",
       "category": "illustration",
       "title": "Leon · rookie de 1998",
       "continuity": "Resident Evil 2 (1998), Leon S. Kennedy jeune policier, premier jour à Raccoon City. Aucun mélange avec RE4 ou le remake de 2019.",
@@ -1000,6 +1054,8 @@
         "Le jeune policier en uniforme marine et manches grises, la façade de briques, les marches et la rue humide restent lisibles. Les bottes sont entièrement cadrées.",
         "La façade et son cadrage constituent une reconstruction. La géométrie et les ornements du commissariat de la version 1998 restent à confronter à ses vues canoniques."
       ],
+      "reviewDocument": "visual-review.md",
+      "reviewData": "visual-review.json",
       "visualReview": {
         "reviewedAt": "2026-12-29",
         "sha256": "31ada1f4e4539fa85d094dbf24f8f52a542ce527d4e2bfb41bfadab8c127eb16",
@@ -1012,8 +1068,10 @@
     },
     {
       "id": "resident-evil-sprite",
+      "batch": 1,
       "universe": "Resident Evil",
       "universeId": "resident-evil",
+      "sourceCommit": "0a6a0986f",
       "category": "sprite",
       "title": "Leon · uniforme de RE2 1998",
       "continuity": "Resident Evil 2 (1998), Leon S. Kennedy jeune policier, premier jour à Raccoon City. Aucun mélange avec RE4 ou le remake de 2019.",
@@ -1112,6 +1170,8 @@
         "La tenue marine, les manches grises, les protections, le holster et la coiffure suivent la référence locale. Les mains et les deux bottes sont cadrées.",
         "Une seule pose est fournie. La prise du pistolet devra aussi être revue sur les futures images animées et à la taille du moteur."
       ],
+      "reviewDocument": "visual-review.md",
+      "reviewData": "visual-review.json",
       "visualReview": {
         "reviewedAt": "2026-12-29",
         "sha256": "e042e0d0afb45285e59b24f5de6d416147e923c20cedaea57e17d2700a36f6b4",
@@ -1131,8 +1191,10 @@
     },
     {
       "id": "resident-evil-decor",
+      "batch": 1,
       "universe": "Resident Evil",
       "universeId": "resident-evil",
+      "sourceCommit": "0a6a0986f",
       "category": "decor",
       "title": "RPD · entrée indépendante",
       "continuity": "Resident Evil 2 (1998), Leon S. Kennedy jeune policier, premier jour à Raccoon City. Aucun mélange avec RE4 ou le remake de 2019.",
@@ -1226,6 +1288,8 @@
         "La façade possède une base complète, des marches, une grande baie et des fenêtres lisibles sur fond clair comme sombre.",
         "Le dessin du pignon, de l’horloge, de la grande baie et des ailes n’est pas validé face au bâtiment canonique de 1998. Une façade complète et un module partiel ne peuvent pas être comparés comme des remplacements équivalents."
       ],
+      "reviewDocument": "visual-review.md",
+      "reviewData": "visual-review.json",
       "visualReview": {
         "reviewedAt": "2026-12-29",
         "sha256": "4ef4b41d80125c2aabf344ad084efd49593b545038904d5d14597a5cc06a22b5",
@@ -1238,8 +1302,10 @@
     },
     {
       "id": "resident-evil-prop",
+      "batch": 1,
       "universe": "Resident Evil",
       "universeId": "resident-evil",
+      "sourceCommit": "0a6a0986f",
       "category": "prop",
       "title": "Herbe verte",
       "continuity": "Resident Evil 2 (1998), Leon S. Kennedy jeune policier, premier jour à Raccoon City. Aucun mélange avec RE4 ou le remake de 2019.",
@@ -1332,6 +1398,8 @@
         "Le feuillage et le pot restent identifiables à 96 pixels. Les espaces entre feuilles sont transparents.",
         "La forme botanique détaillée, le nombre de feuilles et les proportions du pot restent une interprétation visuelle de l’objet du jeu."
       ],
+      "reviewDocument": "visual-review.md",
+      "reviewData": "visual-review.json",
       "visualReview": {
         "reviewedAt": "2026-12-29",
         "sha256": "6e3dab33f48e76e55892f45a157a2357748bc8bb682ff4cdf71a969a128b857e",
@@ -1344,8 +1412,10 @@
     },
     {
       "id": "nexus-illustration",
+      "batch": 1,
       "universe": "Nexus de Convergence",
       "universeId": "nexus",
+      "sourceCommit": "0a6a0986f",
       "category": "illustration",
       "title": "Ancre · observatoire du Nexus",
       "continuity": "Canon original de Multiverse Breach. Ancre anonyme, armure charbon et gantelet cyan gauche d’après la référence révisée du 18 octobre 2026.",
@@ -1430,6 +1500,8 @@
         "Le casque fermé, la visière jaune, le manteau sombre et le gantelet cyan gauche suivent la référence révisée. Le sol, la rambarde et l’escalier sont continus visuellement.",
         "Les dimensions des tours, l’armillaire et l’hologramme ont une composition nouvelle. La cohérence avec la référence locale est observable, sans validation exhaustive du canon du projet."
       ],
+      "reviewDocument": "visual-review.md",
+      "reviewData": "visual-review.json",
       "visualReview": {
         "reviewedAt": "2026-12-29",
         "sha256": "eb92dbf3ce7a640f704b71645bdeba72046085251dc7ede9fba9b6e8250a78b9",
@@ -1442,8 +1514,10 @@
     },
     {
       "id": "nexus-sprite",
+      "batch": 1,
       "universe": "Nexus de Convergence",
       "universeId": "nexus",
+      "sourceCommit": "0a6a0986f",
       "category": "sprite",
       "title": "Ancre · silhouette complète",
       "continuity": "Canon original de Multiverse Breach. Ancre anonyme, armure charbon et gantelet cyan gauche d’après la référence révisée du 18 octobre 2026.",
@@ -1542,6 +1616,8 @@
         "La silhouette entière, les pans de manteau, les inserts jaunes et l’unique gantelet gauche cyan sont lisibles sur blanc, sombre et damier.",
         "Une seule pose est fournie. Les nouvelles images animées, la hauteur du personnage et le point d’appui doivent être adaptés au contrat du moteur avant intégration."
       ],
+      "reviewDocument": "visual-review.md",
+      "reviewData": "visual-review.json",
       "visualReview": {
         "reviewedAt": "2026-12-29",
         "sha256": "f5bf18ba490b2e2edc63817dbe9a668dbb84b5571cb2c53413e16948cf699ff5",
@@ -1560,8 +1636,10 @@
     },
     {
       "id": "nexus-decor",
+      "batch": 1,
       "universe": "Nexus de Convergence",
       "universeId": "nexus",
+      "sourceCommit": "0a6a0986f",
       "category": "decor",
       "title": "Nexus · arche armillaire indépendante",
       "continuity": "Canon original de Multiverse Breach. Ancre anonyme, armure charbon et gantelet cyan gauche d’après la référence révisée du 18 octobre 2026.",
@@ -1655,6 +1733,8 @@
         "Les bandes de laiton, l’ivoire, le globe et les espaces ouverts sont cohérents avec les matériaux des références locales. L’intérieur de l’arche laisse voir le fond.",
         "Le module est une nouvelle construction. Sa marge supérieure utile est de 8 pixels dans le PNG actuel, ce qui demande de conserver du débord de sécurité lors d’une future mise en atlas."
       ],
+      "reviewDocument": "visual-review.md",
+      "reviewData": "visual-review.json",
       "visualReview": {
         "reviewedAt": "2026-12-29",
         "sha256": "acad8c80e9a0239c72811de6388798420d8cfd15999013a45b19c10e40a96bba",
@@ -1667,8 +1747,10 @@
     },
     {
       "id": "nexus-prop",
+      "batch": 1,
       "universe": "Nexus de Convergence",
       "universeId": "nexus",
+      "sourceCommit": "0a6a0986f",
       "category": "prop",
       "title": "Gantelet cyan de l’Ancre",
       "continuity": "Canon original de Multiverse Breach. Ancre anonyme, armure charbon et gantelet cyan gauche d’après la référence révisée du 18 octobre 2026.",
@@ -1761,11 +1843,1958 @@
         "Les plaques sombres, les anneaux cyan, les inserts ambre, le pouce et les quatre doigts sont lisibles. Le support de présentation de l’ancienne image a été retiré du sujet.",
         "L’objet est une vue d’équipement isolée. Sa connexion au bras, son orientation et son animation restent à vérifier dans le moteur."
       ],
+      "reviewDocument": "visual-review.md",
+      "reviewData": "visual-review.json",
       "visualReview": {
         "reviewedAt": "2026-12-29",
         "sha256": "626b6778a30434104fc3b8271d3b22d27b724eca213b839b95889897f16482c8",
         "status": "project-reference-study",
         "report": "visual-review.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "star-wars-illustration",
+      "batch": 2,
+      "universe": "Star Wars",
+      "universeId": "star-wars",
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "category": "illustration",
+      "title": "Bespin · cité dans les nuages",
+      "continuity": "The Empire Strikes Back (1980), Bespin",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/star-wars/old-illustration.webp",
+        "sourcePath": "DLC/StarWars/assets/cg/star-wars/vader/decor-complete-2026-10-18.webp",
+        "sourceSha256": "7e810eafc8849a7357b46e04c93105e08786b909f1f65b130eeff99261d6ddaf",
+        "sourceGitBlob": "32b4216c67e99aaf5ababa55e9923ba4c36ba4fb",
+        "sha256": "7e810eafc8849a7357b46e04c93105e08786b909f1f65b130eeff99261d6ddaf",
+        "bytes": 468890,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/star-wars/illustration.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "469fb98471a5c6c41a395056a114931b77f28bde0f8981d7cb051ee78c1101ab",
+        "bytes": 2561993,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "visiblePixels": 1572864,
+        "transparentPixels": 0,
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        },
+        "margins": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "reference": {
+        "src": "assets/star-wars/reference-illustration.webp",
+        "sourcePath": "DLC/StarWars/assets/cg/star-wars/vader/decor-complete-2026-10-18.webp",
+        "sourceSha256": "7e810eafc8849a7357b46e04c93105e08786b909f1f65b130eeff99261d6ddaf",
+        "sourceGitBlob": "32b4216c67e99aaf5ababa55e9923ba4c36ba4fb",
+        "sha256": "7e810eafc8849a7357b46e04c93105e08786b909f1f65b130eeff99261d6ddaf",
+        "bytes": 468890,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "url": "https://www.starwars.com/films/star-wars-episode-v-the-empire-strikes-back",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Vue de Cloud City, Bespin, cohérente avec The Empire Strikes Back de 1980. Architecture blanche aérienne, terrasses et nuages, parcours au sol lisible. Nouvelle composition de paysage sans personnage.",
+      "prompt": "Create an original landscape1536x1024 game environment illustration of the carbon-freezing facility and maintenance gantry at Cloud City, Bespin, as shown in The Empire Strikes Back1980. Use the two supplied project environment references for exact industrial visual vocabulary and palette. A broad dark grey steel landing and grated approach fill the lower foreground with a continuous visible walkable floor, narrow segmented metal walkway leads to the right over a deep cylindrical maintenance shaft, simple dark metal railings have thin uprights and horizontal bars. Tall cylindrical industrial walls have dense small rectangular vertical cool-white light slots, thick structural ribs, downward conduits, subtle blue haze far below. Warm amber-orange process light rises from a recessed chamber at farleft, coolblue light dominates gantry shaft. One rounded Imperial doorway gives an unambiguous exit at the middleleft, no invented gothic arches or futuristic neon city. Accurate practical set materials, worn painted steel, metalgrating, bolts, elegant moody cinematographic hand-painted game environment art, clear route and ledge silhouettes and convincing deep scale, restrained volumetric light. Empty location with NO characters or silhouettes. No text, captions, logos, UI, frames, comparison or copy of an existing screenshot. Make a new coherent camera composition preserving the canonical set design language.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Les parois cylindriques à fenêtres lumineuses, les passerelles métalliques, les garde-corps et la profondeur du puits reprennent une ambiance reconnaissable de Bespin. La plate-forme du premier plan possède un sol visible et une porte clairement accessible dans la composition.",
+        "Le dessin du puits, le nombre de bras et de plates-formes et leurs distances constituent une nouvelle composition. La correspondance avec le lieu exact du film, la desserte des plates-formes et les collisions ne sont pas établies. Aucun personnage n’est présent dans cette image.",
+        "La vue antérieure et la nouvelle composition ne partagent pas nécessairement le cadrage ni le même sujet. Comparaison de direction artistique, sans correspondance pixel par pixel."
+      ],
+      "reviewDocument": "reviews/wave-02.md",
+      "reviewData": "reviews/wave-02.json",
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "469fb98471a5c6c41a395056a114931b77f28bde0f8981d7cb051ee78c1101ab",
+        "status": "recognizable-study",
+        "report": "reviews/wave-02.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "star-wars-sprite",
+      "batch": 2,
+      "universe": "Star Wars",
+      "universeId": "star-wars",
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "category": "sprite",
+      "title": "Vader · Bespin 1980",
+      "continuity": "The Empire Strikes Back (1980), Bespin",
+      "status": "blocked",
+      "generation": {
+        "status": "blocked",
+        "attempts": 2,
+        "stage": "image-generation",
+        "code": "moderation_blocked",
+        "reason": "Les deux tentatives de génération du sprite ont été refusées par le service. Aucun nouveau candidat n’a été produit et aucune troisième tentative n’est prévue."
+      },
+      "old": {
+        "src": "assets/star-wars/old-sprite.png",
+        "sourcePath": "DLC/StarWars/assets/sprites/generated/heroes/star-wars/vader.png",
+        "sourceSha256": "0a234abe4276eae8bdfaa1ff200528dd2673ec1ce09560c6076e1a547dd99464",
+        "sourceGitBlob": "a2f526ca5dd9709fabcaddc96470438c834f9e2c",
+        "sha256": "0a234abe4276eae8bdfaa1ff200528dd2673ec1ce09560c6076e1a547dd99464",
+        "bytes": 839851,
+        "width": 1024,
+        "height": 1024,
+        "alpha": true,
+        "label": "Version du projet conservée"
+      },
+      "attempts": [
+        {
+          "id": "star-wars-sprite-refused-01",
+          "entryId": "star-wars-sprite",
+          "label": "Sprite Vader · premier refus",
+          "outcome": "blocked",
+          "reason": "Première tentative refusée par le service, sans nouveau fichier de sprite. Le motif détaillé n’a pas été fourni."
+        },
+        {
+          "id": "star-wars-sprite-refused-02",
+          "entryId": "star-wars-sprite",
+          "label": "Sprite Vader · second refus",
+          "outcome": "blocked",
+          "reason": "Seconde tentative refusée par le service, sans nouveau fichier de sprite. Aucune troisième tentative n’est prévue."
+        }
+      ],
+      "attemptLog": "attempts-wave-02.json",
+      "candidate": {
+        "src": "assets/star-wars/sprite.png",
+        "label": "Nouvelle étude à revoir",
+        "animationFrames": 1,
+        "classification": "single-pose-study",
+        "runtimeAtlasReady": false
+      },
+      "reference": {
+        "src": "assets/star-wars/reference-sprite.jpg",
+        "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/ad580406d07ecfde22f39083fccf4a8efc476c22732343bae15d50756770032a.jpg",
+        "sourceSha256": "ad580406d07ecfde22f39083fccf4a8efc476c22732343bae15d50756770032a",
+        "sourceGitBlob": "965cbae4c091e7394d135630c72a50a404542dda",
+        "sha256": "ad580406d07ecfde22f39083fccf4a8efc476c22732343bae15d50756770032a",
+        "bytes": 253542,
+        "width": 2048,
+        "height": 878,
+        "alpha": false,
+        "url": "https://www.starwars.com/films/star-wars-episode-v-the-empire-strikes-back",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Vader de Bespin ESB1980. Casque noir fermé, cape noire, plastron et boîtier thoracique cohérents, bottes et gants noirs, un seul sabre rouge à poignée MPP. Pose entière isolée. L’ancien atlas rejeté sert uniquement de comparaison des défauts.",
+      "prompt": "Use the attached local photograph only as the visual identity and costume reference for Darth Vader in The Empire Strikes Back1980. Create one new full-body isolated hand-painted2D game character sprite in a calm neutral standing pose facing slightly towards screenright, both empty gloved hands relaxed at his sides, complete boots visible. Precisely preserve his glossy black domed helmet with flared edges, dark eye lenses, triangular grille and silver cheek knobs, black and dark-gunmetal shoulder plates, ribbed black undersuit, black chest control box with silver rods and small red/blue/white switches, black belt with two green-lit boxes, long black cape and black boots. Character face entirely covered. Accurate adult proportions and clean material separation, soft neutral upperleft light, fine controlled highlights, strong readable silhouette at128x192. Entire helmet, body and cape inside central65percent squarecanvas with generous clear margin. Real transparent background around the complete figure. No weapon, staff, effects, scenery, ground disk, castshadow, text, frame or additional figures.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": false
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": false
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": false
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": false
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Nouvelle étude en pose unique. L’ancien atlas animé reste conservé. Cette image ne remplace pas ses animations.",
+        "Atlas antérieur documenté 4 × 4 (16 poses).",
+        "Ancien atlas rejeté dans historicalStarWarsP0SpriteQuarantine.js. Casque bleu et bâton ornés incorrects, comparaison de défauts uniquement. Les photographies documentaires de Bespin servent de référence visuelle.",
+        "Les deux tentatives de génération du sprite ont été refusées par le service. Aucun nouveau candidat n’a été produit et aucune troisième tentative n’est prévue."
+      ],
+      "reviewDocument": "reviews/wave-02.md",
+      "reviewData": "reviews/wave-02.json",
+      "oldLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "source": "Atlas historique du projet, contrôle technique 4 × 4"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "star-wars-decor",
+      "batch": 2,
+      "universe": "Star Wars",
+      "universeId": "star-wars",
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "category": "decor",
+      "title": "Bespin · passerelle indépendante",
+      "continuity": "The Empire Strikes Back (1980), Bespin",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/star-wars/old-decor.webp",
+        "sourcePath": "DLC/StarWars/assets/cg/star-wars/vader/decor-complete-2026-10-18.webp",
+        "sourceSha256": "7e810eafc8849a7357b46e04c93105e08786b909f1f65b130eeff99261d6ddaf",
+        "sourceGitBlob": "32b4216c67e99aaf5ababa55e9923ba4c36ba4fb",
+        "sha256": "7e810eafc8849a7357b46e04c93105e08786b909f1f65b130eeff99261d6ddaf",
+        "bytes": 468890,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/star-wars/decor.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "58c04aceffa9c756f5dcce26a0c5f4a43a24b017aad5757089bfdedfc3cd1a5f",
+        "bytes": 808294,
+        "width": 1312,
+        "height": 1199,
+        "alpha": true,
+        "visiblePixels": 276717,
+        "transparentPixels": 1266589,
+        "bbox": {
+          "x": 40,
+          "y": 353,
+          "width": 1236,
+          "height": 604
+        },
+        "margins": {
+          "left": 40,
+          "top": 353,
+          "right": 36,
+          "bottom": 242
+        }
+      },
+      "reference": {
+        "src": "assets/star-wars/reference-decor.jpg",
+        "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/aa817357e8261cca9b4c80efb3457c1505a26657f42ca5f6e9bf37e73e088d19.jpg",
+        "sourceSha256": "aa817357e8261cca9b4c80efb3457c1505a26657f42ca5f6e9bf37e73e088d19",
+        "sourceGitBlob": "474ead7de8b3090b1ae155fd2b9342f89eff1ad4",
+        "sha256": "aa817357e8261cca9b4c80efb3457c1505a26657f42ca5f6e9bf37e73e088d19",
+        "bytes": 413772,
+        "width": 3839,
+        "height": 2567,
+        "alpha": false,
+        "url": "https://www.starwars.com/films/star-wars-episode-v-the-empire-strikes-back",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Module de passerelle technique de Bespin avec caillebotis, garde-corps et panneaux de voyants. Silhouette architecturale entière sur fond transparent, sans personnage.",
+      "prompt": "Use attached reference of the Cloud City maintenance gantry in The Empire Strikes Back1980 to create ONE standalone modular2D environment sprite. A complete dark gunmetal straight walkway segment with a narrow rectangular grated walking deck, low solid edge curb, thin upright metal support posts and two simple horizontal tubular railing bars on each side, short integrated wider landing at one end and modest underside structural support struts. Clear physically traversable continuous deck surface, left end and right end visibly connect to further floor segments. Faithful Bespin industrial practicalset construction, restrained dark grey and almost-black steel, tiny warmorange indicator inserts, subtle coolblue highlights only. Show whole object in a slight three-quarter frontleft elevated view revealing deck and both rails. Rich crisp handpainted2D game art, solid mesh silhouette, no ornate fantasy decoration or futuristic holograms. One connected module inside central70percent of a square TRUE transparent canvas, empty margin all around. Openings between rails, grate holes where visible and surrounding canvas must be transparent. No shaft, sky, background walls, standalone backdrop, characters, text, labels, frames or extra pieces.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Le nouveau décor est un module architectural détouré. La référence antérieure montre une vue complète. Comparer les matériaux et les formes, sans remplacement direct de cette vue.",
+        "Le caillebotis, les garde-corps tubulaires, le palier arrondi et les petits éclairages reprennent le langage industriel de la composition de Bespin. Le module entier et les espaces entre garde-corps restent transparents sur les trois fonds.",
+        "La longueur, la largeur, les fixations, le nombre de montants et l’implantation dans le puits ne sont pas validés face aux plans du lieu filmé. La perspective dessinée devra rester compatible avec la caméra du jeu."
+      ],
+      "reviewDocument": "reviews/wave-02.md",
+      "reviewData": "reviews/wave-02.json",
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "58c04aceffa9c756f5dcce26a0c5f4a43a24b017aad5757089bfdedfc3cd1a5f",
+        "status": "reinterpretation",
+        "report": "reviews/wave-02.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "star-wars-prop",
+      "batch": 2,
+      "universe": "Star Wars",
+      "universeId": "star-wars",
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "category": "prop",
+      "title": "Poignée MPP désactivée · pièce indépendante",
+      "continuity": "The Empire Strikes Back (1980), Bespin",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/star-wars/old-prop.webp",
+        "sourcePath": "DLC/StarWars/assets/cg/star-wars/vader/signature-weapon-complete-2026-10-18.webp",
+        "sourceSha256": "5699bd87ac814201f435b0754ea1bd9b38b01c6aa0789a83faed44855990f46a",
+        "sourceGitBlob": "329dcc895e849f3a548102290240f1e2d5bf2780",
+        "sha256": "5699bd87ac814201f435b0754ea1bd9b38b01c6aa0789a83faed44855990f46a",
+        "bytes": 439598,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "attempts": [
+        {
+          "id": "star-wars-prop-lit-01",
+          "entryId": "star-wars-prop",
+          "label": "Premier essai allumé · lame non validée",
+          "outcome": "produced-unapproved",
+          "src": "assets/star-wars/prop-attempt-01.png",
+          "sha256": "c48859a9217e09f45197fe60350055badf2b28cb698632c7b4c711d615274b17",
+          "width": 1254,
+          "height": 1254,
+          "alpha": true,
+          "reason": "Lame jugée trop courte lors de la revue. L’essai est conservé pour comparaison et ne constitue pas un sabre fidèle validé."
+        },
+        {
+          "id": "star-wars-prop-lit-02",
+          "entryId": "star-wars-prop",
+          "label": "Second essai allumé · proportions non validées",
+          "outcome": "produced-unapproved",
+          "src": "assets/star-wars/prop-attempt-02.png",
+          "sha256": "f78ddd6ac3621130d80e099d66eea35ed297b51bdc0941a7e19dab4781d48725",
+          "width": 1024,
+          "height": 1536,
+          "alpha": true,
+          "reason": "La longueur de lame reste jugée insuffisante lors de la revue. L’essai reste une étude non validée."
+        },
+        {
+          "id": "star-wars-prop-hilt-final",
+          "entryId": "star-wars-prop",
+          "label": "Poignée MPP éteinte · candidat principal",
+          "src": "assets/star-wars/prop.png",
+          "reason": "Nouvelle composition isolant la poignée éteinte. La lame VFX et son intégration future ne sont pas fournies par ce PNG.",
+          "outcome": "produced",
+          "sha256": "5e1db732b9401098135e5c66b011cd2e16b8b0b78ca503079813113e103b80ff",
+          "width": 1254,
+          "height": 1254,
+          "alpha": true
+        }
+      ],
+      "attemptLog": "attempts-wave-02.json",
+      "candidate": {
+        "src": "assets/star-wars/prop.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "5e1db732b9401098135e5c66b011cd2e16b8b0b78ca503079813113e103b80ff",
+        "bytes": 577352,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 234225,
+        "transparentPixels": 1330983,
+        "bbox": {
+          "x": 296,
+          "y": 93,
+          "width": 675,
+          "height": 1104
+        },
+        "margins": {
+          "left": 296,
+          "top": 93,
+          "right": 283,
+          "bottom": 57
+        }
+      },
+      "reference": {
+        "src": "assets/star-wars/reference-prop.jpg",
+        "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/2a93c04c632ae7b0aee43d3411d2216c9e5d3caa6fd0287f154c6a4998157ab8.jpg",
+        "sourceSha256": "2a93c04c632ae7b0aee43d3411d2216c9e5d3caa6fd0287f154c6a4998157ab8",
+        "sourceGitBlob": "6d1b35cc84137e0612435eba36038b519fa27820",
+        "sha256": "2a93c04c632ae7b0aee43d3411d2216c9e5d3caa6fd0287f154c6a4998157ab8",
+        "bytes": 130375,
+        "width": 1560,
+        "height": 743,
+        "alpha": false,
+        "url": "https://www.starwars.com/films/star-wars-episode-v-the-empire-strikes-back",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Poignée MPP de Vader, référence de Bespin ESB1980, argent et noir, manchons longitudinaux, émetteur incliné sombre, bague et commande centrale. Poignée éteinte entière isolée sur fond transparent, sans lame, main ni personnage. Préparer une pièce indépendante pour un assemblage futur avec une lame VFX.",
+      "prompt": "Use the attached official reference photograph to produce ONE isolated2D game equipment sprite of Darth Vader's MPP lightsaber HILT, in its SWITCHED-OFF state, without any lightblade. Preserve exactly the complete silver cylindrical housing, black angled emitter shroud, two small oval holes below the emitter, black-and-silver activationclamp with its ridged rectangular box, longitudinal black T-track grips around the lowerbody, side fasteners and simple round silverpommel. Exact ESB1980 prop design and sourceproportions. Show the entire hilt at a slight three-quarter angle, nearly vertical with emitter at upperright and pommel lowerleft, all details sharp and recognizable. Refined handpainted2D gameequipment art, dark charcoal and neutral polishedchrome materials, restrained soft highlights, true transparent background. One whole hilt in central65percent of a square canvas with generous clear margins. No lit blade, glow, laser, hand, character, floor, shadow, stand, words, label, frame, duplicate parts or invented ornament. This is deliberately a separate inactive-hilt asset for later assembly with a game VFX blade.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "La poignée MPP éteinte est indépendante. L’émetteur oblique, le corps chromé, les grips noirs, la bague de contrôle et les petits boutons reprennent les masses de la référence photographique. Le manche est entier et le détourage se lit sur les trois fonds.",
+        "La lame allumée forme un livrable distinct de cette poignée. Les dimensions réelles, les détails de fixation et les autres orientations restent à vérifier. Les deux essais allumés sont conservés comme études non validées et sont exclus du candidat principal.",
+        "Le nouveau candidat représente uniquement une poignée MPP désactivée. Une lame VFX indépendante devra être assemblée et contrôlée avant tout usage de sabre allumé dans le jeu.",
+        "Les deux essais allumés sont conservés dans le journal et accessibles séparément. Leurs proportions de lame n’ont pas été validées.",
+        "L’ancien visuel du projet montre un sabre complet dans une scène. La nouvelle poignée indépendante n’est pas son remplacement direct."
+      ],
+      "reviewDocument": "reviews/wave-02.md",
+      "reviewData": "reviews/wave-02.json",
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "5e1db732b9401098135e5c66b011cd2e16b8b0b78ca503079813113e103b80ff",
+        "status": "reference-study",
+        "report": "reviews/wave-02.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "sonic-illustration",
+      "batch": 2,
+      "universe": "Sonic",
+      "universeId": "sonic",
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "category": "illustration",
+      "title": "Green Hill · vallée côtière",
+      "continuity": "Sonic moderne, Sonic Channel, design jeu vidéo",
+      "status": "generated",
+      "generation": {
+        "history": [
+          {
+            "stage": "image-generation",
+            "status": "blocked",
+            "code": "moderation_blocked",
+            "reason": "Premier essai avec personnage refusé par le service. Le motif détaillé n’a pas été fourni."
+          }
+        ],
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/sonic/old-illustration.webp",
+        "sourcePath": "DLC/Sonic/assets/cg/sonic/sonic-hedgehog/decor-wave2-2026-10-18.webp",
+        "sourceSha256": "e432b780e32db0d599ca758c87dfd3b3e3aaec2828577af4c6ce97f2ac26b57d",
+        "sourceGitBlob": "e9ce43b299753843bde139486557673ed8221fb8",
+        "sha256": "e432b780e32db0d599ca758c87dfd3b3e3aaec2828577af4c6ce97f2ac26b57d",
+        "bytes": 1085892,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "historical": [
+        {
+          "src": "assets/sonic/historical-character-illustration.webp",
+          "sourcePath": "DLC/Sonic/assets/cg/sonic/sonic-hedgehog/character-solo-wave2-2026-10-18.webp",
+          "sourceSha256": "6be97d882d315a9f7d1afe509b6ce5df114bd591ffe56ccd67636524581c9e38",
+          "sourceGitBlob": "b3e5817c930e81af228ab311344d805c156f2123",
+          "sha256": "6be97d882d315a9f7d1afe509b6ce5df114bd591ffe56ccd67636524581c9e38",
+          "bytes": 904658,
+          "width": 1536,
+          "height": 2048,
+          "alpha": false,
+          "label": "Portrait Sonic antérieur conservé pour l’historique"
+        }
+      ],
+      "attempts": [
+        {
+          "id": "sonic-illustration-character-refused",
+          "entryId": "sonic-illustration",
+          "label": "Composition avec personnage refusée",
+          "outcome": "blocked",
+          "reason": "Le service a refusé la première composition avec personnage. Une nouvelle composition de paysage sans personnage a ensuite été produite. Le motif détaillé du refus n’a pas été fourni."
+        }
+      ],
+      "attemptLog": "attempts-wave-02.json",
+      "candidate": {
+        "src": "assets/sonic/illustration.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "05e3318736ed8a5410db3c58d7cdaf531513d8a2745828dee0c5b71e69493613",
+        "bytes": 2731250,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "visiblePixels": 1572864,
+        "transparentPixels": 0,
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        },
+        "margins": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "reference": {
+        "src": "assets/sonic/reference-illustration.webp",
+        "sourcePath": "DLC/Sonic/assets/cg/sonic/sonic-hedgehog/decor-wave2-2026-10-18.webp",
+        "sourceSha256": "e432b780e32db0d599ca758c87dfd3b3e3aaec2828577af4c6ce97f2ac26b57d",
+        "sourceGitBlob": "e9ce43b299753843bde139486557673ed8221fb8",
+        "sha256": "e432b780e32db0d599ca758c87dfd3b3e3aaec2828577af4c6ce97f2ac26b57d",
+        "bytes": 1085892,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "url": "https://sonic.sega.jp/SonicChannel/character/sonic.html",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Paysage côtier inspiré de Green Hill, chemins herbeux, falaises en damier, palmiers et mer bleue. Vue sans personnage, nouvelle composition qui ne certifie pas le tracé d’un niveau officiel.",
+      "prompt": "Create a beautiful original landscape game environment illustration of Green Hill Zone from Sonic the Hedgehog. Use the attached local scenery reference for its established visual language and colors. Wide1536x1024 composition. Clear continuous grass-topped ochre path fills the lower third, leading from lowerleft through a simple wooden bridge to the right, with a circular grass-topped running loop in the middle distance. Distinctive brown and ochre checkerboard cliff faces, precise green grass fringe, broad stylized palm fronds on segmented bent trunks, large simple yellow sunflowers, bright blue sea, small islands and one clean waterfall. Strong clear traversable ground with readable platform edges and side route, no hidden drop at foreground. Rich clean hand-painted stylized game background art, saturated blue green and orange palette, precise construction of circular loop, convincing warm afternoon sunlight upperleft and atmospheric blue distances. ONE coherent empty landscape with no people or characters. No UI, logos, lettering, numerals, labels, frame, watermark, comparison split or collage.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Les reliefs à damier, l’herbe verte, les palmiers, la boucle, le pont de bois, les fleurs et la mer rendent l’identité de Green Hill lisible. Le chemin du premier plan possède une continuité visuelle et des embranchements visibles.",
+        "Le paysage est une nouvelle composition sans personnage. La disposition des reliefs, la géométrie de la boucle et les distances ne constituent pas une reproduction mesurée d’un niveau canonique. Les plans de collision et les calques de profondeur restent à produire.",
+        "La vue antérieure et la nouvelle composition ne partagent pas nécessairement le cadrage ni le même sujet. Comparaison de direction artistique, sans correspondance pixel par pixel."
+      ],
+      "reviewDocument": "reviews/wave-02.md",
+      "reviewData": "reviews/wave-02.json",
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "05e3318736ed8a5410db3c58d7cdaf531513d8a2745828dee0c5b71e69493613",
+        "status": "recognizable-study",
+        "report": "reviews/wave-02.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "sonic-sprite",
+      "batch": 2,
+      "universe": "Sonic",
+      "universeId": "sonic",
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "category": "sprite",
+      "title": "Sonic · design moderne",
+      "continuity": "Sonic moderne, Sonic Channel, design jeu vidéo",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/sonic/old-sprite.png",
+        "sourcePath": "DLC/Sonic/assets/sprites/generated/heroes/sonic/sonic-hedgehog.png",
+        "sourceSha256": "b0632fbff4b8a7d9868aa40793079df88155c40b621ac7f003b33b8d14048108",
+        "sourceGitBlob": "f48d3a619e14bc90f1649b93f7e558e36814ca6e",
+        "sha256": "b0632fbff4b8a7d9868aa40793079df88155c40b621ac7f003b33b8d14048108",
+        "bytes": 1152262,
+        "width": 1024,
+        "height": 1024,
+        "alpha": true,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/sonic/sprite.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "c9d0998941189949843af8f8c0b94a23d2c45e1694297fede4c08b0e6f3f149e",
+        "bytes": 803626,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 394675,
+        "transparentPixels": 1156126,
+        "bbox": {
+          "x": 272,
+          "y": 55,
+          "width": 681,
+          "height": 1148
+        },
+        "margins": {
+          "left": 272,
+          "top": 55,
+          "right": 301,
+          "bottom": 51
+        },
+        "animationFrames": 1,
+        "classification": "single-pose-study",
+        "runtimeAtlasReady": false
+      },
+      "reference": {
+        "src": "assets/sonic/reference-sprite.jpg",
+        "sourcePath": "docs/cg/references/wave2-2026-10-18/sonic/official-modern-profile.jpg",
+        "sourceSha256": "e8fbfe1530684d67aabb0ccaeeee9aae28c1a85c11ace76f0c9a906b7d235ed8",
+        "sourceGitBlob": "be033c1c64b23137c22c0e9e9d859349814d8763",
+        "sha256": "e8fbfe1530684d67aabb0ccaeeee9aae28c1a85c11ace76f0c9a906b7d235ed8",
+        "bytes": 173984,
+        "width": 1200,
+        "height": 630,
+        "alpha": false,
+        "url": "https://sonic.sega.jp/SonicChannel/character/sonic.html",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Sonic moderne jeu vidéo, jambes longues, piquants bleus, bras et museau beige, ventre beige, zone blanche des yeux jointe et iris verts, gants blancs et chaussures rouges à bande blanche. Pose entière isolée, sans traits du film ou de Sonic classique.",
+      "prompt": "Use the attached local project character reference to preserve MODERN Sonic the Hedgehog's design exactly. Create ONE complete isolated full-body 2D game character sprite, facing three-quarter towards screen right, natural relaxed ready pose with one gloved hand resting at hip and the other open at his side. Modern proportions with long slender peach-colored arms, slender blue legs, cobalt blue head and body, peach muzzle and small oval belly patch, connected white eye shape with green irises, small black nose, triangular ears with peach interiors, swept-back long blue head quills, two short back spines and a little tail. Oversized white gloves with simple cuffs. Red shoes with a single broad horizontal white strap, small gold buckle at outside and white ankle cuffs, grey soles. Match the reference color placement and proportions. Clean crisp hand-painted 2D platform-game art with controlled cel shading and strong readable outline, smooth short blue surface rather than fluffy fur or photoreal hairs, no movie-version design or round classic proportions. Square canvas true transparent background, entire character contained within the central70percent area, with15percent blank margin around all shoe tips, quills and hands. Complete shoes and whole head in frame. No scenery, ground, shadow disk, ring, text, frame, extra pose, motion streak or duplicated body parts.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Nouvelle étude en pose unique. L’ancien atlas animé reste conservé. Cette image ne remplace pas ses animations.",
+        "Atlas antérieur documenté 4 × 4 (16 poses).",
+        "Étude native 1254 × 1254 en pose fixe. L’export de contrôle à 256 pixels est réservé au développement.",
+        "Le design suit la version moderne avec yeux verts dans une zone blanche jointe, bras et museau beiges, membres allongés, gants blancs et chaussures rouges. Le corps et les deux chaussures sont entiers. La main ouverte présente un pouce et quatre doigts lisibles.",
+        "Le détourage reste lisible sur blanc, sombre et damier à 350 pixels. Une seule pose est fournie. Les animations, le pivot de moteur et la stabilité entre images restent à produire et à vérifier."
+      ],
+      "reviewDocument": "reviews/wave-02.md",
+      "reviewData": "reviews/wave-02.json",
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "c9d0998941189949843af8f8c0b94a23d2c45e1694297fede4c08b0e6f3f149e",
+        "status": "single-pose-study",
+        "report": "reviews/wave-02.json"
+      },
+      "oldLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "source": "Atlas historique du projet, contrôle technique 4 × 4"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "sonic-decor",
+      "batch": 2,
+      "universe": "Sonic",
+      "universeId": "sonic",
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "category": "decor",
+      "title": "Green Hill · boucle indépendante",
+      "continuity": "Sonic moderne, Sonic Channel, design jeu vidéo",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/sonic/old-decor.webp",
+        "sourcePath": "DLC/Sonic/assets/cg/sonic/sonic-hedgehog/decor-wave2-2026-10-18.webp",
+        "sourceSha256": "e432b780e32db0d599ca758c87dfd3b3e3aaec2828577af4c6ce97f2ac26b57d",
+        "sourceGitBlob": "e9ce43b299753843bde139486557673ed8221fb8",
+        "sha256": "e432b780e32db0d599ca758c87dfd3b3e3aaec2828577af4c6ce97f2ac26b57d",
+        "bytes": 1085892,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/sonic/decor.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "ecb6ae57a089fce1afbe0d0fd19804918b33a4e8db6cc9c7653ef180774b27c4",
+        "bytes": 1866591,
+        "width": 1536,
+        "height": 1024,
+        "alpha": true,
+        "visiblePixels": 455841,
+        "transparentPixels": 1075062,
+        "bbox": {
+          "x": 43,
+          "y": 132,
+          "width": 1454,
+          "height": 731
+        },
+        "margins": {
+          "left": 43,
+          "top": 132,
+          "right": 39,
+          "bottom": 161
+        }
+      },
+      "reference": {
+        "src": "assets/sonic/reference-decor.webp",
+        "sourcePath": "DLC/Sonic/assets/cg/sonic/sonic-hedgehog/decor-wave2-2026-10-18.webp",
+        "sourceSha256": "e432b780e32db0d599ca758c87dfd3b3e3aaec2828577af4c6ce97f2ac26b57d",
+        "sourceGitBlob": "e9ce43b299753843bde139486557673ed8221fb8",
+        "sha256": "e432b780e32db0d599ca758c87dfd3b3e3aaec2828577af4c6ce97f2ac26b57d",
+        "bytes": 1085892,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "url": "https://sonic.sega.jp/SonicChannel/character/sonic.html",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Module de boucle de terrain Green Hill, herbe verte et terre en damier, silhouette complète et ouverture libre. Objet de décor indépendant sur fond transparent.",
+      "prompt": "Create ONE reusable isolated Green Hill Zone environmental module from the Sonic universe, matching attached project scenery reference. A complete circular running loop made of brown and warm ochre checkerboard-patterned earth with bright green short grass over the upper track surface and along its outer top edge, a short flat approach on each side integrated into the same foundation, small bright stylized flowers near the two ends. Center of the loop is EMPTY and TRULY TRANSPARENT. The whole base and the top of the circular loop must be visible. View as a clean SIDE-ON platform-game sprite with a very slight view of the top grass surface, consistent geometry and smooth continuous circular running surface, no perspective twist or impossible disconnected path. Original refined handpainted 2D game art, strong clean silhouette and saturated canonical Green Hill colors, sunlight upper-left, restrained texture fine enough for128px display. One connected piece inside central70percent canvas,15percent empty margin on every side. True transparent background. No sky, sea, landscape, character, rails, signs, UI, letters, labels, frame, additional modular pieces or exploded view.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Le nouveau décor est un module architectural détouré. La référence antérieure montre une vue complète. Comparer les matériaux et les formes, sans remplacement direct de cette vue.",
+        "La boucle, les reliefs à damier, l’herbe et les petites fleurs reprennent l’identité de Green Hill. L’ouverture et les abords sont réellement transparents. Le halo coloré de l’aperçu outil ne paraît pas dans les compositions sur les trois fonds.",
+        "La géométrie de la boucle et des raccords de terrain est une proposition. Elle ne constitue pas un relevé d’un niveau canonique. Les collisions, le suivi au sol et les raccords avec les autres blocs restent à construire et à vérifier."
+      ],
+      "reviewDocument": "reviews/wave-02.md",
+      "reviewData": "reviews/wave-02.json",
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "ecb6ae57a089fce1afbe0d0fd19804918b33a4e8db6cc9c7653ef180774b27c4",
+        "status": "reinterpretation",
+        "report": "reviews/wave-02.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "sonic-prop",
+      "batch": 2,
+      "universe": "Sonic",
+      "universeId": "sonic",
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "category": "prop",
+      "title": "Sonic · chaussures rouges",
+      "continuity": "Sonic moderne, Sonic Channel, design jeu vidéo",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/sonic/old-prop.webp",
+        "sourcePath": "DLC/Sonic/assets/cg/sonic/sonic-hedgehog/signature-weapon-wave2-2026-10-18.webp",
+        "sourceSha256": "7f8349027faf915f1222aee619ccb8e8981cbcb9df3176cabf97286bc18f175e",
+        "sourceGitBlob": "26413d4e67599ffb078998bfa55dc39a8cc160a7",
+        "sha256": "7f8349027faf915f1222aee619ccb8e8981cbcb9df3176cabf97286bc18f175e",
+        "bytes": 463468,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/sonic/prop.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "85d6ea5364e7d08378049ec65dd6985b717c82f6d409e952c139b1cc13515ecb",
+        "bytes": 802503,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 469712,
+        "transparentPixels": 1090939,
+        "bbox": {
+          "x": 97,
+          "y": 274,
+          "width": 1046,
+          "height": 716
+        },
+        "margins": {
+          "left": 97,
+          "top": 274,
+          "right": 111,
+          "bottom": 264
+        }
+      },
+      "reference": {
+        "src": "assets/sonic/reference-prop.webp",
+        "sourcePath": "DLC/Sonic/assets/cg/sonic/sonic-hedgehog/signature-weapon-wave2-2026-10-18.webp",
+        "sourceSha256": "7f8349027faf915f1222aee619ccb8e8981cbcb9df3176cabf97286bc18f175e",
+        "sourceGitBlob": "26413d4e67599ffb078998bfa55dc39a8cc160a7",
+        "sha256": "7f8349027faf915f1222aee619ccb8e8981cbcb9df3176cabf97286bc18f175e",
+        "bytes": 463468,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "url": "https://sonic.sega.jp/SonicChannel/character/sonic.html",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Paire de chaussures rouges de Sonic moderne, bandes blanches larges et semelles grises. Chaussures entières isolées, aucun pied, membre ou personnage.",
+      "prompt": "Use the attached local project shoe reference as a strict visual guide. Create ONE isolated pair of Modern Sonic the Hedgehog's iconic shoes as a reusable2D game equipment prop. Exactly TWO matched red rounded shoes, each with a single broad horizontal white strap across its instep, white thick folded ankle cuff, grey outsole and a small rectangular golden buckle on the outer side. Open cuffs show simple dark interiors, no feet or legs inside. Arrange one shoe in a three-quarter side view pointing lower right and the second slightly behind pointing lowerleft, neither hiding the other's buckle, clear relation as a left/right pair. Preserve canonical modern design and reference proportions, smooth clean cartoon surfaces with controlled hand-painted specular highlights, crisp silhouette readable at128x96. Both complete shoes contained inside the central70percent of a square canvas,15percent clear padding around entire pair. True transparent background. No ground, cast shadow, character, display stand, glow haze, text, frame, additional objects, third shoe, laces, movie fur or invented decoration.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "La paire de chaussures reprend le rouge, les larges bandes blanches, les colliers blancs, les semelles grises et les boucles latérales jaunes du design présenté. Les deux chaussures sont entières et le détourage se lit sur les trois fonds.",
+        "La paire est une étude d’équipement isolée. Les proportions de chaque chaussure, son raccord au pied et ses angles pour les autres vues restent à vérifier. Une paire dans une même image ne constitue pas deux sprites indépendants."
+      ],
+      "reviewDocument": "reviews/wave-02.md",
+      "reviewData": "reviews/wave-02.json",
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "85d6ea5364e7d08378049ec65dd6985b717c82f6d409e952c139b1cc13515ecb",
+        "status": "project-reference-study",
+        "report": "reviews/wave-02.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "dragon-ball-z-illustration",
+      "batch": 2,
+      "universe": "Dragon Ball Z",
+      "universeId": "dragon-ball-z",
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "category": "illustration",
+      "title": "Dragon Ball Z · terrain des Cell Games",
+      "continuity": "Son Goku adulte de Dragon Ball Z, forme de base cheveux noirs, gi orange et sous-tenue bleue",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/dragon-ball-z/old-illustration.webp",
+        "sourcePath": "DLC/DragonBallZ/assets/backgrounds/lore-stages/dragon-ball-z/rpg.webp",
+        "sourceSha256": "48d1e1de5e249001e0584a08937dc151dc446c8363d4cff7f6c8de5d09cbc1b7",
+        "sourceGitBlob": "c2a0b051518d1f6ac6203f750b4cc275cb1bd898",
+        "sha256": "48d1e1de5e249001e0584a08937dc151dc446c8363d4cff7f6c8de5d09cbc1b7",
+        "bytes": 250196,
+        "width": 1672,
+        "height": 941,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/dragon-ball-z/illustration.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "402e194811f6aaeba2f406efb3f463ecc85e703c9634d099b9dc9d32de4c49a1",
+        "bytes": 2418049,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "visiblePixels": 1572864,
+        "transparentPixels": 0,
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        },
+        "margins": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "reference": {
+        "src": "assets/dragon-ball-z/reference-illustration.webp",
+        "sourcePath": "DLC/DragonBallZ/assets/backgrounds/lore-stages/dragon-ball-z/combat.webp",
+        "sourceSha256": "d80380e23323ae5eea99c4446a37b9e563c24c6b2477cef803ef9492847b88d7",
+        "sourceGitBlob": "1ef59f3a37ac4676f26dded6e308bb79f79cb255",
+        "sha256": "d80380e23323ae5eea99c4446a37b9e563c24c6b2477cef803ef9492847b88d7",
+        "bytes": 484124,
+        "width": 1672,
+        "height": 941,
+        "alpha": false,
+        "url": "https://en.dragon-ball-official.com/news/01_672.html",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Paysage du terrain des Cell Games dans Dragon Ball Z. Plateforme de dalles claires, relief aride et horizons lisibles. La composition conserve une zone de jeu au sol et ne mélange pas Dragon Ball Super.",
+      "prompt": "Create a refined handpainted anime landscape1536x1024 game environment illustration of the Cell Games arena in Dragon Ball Z. Empty location with NO characters. Strictly preserve the recognizable visual identity: an isolated low raised square white-stone martialarts ring on an ochre-brown rocky plain, pale square tiled top surface with straight grid joints, clean straight dark rim, four complete simplecorner edges, grounded squat foundation, a small straightforward access step at one side. Broad ochre ground fills lowerthird, with a clear continuous approach path toward the ring and enough open space for a readable playingfield. Distant layered tan rock mesas, rounded eroded hills, sparse green scrub and blue sky with clean white animeclouds establish the canonical desolate wilderness. Camera low three-quarter wide angle that makes the complete square arena and physical ground visible and plausible, no extreme fisheye. Warm daylight, crisp anime linework, clear simple value shapes, refined texture kept subordinate to the geometry. Do not mix in KameHouse, WorldTournament pagodas, stadium audiences, CapsuleCorp, futuristiccities, energybeams or battles. One complete coherent location illustration, no labels, text, logos, UI, frame, comparison or watermark.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "La grande plate-forme carrelée, sa marche centrale, la plaine aride et les reliefs rocheux rappellent le cadre des Cell Games. Le sol autour du ring et les grandes zones du terrain restent clairement visibles.",
+        "Le paysage et le ring forment une nouvelle composition. Le nombre de dalles, les dimensions du ring, les distances aux reliefs et les angles canoniques ne sont pas établis. La scène doit encore être déclinée en niveaux et collisions jouables.",
+        "La vue antérieure et la nouvelle composition ne partagent pas nécessairement le cadrage ni le même sujet. Comparaison de direction artistique, sans correspondance pixel par pixel."
+      ],
+      "reviewDocument": "reviews/wave-02.md",
+      "reviewData": "reviews/wave-02.json",
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "402e194811f6aaeba2f406efb3f463ecc85e703c9634d099b9dc9d32de4c49a1",
+        "status": "recognizable-study",
+        "report": "reviews/wave-02.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "dragon-ball-z-sprite",
+      "batch": 2,
+      "universe": "Dragon Ball Z",
+      "universeId": "dragon-ball-z",
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "category": "sprite",
+      "title": "Goku · forme de base adulte",
+      "continuity": "Son Goku adulte de Dragon Ball Z, forme de base cheveux noirs, gi orange et sous-tenue bleue",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/dragon-ball-z/old-sprite.png",
+        "sourcePath": "DLC/DragonBallZ/assets/sprites/generated/heroes/dragon-ball-z/goku-dbz.png",
+        "sourceSha256": "3fc30f7dedb152612024d3a2cb6efe8cbad42875946866e3f754614846f2c5cd",
+        "sourceGitBlob": "c89dcd8c28c16200e0fade59bd1dbe673ab908d2",
+        "sha256": "3fc30f7dedb152612024d3a2cb6efe8cbad42875946866e3f754614846f2c5cd",
+        "bytes": 709180,
+        "width": 1024,
+        "height": 1024,
+        "alpha": true,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/dragon-ball-z/sprite.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "c2c1ae104bb99d77610f7f7e591257211b53213034e2870ef9b90678d0d08037",
+        "bytes": 1465148,
+        "width": 1024,
+        "height": 1536,
+        "alpha": true,
+        "visiblePixels": 395478,
+        "transparentPixels": 1137928,
+        "bbox": {
+          "x": 144,
+          "y": 170,
+          "width": 736,
+          "height": 1204
+        },
+        "margins": {
+          "left": 144,
+          "top": 170,
+          "right": 144,
+          "bottom": 162
+        },
+        "animationFrames": 1,
+        "classification": "single-pose-study",
+        "runtimeAtlasReady": false
+      },
+      "reference": {
+        "src": "assets/dragon-ball-z/reference-sprite.png",
+        "sourcePath": "public/sprites/generated/melee-goku-wave4/goku-combat-a.png",
+        "sourceSha256": "85730a037c5ebc8653c4bfb9d7a8974c0e670a438684a6c648998912f09787f8",
+        "sourceGitBlob": "befada70bcc79be090f979d10670f4f05ac48de4",
+        "sha256": "85730a037c5ebc8653c4bfb9d7a8974c0e670a438684a6c648998912f09787f8",
+        "bytes": 1546362,
+        "width": 1024,
+        "height": 2048,
+        "alpha": true,
+        "url": "https://en.dragon-ball-official.com/news/01_672.html",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Son Goku adulte de Dragon Ball Z en forme de base aux cheveux noirs hérissés, gi orange et sous-haut bleu, poignets et ceinture bleus, bottes bleues à détails rouges. Une pose entière isolée, aucune transformation Super Saiyan ni arme.",
+      "prompt": "Use attached local Dragon Ball Z character atlas ONLY as identity/costume reference. Create ONE entire isolated full-body2D game sprite of ADULT Son Goku in his BASE FORM with black spiky hair, dark eyes, recognizable Dragon Ball Z anime face, strong athletic adult proportions. Faithful orange gi with short orange oversleeves, dark blue short-sleeve undershirt visible at neckline and upper arms, dark blue cloth sash tied at waist, blue wristbands, blue boots with red and warmgold trim. Three-quarter view facing screenright in a calm alert martialarts idle stance, knees slightly bent, left open hand at chestheight and right hand loosely closed near waist, all fingers anatomically clear. No golden hair, SuperSaiyan, aura, transformation, tail, child proportions, cape, armor or extra equipment. Crisp refined celshaded2D anime fighting-game character art matching source colors and silhouettes, restrained clean outlines and muscle construction, readable at128x192. Entire hair, both hands and complete boots inside central70percent square image with15percent empty margins on every side. True fully transparent background, no ground, shadowdisk, energywaves, scenery, lettering, labels, frames or additional poses.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Nouvelle étude en pose unique. L’ancien atlas animé reste conservé. Cette image ne remplace pas ses animations.",
+        "Atlas antérieur documenté 4 × 4 (16 poses).",
+        "Étude native 1024 × 1536 en pose fixe. L’export de contrôle à 256 pixels est réservé au développement.",
+        "Goku reste adulte dans sa forme de base, avec cheveux noirs, gi orange, sous-haut et poignets bleus, ceinture bleue et bottes bleues à détails rouges. La main ouverte présente un pouce et quatre doigts lisibles. Le corps et les deux bottes sont entiers.",
+        "La lueur orange de l’aperçu de génération correspond à des pixels hors corps entièrement transparents. Elle ne paraît pas dans les compositions sur blanc, sombre et damier à350 pixels. Une seule pose est fournie et l’atlas animé, le point d’appui et les emblèmes exacts de la tenue restent à vérifier.",
+        "Le lot de référence de Goku est une adaptation dessinée pour le projet. Il ne certifie pas une animation officielle ni une fidélité canonique exhaustive."
+      ],
+      "reviewDocument": "reviews/wave-02.md",
+      "reviewData": "reviews/wave-02.json",
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "c2c1ae104bb99d77610f7f7e591257211b53213034e2870ef9b90678d0d08037",
+        "status": "single-pose-study",
+        "report": "reviews/wave-02.json"
+      },
+      "oldLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "source": "Atlas historique du projet, contrôle technique 4 × 4"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "dragon-ball-z-decor",
+      "batch": 2,
+      "universe": "Dragon Ball Z",
+      "universeId": "dragon-ball-z",
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "category": "decor",
+      "title": "Cell Games · arène indépendante",
+      "continuity": "Son Goku adulte de Dragon Ball Z, forme de base cheveux noirs, gi orange et sous-tenue bleue",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/dragon-ball-z/old-decor.webp",
+        "sourcePath": "DLC/DragonBallZ/assets/backgrounds/lore-stages/dragon-ball-z/combat.webp",
+        "sourceSha256": "d80380e23323ae5eea99c4446a37b9e563c24c6b2477cef803ef9492847b88d7",
+        "sourceGitBlob": "1ef59f3a37ac4676f26dded6e308bb79f79cb255",
+        "sha256": "d80380e23323ae5eea99c4446a37b9e563c24c6b2477cef803ef9492847b88d7",
+        "bytes": 484124,
+        "width": 1672,
+        "height": 941,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/dragon-ball-z/decor.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "81556ba60a5c98153ec3e5b92f2b54dba874dc20df3bc32447226416c8a04f4c",
+        "bytes": 862775,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 372162,
+        "transparentPixels": 1193474,
+        "bbox": {
+          "x": 61,
+          "y": 449,
+          "width": 1137,
+          "height": 498
+        },
+        "margins": {
+          "left": 61,
+          "top": 449,
+          "right": 56,
+          "bottom": 307
+        }
+      },
+      "reference": {
+        "src": "assets/dragon-ball-z/reference-decor.webp",
+        "sourcePath": "DLC/DragonBallZ/assets/backgrounds/lore-stages/dragon-ball-z/combat.webp",
+        "sourceSha256": "d80380e23323ae5eea99c4446a37b9e563c24c6b2477cef803ef9492847b88d7",
+        "sourceGitBlob": "1ef59f3a37ac4676f26dded6e308bb79f79cb255",
+        "sha256": "d80380e23323ae5eea99c4446a37b9e563c24c6b2477cef803ef9492847b88d7",
+        "bytes": 484124,
+        "width": 1672,
+        "height": 941,
+        "alpha": false,
+        "url": "https://en.dragon-ball-official.com/news/01_672.html",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Module indépendant de l’arène des Cell Games, plateforme carrée de dalles de pierre claire, rebords et emmarchement cohérents. Construction entière sur fond transparent.",
+      "prompt": "Create ONE isolated modular2D environment sprite of the iconic Cell Games fighting ring from Dragon Ball Z. A complete low raised SQUARE platform, approximately tenmetres wide in storyscale, pale white and lightgrey stone tiles arranged in a precise regular square grid on top, straight slightly darker stone border along all four sides, squat dark base with a shallow single access step at one side. All four corners and the entire foundation fully visible, side walls straight and continuous, tiles align with the same perspective across the whole top. Slightly elevated three-quarter frontleft view as a reusable game arena asset. Faithful clean anime background design, crisp controlled linework and restrained celshading with light from upperleft, simple readable geometry at192x192. One connected complete platform contained within central70percent of a square canvas,15percent empty margins on every side, ACTUAL transparent background. No surrounding ground or vegetation, landscape, characters, tournament banners, fences, ropes, energy, lettering, labels, frame, floating separate pieces or multiple views.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Le nouveau décor est un module architectural détouré. La référence antérieure montre une vue complète. Comparer les matériaux et les formes, sans remplacement direct de cette vue.",
+        "La plate-forme carrelée, ses bordures, son épaisseur et sa marche sont complètes. Le module isolé et sa silhouette restent lisibles sur blanc, sombre et damier.",
+        "Le nombre de dalles, les proportions, l’épaisseur et les détails de la marche restent à vérifier face au ring canonique. Cette vue possède une perspective déjà dessinée et ne fournit pas plusieurs angles ni une géométrie de collision."
+      ],
+      "reviewDocument": "reviews/wave-02.md",
+      "reviewData": "reviews/wave-02.json",
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "81556ba60a5c98153ec3e5b92f2b54dba874dc20df3bc32447226416c8a04f4c",
+        "status": "reinterpretation",
+        "report": "reviews/wave-02.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "dragon-ball-z-prop",
+      "batch": 2,
+      "universe": "Dragon Ball Z",
+      "universeId": "dragon-ball-z",
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "category": "prop",
+      "title": "Dragon Radar",
+      "continuity": "Son Goku adulte de Dragon Ball Z, forme de base cheveux noirs, gi orange et sous-tenue bleue",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/dragon-ball-z/old-prop.png",
+        "sourcePath": "DLC/DragonBallZ/assets/sprites/generated/items/dragon-ball-z/dragon-radar.png",
+        "sourceSha256": "e5edc7bcab75a2ddc237cb1525daca80433ef054b5738ce98d116a137af37069",
+        "sourceGitBlob": "4b88944f337b48c9a9189078c4ab737ae645d861",
+        "sha256": "e5edc7bcab75a2ddc237cb1525daca80433ef054b5738ce98d116a137af37069",
+        "bytes": 207396,
+        "width": 512,
+        "height": 512,
+        "alpha": true,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/dragon-ball-z/prop.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "99605fc46e2152fe0de25a3dc708e610dba965dac33df876700da4cee4eac7cd",
+        "bytes": 840777,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 464799,
+        "transparentPixels": 1091611,
+        "bbox": {
+          "x": 248,
+          "y": 152,
+          "width": 744,
+          "height": 881
+        },
+        "margins": {
+          "left": 248,
+          "top": 152,
+          "right": 262,
+          "bottom": 221
+        }
+      },
+      "reference": {
+        "src": "assets/dragon-ball-z/reference-prop.png",
+        "sourcePath": "DLC/DragonBallZ/assets/sprites/generated/items/dragon-ball-z/dragon-radar.png",
+        "sourceSha256": "e5edc7bcab75a2ddc237cb1525daca80433ef054b5738ce98d116a137af37069",
+        "sourceGitBlob": "4b88944f337b48c9a9189078c4ab737ae645d861",
+        "sha256": "e5edc7bcab75a2ddc237cb1525daca80433ef054b5738ce98d116a137af37069",
+        "bytes": 207396,
+        "width": 512,
+        "height": 512,
+        "alpha": true,
+        "url": "https://en.dragon-ball-official.com/news/01_672.html",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Dragon Radar de Dragon Ball Z, appareil circulaire portatif vert/gris avec bouton supérieur et écran de radar vert. Objet entier isolé, aucun téléphone moderne, main ni personnage.",
+      "prompt": "Use the attached local item reference for the Dragon Radar from Dragon Ball Z. Render ONE full isolated Dragon Radar, the small PALM-SIZED CIRCULAR handheld gadget, not a phone. Preserve the smooth light-green round case with a silver inner bezel, circular green luminous glass display with fine darkgreen radar grid, exactly seven tiny goldyellow points visible on the screen without numbers, short small green cylindrical pushbutton on top of the case, one small red button on the lowerfront edge and simple smallfasteners around rim. Three-quarter slightly elevated frontview, top button at twelveoclock and whole roundhousing visible. Crisp refined handpainted anime gameequipment illustration, believable subtle metal highlights, restrained glow contained in display, compactcanonical proportions and clean silhouette readable at96x96. True transparent square background, object fits within central65percent canvas with generous clear margins. No hand, neckstrap, displaystand, ground, castshadow, surroundingglow, text, numerals, frame, label, annotations, secondobject or digital smartphone details.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Le boîtier rond vert, le bouton supérieur, le petit bouton rouge, la grille verte et les sept points lumineux reprennent la référence locale du radar. Le contour et les boutons sont entiers et la grille reste identifiable à petite échelle.",
+        "L’image possède sept marqueurs déjà dessinés. Elle sert de prop d’inventaire. Un radar interactif devra gérer ses marqueurs et son écran dans le code ou dans des calques séparés. Les dimensions canoniques exactes du boîtier restent à vérifier."
+      ],
+      "reviewDocument": "reviews/wave-02.md",
+      "reviewData": "reviews/wave-02.json",
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "99605fc46e2152fe0de25a3dc708e610dba965dac33df876700da4cee4eac7cd",
+        "status": "project-reference-study",
+        "report": "reviews/wave-02.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "doom-illustration",
+      "batch": 2,
+      "universe": "Doom",
+      "universeId": "doom",
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "category": "illustration",
+      "title": "Doom Slayer · forteresse spatiale",
+      "continuity": "DOOM Eternal (2020), Praetor Suit base",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/doom/old-illustration.webp",
+        "sourcePath": "DLC/Doom/assets/cg/doom/doomslayer/character-solo-wave2-2026-10-18.webp",
+        "sourceSha256": "1c84906af4265b96c71ceb5887fcc149836c69292acfedf110aea4828d9a135b",
+        "sourceGitBlob": "1c33c40af374239db42afc6e1059a106128abd40",
+        "sha256": "1c84906af4265b96c71ceb5887fcc149836c69292acfedf110aea4828d9a135b",
+        "bytes": 818318,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/doom/illustration.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "db78f7a282d07c2c9aa237fa8322b5e94f4de3564461adb56d86f684b739f78b",
+        "bytes": 3078234,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "visiblePixels": 1572864,
+        "transparentPixels": 0,
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        },
+        "margins": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "reference": {
+        "src": "assets/doom/reference-illustration.webp",
+        "sourcePath": "DLC/Doom/assets/cg/doom/doomslayer/decor-wave2-2026-10-18.webp",
+        "sourceSha256": "7f9ef1153aa7cb4ed1217d7d6a82e2ddd7b3ecc875a6c7fecfdace45642d28ca",
+        "sourceGitBlob": "011ca3745b4f6de51748e2b47d66f6a24f9e340e",
+        "sha256": "7f9ef1153aa7cb4ed1217d7d6a82e2ddd7b3ecc875a6c7fecfdace45642d28ca",
+        "bytes": 915742,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "url": "https://store.steampowered.com/app/782330/DOOM_Eternal/",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Doom Slayer en Praetor Suit de base DOOM Eternal2020 dans sa forteresse spatiale. Biceps exposés, Doomblade gauche et Flame Belch gauche, architecture Sentinel et profondeur de scène cohérentes.",
+      "prompt": "Use the attached DOOM Eternal2020 character and project fortress environment references, preserving the exact green BASE PraetorSuit, closed olive helmet/darkgreen visor, exposed adult biceps, left shoulderFlameBelch and retracted leftforearmDoomblade. Create a polished landscape1536x1024 game illustration. DoomSlayer stands FULLBODY unarmed in the leftthird of the Fortress of Doom, looking toward a monumental pointed-arch viewingwindow framing the blue curve of EARTH against dark outerspace. Continuous dark steel and worn stone floor fills lowerthird, clear broad central approach toward a sturdy Sentinel machine platform, low ramps connect flanking galleries. Heavy ribbed gothic Sentinel architecture, visible functional support beams, restrained small amber machinerylamps, subtle cyan Argent conduits, dark brown/iron surfaces, coherent industrial-fortress construction matching reference. Large clear readable shapes and traversable routes, believable floor and corneredges, tall depth, cool reflected earthlight plus warm lamps, detailed handpainted game concept art with physically convincing materials. Keep entire helmet, hands and both boots inside frame. No battle, enemies, gore, extra characters, halo ring, generic cyberpunk signs, legible text, UI, captions, logos, frame or split panels.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Le Slayer possède une armure verte, des biceps exposés, un casque fermé et les équipements gauches visibles. Les arches gothiques, le sol métallique, les escaliers et la vue orbitale proposent un cadre cohérent avec la Fortress of Doom.",
+        "Le dessin exact de la salle, ses proportions, ses bannières et ses ornements restent une nouvelle composition. Leur correspondance géométrique au niveau canonique ne peut pas être validée par ce rendu. Les autres vues et les collisions restent à prévoir pour un niveau jouable.",
+        "La vue antérieure et la nouvelle composition ne partagent pas nécessairement le cadrage ni le même sujet. Comparaison de direction artistique, sans correspondance pixel par pixel."
+      ],
+      "reviewDocument": "reviews/wave-02.md",
+      "reviewData": "reviews/wave-02.json",
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "db78f7a282d07c2c9aa237fa8322b5e94f4de3564461adb56d86f684b739f78b",
+        "status": "recognizable-study",
+        "report": "reviews/wave-02.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "doom-sprite",
+      "batch": 2,
+      "universe": "Doom",
+      "universeId": "doom",
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "category": "sprite",
+      "title": "Doom Slayer · Praetor Eternal 2020",
+      "continuity": "DOOM Eternal (2020), Praetor Suit base",
+      "status": "generated",
+      "generation": {
+        "history": [
+          {
+            "status": "blocked",
+            "stage": "image-generation",
+            "code": "moderation_blocked",
+            "reason": "La première tentative a été refusée. Une seconde composition en pose neutre a été produite."
+          }
+        ],
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/doom/old-sprite.png",
+        "sourcePath": "DLC/Doom/assets/sprites/generated/heroes/doom/doomslayer-eternal-2020-fidelity-2026-10-18.png",
+        "sourceSha256": "b5b8cecca222497eb1f0b9789c1cf557a7e2aa5119a87a46d1c24b1680aebdc8",
+        "sourceGitBlob": "6a59ff1722abc4d86fa6ac77e17022fe2e652147",
+        "sha256": "b5b8cecca222497eb1f0b9789c1cf557a7e2aa5119a87a46d1c24b1680aebdc8",
+        "bytes": 865622,
+        "width": 1024,
+        "height": 1024,
+        "alpha": true,
+        "label": "Version du projet conservée"
+      },
+      "attempts": [
+        {
+          "id": "doom-sprite-refused-01",
+          "entryId": "doom-sprite",
+          "label": "Doom Slayer · première tentative refusée",
+          "outcome": "blocked",
+          "reason": "La première tentative a été refusée par le service. Une composition en pose neutre a ensuite été produite."
+        },
+        {
+          "id": "doom-sprite-neutral-01",
+          "entryId": "doom-sprite",
+          "label": "Pose neutre · avant correction des équipements gauches",
+          "outcome": "produced-unapproved",
+          "src": "assets/doom/sprite-attempt-01.png",
+          "sha256": "06ad6d6b7e3839e65f511e002c3f860c76a37e8d63f5442c086366c0f523fb9e",
+          "width": 1254,
+          "height": 1254,
+          "alpha": true,
+          "reason": "Étude conservée avant la correction demandée de Doomblade et Flame Belch du côté gauche anatomique. La présence et le placement de ces équipements ne sont pas validés."
+        },
+        {
+          "id": "doom-sprite-left-equipment-correction",
+          "entryId": "doom-sprite",
+          "label": "Correction de l’équipement gauche · candidat principal",
+          "src": "assets/doom/sprite.png",
+          "reason": "Composition corrigée pour représenter l’équipement du côté gauche anatomique. La revue artistique et ses limites sont consignées séparément.",
+          "outcome": "produced",
+          "sha256": "a792e0d47d3640ec7d7c2d093459b8503675ba5a739149f7830d40922415c54c",
+          "width": 1254,
+          "height": 1254,
+          "alpha": true
+        }
+      ],
+      "attemptLog": "attempts-wave-02.json",
+      "candidate": {
+        "src": "assets/doom/sprite.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "a792e0d47d3640ec7d7c2d093459b8503675ba5a739149f7830d40922415c54c",
+        "bytes": 1055740,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 375238,
+        "transparentPixels": 1174265,
+        "bbox": {
+          "x": 359,
+          "y": 49,
+          "width": 531,
+          "height": 1149
+        },
+        "margins": {
+          "left": 359,
+          "top": 49,
+          "right": 364,
+          "bottom": 56
+        },
+        "animationFrames": 1,
+        "classification": "single-pose-study",
+        "runtimeAtlasReady": false
+      },
+      "reference": {
+        "src": "assets/doom/reference-sprite.jpg",
+        "sourcePath": "docs/cg/references/wave2-2026-10-18/doomslayer/eternal-library.jpg",
+        "sourceSha256": "32be46381b984ab1a1e99815f5f74032a06d676ed0bdf46214c334d7c80f7f6b",
+        "sourceGitBlob": "135adc0e10693572f6b68e21faaa32e74181aa44",
+        "sha256": "32be46381b984ab1a1e99815f5f74032a06d676ed0bdf46214c334d7c80f7f6b",
+        "bytes": 290827,
+        "width": 600,
+        "height": 900,
+        "alpha": false,
+        "url": "https://store.steampowered.com/app/782330/DOOM_Eternal/",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Doom Slayer en Praetor Suit de base DOOM Eternal2020. Armure verte, biceps exposés, casque fermé à visière vert sombre, Doomblade sur avant-bras gauche et Flame Belch sur épaule gauche anatomiques. Pose entière isolée, sans mélange avec DOOM2016 ou The Dark Ages.",
+      "prompt": "Edit the attached generated Doom Slayer sprite using the second project reference to ADD THE TWO MISSING CANONICAL ATTACHMENTS on his anatomical LEFT SIDE. Keep the existing figure's pose, helmet, greenarmor, brownabdomen, barebiceps, darktrousers, boots, proportions, colors and isolated transparentbackground. Add the compact green-and-dark folding FlameBelch unit above his LEFT SHOULDER, visible on viewerRIGHT of his helmet as in the secondreference. Add the darkgreen mechanical housing of the retracted Doomblade on his LEFT forearm, also viewerRIGHT in frontview, with a small visible retracted silveredge matching source. These are illustrated costume details of the fictional DOOM Eternal2020 character. No weapon in his hands, no new pose or action. Preserve complete visible hands and boots, adequate empty margin around head, shoulderattachment and feet. Crisp refined handpainted2D game art, faithful supplied materials and wholefiguresilhouette. True transparent background, no scenery, floor, text, frame or additional figures.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Nouvelle étude en pose unique. L’ancien atlas animé reste conservé. Cette image ne remplace pas ses animations.",
+        "Atlas antérieur documenté 4 × 4 (16 poses).",
+        "Étude native 1254 × 1254 en pose fixe. L’export de contrôle à 256 pixels est réservé au développement.",
+        "L’armure verte, les biceps exposés, le casque fermé et les bottes suivent la version Eternal. Le candidat corrigé montre un module au-dessus de l’épaule gauche anatomique et un accessoire de lame sur l’avant-bras gauche. Le corps est entier et le détourage se lit sur les trois fonds.",
+        "La forme précise, la taille et la fixation de Doomblade et du Flame Belch restent à comparer au modèle canonique. Cette image est une pose unique. Son atlas animé, son point d’appui et le déploiement des équipements restent à produire et à vérifier."
+      ],
+      "reviewDocument": "reviews/wave-02.md",
+      "reviewData": "reviews/wave-02.json",
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "a792e0d47d3640ec7d7c2d093459b8503675ba5a739149f7830d40922415c54c",
+        "status": "single-pose-study",
+        "report": "reviews/wave-02.json"
+      },
+      "oldLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "source": "docs/cg/doomslayer-sprite-wave2-2026-10-18.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "doom-decor",
+      "batch": 2,
+      "universe": "Doom",
+      "universeId": "doom",
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "category": "decor",
+      "title": "Sentinel · portail indépendant",
+      "continuity": "DOOM Eternal (2020), Praetor Suit base",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/doom/old-decor.webp",
+        "sourcePath": "DLC/Doom/assets/cg/doom/doomslayer/decor-wave2-2026-10-18.webp",
+        "sourceSha256": "7f9ef1153aa7cb4ed1217d7d6a82e2ddd7b3ecc875a6c7fecfdace45642d28ca",
+        "sourceGitBlob": "011ca3745b4f6de51748e2b47d66f6a24f9e340e",
+        "sha256": "7f9ef1153aa7cb4ed1217d7d6a82e2ddd7b3ecc875a6c7fecfdace45642d28ca",
+        "bytes": 915742,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/doom/decor.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "22c49953c131ec1fd454ae0434c1be003a0672a083be6425996271d56a2e5dd2",
+        "bytes": 1470784,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 584180,
+        "transparentPixels": 963360,
+        "bbox": {
+          "x": 87,
+          "y": 29,
+          "width": 1050,
+          "height": 1194
+        },
+        "margins": {
+          "left": 87,
+          "top": 29,
+          "right": 117,
+          "bottom": 31
+        }
+      },
+      "reference": {
+        "src": "assets/doom/reference-decor.webp",
+        "sourcePath": "DLC/Doom/assets/cg/doom/doomslayer/decor-wave2-2026-10-18.webp",
+        "sourceSha256": "7f9ef1153aa7cb4ed1217d7d6a82e2ddd7b3ecc875a6c7fecfdace45642d28ca",
+        "sourceGitBlob": "011ca3745b4f6de51748e2b47d66f6a24f9e340e",
+        "sha256": "7f9ef1153aa7cb4ed1217d7d6a82e2ddd7b3ecc875a6c7fecfdace45642d28ca",
+        "bytes": 915742,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "url": "https://store.steampowered.com/app/782330/DOOM_Eternal/",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Module architectural Sentinel indépendant, portail de pierre et de métal avec symboles et énergie intégrés. Construction entière sur fond transparent, aucune silhouette ou dépouille.",
+      "prompt": "Use the attached project DOOM Eternal fortress scenery reference as the visual authority. Create ONE complete independently reusable2D architectural sprite of a Sentinel portal module. Two heavy dark weathered stone-and-iron angular pillars stand on a low integrated octagonal stoneplinth with two broad shallow approachsteps, supporting a pointed gothic arch with precise layered stone blocks and restrained dark-brass mechanical clamps. Tiny narrow cyan Argent channels are inset into the pillars, small warmamber lamps low at either side. The entire arch opening is EMPTY and TRULY TRANSPARENT. Keep thick grounded Sentinel construction, clear mechanical brackets and dark metal/stone materials from reference, no generic Forerunner geometry, no golden fantasyornaments. Slightly elevated three-quarter frontleft view, crisp refined handpainted game art, controlled upperleft light, complete module including arch apex and base contained within central70percent of squarecanvas and generous clear margins. True transparent background through opening and around exterior. No character, sky, stars, floor extending outside plinth, backgroundwalls, demons, gore, floating ring, text, labels, frame or detached parts.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Le nouveau décor est un module architectural détouré. La référence antérieure montre une vue complète. Comparer les matériaux et les formes, sans remplacement direct de cette vue.",
+        "Les pierres sombres, les renforts métalliques, les lignes cyan, l’arc brisé et le socle à marches reprennent les matériaux de la scène orbitale. L’ouverture laisse réellement voir le fond et le module est complet.",
+        "Le dessin de ce module est une proposition architecturale. Ses mesures, ses raccords et ses détails exacts ne sont pas validés face à une pièce canonique identifiée de la Fortress of Doom. La perspective et la lumière sont déjà dessinées."
+      ],
+      "reviewDocument": "reviews/wave-02.md",
+      "reviewData": "reviews/wave-02.json",
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "22c49953c131ec1fd454ae0434c1be003a0672a083be6425996271d56a2e5dd2",
+        "status": "reinterpretation",
+        "report": "reviews/wave-02.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "doom-prop",
+      "batch": 2,
+      "universe": "Doom",
+      "universeId": "doom",
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "category": "prop",
+      "title": "Bonus violet · variante du projet",
+      "continuity": "Doom, bonus violet de puissance tel que représenté dans le projet Multiverse Breach. Variante du projet, aucune identité avec une ressource canonique précise de DOOM Eternal affirmée.",
+      "status": "generated",
+      "generation": {
+        "history": [
+          {
+            "status": "blocked",
+            "stage": "image-generation",
+            "code": "moderation_blocked",
+            "category": "illicit",
+            "subject": "Super Shotgun",
+            "reason": "La tentative portant sur le Super Shotgun a été refusée par le service avec la catégorie illicit. Aucune nouvelle tentative n’est prévue sur ce sujet. Le nouveau candidat concerne le bonus violet déjà représenté dans le projet."
+          }
+        ],
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/doom/old-prop-quad.png",
+        "sourcePath": "DLC/Doom/assets/sprites/generated/items/doom/evt-doom-quad.png",
+        "sourceSha256": "9abdbe03c5da8c36c02952b143f6d5e391dc602e561fa04c14fe8eb390fb4349",
+        "sourceGitBlob": "0f1b08fb83f8a20df9f168e91781e1269fdfa747",
+        "sha256": "9abdbe03c5da8c36c02952b143f6d5e391dc602e561fa04c14fe8eb390fb4349",
+        "bytes": 268082,
+        "width": 512,
+        "height": 512,
+        "alpha": true,
+        "label": "Version du projet conservée"
+      },
+      "historical": [
+        {
+          "src": "assets/doom/old-prop.webp",
+          "sourcePath": "DLC/Doom/assets/cg/doom/doomslayer/signature-weapon-wave2-2026-10-18.webp",
+          "sourceSha256": "ec9addbaf75a43f15dd888ddac7b1198e2aa1415c033265856245ee28fe06c8f",
+          "sourceGitBlob": "59780d01f91729324ca610658f6e8a8e70d84ef0",
+          "sha256": "ec9addbaf75a43f15dd888ddac7b1198e2aa1415c033265856245ee28fe06c8f",
+          "bytes": 670254,
+          "width": 1536,
+          "height": 2048,
+          "alpha": false,
+          "label": "Ancienne étude du Super Shotgun, conservée pour l’historique, sujet différent du nouveau bonus violet"
+        },
+        {
+          "src": "assets/doom/reference-prop.jpg",
+          "sourcePath": "docs/cg/references/wave2-2026-10-18/doomslayer/ssg-detail-03.jpg",
+          "sourceSha256": "031bec784547359270cf202aed836ea8256d69a93869bfe2093303103ce32bd8",
+          "sourceGitBlob": "1f0e4ce2283d7009db60eac4dc831bba0ba6b668",
+          "sha256": "031bec784547359270cf202aed836ea8256d69a93869bfe2093303103ce32bd8",
+          "bytes": 43893,
+          "width": 640,
+          "height": 360,
+          "alpha": false,
+          "label": "Référence documentaire précédente du Super Shotgun, conservée pour l’historique"
+        }
+      ],
+      "attempts": [
+        {
+          "id": "doom-prop-shotgun-refused",
+          "entryId": "doom-prop",
+          "label": "Super Shotgun · sujet refusé",
+          "outcome": "blocked",
+          "category": "illicit",
+          "reason": "Le service a refusé la représentation du Super Shotgun avec la catégorie illicit. Aucune nouvelle tentative n’est prévue pour ce sujet. Le nouveau candidat concerne un autre objet, le bonus violet déjà représenté dans le projet."
+        }
+      ],
+      "attemptLog": "attempts-wave-02.json",
+      "candidate": {
+        "src": "assets/doom/prop.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "babe8134b54cf1d421051d1f66df59271814bfbf037e4513609c543963e91649",
+        "bytes": 927244,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 463161,
+        "transparentPixels": 1087535,
+        "bbox": {
+          "x": 241,
+          "y": 232,
+          "width": 768,
+          "height": 779
+        },
+        "margins": {
+          "left": 241,
+          "top": 232,
+          "right": 245,
+          "bottom": 243
+        }
+      },
+      "reference": {
+        "src": "assets/doom/reference-prop.png",
+        "sourcePath": "DLC/Doom/assets/sprites/generated/items/doom/evt-doom-quad.png",
+        "sourceSha256": "9abdbe03c5da8c36c02952b143f6d5e391dc602e561fa04c14fe8eb390fb4349",
+        "sourceGitBlob": "0f1b08fb83f8a20df9f168e91781e1269fdfa747",
+        "sha256": "9abdbe03c5da8c36c02952b143f6d5e391dc602e561fa04c14fe8eb390fb4349",
+        "bytes": 268082,
+        "width": 512,
+        "height": 512,
+        "alpha": true,
+        "url": "https://github.com/darknigthmare/multiverse-breach/blob/d8e6d925f255f8143ebad4ea136a8066d4e6e6df/DLC/Doom/assets/sprites/generated/items/doom/evt-doom-quad.png",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Bonus violet de puissance déjà représenté dans Multiverse Breach. Sphère lumineuse violette contenant un motif de crâne, identité et palette fondées sur le sprite du projet. Objet entier isolé sur fond transparent, sans arme ni personnage.",
+      "prompt": "Use the attached local game item image as exact visual reference. Create ONE complete isolated2D game pickup sprite of this purple power-bonus orb from the Multiverse Breach Doom collection. Preserve the spherical translucent violet shell, the stylized purple skull EMBLEM at its center with two bright purple glowing eye shapes, dark angular decorative cracks and short fine magenta energy lines following the orb surface. This is a fictional illustrated collectible icon with a graphic emblem, no real anatomy or body. Match the reference circle silhouette and purple colorplacement, improve clean materialseparation and readable luminous highlights. Centered nearly frontview with a slight readable spherical volume, crisp handpainted2D game art, strong shape at96x96. One whole round orb contained within the central65percent of a square canvas with generous clear margins. Actual transparent background around the sphere, no glow haze spreading to imageedges. No character, scenery, ground, displaystand, weapon, lettering, numerals, frame, labels or extra objects.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "La sphère violette, le crâne, les fissures lumineuses et le contour entier reprennent le bonus violet déjà représenté dans le projet. L’objet reste lisible sur les trois fonds et dans la case de contrôle de 96 pixels.",
+        "Cette image est une variante du bonus du projet. Elle ne représente pas une ressource canonique précise de DOOM Eternal. Son sujet est distinct du Super Shotgun refusé par le service. Sa couleur et ses effets lumineux sont déjà dessinés dans le PNG.",
+        "Le nouveau candidat reprend le bonus violet du projet. L’ancienne étude du Super Shotgun demeure dans l’historique comme un sujet différent, sans équivalence visuelle avec la sphère.",
+        "La variante du projet n’est pas présentée comme une ressource canonique exacte de DOOM Eternal."
+      ],
+      "reviewDocument": "reviews/wave-02.md",
+      "reviewData": "reviews/wave-02.json",
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "babe8134b54cf1d421051d1f66df59271814bfbf037e4513609c543963e91649",
+        "status": "project-variant-study",
+        "report": "reviews/wave-02.json"
       },
       "runtimeIntegrated": false,
       "artisticReview": "pending",

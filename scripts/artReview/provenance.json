@@ -3,6 +3,7 @@
   "updatedAt": "2026-12-29",
   "sourceCommit": "0a6a0986f",
   "scope": "Études graphiques de développement. Aucun remplacement automatique des images du jeu.",
+  "batches": [{"id":1,"label":"Vague 1","review":{"markdown":"visual-review.md","json":"visual-review.json","capture":"review-captures/scales.png"}},{"id":2,"label":"Vague 2","review":{"markdown":"reviews/wave-02.md","json":"reviews/wave-02.json","capture":"reviews/wave-02-captures/scales.png"}}],
   "families": [
     {
       "id": "naruto",
@@ -112,6 +113,270 @@
         "prop": "Le gantelet mécanique cyan complet de l’Ancre, cinq doigts articulés, plaques charbon, détails ivoire et laiton. Objet entier isolé avec transparence réelle."
       },
       "spriteLayout": {"columns": 4, "rows": 4, "frames": 16, "source": "src/game/spriteAssets.js, disposition de base et atlas historique"}
+    },
+    {
+      "id": "star-wars",
+      "universe": "Star Wars",
+      "batch": 2,
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "continuity": "The Empire Strikes Back (1980), Bespin",
+      "referenceUrl": "https://www.starwars.com/films/star-wars-episode-v-the-empire-strikes-back",
+      "sources": {
+        "illustration": "DLC/StarWars/assets/cg/star-wars/vader/decor-complete-2026-10-18.webp",
+        "decor": "DLC/StarWars/assets/cg/star-wars/vader/decor-complete-2026-10-18.webp",
+        "sprite": "DLC/StarWars/assets/sprites/generated/heroes/star-wars/vader.png",
+        "prop": "DLC/StarWars/assets/cg/star-wars/vader/signature-weapon-complete-2026-10-18.webp"
+      },
+      "referenceSources": {
+        "illustration": "DLC/StarWars/assets/cg/star-wars/vader/decor-complete-2026-10-18.webp",
+        "decor": "docs/cg/references/restored-wave13-2026-11-09/aa817357e8261cca9b4c80efb3457c1505a26657f42ca5f6e9bf37e73e088d19.jpg",
+        "sprite": "docs/cg/references/restored-wave13-2026-11-09/ad580406d07ecfde22f39083fccf4a8efc476c22732343bae15d50756770032a.jpg",
+        "prop": "docs/cg/references/restored-wave13-2026-11-09/2a93c04c632ae7b0aee43d3411d2216c9e5d3caa6fd0287f154c6a4998157ab8.jpg"
+      },
+      "titles": {
+        "illustration": "Bespin · cité dans les nuages",
+        "sprite": "Vader · Bespin 1980",
+        "decor": "Bespin · passerelle indépendante",
+        "prop": "Poignée MPP désactivée · pièce indépendante"
+      },
+      "briefs": {
+        "illustration": "Vue de Cloud City, Bespin, cohérente avec The Empire Strikes Back de 1980. Architecture blanche aérienne, terrasses et nuages, parcours au sol lisible. Nouvelle composition de paysage sans personnage.",
+        "sprite": "Vader de Bespin ESB1980. Casque noir fermé, cape noire, plastron et boîtier thoracique cohérents, bottes et gants noirs, un seul sabre rouge à poignée MPP. Pose entière isolée. L’ancien atlas rejeté sert uniquement de comparaison des défauts.",
+        "decor": "Module de passerelle technique de Bespin avec caillebotis, garde-corps et panneaux de voyants. Silhouette architecturale entière sur fond transparent, sans personnage.",
+        "prop": "Poignée MPP de Vader, référence de Bespin ESB1980, argent et noir, manchons longitudinaux, émetteur incliné sombre, bague et commande centrale. Poignée éteinte entière isolée sur fond transparent, sans lame, main ni personnage. Préparer une pièce indépendante pour un assemblage futur avec une lame VFX."
+      },
+      "spriteLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "source": "Atlas historique du projet, contrôle technique 4 × 4"
+      },
+      "notes": {
+        "illustration": [
+          "La vue antérieure et la nouvelle composition ne partagent pas nécessairement le cadrage ni le même sujet. Comparaison de direction artistique, sans correspondance pixel par pixel."
+        ],
+        "sprite": [
+          "Ancien atlas rejeté dans historicalStarWarsP0SpriteQuarantine.js. Casque bleu et bâton ornés incorrects, comparaison de défauts uniquement. Les photographies documentaires de Bespin servent de référence visuelle."
+        ],
+        "prop": [
+          "Le nouveau candidat représente uniquement une poignée MPP désactivée. Une lame VFX indépendante devra être assemblée et contrôlée avant tout usage de sabre allumé dans le jeu.",
+          "Les deux essais allumés sont conservés dans le journal et accessibles séparément. Leurs proportions de lame n’ont pas été validées.",
+          "L’ancien visuel du projet montre un sabre complet dans une scène. La nouvelle poignée indépendante n’est pas son remplacement direct."
+        ]
+      },
+      "generation": {
+        "sprite": {
+          "status": "blocked",
+          "attempts": 2,
+          "stage": "image-generation",
+          "code": "moderation_blocked",
+          "reason": "Les deux tentatives de génération du sprite ont été refusées par le service. Aucun nouveau candidat n’a été produit et aucune troisième tentative n’est prévue."
+        }
+      }
+    },
+    {
+      "id": "sonic",
+      "universe": "Sonic",
+      "batch": 2,
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "continuity": "Sonic moderne, Sonic Channel, design jeu vidéo",
+      "referenceUrl": "https://sonic.sega.jp/SonicChannel/character/sonic.html",
+      "sources": {
+        "illustration": "DLC/Sonic/assets/cg/sonic/sonic-hedgehog/decor-wave2-2026-10-18.webp",
+        "decor": "DLC/Sonic/assets/cg/sonic/sonic-hedgehog/decor-wave2-2026-10-18.webp",
+        "sprite": "DLC/Sonic/assets/sprites/generated/heroes/sonic/sonic-hedgehog.png",
+        "prop": "DLC/Sonic/assets/cg/sonic/sonic-hedgehog/signature-weapon-wave2-2026-10-18.webp"
+      },
+      "referenceSources": {
+        "illustration": "DLC/Sonic/assets/cg/sonic/sonic-hedgehog/decor-wave2-2026-10-18.webp",
+        "decor": "DLC/Sonic/assets/cg/sonic/sonic-hedgehog/decor-wave2-2026-10-18.webp",
+        "sprite": "docs/cg/references/wave2-2026-10-18/sonic/official-modern-profile.jpg",
+        "prop": "DLC/Sonic/assets/cg/sonic/sonic-hedgehog/signature-weapon-wave2-2026-10-18.webp"
+      },
+      "titles": {
+        "illustration": "Green Hill · vallée côtière",
+        "sprite": "Sonic · design moderne",
+        "decor": "Green Hill · boucle indépendante",
+        "prop": "Sonic · chaussures rouges"
+      },
+      "briefs": {
+        "illustration": "Paysage côtier inspiré de Green Hill, chemins herbeux, falaises en damier, palmiers et mer bleue. Vue sans personnage, nouvelle composition qui ne certifie pas le tracé d’un niveau officiel.",
+        "sprite": "Sonic moderne jeu vidéo, jambes longues, piquants bleus, bras et museau beige, ventre beige, zone blanche des yeux jointe et iris verts, gants blancs et chaussures rouges à bande blanche. Pose entière isolée, sans traits du film ou de Sonic classique.",
+        "decor": "Module de boucle de terrain Green Hill, herbe verte et terre en damier, silhouette complète et ouverture libre. Objet de décor indépendant sur fond transparent.",
+        "prop": "Paire de chaussures rouges de Sonic moderne, bandes blanches larges et semelles grises. Chaussures entières isolées, aucun pied, membre ou personnage."
+      },
+      "spriteLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "source": "Atlas historique du projet, contrôle technique 4 × 4"
+      },
+      "notes": {
+        "illustration": [
+          "La vue antérieure et la nouvelle composition ne partagent pas nécessairement le cadrage ni le même sujet. Comparaison de direction artistique, sans correspondance pixel par pixel."
+        ]
+      },
+      "historicalSources": {
+        "illustration": [
+          {
+            "sourcePath": "DLC/Sonic/assets/cg/sonic/sonic-hedgehog/character-solo-wave2-2026-10-18.webp",
+            "file": "historical-character-illustration.webp",
+            "label": "Portrait Sonic antérieur conservé pour l’historique"
+          }
+        ]
+      },
+      "generation": {
+        "illustration": {
+          "history": [
+            {
+              "stage": "image-generation",
+              "status": "blocked",
+              "code": "moderation_blocked",
+              "reason": "Premier essai avec personnage refusé par le service. Le motif détaillé n’a pas été fourni."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dragon-ball-z",
+      "universe": "Dragon Ball Z",
+      "batch": 2,
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "continuity": "Son Goku adulte de Dragon Ball Z, forme de base cheveux noirs, gi orange et sous-tenue bleue",
+      "referenceUrl": "https://en.dragon-ball-official.com/news/01_672.html",
+      "sources": {
+        "illustration": "DLC/DragonBallZ/assets/backgrounds/lore-stages/dragon-ball-z/rpg.webp",
+        "decor": "DLC/DragonBallZ/assets/backgrounds/lore-stages/dragon-ball-z/combat.webp",
+        "sprite": "DLC/DragonBallZ/assets/sprites/generated/heroes/dragon-ball-z/goku-dbz.png",
+        "prop": "DLC/DragonBallZ/assets/sprites/generated/items/dragon-ball-z/dragon-radar.png"
+      },
+      "referenceSources": {
+        "illustration": "DLC/DragonBallZ/assets/backgrounds/lore-stages/dragon-ball-z/combat.webp",
+        "decor": "DLC/DragonBallZ/assets/backgrounds/lore-stages/dragon-ball-z/combat.webp",
+        "sprite": "public/sprites/generated/melee-goku-wave4/goku-combat-a.png",
+        "prop": "DLC/DragonBallZ/assets/sprites/generated/items/dragon-ball-z/dragon-radar.png"
+      },
+      "titles": {
+        "illustration": "Dragon Ball Z · terrain des Cell Games",
+        "sprite": "Goku · forme de base adulte",
+        "decor": "Cell Games · arène indépendante",
+        "prop": "Dragon Radar"
+      },
+      "briefs": {
+        "illustration": "Paysage du terrain des Cell Games dans Dragon Ball Z. Plateforme de dalles claires, relief aride et horizons lisibles. La composition conserve une zone de jeu au sol et ne mélange pas Dragon Ball Super.",
+        "sprite": "Son Goku adulte de Dragon Ball Z en forme de base aux cheveux noirs hérissés, gi orange et sous-haut bleu, poignets et ceinture bleus, bottes bleues à détails rouges. Une pose entière isolée, aucune transformation Super Saiyan ni arme.",
+        "decor": "Module indépendant de l’arène des Cell Games, plateforme carrée de dalles de pierre claire, rebords et emmarchement cohérents. Construction entière sur fond transparent.",
+        "prop": "Dragon Radar de Dragon Ball Z, appareil circulaire portatif vert/gris avec bouton supérieur et écran de radar vert. Objet entier isolé, aucun téléphone moderne, main ni personnage."
+      },
+      "spriteLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "source": "Atlas historique du projet, contrôle technique 4 × 4"
+      },
+      "notes": {
+        "illustration": [
+          "La vue antérieure et la nouvelle composition ne partagent pas nécessairement le cadrage ni le même sujet. Comparaison de direction artistique, sans correspondance pixel par pixel."
+        ],
+        "sprite": [
+          "Le lot de référence de Goku est une adaptation dessinée pour le projet. Il ne certifie pas une animation officielle ni une fidélité canonique exhaustive."
+        ]
+      }
+    },
+    {
+      "id": "doom",
+      "universe": "Doom",
+      "batch": 2,
+      "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+      "continuity": "DOOM Eternal (2020), Praetor Suit base",
+      "referenceUrl": "https://store.steampowered.com/app/782330/DOOM_Eternal/",
+      "sources": {
+        "illustration": "DLC/Doom/assets/cg/doom/doomslayer/character-solo-wave2-2026-10-18.webp",
+        "decor": "DLC/Doom/assets/cg/doom/doomslayer/decor-wave2-2026-10-18.webp",
+        "sprite": "DLC/Doom/assets/sprites/generated/heroes/doom/doomslayer-eternal-2020-fidelity-2026-10-18.png",
+        "prop": "DLC/Doom/assets/sprites/generated/items/doom/evt-doom-quad.png"
+      },
+      "referenceSources": {
+        "illustration": "DLC/Doom/assets/cg/doom/doomslayer/decor-wave2-2026-10-18.webp",
+        "decor": "DLC/Doom/assets/cg/doom/doomslayer/decor-wave2-2026-10-18.webp",
+        "sprite": "docs/cg/references/wave2-2026-10-18/doomslayer/eternal-library.jpg",
+        "prop": "DLC/Doom/assets/sprites/generated/items/doom/evt-doom-quad.png"
+      },
+      "titles": {
+        "illustration": "Doom Slayer · forteresse spatiale",
+        "sprite": "Doom Slayer · Praetor Eternal 2020",
+        "decor": "Sentinel · portail indépendant",
+        "prop": "Bonus violet · variante du projet"
+      },
+      "briefs": {
+        "illustration": "Doom Slayer en Praetor Suit de base DOOM Eternal2020 dans sa forteresse spatiale. Biceps exposés, Doomblade gauche et Flame Belch gauche, architecture Sentinel et profondeur de scène cohérentes.",
+        "sprite": "Doom Slayer en Praetor Suit de base DOOM Eternal2020. Armure verte, biceps exposés, casque fermé à visière vert sombre, Doomblade sur avant-bras gauche et Flame Belch sur épaule gauche anatomiques. Pose entière isolée, sans mélange avec DOOM2016 ou The Dark Ages.",
+        "decor": "Module architectural Sentinel indépendant, portail de pierre et de métal avec symboles et énergie intégrés. Construction entière sur fond transparent, aucune silhouette ou dépouille.",
+        "prop": "Bonus violet de puissance déjà représenté dans Multiverse Breach. Sphère lumineuse violette contenant un motif de crâne, identité et palette fondées sur le sprite du projet. Objet entier isolé sur fond transparent, sans arme ni personnage."
+      },
+      "spriteLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "source": "docs/cg/doomslayer-sprite-wave2-2026-10-18.json"
+      },
+      "notes": {
+        "illustration": [
+          "La vue antérieure et la nouvelle composition ne partagent pas nécessairement le cadrage ni le même sujet. Comparaison de direction artistique, sans correspondance pixel par pixel."
+        ],
+        "prop": [
+          "Le nouveau candidat reprend le bonus violet du projet. L’ancienne étude du Super Shotgun demeure dans l’historique comme un sujet différent, sans équivalence visuelle avec la sphère.",
+          "La variante du projet n’est pas présentée comme une ressource canonique exacte de DOOM Eternal."
+        ]
+      },
+      "oldFileNames": {
+        "prop": "old-prop-quad.png"
+      },
+      "historicalSources": {
+        "prop": [
+          {
+            "sourcePath": "DLC/Doom/assets/cg/doom/doomslayer/signature-weapon-wave2-2026-10-18.webp",
+            "file": "old-prop.webp",
+            "label": "Ancienne étude du Super Shotgun, conservée pour l’historique, sujet différent du nouveau bonus violet"
+          },
+          {
+            "sourcePath": "docs/cg/references/wave2-2026-10-18/doomslayer/ssg-detail-03.jpg",
+            "file": "reference-prop.jpg",
+            "label": "Référence documentaire précédente du Super Shotgun, conservée pour l’historique"
+          }
+        ]
+      },
+      "continuityOverrides": {
+        "prop": "Doom, bonus violet de puissance tel que représenté dans le projet Multiverse Breach. Variante du projet, aucune identité avec une ressource canonique précise de DOOM Eternal affirmée."
+      },
+      "referenceUrlOverrides": {
+        "prop": "https://github.com/darknigthmare/multiverse-breach/blob/d8e6d925f255f8143ebad4ea136a8066d4e6e6df/DLC/Doom/assets/sprites/generated/items/doom/evt-doom-quad.png"
+      },
+      "generation": {
+        "sprite": {
+          "history": [
+            {
+              "status": "blocked",
+              "stage": "image-generation",
+              "code": "moderation_blocked",
+              "reason": "La première tentative a été refusée. Une seconde composition en pose neutre a été produite."
+            }
+          ]
+        },
+        "prop": {
+          "history": [
+            {
+              "status": "blocked",
+              "stage": "image-generation",
+              "code": "moderation_blocked",
+              "category": "illicit",
+              "subject": "Super Shotgun",
+              "reason": "La tentative portant sur le Super Shotgun a été refusée par le service avec la catégorie illicit. Aucune nouvelle tentative n’est prévue sur ce sujet. Le nouveau candidat concerne le bonus violet déjà représenté dans le projet."
+            }
+          ]
+        }
+      }
     }
   ]
 }

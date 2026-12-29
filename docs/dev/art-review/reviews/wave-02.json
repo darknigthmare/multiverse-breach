@@ -1,0 +1,614 @@
+{
+  "schemaVersion": 1,
+  "waveId": "wave-02",
+  "reviewStatus": "reviewed-with-limits",
+  "previousReview": "../visual-review.json",
+  "reviewedAt": "2026-12-29",
+  "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+  "scope": "15 propositions de développement pour Star Wars, Sonic, Dragon Ball Z et Doom. Les fichiers de revue de la vague 1 restent conservés.",
+  "method": {
+    "referenceScope": "Images et dossiers locaux du projet. Les références officielles présentes dans le dépôt servent au contrôle de continuité et d’identité.",
+    "visualInspection": "Images entières et compositions sur fonds blanc, sombre et damier à 350 pixels. Aperçu des personnages dans une case de 192 × 192 pixels, des objets dans une case de 96 × 96 pixels et des modules dans une case de 172 × 172 pixels.",
+    "browser": "Chromium headless, échelle de périphérique 1. Captures HTML de contrôle, pas captures de gameplay.",
+    "alphaThreshold": 12,
+    "technicalFindings": "Les 11 éléments isolés possèdent des pixels entièrement transparents et une silhouette utile entièrement contenue dans le PNG. Les halos colorés des aperçus de Goku et de la boucle Sonic ne paraissent pas dans les compositions réelles sur les trois fonds. Les détails et silhouettes restent lisibles aux petites tailles examinées."
+  },
+  "summary": {
+    "planned": 16,
+    "generated": 15,
+    "reviewed": 15,
+    "pendingReview": 0,
+    "queued": 0,
+    "blocked": 1,
+    "illustrations": 4,
+    "transparentAssets": 11,
+    "singlePoseSprites": 3,
+    "isolatedArchitectureModules": 4,
+    "props": 4,
+    "minimumTransparentMarginPixels": 29,
+    "canonicalFidelityApproved": 0,
+    "runtimeIntegrated": 0
+  },
+  "preservation": {
+    "previousReviewFilesChecked": 7,
+    "unchanged": true
+  },
+  "limits": [
+    "La fidélité absolue 1:1 reste à valider face aux sources canoniques et aux plans du projet.",
+    "Les trois personnages sont des poses uniques. Les atlas animés, leurs pivots et la stabilité entre images restent à produire et à vérifier.",
+    "La géométrie des lieux et les mesures de leur architecture ne sont pas établies par ces compositions.",
+    "Les modules possèdent une perspective et une lumière déjà dessinées. Leur usage devra conserver une caméra et un éclairage compatibles.",
+    "Le bonus violet Doom est une variante du projet, distincte du sujet Super Shotgun refusé et distincte d’une ressource canonique précise de DOOM Eternal.",
+    "Les captures montrent des compositions de contrôle et ne prouvent pas le rendu dans une partie jouable."
+  ],
+  "blocked": [
+    {
+      "id": "star-wars-sprite",
+      "reason": "Les deux tentatives de génération du sprite ont été refusées par le service. Aucun nouveau candidat n’a été produit et aucune troisième tentative n’est prévue."
+    }
+  ],
+  "attemptHistory": "attempts-wave-02.json",
+  "attempts": [
+    {
+      "id": "star-wars-prop-attempt-01",
+      "asset": "assets/star-wars/prop-attempt-01.png",
+      "sha256": "c48859a9217e09f45197fe60350055badf2b28cb698632c7b4c711d615274b17",
+      "width": 1254,
+      "height": 1254,
+      "reviewStatus": "superseded-unapproved",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "observations": [
+        "Poignée et lame rouge entières.",
+        "Le rapport projeté de longueur lame/poignée est d’environ 1,2. Les proportions ont été jugées insuffisantes et le fichier est conservé comme essai non validé."
+      ]
+    },
+    {
+      "id": "star-wars-prop-attempt-02",
+      "asset": "assets/star-wars/prop-attempt-02.png",
+      "sha256": "f78ddd6ac3621130d80e099d66eea35ed297b51bdc0941a7e19dab4781d48725",
+      "width": 1024,
+      "height": 1536,
+      "reviewStatus": "superseded-unapproved",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "observations": [
+        "Le second essai représente un sabre allumé dans un cadrage vertical.",
+        "Le cœur lumineux central s’étend des lignes 76 à 1010 et la silhouette utile descend à 1474. Ce contrôle donne un rapport projeté d’environ 2,02. Les proportions restent non validées et cet essai ne constitue pas le candidat principal."
+      ]
+    },
+    {
+      "id": "doom-sprite-attempt-01",
+      "asset": "assets/doom/sprite-attempt-01.png",
+      "sha256": "06ad6d6b7e3839e65f511e002c3f860c76a37e8d63f5442c086366c0f523fb9e",
+      "width": 1254,
+      "height": 1254,
+      "reviewStatus": "superseded-unapproved",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "observations": [
+        "Le premier modèle neutre possède une armure verte et des biceps exposés.",
+        "Les accessoires gauches étaient peu lisibles ou absents dans cet essai. Le candidat principal a ensuite reçu le module d’épaule et l’accessoire d’avant-bras."
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "src": "reviews/wave-02-captures/star-wars.png",
+      "purpose": "Contrôle blanc, sombre et damier à 350 pixels"
+    },
+    {
+      "src": "reviews/wave-02-captures/sonic.png",
+      "purpose": "Contrôle blanc, sombre et damier à 350 pixels"
+    },
+    {
+      "src": "reviews/wave-02-captures/dragon-ball-z.png",
+      "purpose": "Contrôle blanc, sombre et damier à 350 pixels"
+    },
+    {
+      "src": "reviews/wave-02-captures/doom.png",
+      "purpose": "Contrôle blanc, sombre et damier à 350 pixels"
+    },
+    {
+      "src": "reviews/wave-02-captures/scales.png",
+      "purpose": "Aperçu HTML des personnages à 192 pixels, objets à 96 pixels et modules à 172 pixels. Pas une capture de gameplay."
+    }
+  ],
+  "entries": [
+    {
+      "id": "star-wars-illustration",
+      "asset": "assets/star-wars/illustration.png",
+      "sha256": "469fb98471a5c6c41a395056a114931b77f28bde0f8981d7cb051ee78c1101ab",
+      "width": 1536,
+      "height": 1024,
+      "bbox": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "marginPixels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alphaRange": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "visiblePixels": 1572864,
+      "requiresTransparency": false,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "reviewStatus": "recognizable-study",
+      "observations": [
+        "Les parois cylindriques à fenêtres lumineuses, les passerelles métalliques, les garde-corps et la profondeur du puits reprennent une ambiance reconnaissable de Bespin. La plate-forme du premier plan possède un sol visible et une porte clairement accessible dans la composition.",
+        "Le dessin du puits, le nombre de bras et de plates-formes et leurs distances constituent une nouvelle composition. La correspondance avec le lieu exact du film, la desserte des plates-formes et les collisions ne sont pas établies. Aucun personnage n’est présent dans cette image."
+      ]
+    },
+    {
+      "id": "star-wars-decor",
+      "asset": "assets/star-wars/decor.png",
+      "sha256": "58c04aceffa9c756f5dcce26a0c5f4a43a24b017aad5757089bfdedfc3cd1a5f",
+      "width": 1312,
+      "height": 1199,
+      "bbox": [
+        40,
+        353,
+        1276,
+        957
+      ],
+      "marginPixels": [
+        40,
+        353,
+        36,
+        242
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 1266589,
+      "visiblePixels": 276717,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "reviewStatus": "reinterpretation",
+      "observations": [
+        "Le caillebotis, les garde-corps tubulaires, le palier arrondi et les petits éclairages reprennent le langage industriel de la composition de Bespin. Le module entier et les espaces entre garde-corps restent transparents sur les trois fonds.",
+        "La longueur, la largeur, les fixations, le nombre de montants et l’implantation dans le puits ne sont pas validés face aux plans du lieu filmé. La perspective dessinée devra rester compatible avec la caméra du jeu."
+      ]
+    },
+    {
+      "id": "star-wars-prop",
+      "asset": "assets/star-wars/prop.png",
+      "sha256": "5e1db732b9401098135e5c66b011cd2e16b8b0b78ca503079813113e103b80ff",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        296,
+        93,
+        971,
+        1197
+      ],
+      "marginPixels": [
+        296,
+        93,
+        283,
+        57
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 1330983,
+      "visiblePixels": 234225,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "reviewStatus": "reference-study",
+      "observations": [
+        "La poignée MPP éteinte est indépendante. L’émetteur oblique, le corps chromé, les grips noirs, la bague de contrôle et les petits boutons reprennent les masses de la référence photographique. Le manche est entier et le détourage se lit sur les trois fonds.",
+        "La lame allumée forme un livrable distinct de cette poignée. Les dimensions réelles, les détails de fixation et les autres orientations restent à vérifier. Les deux essais allumés sont conservés comme études non validées et sont exclus du candidat principal."
+      ]
+    },
+    {
+      "id": "sonic-illustration",
+      "asset": "assets/sonic/illustration.png",
+      "sha256": "05e3318736ed8a5410db3c58d7cdaf531513d8a2745828dee0c5b71e69493613",
+      "width": 1536,
+      "height": 1024,
+      "bbox": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "marginPixels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alphaRange": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "visiblePixels": 1572864,
+      "requiresTransparency": false,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "reviewStatus": "recognizable-study",
+      "observations": [
+        "Les reliefs à damier, l’herbe verte, les palmiers, la boucle, le pont de bois, les fleurs et la mer rendent l’identité de Green Hill lisible. Le chemin du premier plan possède une continuité visuelle et des embranchements visibles.",
+        "Le paysage est une nouvelle composition sans personnage. La disposition des reliefs, la géométrie de la boucle et les distances ne constituent pas une reproduction mesurée d’un niveau canonique. Les plans de collision et les calques de profondeur restent à produire."
+      ]
+    },
+    {
+      "id": "sonic-sprite",
+      "asset": "assets/sonic/sprite.png",
+      "sha256": "c9d0998941189949843af8f8c0b94a23d2c45e1694297fede4c08b0e6f3f149e",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        272,
+        55,
+        953,
+        1203
+      ],
+      "marginPixels": [
+        272,
+        55,
+        301,
+        51
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 1156126,
+      "visiblePixels": 394675,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "reviewStatus": "single-pose-study",
+      "observations": [
+        "Le design suit la version moderne avec yeux verts dans une zone blanche jointe, bras et museau beiges, membres allongés, gants blancs et chaussures rouges. Le corps et les deux chaussures sont entiers. La main ouverte présente un pouce et quatre doigts lisibles.",
+        "Le détourage reste lisible sur blanc, sombre et damier à 350 pixels. Une seule pose est fournie. Les animations, le pivot de moteur et la stabilité entre images restent à produire et à vérifier."
+      ]
+    },
+    {
+      "id": "sonic-decor",
+      "asset": "assets/sonic/decor.png",
+      "sha256": "ecb6ae57a089fce1afbe0d0fd19804918b33a4e8db6cc9c7653ef180774b27c4",
+      "width": 1536,
+      "height": 1024,
+      "bbox": [
+        43,
+        132,
+        1497,
+        863
+      ],
+      "marginPixels": [
+        43,
+        132,
+        39,
+        161
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 1075062,
+      "visiblePixels": 455841,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "reviewStatus": "reinterpretation",
+      "observations": [
+        "La boucle, les reliefs à damier, l’herbe et les petites fleurs reprennent l’identité de Green Hill. L’ouverture et les abords sont réellement transparents. Le halo coloré de l’aperçu outil ne paraît pas dans les compositions sur les trois fonds.",
+        "La géométrie de la boucle et des raccords de terrain est une proposition. Elle ne constitue pas un relevé d’un niveau canonique. Les collisions, le suivi au sol et les raccords avec les autres blocs restent à construire et à vérifier."
+      ]
+    },
+    {
+      "id": "sonic-prop",
+      "asset": "assets/sonic/prop.png",
+      "sha256": "85d6ea5364e7d08378049ec65dd6985b717c82f6d409e952c139b1cc13515ecb",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        97,
+        274,
+        1143,
+        990
+      ],
+      "marginPixels": [
+        97,
+        274,
+        111,
+        264
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 1090939,
+      "visiblePixels": 469712,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "reviewStatus": "project-reference-study",
+      "observations": [
+        "La paire de chaussures reprend le rouge, les larges bandes blanches, les colliers blancs, les semelles grises et les boucles latérales jaunes du design présenté. Les deux chaussures sont entières et le détourage se lit sur les trois fonds.",
+        "La paire est une étude d’équipement isolée. Les proportions de chaque chaussure, son raccord au pied et ses angles pour les autres vues restent à vérifier. Une paire dans une même image ne constitue pas deux sprites indépendants."
+      ]
+    },
+    {
+      "id": "dragon-ball-z-illustration",
+      "asset": "assets/dragon-ball-z/illustration.png",
+      "sha256": "402e194811f6aaeba2f406efb3f463ecc85e703c9634d099b9dc9d32de4c49a1",
+      "width": 1536,
+      "height": 1024,
+      "bbox": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "marginPixels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alphaRange": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "visiblePixels": 1572864,
+      "requiresTransparency": false,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "reviewStatus": "recognizable-study",
+      "observations": [
+        "La grande plate-forme carrelée, sa marche centrale, la plaine aride et les reliefs rocheux rappellent le cadre des Cell Games. Le sol autour du ring et les grandes zones du terrain restent clairement visibles.",
+        "Le paysage et le ring forment une nouvelle composition. Le nombre de dalles, les dimensions du ring, les distances aux reliefs et les angles canoniques ne sont pas établis. La scène doit encore être déclinée en niveaux et collisions jouables."
+      ]
+    },
+    {
+      "id": "dragon-ball-z-sprite",
+      "asset": "assets/dragon-ball-z/sprite.png",
+      "sha256": "c2c1ae104bb99d77610f7f7e591257211b53213034e2870ef9b90678d0d08037",
+      "width": 1024,
+      "height": 1536,
+      "bbox": [
+        144,
+        170,
+        880,
+        1374
+      ],
+      "marginPixels": [
+        144,
+        170,
+        144,
+        162
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 1137928,
+      "visiblePixels": 395478,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "reviewStatus": "single-pose-study",
+      "observations": [
+        "Goku reste adulte dans sa forme de base, avec cheveux noirs, gi orange, sous-haut et poignets bleus, ceinture bleue et bottes bleues à détails rouges. La main ouverte présente un pouce et quatre doigts lisibles. Le corps et les deux bottes sont entiers.",
+        "La lueur orange de l’aperçu de génération correspond à des pixels hors corps entièrement transparents. Elle ne paraît pas dans les compositions sur blanc, sombre et damier à350 pixels. Une seule pose est fournie et l’atlas animé, le point d’appui et les emblèmes exacts de la tenue restent à vérifier."
+      ]
+    },
+    {
+      "id": "dragon-ball-z-decor",
+      "asset": "assets/dragon-ball-z/decor.png",
+      "sha256": "81556ba60a5c98153ec3e5b92f2b54dba874dc20df3bc32447226416c8a04f4c",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        61,
+        449,
+        1198,
+        947
+      ],
+      "marginPixels": [
+        61,
+        449,
+        56,
+        307
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 1193474,
+      "visiblePixels": 372162,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "reviewStatus": "reinterpretation",
+      "observations": [
+        "La plate-forme carrelée, ses bordures, son épaisseur et sa marche sont complètes. Le module isolé et sa silhouette restent lisibles sur blanc, sombre et damier.",
+        "Le nombre de dalles, les proportions, l’épaisseur et les détails de la marche restent à vérifier face au ring canonique. Cette vue possède une perspective déjà dessinée et ne fournit pas plusieurs angles ni une géométrie de collision."
+      ]
+    },
+    {
+      "id": "dragon-ball-z-prop",
+      "asset": "assets/dragon-ball-z/prop.png",
+      "sha256": "99605fc46e2152fe0de25a3dc708e610dba965dac33df876700da4cee4eac7cd",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        248,
+        152,
+        992,
+        1033
+      ],
+      "marginPixels": [
+        248,
+        152,
+        262,
+        221
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 1091611,
+      "visiblePixels": 464799,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "reviewStatus": "project-reference-study",
+      "observations": [
+        "Le boîtier rond vert, le bouton supérieur, le petit bouton rouge, la grille verte et les sept points lumineux reprennent la référence locale du radar. Le contour et les boutons sont entiers et la grille reste identifiable à petite échelle.",
+        "L’image possède sept marqueurs déjà dessinés. Elle sert de prop d’inventaire. Un radar interactif devra gérer ses marqueurs et son écran dans le code ou dans des calques séparés. Les dimensions canoniques exactes du boîtier restent à vérifier."
+      ]
+    },
+    {
+      "id": "doom-illustration",
+      "asset": "assets/doom/illustration.png",
+      "sha256": "db78f7a282d07c2c9aa237fa8322b5e94f4de3564461adb56d86f684b739f78b",
+      "width": 1536,
+      "height": 1024,
+      "bbox": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "marginPixels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alphaRange": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "visiblePixels": 1572864,
+      "requiresTransparency": false,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "reviewStatus": "recognizable-study",
+      "observations": [
+        "Le Slayer possède une armure verte, des biceps exposés, un casque fermé et les équipements gauches visibles. Les arches gothiques, le sol métallique, les escaliers et la vue orbitale proposent un cadre cohérent avec la Fortress of Doom.",
+        "Le dessin exact de la salle, ses proportions, ses bannières et ses ornements restent une nouvelle composition. Leur correspondance géométrique au niveau canonique ne peut pas être validée par ce rendu. Les autres vues et les collisions restent à prévoir pour un niveau jouable."
+      ]
+    },
+    {
+      "id": "doom-sprite",
+      "asset": "assets/doom/sprite.png",
+      "sha256": "a792e0d47d3640ec7d7c2d093459b8503675ba5a739149f7830d40922415c54c",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        359,
+        49,
+        890,
+        1198
+      ],
+      "marginPixels": [
+        359,
+        49,
+        364,
+        56
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 1174265,
+      "visiblePixels": 375238,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "reviewStatus": "single-pose-study",
+      "observations": [
+        "L’armure verte, les biceps exposés, le casque fermé et les bottes suivent la version Eternal. Le candidat corrigé montre un module au-dessus de l’épaule gauche anatomique et un accessoire de lame sur l’avant-bras gauche. Le corps est entier et le détourage se lit sur les trois fonds.",
+        "La forme précise, la taille et la fixation de Doomblade et du Flame Belch restent à comparer au modèle canonique. Cette image est une pose unique. Son atlas animé, son point d’appui et le déploiement des équipements restent à produire et à vérifier."
+      ]
+    },
+    {
+      "id": "doom-decor",
+      "asset": "assets/doom/decor.png",
+      "sha256": "22c49953c131ec1fd454ae0434c1be003a0672a083be6425996271d56a2e5dd2",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        87,
+        29,
+        1137,
+        1223
+      ],
+      "marginPixels": [
+        87,
+        29,
+        117,
+        31
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 963360,
+      "visiblePixels": 584180,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "reviewStatus": "reinterpretation",
+      "observations": [
+        "Les pierres sombres, les renforts métalliques, les lignes cyan, l’arc brisé et le socle à marches reprennent les matériaux de la scène orbitale. L’ouverture laisse réellement voir le fond et le module est complet.",
+        "Le dessin de ce module est une proposition architecturale. Ses mesures, ses raccords et ses détails exacts ne sont pas validés face à une pièce canonique identifiée de la Fortress of Doom. La perspective et la lumière sont déjà dessinées."
+      ]
+    },
+    {
+      "id": "doom-prop",
+      "asset": "assets/doom/prop.png",
+      "sha256": "babe8134b54cf1d421051d1f66df59271814bfbf037e4513609c543963e91649",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        241,
+        232,
+        1009,
+        1011
+      ],
+      "marginPixels": [
+        241,
+        232,
+        245,
+        243
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 1087535,
+      "visiblePixels": 463161,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "reviewStatus": "project-variant-study",
+      "observations": [
+        "La sphère violette, le crâne, les fissures lumineuses et le contour entier reprennent le bonus violet déjà représenté dans le projet. L’objet reste lisible sur les trois fonds et dans la case de contrôle de 96 pixels.",
+        "Cette image est une variante du bonus du projet. Elle ne représente pas une ressource canonique précise de DOOM Eternal. Son sujet est distinct du Super Shotgun refusé par le service. Sa couleur et ses effets lumineux sont déjà dessinés dans le PNG."
+      ]
+    }
+  ]
+}

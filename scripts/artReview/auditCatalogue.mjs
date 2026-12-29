@@ -10,6 +10,8 @@ const catalogue = JSON.parse(await readFile(path.join(folder, 'catalogue.json'),
 const backlog = JSON.parse(await readFile(path.join(folder, 'backlog.json'), 'utf8'));
 const failures = [], warnings = [], ids = new Set();
 const categories = new Set(['illustration', 'sprite', 'decor', 'prop']);
+const batches = new Map((catalogue.batches || [{ id: 1 }]).map(batch => [batch.id, batch]));
+const batchCounts = {};
 let preserved = 0, generated = 0, transparent = 0;
 const fail = message => failures.push(message);
 async function inspect(asset, entry, type) {
@@ -33,17 +35,27 @@ for (const entry of catalogue.entries) {
   if (!entry.id || ids.has(entry.id)) fail(`Identifiant dupliqué ${entry.id}`);
   ids.add(entry.id);
   if (!categories.has(entry.category)) fail(`Catégorie inconnue ${entry.id}`);
+  if (!batches.has(entry.batch || 1)) fail(`Vague inconnue ${entry.id}`);
+  const tally = batchCounts[entry.batch || 1] ||= { entries: 0, generated: 0, blocked: 0, queued: 0 };
+  tally.entries++;
   if (entry.runtimeIntegrated !== false || entry.canonicalFidelityApproved !== false || entry.artisticReview !== 'pending') fail(`${entry.id} statut artistique ou intégration non documenté`);
   if (entry.old?.src === entry.candidate?.src) fail(`${entry.id} ancien fichier écrasé`);
   if (await inspect(entry.old, entry, 'old')) preserved++;
   await inspect(entry.reference, entry, 'reference');
   for (const item of entry.historical || []) await inspect(item, entry, 'historical');
+  for (const attempt of entry.attempts || []) {
+    if (!attempt.id || !attempt.reason || !['blocked', 'produced', 'produced-unapproved', 'produced-review-pending'].includes(attempt.outcome)) fail(`${entry.id} essai non documenté`);
+    if (attempt.src) await inspect(attempt, entry, 'candidate');
+    if (attempt.outcome === 'blocked' && attempt.src) fail(`${entry.id} fichier attribué à un essai refusé`);
+  }
   if (entry.status === 'blocked') {
+    tally.blocked++;
     if (entry.generation?.status !== 'blocked' || !entry.generation.reason || !entry.generation.attempts) fail(`${entry.id} refus non documenté`);
     warnings.push(`${entry.id} génération refusée par l’outil (${entry.generation?.attempts || 0} tentatives)`); continue;
   }
-  if (entry.status !== 'generated') { warnings.push(`${entry.id} génération en attente`); continue; }
+  if (entry.status !== 'generated') { tally.queued++; warnings.push(`${entry.id} génération en attente`); continue; }
   generated++;
+  tally.generated++;
   if (!entry.prompt) fail(`${entry.id} prompt absent`);
   const actual = await inspect(entry.candidate, entry, 'candidate');
   if (!actual) continue;
@@ -70,5 +82,5 @@ for (const row of backlog.entries) {
   if (row.categories.length !== 4 || row.categories.some(item => !categories.has(item.category) || !['review-required', 'queued', 'blocked', 'not-audited'].includes(item.status))) fail(`Revue invalide ${row.universe}`);
 }
 if (catalogue.inventory.visuallyApprovedCandidates !== 0 || catalogue.inventory.generatedCandidates !== generated) fail('Pourcentages de génération ou approbation incohérents');
-console.log(JSON.stringify({ entries: catalogue.entries.length, preserved, generated, transparent, universes: backlog.entries.length, reviewSlots: backlog.entries.length * 4, visuallyApproved: 0, warnings, failures }, null, 2));
+console.log(JSON.stringify({ entries: catalogue.entries.length, batches: batchCounts, preserved, generated, transparent, universes: backlog.entries.length, reviewSlots: backlog.entries.length * 4, visuallyApproved: 0, warnings, failures }, null, 2));
 if (failures.length) process.exitCode = 1;

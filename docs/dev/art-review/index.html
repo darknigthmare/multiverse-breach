@@ -21,13 +21,14 @@
   </header>
   <main class="wrap">
     <section class="intro" aria-labelledby="page-title">
-      <div class="intro-copy"><p class="eyebrow">ATELIER VISUEL <span>—</span> COLLECTION 01</p>
+      <div class="intro-copy"><p class="eyebrow">ATELIER VISUEL <span>—</span> LES COLLECTIONS</p>
         <h1 id="page-title">Des mondes.<br><em>Des identités.</em></h1>
         <p class="lead">Illustrations, sprites, décors et objets. Chaque nouvelle proposition garde sa référence et son ancienne version à portée de regard.</p>
         <a class="text-link" href="#collection">Explorer la collection <span aria-hidden="true">↓</span></a>
       </div>
       <aside class="review-note" aria-label="État de la production">
-        <span class="eyebrow">LA REVUE, EN CLAIR</span>
+        <span class="eyebrow">TOUTES LES VAGUES DE L’ATELIER</span>
+        <p id="global-scope" class="global-scope">Propositions suivies dans cette galerie de développement.</p>
         <div class="stats">
           <div><strong id="generated-total">—</strong><span>visuels générés</span><small id="generated-fraction"></small></div>
           <div><strong id="technical-total">—</strong><span>contrôlés techniquement</span><small id="technical-fraction"></small></div>
@@ -42,17 +43,19 @@
       <div class="section-heading"><div><p class="eyebrow">01 / LA COLLECTION</p><h2 id="collection-title">Voir. Comparer. Affiner.</h2></div><p id="inventory-note" class="muted"></p></div>
       <form class="filters" id="filters" role="search" aria-label="Filtrer les ressources visuelles">
         <label class="search-field"><span>Rechercher</span><div class="search-input"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg><input id="search" type="search" placeholder="Un univers, un personnage, un objet…" autocomplete="off"></div></label>
+        <label><span>Vague</span><select id="batch"><option value="">Toutes les vagues</option></select></label>
         <label><span>Univers</span><select id="universe"><option value="">Tous les univers</option></select></label>
         <label><span>Famille</span><select id="category"><option value="">Toutes les familles</option></select></label>
         <label><span>Avancement</span><select id="status"><option value="">Tous les statuts</option><option value="generated">Généré</option><option value="queued">À produire</option><option value="blocked">Génération refusée</option><option value="comparison">Avec comparaison</option><option value="approved">Fidélité approuvée</option></select></label>
       </form>
+      <div class="batch-progress" aria-label="Avancement de la vague sélectionnée"><div><span class="eyebrow">LE PÉRIMÈTRE SÉLECTIONNÉ</span><h3 id="batch-title">Toutes les vagues</h3><p id="batch-scope">Pourcentages des propositions de l’atelier.</p></div><dl><div><dt>Générés</dt><dd id="batch-generated">—</dd></div><div><dt>Contrôlés</dt><dd id="batch-technical">—</dd></div><div><dt>Fidélités approuvées</dt><dd id="batch-approved">—</dd></div><div><dt>À produire ou bloqués</dt><dd id="batch-pending">—</dd></div></dl></div>
       <div class="results-bar"><p id="results" role="status" aria-live="polite">Chargement du catalogue…</p><button class="quiet-button" id="reset" type="button">Réinitialiser <span aria-hidden="true">↺</span></button></div>
       <div id="load-error" class="notice" role="alert" hidden><h3>Le catalogue ne se charge pas.</h3><p>Ouvrez cette page avec le serveur de documentation indiqué dans le fichier README. Les modules et le catalogue nécessitent une adresse HTTP locale.</p><button class="button" id="reload" type="button">Réessayer</button></div>
       <div id="gallery" class="gallery" aria-label="Ressources visuelles"></div>
       <div id="empty" class="empty-state" hidden><span aria-hidden="true">→</span><h3>Aucun visuel pour cette recherche.</h3><p>Essayez un autre mot ou élargissez les filtres.</p></div>
       <nav class="pagination" aria-label="Pages de la collection"><button id="previous-page" class="button subtle" type="button">← Précédente</button><span id="page-number" aria-live="polite"></span><button id="next-page" class="button subtle" type="button">Suivante →</button></nav>
     </section>
-    <aside class="visual-report" aria-label="Observations visuelles et aperçu des échelles"><div><p class="eyebrow">LES OBSERVATIONS VISUELLES</p><p>Contours, transparence, silhouettes et lecture à petite taille.</p><div class="report-links"><a class="text-link" href="./visual-review.md">Lire le rapport visuel <span aria-hidden="true">→</span></a><a class="text-link" href="./visual-review.json" download>Télécharger les observations <span aria-hidden="true">→</span></a></div></div><figure><a href="./review-captures/scales.png" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir la capture de contrôle des sprites et objets à différentes échelles"><img src="./review-captures/scales.png" loading="lazy" decoding="async" alt="Capture de contrôle des nouveaux personnages et objets à petite taille, sur différents fonds."></a><figcaption>Aperçu des échelles · capture de contrôle</figcaption></figure></aside>
+    <aside class="visual-report" aria-label="Observations visuelles et aperçu des échelles"><div><p id="visual-report-title" class="eyebrow">LES OBSERVATIONS VISUELLES</p><p>Contours, transparence, silhouettes et lecture à petite taille.</p><div class="report-links"><a id="visual-report-markdown" class="text-link" href="./visual-review.md">Lire le rapport visuel <span aria-hidden="true">→</span></a><a id="visual-report-json" class="text-link" href="./visual-review.json" download>Télécharger les observations <span aria-hidden="true">→</span></a></div><div id="report-archive-links" class="report-links"></div></div><figure><a id="visual-report-capture-link" href="./review-captures/scales.png" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir la capture de contrôle des sprites et objets à différentes échelles"><img id="visual-report-capture" src="./review-captures/scales.png" loading="lazy" decoding="async" alt="Capture de contrôle des nouveaux personnages et objets à petite taille, sur différents fonds."></a><figcaption id="visual-report-caption">Aperçu des échelles · capture de contrôle</figcaption></figure></aside>
     <section class="backlog-section" aria-labelledby="backlog-title">
       <details id="backlog-panel">
         <summary><span><span class="eyebrow">02 / LE REGISTRE COMPLET</span><span id="backlog-title">Chaque univers, chaque famille.</span></span><span class="backlog-expand" aria-hidden="true">+</span></summary>
@@ -97,7 +100,7 @@
       <div class="download-row" id="downloads"></div>
       <section id="checks-section" class="review-section"><h3>Contrôles du visuel</h3><ul id="checks" class="check-list"></ul></section>
       <section id="notes-section" class="review-section"><h3>Points à regarder</h3><ul id="notes"></ul></section>
-      <details class="review-details"><summary>Référence, provenance et consigne de génération</summary><div id="reference"></div><pre id="prompt"></pre><p id="old-hash" class="hash"></p></details>
+      <details class="review-details"><summary>Référence, provenance et consigne de génération</summary><div id="reference"></div><div id="attempt-log" hidden></div><section id="attempts-section" class="attempts-section" hidden><h3>Historique des essais</h3><p>Les fichiers remplacés et les propositions actuelles restent consultables pour comparer les corrections.</p><ul id="attempts"></ul></section><pre id="prompt"></pre><p id="old-hash" class="hash"></p></details>
     </div>
     <div class="dialog-foot"><button id="previous-asset" class="button subtle" type="button">← Visuel précédent</button><span id="asset-number" class="muted"></span><button id="next-asset" class="button subtle" type="button">Visuel suivant →</button></div>
   </dialog>

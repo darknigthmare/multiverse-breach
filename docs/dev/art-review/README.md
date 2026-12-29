@@ -24,6 +24,19 @@ Dans ce cas, ouvrir `http://127.0.0.1:49665/`. La page n’appelle aucun CDN et
 n’utilise aucune police distante. Les catalogues JSON se téléchargent localement.
 Les outils de régénération et de contrôle navigateur s’exécutent depuis le dépôt.
 
+Le [bilan de la deuxième vague](integration-wave-02.md) détaille les quinze
+nouvelles images, les essais conservés, les refus et les limites de validation.
+Pour exporter la collection complète avec ses références et ses rapports,
+exécuter depuis la racine du dépôt la commande suivante.
+
+```bash
+python3 scripts/artReview/packageGallery.py --output /tmp/Multiverse-Breach-atelier-visuel-vague-02.zip
+```
+
+L’export vérifie les empreintes des fichiers et relit l’archive produite. Son
+manifeste indique la révision Git et la présence éventuelle de modifications
+locales au moment de l’export.
+
 Le dossier appartient à `docs/dev/`. Aucun fichier de cette galerie n’est importé
 dans l’application React ou ajouté au menu du jeu. Les nouvelles images restent
 des propositions de développement jusqu’à une intégration volontaire dans les
@@ -34,6 +47,10 @@ registres du jeu et aux contrôles propres à chaque mode.
 - Rechercher par univers, titre, famille, continuité ou description.
 - Filtrer les ressources générées, celles à produire, les comparaisons
   disponibles ou les fidélités explicitement approuvées.
+- Choisir une vague pour retrouver son lot de production. Les compteurs de
+  l’en-tête décrivent toutes les propositions de l’atelier. Le panneau placé
+  sous les filtres donne séparément les nombres et pourcentages de la vague
+  choisie. Ces valeurs mesurent la production de cette galerie.
 - Ouvrir une fiche pour consulter l’ancienne et la nouvelle image côte à côte.
 - Choisir « Superposer » et utiliser le curseur, les flèches du clavier ou les
   touches Début et Fin pour examiner la comparaison.
@@ -45,8 +62,13 @@ registres du jeu et aux contrôles propres à chaque mode.
 - Fermer avec Échap ou le bouton de fermeture. Le focus retourne à la ressource
   ouverte. `Alt` et les flèches gauche/droite parcourent les fiches filtrées.
 - Télécharger les nouveaux fichiers et consulter les sources depuis la fiche.
+- Ouvrir « Référence, provenance et consigne de génération » pour retrouver les
+  essais remplacés ou écartés. Leurs liens ouvrent les fichiers locaux à la
+  demande, avec leur empreinte et les observations conservées.
 - Partager une sélection avec l’adresse courante. Recherche, filtres, pagination
-  et ressource ouverte sont conservés dans les paramètres de l’URL.
+  et ressource ouverte sont conservés dans les paramètres de l’URL. Le lien
+  retient aussi le mode côte à côte ou superposé, le fond, la pose de l’ancien
+  atlas, l’affichage de l’atlas entier, la taille native et le curseur.
 - Déplier « Le registre complet » pour consulter les quatre familles de chaque
   univers. La recherche et les pages de 25 univers permettent de parcourir la
   revue générale sans charger des milliers de cartes d’images.
@@ -70,6 +92,12 @@ critère. Le filtre « Génération refusée » montre séparément les refus du
 fournisseur, avec leur motif dans la fiche. Ces nombres décrivent le catalogue
 chargé et sa portée documentée.
 
+Le filtre « Vague » utilise le champ `batch` de chaque entrée. Les entrées
+historiques sans ce champ appartiennent à la vague 1. Les anciens liens
+`?asset=naruto-sprite` restent valides. Une comparaison précise peut se partager
+avec `?batch=1&asset=naruto-sprite&pose=4&bg=white&mode=wipe&wipe=35`.
+Le fond d’aperçu conserve les couleurs d’origine du fichier.
+
 Les cadrages ou définitions de deux générations peuvent différer. La
 superposition conserve leurs proportions et sert à leur revue visuelle. Elle ne
 constitue pas une mesure automatique de fidélité.
@@ -84,6 +112,12 @@ La page lit `catalogue.json` à côté du HTML. Les chemins d’images sont rela
 la galerie. Le schéma principal contient `entries`, `updatedAt` et, lorsque le
 registre est disponible, `inventory.universes`.
 
+Le catalogue peut déclarer `batches` avec les champs `id`, `label` et `review`.
+Ce dernier objet contient les chemins relatifs `markdown`, `json` et `capture`
+du rapport de la vague. Les liens de revue suivent la vague sélectionnée. Quand
+toutes les vagues sont affichées, la capture de la dernière vague apparaît et
+les autres rapports restent accessibles par leurs liens.
+
 Chaque entrée contient `id`, `universe`, `category`, `title`, `continuity`,
 `status`, `old`, `candidate`, `reference`, `brief`, `prompt`, `checks`, `notes`
 et `runtimeIntegrated`. Les familles attendues sont `illustration`, `sprite`,
@@ -91,6 +125,11 @@ et `runtimeIntegrated`. Les familles attendues sont `illustration`, `sprite`,
 
 Une ancienne image conserve son empreinte `old.sha256`. Les dimensions et la
 transparence des candidats sont décrites dans leur métadonnée `candidate`.
+Le champ facultatif `attempts` conserve les chemins locaux `src`, les libellés
+`label`, les empreintes `sha256`, le statut ou `outcome`, les motifs `reason` et
+les notes des essais précédents. `attemptLog` peut pointer vers le journal des
+générations, y compris les refus qui n’ont produit aucun fichier. Les anciens
+essais restent des liens à ouvrir volontairement.
 
 La galerie ne modifie ni les fichiers d’origine, ni la sauvegarde du joueur, ni
 les fichiers du catalogue depuis le navigateur.
@@ -119,9 +158,11 @@ python3 scripts/artReview/browserArtReview.py --output /tmp/art-review-check
 ```
 
 Il vérifie les quatre formats 1280 × 920, 390 × 844, 320 × 568 et 568 × 320,
-les filtres, les comparaisons, la superposition au clavier, le retour du focus,
+les filtres de vague, les compteurs, les anciens liens, les profils d’URL,
+les comparaisons, la superposition au clavier, le retour du focus,
 la sélection d’une pose dans les anciens atlas, les fonds d’aperçu, les fichiers
-refusés, le registre des univers et l’inventaire des sources. Les captures
+refusés, les fichiers d’essais conservés et leurs empreintes, le registre des
+univers et l’inventaire des sources. Les captures
 et le bilan JSON sont écrits dans le dossier choisi. Il s’agit du contrôle de la
 galerie de développement. La fidélité artistique et le rendu dans le jeu se
 jugent lors de leurs revues dédiées.

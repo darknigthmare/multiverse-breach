@@ -5,7 +5,7 @@ const labels = { generated: 'Généré · à revoir', queued: 'À produire', blo
 const normalize = (value) => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr')
 const number = (value) => new Intl.NumberFormat('fr-FR').format(value)
 const params = new URLSearchParams(location.search)
-const state = { q: params.get('q') || '', universe: params.get('universe') || '', category: params.get('category') || '', status: params.get('status') || '', page: Math.max(1, Number(params.get('page')) || 1), mode: 'side', native: false, background: 'checker', oldFrame: 0, oldFull: false }
+const state = { q: params.get('q') || '', batch: params.get('batch') || '', universe: params.get('universe') || '', category: params.get('category') || '', status: params.get('status') || '', page: Math.max(1, Number(params.get('page')) || 1), mode: params.get('mode') === 'wipe' ? 'wipe' : 'side', native: params.get('native') === '1', background: ['checker', 'white', 'dark'].includes(params.get('bg')) ? params.get('bg') : 'checker', oldFrame: Math.max(0, Math.floor(Number(params.get('pose')) || 0)), oldFull: params.get('atlas') === 'full', wipe: params.has('wipe') && Number.isFinite(Number(params.get('wipe'))) ? Math.max(0, Math.min(100, Number(params.get('wipe')))) : 50 }
 let catalogue = null
 let entries = []
 let filtered = []
@@ -27,6 +27,35 @@ function validPath(value) {
   } catch { return null }
 }
 function universeName(entry) { return typeof entry.universe === 'object' ? entry.universe.name || entry.universe.id || 'Univers' : entry.universe || 'Univers' }
+function batchId(entry) { return String(entry.batch?.id ?? entry.batchId ?? entry.batch ?? 1) }
+function batchLabel(id) {
+  const declared = Array.isArray(catalogue?.batches) ? catalogue.batches.find((batch) => String(batch.id) === String(id)) : null
+  return declared?.label || `Vague ${id}`
+}
+function fraction(count, total) {
+  const percent = total ? new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(count / total * 100) : '0'
+  return `${number(count)} / ${number(total)} · ${percent} %`
+}
+function renderReports() {
+  const batches = Array.isArray(catalogue?.batches) ? catalogue.batches.filter((batch) => batch.review?.markdown && batch.review?.json && batch.review?.capture) : []
+  const selected = state.batch ? batches.find((batch) => String(batch.id) === state.batch) : batches.at(-1)
+  const review = selected?.review || { markdown: './visual-review.md', json: './visual-review.json', capture: './review-captures/scales.png' }
+  const label = selected?.label || 'Vague 1'
+  $('#visual-report-title').textContent = `LES OBSERVATIONS VISUELLES / ${label.toLocaleUpperCase('fr')}`
+  for (const [id, source] of [['visual-report-markdown', review.markdown], ['visual-report-json', review.json], ['visual-report-capture-link', review.capture]]) {
+    const url = validPath(source)
+    if (url) $(`#${id}`).href = url
+  }
+  const capture = validPath(review.capture)
+  if (capture && new URL(capture).origin === location.origin && $('#visual-report-capture').src !== capture) $('#visual-report-capture').src = capture
+  $('#visual-report-caption').textContent = `${label} · aperçu des échelles · capture de contrôle`
+  $('#report-archive-links').replaceChildren(...batches.filter((batch) => String(batch.id) !== String(selected?.id)).map((batch) => {
+    const a = node('a', 'text-link', `Rapport ${batch.label || batchLabel(batch.id)} →`)
+    const url = validPath(batch.review.markdown)
+    if (url) a.href = url
+    return a
+  }))
+}
 function approved(entry) { return entry.fidelityApproved === true || entry.canonicalApproved === true || entry.canonicalFidelityApproved === true }
 function generated(entry) { return entry.status === 'generated' && Boolean(entry.candidate?.src) }
 function checked(entry) { return generated(entry) && Array.isArray(entry.checks) && entry.checks.length > 0 && entry.checks.every((check) => check.passed === true) }
@@ -56,8 +85,8 @@ function placeholder(title, detail) {
 }
 function updateURL() {
   const url = new URL(location.href)
-  for (const [key, value] of Object.entries({ q: state.q, universe: state.universe, category: state.category, status: state.status, page: state.page > 1 ? state.page : '', asset: current?.id || '' })) {
-    if (value) url.searchParams.set(key, value)
+  for (const [key, value] of Object.entries({ q: state.q, batch: state.batch, universe: state.universe, category: state.category, status: state.status, page: state.page > 1 ? state.page : '', asset: current?.id || '', mode: current && state.mode !== 'side' ? state.mode : '', bg: current && state.background !== 'checker' ? state.background : '', pose: current && oldPoseAvailable() && state.oldFrame > 0 ? state.oldFrame : '', atlas: current && oldPoseAvailable() && state.oldFull ? 'full' : '', native: current && state.native ? '1' : '', wipe: current && state.wipe !== 50 ? state.wipe : '' })) {
+    if (value !== '' && value !== null && value !== undefined) url.searchParams.set(key, value)
     else url.searchParams.delete(key)
   }
   history.replaceState(null, '', url)
@@ -70,6 +99,7 @@ function option(select, value, label) {
 function makeCard(entry, index) {
   const card = node('article', 'asset-card')
   card.dataset.category = entry.category
+  card.dataset.batch = batchId(entry)
   const open = node('button', 'asset-open')
   open.type = 'button'
   open.setAttribute('aria-label', `Examiner ${entry.title} · ${universeName(entry)}`)
@@ -88,7 +118,7 @@ function makeCard(entry, index) {
   title.type = 'button'
   title.addEventListener('click', () => openReview(entry))
   heading.append(title)
-  body.append(meta, heading, node('p', 'asset-continuity', entry.continuity || 'Continuité à préciser'))
+  body.append(meta, node('p', 'asset-wave', batchLabel(batchId(entry))), heading, node('p', 'asset-continuity', entry.continuity || 'Continuité à préciser'))
   const bottom = node('div', 'asset-bottom')
   bottom.append(node('span', '', statusLabel(entry)), node('span', entry.old?.src && generated(entry) ? 'comparison-flag' : '', entry.old?.src && generated(entry) ? 'Ancien / nouveau →' : 'Ouvrir la fiche →'))
   body.append(bottom)
@@ -97,9 +127,18 @@ function makeCard(entry, index) {
 }
 function render() {
   const query = normalize(state.q)
+  renderReports()
+  const batchEntries = state.batch ? entries.filter((entry) => batchId(entry) === state.batch) : entries
+  $('#batch-title').textContent = state.batch ? batchLabel(state.batch) : 'Toutes les vagues'
+  $('#batch-scope').textContent = `${number(batchEntries.length)} propositions dans ce périmètre de l’atelier.`
+  $('#batch-generated').textContent = fraction(batchEntries.filter(generated).length, batchEntries.length)
+  $('#batch-technical').textContent = fraction(batchEntries.filter(checked).length, batchEntries.length)
+  $('#batch-approved').textContent = fraction(batchEntries.filter(approved).length, batchEntries.length)
+  $('#batch-pending').textContent = fraction(batchEntries.filter((entry) => !generated(entry)).length, batchEntries.length)
   filtered = entries.filter((entry) => {
     const fields = [entry.title, universeName(entry), entry.category, categoryName(entry), entry.continuity, entry.brief, ...(entry.notes || [])]
     return (!query || normalize(fields.join(' ')).includes(query))
+      && (!state.batch || batchId(entry) === state.batch)
       && (!state.universe || universeName(entry) === state.universe)
       && (!state.category || entry.category === state.category)
       && (!state.status || (state.status === 'comparison' ? entry.old?.src && generated(entry) : state.status === 'approved' ? approved(entry) : state.status === 'blocked' ? blocked(entry) : state.status === 'queued' ? entry.status === 'queued' && !blocked(entry) : entry.status === state.status))
@@ -116,7 +155,7 @@ function render() {
   updateURL()
 }
 function setFilters() {
-  for (const [id, key] of [['search', 'q'], ['universe', 'universe'], ['category', 'category'], ['status', 'status']]) $( `#${id}`).value = state[key]
+  for (const [id, key] of [['search', 'q'], ['batch', 'batch'], ['universe', 'universe'], ['category', 'category'], ['status', 'status']]) $( `#${id}`).value = state[key]
 }
 function dimensions(source) {
   return source?.width && source?.height ? `${number(source.width)} × ${number(source.height)} px` : ''
@@ -169,6 +208,10 @@ function renderComparison() {
   const view = $('#comparison-view')
   view.classList.toggle('is-native', state.native)
   view.dataset.background = state.background
+  view.style.setProperty('--wipe', `${state.wipe}%`)
+  $('#wipe-range').value = String(state.wipe)
+  $('#wipe-value').value = `${state.wipe} %`
+  for (const button of document.querySelectorAll('button[data-background]')) button.setAttribute('aria-pressed', String(button.dataset.background === state.background))
   view.replaceChildren()
   if (state.mode === 'wipe') {
     const frame = node('div', 'wipe-frame')
@@ -190,6 +233,7 @@ function renderComparison() {
     view.append(pair)
     $('#comparison-help').textContent = state.native ? 'Chaque image s’affiche à sa définition d’origine. Faites défiler son cadre pour l’examiner.' : 'Les cadrages et formats d’origine sont conservés dans les aperçus.'
   }
+  updateURL()
 }
 function link(parent, text, source, download = false) {
   const path = validPath(source)
@@ -203,7 +247,7 @@ function link(parent, text, source, download = false) {
 function populateReview() {
   if (!current) return
   $('#review-title').textContent = current.title
-  $('#review-kicker').textContent = `${universeName(current)} / ${categoryName(current)}`
+  $('#review-kicker').textContent = `${batchLabel(batchId(current))} / ${universeName(current)} / ${categoryName(current)}`
   $('#continuity').textContent = current.continuity || 'À préciser'
   $('#review-status').textContent = `${statusLabel(current)}${current.runtimeIntegrated ? ' · intégré au jeu' : ' · proposition de développement'}`
   $('#review-brief').textContent = current.brief || ''
@@ -261,6 +305,29 @@ function populateReview() {
   if (current.reference?.label) reference.append(node('p', '', current.reference.label))
   if (current.reference?.src) { const thumb = image(current.reference, `Référence de ${current.title}`, false); thumb.classList.add('reference-thumb'); reference.append(thumb) }
   if (current.reference?.url) link(reference, 'Consulter la référence →', current.reference.url)
+  const attemptLog = validPath(current.attemptLog)
+  $('#attempt-log').replaceChildren()
+  $('#attempt-log').hidden = !attemptLog || new URL(attemptLog).origin !== location.origin
+  if (!$('#attempt-log').hidden) link($('#attempt-log'), 'Consulter le journal des générations →', attemptLog)
+  const attempts = (Array.isArray(current.attempts) ? current.attempts : []).filter((attempt) => {
+    const url = validPath(attempt.src)
+    return url && new URL(url).origin === location.origin
+  })
+  $('#attempts-section').hidden = attempts.length === 0
+  $('#attempts').replaceChildren(...attempts.map((attempt, index) => {
+    const row = node('li')
+    const a = node('a', '', attempt.label || `Essai ${index + 1}`)
+    a.href = validPath(attempt.src)
+    a.target = '_blank'
+    a.rel = 'noopener noreferrer'
+    a.dataset.attempt = String(index)
+    a.dataset.attemptStatus = attempt.status || attempt.outcome || 'archived'
+    const outcome = attempt.outcome === 'produced' ? attempt.src === current.candidate?.src ? 'Candidat principal conservé' : 'Essai produit' : { 'produced-unapproved': 'Étude non validée', blocked: 'Génération refusée' }[attempt.outcome]
+    const status = { superseded: 'Remplacé par la proposition actuelle', rejected: 'Écarté lors de la revue' }[attempt.status] || outcome || 'Essai conservé'
+    row.append(a, node('p', '', [status, attempt.reason, ...(attempt.notes || [])].filter(Boolean).join('\n')))
+    if (attempt.sha256) row.append(node('code', '', `SHA-256 ${attempt.sha256}`))
+    return row
+  }))
   $('#prompt').textContent = current.prompt || 'Consigne de génération en cours de rédaction.'
   $('#old-hash').textContent = current.old?.sha256 ? `Empreinte SHA-256 de l’ancienne version conservée\n${current.old.sha256}` : 'Aucune ancienne version archivée pour cette ressource.'
   const index = filtered.findIndex((entry) => entry.id === current.id)
@@ -270,13 +337,16 @@ function populateReview() {
   renderComparison()
   updateURL()
 }
-function openReview(entry) {
+function openReview(entry, restoreProfile = false) {
   if (!$('#review-dialog').open) returnFocus = document.activeElement
   current = entry
-  state.mode = 'side'
-  state.native = false
-  state.oldFrame = 0
-  state.oldFull = false
+  if (!restoreProfile) {
+    state.mode = 'side'
+    state.native = false
+    state.oldFrame = 0
+    state.oldFull = false
+    state.wipe = 50
+  }
   populateReview()
   if (!$('#review-dialog').open) $('#review-dialog').showModal()
   $('#review-dialog').scrollTop = 0
@@ -305,9 +375,13 @@ async function load() {
     $('#technical-total').textContent = number(entries.filter(checked).length)
     $('#approved-total').textContent = number(entries.filter(approved).length)
     $('#queued-total').textContent = number(entries.filter((entry) => !generated(entry)).length)
+    const batchIds = [...new Set(entries.map(batchId))].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }))
+    $('#global-scope').textContent = `${number(entries.length)} propositions · ${number(batchIds.length)} ${batchIds.length > 1 ? 'vagues' : 'vague'} · périmètre de l’atelier de développement.`
+    $('#batch').replaceChildren(node('option', '', 'Toutes les vagues'))
+    $('#batch').firstElementChild.value = ''
+    for (const id of batchIds) option($('#batch'), id, batchLabel(id))
     for (const [id, count] of [['generated', entries.filter(generated).length], ['technical', entries.filter(checked).length], ['approved', entries.filter(approved).length]]) {
-      const percent = entries.length ? new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(count / entries.length * 100) : '0'
-      $(`#${id}-fraction`).textContent = `${number(count)} / ${number(entries.length)} · ${percent} %`
+      $(`#${id}-fraction`).textContent = fraction(count, entries.length)
     }
     $('#universe').replaceChildren(node('option', '', 'Tous les univers'))
     $('#universe').firstElementChild.value = ''
@@ -319,7 +393,7 @@ async function load() {
     const declared = catalogue.inventory?.universes
     $('#inventory-note').textContent = `${number(universes)} ${universes > 1 ? 'univers suivis' : 'univers suivi'} dans cette collection${typeof declared === 'number' && declared > universes ? ` · ${number(declared)} dans le registre du jeu` : ''}`
     if (catalogue.updatedAt && !Number.isNaN(Date.parse(catalogue.updatedAt))) $('#updated-at').textContent = `Catalogue du ${new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(catalogue.updatedAt))}`
-    for (const key of ['universe', 'category', 'status']) {
+    for (const key of ['batch', 'universe', 'category', 'status']) {
       const select = $(`#${key}`)
       if (![...select.options].some((item) => item.value === state[key])) state[key] = ''
     }
@@ -328,7 +402,7 @@ async function load() {
     const asset = params.get('asset')
     if (asset) {
       const entry = entries.find((item) => item.id === asset)
-      if (entry) openReview(entry)
+      if (entry) openReview(entry, true)
     }
   } catch (error) {
     $('#load-error').hidden = false
@@ -343,8 +417,8 @@ $('#search').addEventListener('input', () => {
   clearTimeout(searchTimer)
   searchTimer = setTimeout(() => { state.q = $('#search').value.trim(); state.page = 1; render() }, 140)
 })
-for (const key of ['universe', 'category', 'status']) $(`#${key}`).addEventListener('change', () => { state[key] = $(`#${key}`).value; state.page = 1; render() })
-$('#reset').addEventListener('click', () => { clearTimeout(searchTimer); Object.assign(state, { q: '', universe: '', category: '', status: '', page: 1 }); setFilters(); render() })
+for (const key of ['batch', 'universe', 'category', 'status']) $(`#${key}`).addEventListener('change', () => { state[key] = $(`#${key}`).value; state.page = 1; render() })
+$('#reset').addEventListener('click', () => { clearTimeout(searchTimer); Object.assign(state, { q: '', batch: '', universe: '', category: '', status: '', page: 1 }); setFilters(); render() })
 $('#previous-page').addEventListener('click', () => { state.page--; render(); $('#collection').scrollIntoView(); $('#collection-title').setAttribute('tabindex', '-1'); $('#collection-title').focus({ preventScroll: true }) })
 $('#next-page').addEventListener('click', () => { state.page++; render(); $('#collection').scrollIntoView(); $('#collection-title').setAttribute('tabindex', '-1'); $('#collection-title').focus({ preventScroll: true }) })
 $('#reload').addEventListener('click', load)
@@ -365,7 +439,7 @@ $('#review-dialog').addEventListener('keydown', (event) => {
 $('#mode-side').addEventListener('click', () => { state.mode = 'side'; renderComparison() })
 $('#mode-wipe').addEventListener('click', () => { state.mode = 'wipe'; renderComparison() })
 $('#native-size').addEventListener('change', () => { state.native = $('#native-size').checked; renderComparison() })
-$('#wipe-range').addEventListener('input', () => { const value = $('#wipe-range').value; $('#comparison-view').style.setProperty('--wipe', `${value}%`); $('#wipe-value').value = `${value} %` })
+$('#wipe-range').addEventListener('input', () => { state.wipe = Number($('#wipe-range').value); $('#comparison-view').style.setProperty('--wipe', `${state.wipe}%`); $('#wipe-value').value = `${state.wipe} %`; updateURL() })
 $('#previous-asset').addEventListener('click', () => nextReview(-1))
 $('#next-asset').addEventListener('click', () => nextReview(1))
 $('#old-frame').addEventListener('change', () => { state.oldFrame = Number($('#old-frame').value) || 0; renderComparison() })
@@ -375,6 +449,7 @@ for (const button of document.querySelectorAll('button[data-background]')) butto
   for (const item of document.querySelectorAll('button[data-background]')) item.setAttribute('aria-pressed', String(item === button))
   $('#comparison-view').dataset.background = state.background
   $('#sprite-scales').dataset.background = state.background
+  updateURL()
 })
 
 let backlog = null
@@ -395,7 +470,7 @@ function renderBacklog() {
     if (active) {
       const button = node('button', '', entry.universe)
       button.type = 'button'
-      button.addEventListener('click', () => { state.universe = entry.universe; state.q = ''; state.category = ''; state.status = ''; state.page = 1; setFilters(); render(); $('#collection').scrollIntoView(); $('#universe').focus({ preventScroll: true }) })
+      button.addEventListener('click', () => { state.universe = entry.universe; state.batch = ''; state.q = ''; state.category = ''; state.status = ''; state.page = 1; setFilters(); render(); $('#collection').scrollIntoView(); $('#universe').focus({ preventScroll: true }) })
       name.append(button)
     } else name.textContent = entry.universe
     row.append(name)
