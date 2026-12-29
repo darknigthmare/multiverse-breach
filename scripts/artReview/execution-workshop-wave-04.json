@@ -1,0 +1,490 @@
+{
+  "batch": "workshop-wave-04",
+  "recordedAt": "2026-12-29",
+  "sourceCommit": "ba9f29505470952e406ffd746319e2bd25711d6b",
+  "scope": "Historique des images produites et du refus correctif. Aucune approbation automatique de fidélité ou de cycle animé.",
+  "events": [
+    {
+      "id": "final-fantasy-vii-layer-far-attempt-01",
+      "entryId": "final-fantasy-vii-layer-far",
+      "asset": "assets/final-fantasy-vii/layers/far.png",
+      "outcome": "produced-review-pending",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Make a FAR BACKGROUND parallax layer derived from the attached existing project environment study for Final Fantasy VII original (1997). This is a new separate image for assembling the existing scene, preserve that scene's material language, colour palette, scale of details, warm/cool balance and clean hand-painted 2D game rendering. Wide horizontal canvas 1536 by 1024 pixels, same camera orientation as the reference. A deep Mako-reactor rear wall, dense riveted cross-braces, old olive-brown steel pipes and recessed machinery, subtle distant green reactor light and small warm work lamps. Remove the entire foreground catwalk, foreground railings and all near stairs. Fill those areas with distant industrial wall and machinery. No black empty voids. Completely opaque fully painted background from edge to edge, no transparent holes. This single file is only the far layer, do not bake the other depth planes into it. Crisp readable shapes and calm contrast behind a small character. Do not copy any interface or add characters, enemies, weapons, collectibles, dynamic effects, lettering, numerals, logos, HUD, labels, frame, collage, layer diagram or watermarks. All lighting remains consistent with the attached original image.",
+      "transparentBackground": false,
+      "inputReferences": [
+        {
+          "src": "assets/final-fantasy-vii/illustration.png",
+          "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05"
+        }
+      ],
+      "output": {
+        "src": "assets/final-fantasy-vii/layers/far.png",
+        "sha256": "5d573881ca7ba68b94a35c35773ab5de550cd464f0306761dc7e2894d6a02fd1",
+        "bytes": 2193725,
+        "width": 1536,
+        "height": 1024
+      },
+      "promptSha256": "6cf5b5b1210f41c47f18763a72e4ece7eb45a7dcf9690be78224d9b835dc8c2f"
+    },
+    {
+      "id": "final-fantasy-vii-layer-middle-attempt-01",
+      "entryId": "final-fantasy-vii-layer-middle",
+      "asset": "assets/final-fantasy-vii/layers/middle.png",
+      "outcome": "produced-review-pending",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Make a MIDDLE DEPTH parallax layer derived from the attached existing project environment study for Final Fantasy VII original (1997). This is a new separate image for assembling the existing scene, preserve that scene's material language, colour palette, scale of details, warm/cool balance and clean hand-painted 2D game rendering. Wide horizontal canvas 1536 by 1024 pixels, same camera orientation as the reference. Two separate groups of Mako-reactor steel infrastructure near the far left and far right: riveted upright supports, layered pipes, short secondary stairs and a recessed industrial doorway. Keep the centre 55 percent empty transparent and the entire lower 28 percent empty transparent. No foreground floor or cross-screen walkway. The background and all negative space must be GENUINELY TRANSPARENT alpha, not black, white or a painted checkerboard. This single file is only the middle layer, do not bake the other depth planes into it. Crisp readable shapes and calm contrast behind a small character. Do not copy any interface or add characters, enemies, weapons, collectibles, dynamic effects, lettering, numerals, logos, HUD, labels, frame, collage, layer diagram or watermarks. All lighting remains consistent with the attached original image.",
+      "transparentBackground": true,
+      "inputReferences": [
+        {
+          "src": "assets/final-fantasy-vii/illustration.png",
+          "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05"
+        }
+      ],
+      "output": {
+        "src": "assets/final-fantasy-vii/layers/middle.png",
+        "sha256": "a845f9dc8ab6a0e50221984efa5c44a708c3f822343c99792b18948a25647dbc",
+        "bytes": 1449093,
+        "width": 1536,
+        "height": 1024
+      },
+      "promptSha256": "d8f1d4b17763ff32e598b488876a221803ed43b116e4fb2449175c57f67ab741"
+    },
+    {
+      "id": "final-fantasy-vii-layer-ground-attempt-01",
+      "entryId": "final-fantasy-vii-layer-ground",
+      "asset": "assets/final-fantasy-vii/layers/ground.png",
+      "outcome": "produced-review-pending",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Make a FOREGROUND GROUND parallax layer derived from the attached existing project environment study for Final Fantasy VII original (1997). This is a new separate image for assembling the existing scene, preserve that scene's material language, colour palette, scale of details, warm/cool balance and clean hand-painted 2D game rendering. Wide horizontal canvas 1536 by 1024 pixels, same camera orientation as the reference. A long horizontal, dry, sturdy worn steel-grating catwalk with a flat straight walkable upper edge exactly at 72 percent canvas height, spanning the complete width. Weathered olive-brown bolted side beams and dark supports fill only the lower 28 percent of the canvas. No rail across the character walking line, no stair in the middle, no rising or sloping floor. Warm work-light highlights, very restrained green edge reflection. Above the ground silhouette must be transparent. The background and all negative space must be GENUINELY TRANSPARENT alpha, not black, white or a painted checkerboard. This single file is only the ground layer, do not bake the other depth planes into it. Crisp readable shapes and calm contrast behind a small character. Do not copy any interface or add characters, enemies, weapons, collectibles, dynamic effects, lettering, numerals, logos, HUD, labels, frame, collage, layer diagram or watermarks. All lighting remains consistent with the attached original image.",
+      "transparentBackground": true,
+      "inputReferences": [
+        {
+          "src": "assets/final-fantasy-vii/illustration.png",
+          "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05"
+        }
+      ],
+      "output": {
+        "src": "assets/final-fantasy-vii/layers/ground.png",
+        "sha256": "2e0bdf1b141a5b2e65e0e0d9c75ee3ecfa14e0d1ef729b74e335e5ade8b6fba0",
+        "bytes": 1370876,
+        "width": 1536,
+        "height": 1024
+      },
+      "promptSha256": "58e18d99f6ece3f8150923d28e21f6957fdcb3a3a5d066c0003bfd1fc316702b"
+    },
+    {
+      "id": "crash-bandicoot-layer-far-attempt-01",
+      "entryId": "crash-bandicoot-layer-far",
+      "asset": "assets/crash-bandicoot/layers/far.png",
+      "outcome": "produced-review-pending",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Make a FAR BACKGROUND parallax layer derived from the attached existing project environment study for Crash Bandicoot 4: It's About Time (2020). This is a new separate image for assembling the existing scene, preserve that scene's material language, colour palette, scale of details, warm/cool balance and clean hand-painted 2D game rendering. Wide horizontal canvas 1536 by 1024 pixels, same camera orientation as the reference. A distant charcoal volcano with a restrained orange lava seam, distant rounded forest canopy, small orange palms on far ridges, blue sky and soft clouds. Preserve the reference's clear cartoon rock shapes and orange/green palette. Remove all near rocks, nearby palms and the entire foreground path. Fill the lower region with receding low-contrast distant jungle and volcanic rock, never a foreground walking surface. Completely opaque fully painted background from edge to edge, no transparent holes. This single file is only the far layer, do not bake the other depth planes into it. Crisp readable shapes and calm contrast behind a small character. Do not copy any interface or add characters, enemies, weapons, collectibles, dynamic effects, lettering, numerals, logos, HUD, labels, frame, collage, layer diagram or watermarks. All lighting remains consistent with the attached original image.",
+      "transparentBackground": false,
+      "inputReferences": [
+        {
+          "src": "assets/crash-bandicoot/illustration.png",
+          "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920"
+        }
+      ],
+      "output": {
+        "src": "assets/crash-bandicoot/layers/far.png",
+        "sha256": "2f36b7824ce98242ce9a24a11c345374b7dd4ec8c6ab69329da12283416fb1fd",
+        "bytes": 1906196,
+        "width": 1536,
+        "height": 1024
+      },
+      "promptSha256": "71311175f9b8cf65153d0027555cce21b415578ee8ba41ad61311a9262fb46cd"
+    },
+    {
+      "id": "crash-bandicoot-layer-middle-attempt-01",
+      "entryId": "crash-bandicoot-layer-middle",
+      "asset": "assets/crash-bandicoot/layers/middle.png",
+      "outcome": "produced-review-pending",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Make a MIDDLE DEPTH parallax layer derived from the attached existing project environment study for Crash Bandicoot 4: It's About Time (2020). This is a new separate image for assembling the existing scene, preserve that scene's material language, colour palette, scale of details, warm/cool balance and clean hand-painted 2D game rendering. Wide horizontal canvas 1536 by 1024 pixels, same camera orientation as the reference. Two separated groups of angular charcoal basalt outcrops and orange palm trees at the left and right sides. A few broad green leaves remain close to the supports. Keep the centre 55 percent empty transparent and the entire lower 28 percent empty transparent. No continuous path, foreground floor, lava sheet, sky or solid colour backdrop. The background and all negative space must be GENUINELY TRANSPARENT alpha, not black, white or a painted checkerboard. This single file is only the middle layer, do not bake the other depth planes into it. Crisp readable shapes and calm contrast behind a small character. Do not copy any interface or add characters, enemies, weapons, collectibles, dynamic effects, lettering, numerals, logos, HUD, labels, frame, collage, layer diagram or watermarks. All lighting remains consistent with the attached original image.",
+      "transparentBackground": true,
+      "inputReferences": [
+        {
+          "src": "assets/crash-bandicoot/illustration.png",
+          "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920"
+        }
+      ],
+      "output": {
+        "src": "assets/crash-bandicoot/layers/middle.png",
+        "sha256": "e03e09e5a8cf77ab96be9cc0259953d6cd414c039a605daf1dee0ae23242f930",
+        "bytes": 1482700,
+        "width": 1536,
+        "height": 1024
+      },
+      "promptSha256": "d7ba37491348cb317c21c5a94e1106845eff259b69e54e571ab36b6cc4b4e002"
+    },
+    {
+      "id": "crash-bandicoot-layer-ground-attempt-01",
+      "entryId": "crash-bandicoot-layer-ground",
+      "asset": "assets/crash-bandicoot/layers/ground.png",
+      "outcome": "produced-review-pending",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Make a FOREGROUND GROUND parallax layer derived from the attached existing project environment study for Crash Bandicoot 4: It's About Time (2020). This is a new separate image for assembling the existing scene, preserve that scene's material language, colour palette, scale of details, warm/cool balance and clean hand-painted 2D game rendering. Wide horizontal canvas 1536 by 1024 pixels, same camera orientation as the reference. A broad flat dry orange-brown earthen platform with small chunky charcoal basalt edge stones, straight horizontal walkable top edge exactly at 72 percent canvas height and spanning the complete width. Only the lower 28 percent contains ground, darker cut basalt and restrained sparse green plants at its sides. No cliff gap, lava, palm tree, steep slope or curved perspective path. Keep the walking line empty. Above the ground silhouette must be transparent. The background and all negative space must be GENUINELY TRANSPARENT alpha, not black, white or a painted checkerboard. This single file is only the ground layer, do not bake the other depth planes into it. Crisp readable shapes and calm contrast behind a small character. Do not copy any interface or add characters, enemies, weapons, collectibles, dynamic effects, lettering, numerals, logos, HUD, labels, frame, collage, layer diagram or watermarks. All lighting remains consistent with the attached original image.",
+      "transparentBackground": true,
+      "inputReferences": [
+        {
+          "src": "assets/crash-bandicoot/illustration.png",
+          "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920"
+        }
+      ],
+      "output": {
+        "src": "assets/crash-bandicoot/layers/ground.png",
+        "sha256": "552284e1537d4f916d4f2b18e456390e594c90a6a2e9711b4bfd978d1b7160be",
+        "bytes": 1081115,
+        "width": 1536,
+        "height": 1024
+      },
+      "promptSha256": "848bdbfca9546a0d18ef8e3a7ae096f63dad6f8b175bfa75f5237d112fa60960"
+    },
+    {
+      "id": "spyro-layer-far-attempt-01",
+      "entryId": "spyro-layer-far",
+      "asset": "assets/spyro/layers/far.png",
+      "outcome": "produced-review-pending",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Make a FAR BACKGROUND parallax layer derived from the attached existing project environment study for Spyro Reignited Trilogy (2018). This is a new separate image for assembling the existing scene, preserve that scene's material language, colour palette, scale of details, warm/cool balance and clean hand-painted 2D game rendering. Wide horizontal canvas 1536 by 1024 pixels, same camera orientation as the reference. An expansive purple-pink sky with soft pale clouds and a cloud sea below, a few very distant small rocky floating islands. Keep the luminous whimsical palette and warm upper-left light. Remove all near stone terraces, the large nearby bridge, large buildings and foreground grass. Fill all missing areas with sky, soft cloud sea and subtle distant island silhouettes. Completely opaque fully painted background from edge to edge, no transparent holes. This single file is only the far layer, do not bake the other depth planes into it. Crisp readable shapes and calm contrast behind a small character. Do not copy any interface or add characters, enemies, weapons, collectibles, dynamic effects, lettering, numerals, logos, HUD, labels, frame, collage, layer diagram or watermarks. All lighting remains consistent with the attached original image.",
+      "transparentBackground": false,
+      "inputReferences": [
+        {
+          "src": "assets/spyro/illustration.png",
+          "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27"
+        }
+      ],
+      "output": {
+        "src": "assets/spyro/layers/far.png",
+        "sha256": "d79f59cebe8b1a0c10bf5e722c43eb01365cd5740f2ae7220b2e1c4381aef28f",
+        "bytes": 1636538,
+        "width": 1536,
+        "height": 1024
+      },
+      "promptSha256": "ce740182ccd684e4338de06568fa865a85aa473992370a2497aae8fb507ed8a0"
+    },
+    {
+      "id": "spyro-layer-middle-attempt-01",
+      "entryId": "spyro-layer-middle",
+      "asset": "assets/spyro/layers/middle.png",
+      "outcome": "produced-review-pending",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Make a MIDDLE DEPTH parallax layer derived from the attached existing project environment study for Spyro Reignited Trilogy (2018). This is a new separate image for assembling the existing scene, preserve that scene's material language, colour palette, scale of details, warm/cool balance and clean hand-painted 2D game rendering. Wide horizontal canvas 1536 by 1024 pixels, same camera orientation as the reference. Two separated groups of small Reignited sandy-beige stone castle walls with pointed turquoise or orange roofs, green diamond windows, gold trim and rocky floating-island undersides near the left and right edges. Keep the centre 55 percent empty transparent and the entire lower 28 percent empty transparent. No foreground terrace, continuous bridge, sky, cloud sea, dragon, fairy or text. The background and all negative space must be GENUINELY TRANSPARENT alpha, not black, white or a painted checkerboard. This single file is only the middle layer, do not bake the other depth planes into it. Crisp readable shapes and calm contrast behind a small character. Do not copy any interface or add characters, enemies, weapons, collectibles, dynamic effects, lettering, numerals, logos, HUD, labels, frame, collage, layer diagram or watermarks. All lighting remains consistent with the attached original image.",
+      "transparentBackground": true,
+      "inputReferences": [
+        {
+          "src": "assets/spyro/illustration.png",
+          "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27"
+        }
+      ],
+      "output": {
+        "src": "assets/spyro/layers/middle.png",
+        "sha256": "effc49686a87371bc5ca9b71479d14a8e5d5e4c7683ad33473e25f3b63b8066e",
+        "bytes": 1337981,
+        "width": 1536,
+        "height": 1024
+      },
+      "promptSha256": "39886cac9f54eb118412dcef6afee5d43d01369b1268c89213e068d85918b4a2"
+    },
+    {
+      "id": "spyro-layer-ground-attempt-01",
+      "entryId": "spyro-layer-ground",
+      "asset": "assets/spyro/layers/ground.png",
+      "outcome": "produced-review-pending",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Make a FOREGROUND GROUND parallax layer derived from the attached existing project environment study for Spyro Reignited Trilogy (2018). This is a new separate image for assembling the existing scene, preserve that scene's material language, colour palette, scale of details, warm/cool balance and clean hand-painted 2D game rendering. Wide horizontal canvas 1536 by 1024 pixels, same camera orientation as the reference. A wide flat pale sandy-beige paved stone terrace with a thin fresh green grass border, straight horizontal walkable top edge exactly at 72 percent canvas height spanning the complete width. Only the lower 28 percent contains the pale stone side wall, warm carved edges and small rounded moss patches. Keep the walking line uncluttered. No floating gap, high building, roof, bridge rising in the middle, sky or cloud backdrop. Above the ground silhouette must be transparent. The background and all negative space must be GENUINELY TRANSPARENT alpha, not black, white or a painted checkerboard. This single file is only the ground layer, do not bake the other depth planes into it. Crisp readable shapes and calm contrast behind a small character. Do not copy any interface or add characters, enemies, weapons, collectibles, dynamic effects, lettering, numerals, logos, HUD, labels, frame, collage, layer diagram or watermarks. All lighting remains consistent with the attached original image.",
+      "transparentBackground": true,
+      "inputReferences": [
+        {
+          "src": "assets/spyro/illustration.png",
+          "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27"
+        }
+      ],
+      "output": {
+        "src": "assets/spyro/layers/ground.png",
+        "sha256": "002c017fb08a03f8477f8aefb118f6293732f61ff3baa573cc5e49abfcea8564",
+        "bytes": 1364115,
+        "width": 1536,
+        "height": 1024
+      },
+      "promptSha256": "f66332d67389aeaf6d04259b53736e940226611f1f790f91a93ba669b01b925f"
+    },
+    {
+      "id": "portal-layer-far-attempt-01",
+      "entryId": "portal-layer-far",
+      "asset": "assets/portal/layers/far.png",
+      "outcome": "produced-review-pending",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Make a FAR BACKGROUND parallax layer derived from the attached existing project environment study for Portal 2 (Valve, 2011). This is a new separate image for assembling the existing scene, preserve that scene's material language, colour palette, scale of details, warm/cool balance and clean hand-painted 2D game rendering. Wide horizontal canvas 1536 by 1024 pixels, same camera orientation as the reference. The deep rear wall and ceiling of an Aperture test chamber, large worn white-grey tiled panels, dark recessed steel lattice, a distant upper glass observation room and the suspended cylindrical elevator placed high in the room. Keep cool restrained light, mild cyan machinery accents and believable panel seams. Remove the whole foreground floor, near stairs and foreground railings. Fill the removed region with a receding low-contrast chamber wall, not a foreground walking surface. Completely opaque fully painted background from edge to edge, no transparent holes. This single file is only the far layer, do not bake the other depth planes into it. Crisp readable shapes and calm contrast behind a small character. Do not copy any interface or add characters, enemies, weapons, collectibles, dynamic effects, lettering, numerals, logos, HUD, labels, frame, collage, layer diagram or watermarks. All lighting remains consistent with the attached original image.",
+      "transparentBackground": false,
+      "inputReferences": [
+        {
+          "src": "assets/portal/illustration.png",
+          "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751"
+        }
+      ],
+      "output": {
+        "src": "assets/portal/layers/far.png",
+        "sha256": "788b283a74aea61f5b016494d95596a7a8a69ef0d48d869bd5821c230111f22b",
+        "bytes": 2380083,
+        "width": 1536,
+        "height": 1024
+      },
+      "promptSha256": "bda163734e4a8567a513b123c2aa65a10df65403a6eeeb131d3527ac06e39dfa"
+    },
+    {
+      "id": "portal-layer-middle-attempt-01",
+      "entryId": "portal-layer-middle",
+      "asset": "assets/portal/layers/middle.png",
+      "outcome": "produced-review-pending",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Make a MIDDLE DEPTH parallax layer derived from the attached existing project environment study for Portal 2 (Valve, 2011). This is a new separate image for assembling the existing scene, preserve that scene's material language, colour palette, scale of details, warm/cool balance and clean hand-painted 2D game rendering. Wide horizontal canvas 1536 by 1024 pixels, same camera orientation as the reference. Two separated groups of Aperture machinery at the left and right: pale modular tiled wall supports, dark mechanical braces, a small background staircase along one side and a circular mechanical exit frame on the other. Keep the centre 55 percent empty transparent and the whole lower 28 percent empty transparent. Tiny restrained cyan indicator dots may be attached to a frame. No foreground floor, whole room backdrop, glass across open holes, typography or pictograms. The background and all negative space must be GENUINELY TRANSPARENT alpha, not black, white or a painted checkerboard. This single file is only the middle layer, do not bake the other depth planes into it. Crisp readable shapes and calm contrast behind a small character. Do not copy any interface or add characters, enemies, weapons, collectibles, dynamic effects, lettering, numerals, logos, HUD, labels, frame, collage, layer diagram or watermarks. All lighting remains consistent with the attached original image.",
+      "transparentBackground": true,
+      "inputReferences": [
+        {
+          "src": "assets/portal/illustration.png",
+          "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751"
+        }
+      ],
+      "output": {
+        "src": "assets/portal/layers/middle.png",
+        "sha256": "22dbf7e5e0c3a93be4d1c5bbd71837b0f7499f640fd146a7b5c59a721d3c6be0",
+        "bytes": 1524374,
+        "width": 1536,
+        "height": 1024
+      },
+      "promptSha256": "01b3b4a5fb3674973a0e93f4bbc58438f2af897de4577498d8cfec05abc01d8a"
+    },
+    {
+      "id": "portal-layer-ground-attempt-01",
+      "entryId": "portal-layer-ground",
+      "asset": "assets/portal/layers/ground.png",
+      "outcome": "produced-review-pending",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Make a FOREGROUND GROUND parallax layer derived from the attached existing project environment study for Portal 2 (Valve, 2011). This is a new separate image for assembling the existing scene, preserve that scene's material language, colour palette, scale of details, warm/cool balance and clean hand-painted 2D game rendering. Wide horizontal canvas 1536 by 1024 pixels, same camera orientation as the reference. A broad continuous pale white-grey modular test-chamber floor slab, straight horizontal walkable top edge exactly at 72 percent canvas height spanning the complete width. Only the lower 28 percent contains its front thickness, pale panel seams and restrained dark structural base. Keep the walking edge unobstructed. No hole, staircase, floating machine, portal energy, cyan path painted across the surface, signage or perspective slope. Above the ground silhouette must be transparent. The background and all negative space must be GENUINELY TRANSPARENT alpha, not black, white or a painted checkerboard. This single file is only the ground layer, do not bake the other depth planes into it. Crisp readable shapes and calm contrast behind a small character. Do not copy any interface or add characters, enemies, weapons, collectibles, dynamic effects, lettering, numerals, logos, HUD, labels, frame, collage, layer diagram or watermarks. All lighting remains consistent with the attached original image.",
+      "transparentBackground": true,
+      "inputReferences": [
+        {
+          "src": "assets/portal/illustration.png",
+          "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751"
+        }
+      ],
+      "output": {
+        "src": "assets/portal/layers/ground.png",
+        "sha256": "dc26dacbcd6025f6022a1e4227518bd20611f5eadb94b35f575bbda12a093c59",
+        "bytes": 1131528,
+        "width": 1536,
+        "height": 1024
+      },
+      "promptSha256": "38bf7f136886fdd27bedd47326ad705d360901e479037231e9ce1393a2e0a177"
+    },
+    {
+      "id": "crash-bandicoot-shoe-left-attempt-01",
+      "entryId": "crash-bandicoot-shoe-left",
+      "asset": "assets/crash-bandicoot/components/shoe-left.png",
+      "outcome": "produced-review-pending",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Use the supplied Crash 4 red sneaker pair study and the official Crash Bandicoot 4 (2020) screenshot for the footwear design. Create ONE empty anatomical LEFT sneaker as a separate equipment image, in a clear three-quarter view pointing towards screen left. Preserve the existing red canvas-like broad upper, rounded toe, pale laces, white rubber sole edge and light grey underside, no side stripe or brand mark. The second reference fixes the Crash 4 cartoon proportions. A single whole shoe only, no other shoe or second viewpoint. Refined hand-painted 2D game item with the same upper-left light and clean colour groups as the pair. Output a square PNG with TRUE transparent alpha, shoe inside central 65 percent, at least 80 pixels completely clear around every edge. No foot, leg, mannequin, hand, floor, shadow disk, shoe box, stand, words, logo, label or grid.",
+      "transparentBackground": true,
+      "inputReferences": [
+        {
+          "src": "assets/crash-bandicoot/prop.png",
+          "sha256": "b04670fb40946f8cd6ed28d620994a37258b1f9fb4d6069cd74b2bb604b78e13"
+        },
+        {
+          "src": "assets/crash-bandicoot/reference-prop.png",
+          "sha256": "7e047643f8e329264f6b02df490b98557b5eb36f594de676379874fedcdf06f8"
+        }
+      ],
+      "output": {
+        "src": "assets/crash-bandicoot/components/shoe-left.png",
+        "sha256": "18ab3e1978b8a3b5810b3d98d37d149913f14f179f55f2ebe64d638a2b6a8e19",
+        "bytes": 722361,
+        "width": 1254,
+        "height": 1254
+      },
+      "promptSha256": "bf2f17f4e0c711a9f47956026b2aea5681fc473504fabdbca52de6a3645cb7d2"
+    },
+    {
+      "id": "crash-bandicoot-shoe-right-attempt-01",
+      "entryId": "crash-bandicoot-shoe-right",
+      "asset": "assets/crash-bandicoot/components/shoe-right.png",
+      "outcome": "produced-review-pending",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Use the supplied Crash 4 red sneaker pair study and the official Crash Bandicoot 4 (2020) screenshot for the footwear design. Create ONE empty anatomical RIGHT sneaker as a separate equipment image, in a clear three-quarter view pointing towards screen right. Preserve the existing red canvas-like broad upper, rounded toe, pale laces, white rubber sole edge and light grey underside, no side stripe or brand mark. The second reference fixes the Crash 4 cartoon proportions. A single whole shoe only, no other shoe or second viewpoint. Refined hand-painted 2D game item with the same upper-left light and clean colour groups as the pair. Output a square PNG with TRUE transparent alpha, shoe inside central 65 percent, at least 80 pixels completely clear around every edge. No foot, leg, mannequin, hand, floor, shadow disk, shoe box, stand, words, logo, label or grid.",
+      "transparentBackground": true,
+      "inputReferences": [
+        {
+          "src": "assets/crash-bandicoot/prop.png",
+          "sha256": "b04670fb40946f8cd6ed28d620994a37258b1f9fb4d6069cd74b2bb604b78e13"
+        },
+        {
+          "src": "assets/crash-bandicoot/reference-prop.png",
+          "sha256": "7e047643f8e329264f6b02df490b98557b5eb36f594de676379874fedcdf06f8"
+        }
+      ],
+      "output": {
+        "src": "assets/crash-bandicoot/components/shoe-right.png",
+        "sha256": "cc55c7240c0a458f63c73a9a626a6517b8c023bb9fdad45dee7a47095177fb52",
+        "bytes": 769846,
+        "width": 1254,
+        "height": 1254
+      },
+      "promptSha256": "6d43b1b98edcc58abdc5e756864c46a0ccaead391c8ffeef9b8c54c3652ee5bc"
+    },
+    {
+      "id": "portal-shoe-left-attempt-01",
+      "entryId": "portal-shoe-left",
+      "asset": "assets/portal/components/shoe-left.png",
+      "outcome": "produced-review-pending",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Use the supplied Portal 2 Long Fall Boots pair study and the official Aperture boot diagram for the exact characteristic equipment design. Create ONE empty anatomical LEFT Long Fall Boot separately, three-quarter outside view pointing towards screen left. Preserve the white shin and heel shell, black rounded toe and sole, open dark calf cavity with two distinct black straps and a slender separate curved black rear spring running from the upper calf behind the heel and underneath. The opening between the spring and boot shell must be truly transparent. One full boot only, all strap and spring ends inside the frame, no mirrored second boot. Refined hand-painted 2D game item, precise dark/white material separation, same upper-left lighting as the pair. Output a square PNG with real transparent alpha, whole boot inside central 65 percent and at least 80 clear pixels around every edge. No foot, leg, mannequin, hand, floor, shadow, stand, portal energy, diagram lines, words, arrows, numerals, logo, labels or frame.",
+      "transparentBackground": true,
+      "inputReferences": [
+        {
+          "src": "assets/portal/prop.png",
+          "sha256": "7a5ce7112f6cc31c717c368f33d932cff65fcbe9dc5499616880eded2990405c"
+        },
+        {
+          "src": "assets/portal/reference-prop.png",
+          "sha256": "12e8edafe708ab1e348ff1997335c0fcd9c223e89cc7bc2c1a208f9ce611a9a1"
+        }
+      ],
+      "output": {
+        "src": "assets/portal/components/shoe-left.png",
+        "sha256": "b0ea8ea2857d9fff8082e221ad33b5af29218c6066f5039ceb53e7e4fc9f42e7",
+        "bytes": 484986,
+        "width": 1254,
+        "height": 1254
+      },
+      "promptSha256": "fa6d5b42cb44a97328afb2de6ba808486048f877acfeb8caee261c4a58375fa2"
+    },
+    {
+      "id": "portal-shoe-right-attempt-01",
+      "entryId": "portal-shoe-right",
+      "asset": "assets/portal/components/shoe-right.png",
+      "outcome": "produced-review-pending",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Use the supplied Portal 2 Long Fall Boots pair study and the official Aperture boot diagram for the exact characteristic equipment design. Create ONE empty anatomical RIGHT Long Fall Boot separately, three-quarter outside view pointing towards screen right. Preserve the white shin and heel shell, black rounded toe and sole, open dark calf cavity with two distinct black straps and a slender separate curved black rear spring running from the upper calf behind the heel and underneath. The opening between the spring and boot shell must be truly transparent. One full boot only, all strap and spring ends inside the frame, no mirrored second boot. Refined hand-painted 2D game item, precise dark/white material separation, same upper-left lighting as the pair. Output a square PNG with real transparent alpha, whole boot inside central 65 percent and at least 80 clear pixels around every edge. No foot, leg, mannequin, hand, floor, shadow, stand, portal energy, diagram lines, words, arrows, numerals, logo, labels or frame.",
+      "transparentBackground": true,
+      "inputReferences": [
+        {
+          "src": "assets/portal/prop.png",
+          "sha256": "7a5ce7112f6cc31c717c368f33d932cff65fcbe9dc5499616880eded2990405c"
+        },
+        {
+          "src": "assets/portal/reference-prop.png",
+          "sha256": "12e8edafe708ab1e348ff1997335c0fcd9c223e89cc7bc2c1a208f9ce611a9a1"
+        }
+      ],
+      "output": {
+        "src": "assets/portal/components/shoe-right.png",
+        "sha256": "064d66dec18baa0563b3769dd3a02a00148146da17bb529cdf792268d84667d2",
+        "bytes": 453156,
+        "width": 1254,
+        "height": 1254
+      },
+      "promptSha256": "24a655ec0e18a15f97a08ad3bfe7d1923213b0b3815105024561c38906f9ecd1"
+    },
+    {
+      "id": "portal-chell-walk-attempt-02",
+      "entryId": "portal-chell-walk",
+      "asset": "assets/portal/animation/chell-walk.png",
+      "outcome": "produced-unapproved",
+      "attempt": 2,
+      "tool": "image_gen.imagegen",
+      "prompt": "Correct the FOUR-FRAME WALK CYCLE for Chell from Portal 2. Image 1 is the single-pose identity reference. Image 2 is the previous strip whose first and third strides mistakenly repeat the same leading leg. Preserve the character's exact identity, brown ponytail, white sleeveless tank with pale blue-grey edging, lowered orange jumpsuit tied at the waist, rolled orange trousers, pale wrist bandage, and white Long Fall Boots with black rear springs. Correct the GAIT rather than adding detail. Exactly FOUR full-body poses in FOUR equal cells across ONE horizontal row, fixed three-quarter camera facing screen right, matching body size, head height and light. The four phases must be genuinely alternating: CELL 1 is RIGHT heel contact, anatomical right leg extended FORWARD towards screen right, left leg extended BACK towards screen left, left arm forward and right arm backward. CELL 2 is the passing phase over the right stance foot, left knee lifting forwards, feet close beneath the pelvis, arms passing the torso. CELL 3 is LEFT heel contact, anatomical left leg extended FORWARD towards screen right, right leg extended BACK towards screen left, right arm forward and left arm backward. This MUST visibly reverse both the leading leg and arm from CELL 1; do not copy, mirror or repaint CELL 1. CELL 4 is passing over the left stance foot, right knee lifting forwards, opposite arms passing. Keep the pale wrist bandage on the SAME anatomical wrist in every frame so alternating arm swing is visible. At least one boot in every frame touches the same horizontal ground baseline. Keep boots, springs, fingertips and ponytails fully inside their own cells, no cross-cell overlaps. Ordinary relaxed walking with modest natural hip movement, empty hands, not a run or combat pose. Clean hand-painted 2D game rendering matching the source, same upper-left light. A wide 1536 by 1024 PNG, FOUR equal 384 by 1024 cells, character height about 720 pixels and baseline at y880. Genuine transparent alpha over all background and all gaps between arms and torso. No ground or shadow, no grid lines, no captions or numbers, no text, logo, label, weapon, prop, extra character, duplicate stance or environment.",
+      "transparentBackground": true,
+      "inputReferences": [
+        {
+          "src": "assets/portal/sprite.png",
+          "sha256": "dcad566fc6a10f5daafa17344e363b03f6581d2178bc2a6d890f97e2eb3e8506"
+        },
+        {
+          "src": "assets/portal/animation/chell-walk-attempt-01.png",
+          "sha256": "daea29284a71a0d10afa3103647a1d33b54ef28e82946ca193201653ddff7418"
+        }
+      ],
+      "output": {
+        "src": "assets/portal/animation/chell-walk.png",
+        "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000",
+        "bytes": 1953575,
+        "width": 1536,
+        "height": 1024
+      },
+      "reason": "Les deux contacts ne changent pas clairement de jambe dominante. Des pieds débordent les cellules nominales. Étude conservée, non utilisable comme cycle de marche validé.",
+      "promptSha256": "105a85e986938184a9d9da955d4c5f74434fb986e32232147e873c6f0ef3c5b9"
+    },
+    {
+      "id": "portal-chell-contact-opposite-attempt-01",
+      "entryId": "portal-chell-contact-opposite",
+      "asset": "assets/portal/animation/chell-contact-opposite.png",
+      "outcome": "blocked",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Create ONE single full-body walking CONTACT pose of the same Chell from the supplied Portal 2 character study and four-pose strip. The four-pose strip repeats the same leading leg; this new separate image must supply the clearly OPPOSITE contact. Keep the SAME three-quarter front camera facing screen right, character identity, facial features, brown ponytail, white tank with pale blue-grey border, orange jumpsuit tied at the waist, rolled orange trousers, pale bandage on the near/right wrist, and Long Fall Boots. CRITICAL LEG POSE: the leg on the NEAR side of the body, the SAME side as the bandaged wrist, extends FORWARDS towards screen right, with its heel firmly planted ahead of the hip and toe slightly raised. The leg on the FAR side extends BACKWARDS towards screen left, with the rear heel raised and toe behind the hip. The NEAR leg must cross visibly in front of the far thigh so the overlap reverses from the supplied strip's first/third poses. Show the curved black rear spring clearly behind the FORWARD near boot's heel; the far boot spring is partly occluded. The bandaged near arm swings BACK towards screen left while the unbandaged far arm swings FORWARD towards screen right, relaxed contralateral walking with empty hands. Keep the shoulders, body volume and costume consistent, no torso rotation to a different camera. This is one new single pose, NOT a strip, collage, duplicate figure or mirrored copy. Crisp hand-painted 2D game character shading matching the source, same upper-left light. Square PNG with TRUE transparent alpha, entire head, fingers, all boot toes and spring ends inside central 80 percent with at least 60 pixels clear on every side. No floor, shadow card, scenery, lettering, label, numeral, grid, extra limbs, weapon or prop.",
+      "transparentBackground": true,
+      "inputReferences": [
+        {
+          "src": "assets/portal/sprite.png",
+          "sha256": "dcad566fc6a10f5daafa17344e363b03f6581d2178bc2a6d890f97e2eb3e8506"
+        },
+        {
+          "src": "assets/portal/animation/chell-walk.png",
+          "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000"
+        }
+      ],
+      "block": {
+        "code": "moderation_blocked",
+        "stage": "output",
+        "category": "other",
+        "requestId": "8d561e79-284d-4ce4-94b8-b9451b4f4238",
+        "reason": "Le service a refusé la pose de contact opposée. Aucun fichier produit. Cette demande n’est pas relancée ni substituée par une autre méthode de génération."
+      },
+      "promptSha256": "e5cde2cc2bf03381b368f94d4559f382b55fcc91aaef0efdf14662700c1a9913"
+    },
+    {
+      "id": "portal-chell-walk-attempt-01",
+      "entryId": "portal-chell-walk",
+      "asset": "assets/portal/animation/chell-walk-attempt-01.png",
+      "outcome": "produced-unapproved",
+      "attempt": 1,
+      "tool": "image_gen.imagegen",
+      "prompt": "Create a FOUR-FRAME WALK CYCLE SPRITE STRIP of the exact Chell character in the supplied Portal 2 sprite study. Keep the SAME adult fictional character identity, face, brown ponytail, white sleeveless tank with pale blue-grey border, orange jumpsuit lowered and sleeves tied at the waist, rolled orange trousers and white Long Fall Boots with black straps and curved rear springs. Four genuinely different consecutive walking phases, four equal cells in ONE horizontal row. Every complete body faces three-quarter screen right and stays in the same camera orientation, head height, body scale and costume across all four frames. Frame 1 left foot forward and right foot back, frame 2 passing stance, frame 3 right foot forward and left foot back, frame 4 opposite passing stance. Small natural arm swing and ordinary walking, empty hands. Keep each whole ponytail, every finger and both spring ends inside its own cell with wide clear spacing. All four soles must meet the SAME horizontal baseline, no floor or ground shadow. Refined clean hand-painted 2D game art matching the source, same upper-left light. Wide 1536 by 1024 true-transparent PNG, exactly FOUR equal 384 by 1024 cells side by side, one figure per cell, character height about 720 pixels and bottom baseline about 880 pixels. No painted grid, separators, frame numbers, words, logos, labels, arrows, extra poses, weapon, prop, scenery, background colour or black fill. Produce four poses rather than repeated copies of the reference. The strip will be inspected and sliced only in runtime metadata.",
+      "transparentBackground": true,
+      "inputReferences": [
+        {
+          "src": "assets/portal/sprite.png",
+          "sha256": "dcad566fc6a10f5daafa17344e363b03f6581d2178bc2a6d890f97e2eb3e8506"
+        }
+      ],
+      "output": {
+        "src": "assets/portal/animation/chell-walk-attempt-01.png",
+        "sha256": "daea29284a71a0d10afa3103647a1d33b54ef28e82946ca193201653ddff7418",
+        "bytes": 1962128,
+        "width": 1536,
+        "height": 1024
+      },
+      "reason": "Première étude conservée. Les contacts des première et troisième poses ne changent pas clairement de jambe dominante; le cycle complet n’est pas validé.",
+      "promptSha256": "75a6088dd861d07efb5e9518749f32f95f8da76bc243ee47322567f4a3341ddd"
+    }
+  ]
+}

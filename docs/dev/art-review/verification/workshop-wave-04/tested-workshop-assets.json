@@ -1,0 +1,4266 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "sourceAssetsCommit": "ba9f29505470952e406ffd746319e2bd25711d6b",
+  "executionLog": "execution-workshop-wave-04.json",
+  "blockedAttempts": [
+    {
+      "id": "portal-chell-contact-opposite-attempt-01",
+      "entryId": "portal-chell-contact-opposite",
+      "asset": "assets/portal/animation/chell-contact-opposite.png",
+      "status": "blocked",
+      "attempt": 1,
+      "code": "moderation_blocked",
+      "stage": "output",
+      "category": "other",
+      "requestId": "8d561e79-284d-4ce4-94b8-b9451b4f4238",
+      "reason": "Le service a refusé la pose de contact opposée. Aucun fichier produit. Cette demande n’est pas relancée ni substituée par une autre méthode de génération."
+    }
+  ],
+  "scope": "Atelier d’assemblage hors jeu. Les images présentes ne valent ni approbation de fidélité 1:1 ni intégration aux modes de jeu.",
+  "alphaThreshold": 12,
+  "families": [
+    {
+      "id": "final-fantasy-vii",
+      "universe": "Final Fantasy VII",
+      "continuity": "Final Fantasy VII (1997), Cloud en tenue SOLDIER-style violette du modèle de combat original, infrastructure Mako de Midgar. Aucune tenue Remake ou Advent Children.",
+      "existing": {
+        "illustration": {
+          "src": "assets/final-fantasy-vii/illustration.png",
+          "status": "generated",
+          "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05",
+          "bytes": 2379604,
+          "width": 1536,
+          "height": 1024,
+          "channels": 3,
+          "alpha": false,
+          "alphaThreshold": 12,
+          "visiblePixels": 1572864,
+          "transparentPixels": 0,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "width": 1536,
+            "height": 1024
+          },
+          "margins": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0
+          }
+        },
+        "decor": {
+          "src": "assets/final-fantasy-vii/decor.png",
+          "status": "generated",
+          "sha256": "2af15e876d6457b72b4dfaa1548cc7a763efbc31d742b9df7bb3369b123a7548",
+          "bytes": 1128523,
+          "width": 1254,
+          "height": 1254,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 519591,
+          "transparentPixels": 1013098,
+          "bbox": {
+            "x": 84,
+            "y": 193,
+            "width": 1061,
+            "height": 954
+          },
+          "margins": {
+            "left": 84,
+            "top": 193,
+            "right": 109,
+            "bottom": 107
+          }
+        },
+        "prop": {
+          "src": "assets/final-fantasy-vii/prop.png",
+          "status": "generated",
+          "sha256": "d314b0b6933fef8a92ff8bb090c7df68e1ee5d53dd114bd560bf632bf2c2aebc",
+          "bytes": 666736,
+          "width": 1254,
+          "height": 1254,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 333402,
+          "transparentPixels": 1231430,
+          "bbox": {
+            "x": 302,
+            "y": 281,
+            "width": 646,
+            "height": 665
+          },
+          "margins": {
+            "left": 302,
+            "top": 281,
+            "right": 306,
+            "bottom": 308
+          }
+        },
+        "sprite": {
+          "src": "assets/final-fantasy-vii/old-sprite.png",
+          "status": "generated",
+          "sha256": "5ba9805159c0a161d62454d95b681cd5e9ac0b96632b086e1fed27a280eb88bc",
+          "bytes": 715428,
+          "width": 1024,
+          "height": 1024,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 269052,
+          "transparentPixels": 779524,
+          "bbox": {
+            "x": 23,
+            "y": 12,
+            "width": 989,
+            "height": 1000
+          },
+          "margins": {
+            "left": 23,
+            "top": 12,
+            "right": 12,
+            "bottom": 12
+          },
+          "layout": {
+            "columns": 4,
+            "rows": 4,
+            "frames": 16,
+            "source": "DLC/FinalFantasyVII/assets/sprites/generated/heroes/final-fantasy-vii/cloud-ff7.png"
+          },
+          "classification": "existing-project-atlas",
+          "frames": [
+            {
+              "index": 0,
+              "sourceRect": {
+                "x": 0,
+                "y": 0,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 18060,
+              "transparentPixels": 47476,
+              "bbox": {
+                "x": 24,
+                "y": 12,
+                "width": 207,
+                "height": 232
+              },
+              "margins": {
+                "left": 24,
+                "top": 12,
+                "right": 25,
+                "bottom": 12
+              },
+              "anchor": {
+                "x": 128,
+                "y": 244
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 24,
+                "y": 241,
+                "width": 207,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 138,
+                "y": 244
+              }
+            },
+            {
+              "index": 4,
+              "sourceRect": {
+                "x": 0,
+                "y": 256,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 17688,
+              "transparentPixels": 47848,
+              "bbox": {
+                "x": 27,
+                "y": 14,
+                "width": 202,
+                "height": 230
+              },
+              "margins": {
+                "left": 27,
+                "top": 14,
+                "right": 27,
+                "bottom": 12
+              },
+              "anchor": {
+                "x": 128,
+                "y": 244
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 27,
+                "y": 241,
+                "width": 202,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 50.5,
+                "y": 244
+              }
+            },
+            {
+              "index": 5,
+              "sourceRect": {
+                "x": 256,
+                "y": 256,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 17711,
+              "transparentPixels": 47825,
+              "bbox": {
+                "x": 26,
+                "y": 23,
+                "width": 204,
+                "height": 221
+              },
+              "margins": {
+                "left": 26,
+                "top": 23,
+                "right": 26,
+                "bottom": 12
+              },
+              "anchor": {
+                "x": 128,
+                "y": 244
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 26,
+                "y": 241,
+                "width": 204,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 199.5,
+                "y": 244
+              }
+            },
+            {
+              "index": 6,
+              "sourceRect": {
+                "x": 512,
+                "y": 256,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 16844,
+              "transparentPixels": 48692,
+              "bbox": {
+                "x": 27,
+                "y": 38,
+                "width": 201,
+                "height": 206
+              },
+              "margins": {
+                "left": 27,
+                "top": 38,
+                "right": 28,
+                "bottom": 12
+              },
+              "anchor": {
+                "x": 128,
+                "y": 244
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 27,
+                "y": 241,
+                "width": 201,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 50.5,
+                "y": 244
+              }
+            },
+            {
+              "index": 7,
+              "sourceRect": {
+                "x": 768,
+                "y": 256,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 17004,
+              "transparentPixels": 48532,
+              "bbox": {
+                "x": 27,
+                "y": 38,
+                "width": 202,
+                "height": 206
+              },
+              "margins": {
+                "left": 27,
+                "top": 38,
+                "right": 27,
+                "bottom": 12
+              },
+              "anchor": {
+                "x": 128,
+                "y": 244
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 27,
+                "y": 241,
+                "width": 202,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 200,
+                "y": 244
+              }
+            }
+          ],
+          "lowerBandHorizontalSpreadPixels": 149.5,
+          "anchorHorizontalFallback": "La bande basse change de pied d’appui. Un centre X commun évite que la silhouette saute horizontalement entre deux cellules.",
+          "previewBodyHeight": 232,
+          "previewBodyHeightSpreadRatio": 0.11206896551724138,
+          "previewTargetHeight": 72,
+          "bboxCoordinateSpace": "frame-local",
+          "anchorCoordinateSpace": "frame-local",
+          "anchorScope": "Repère calculé sur une bande basse de pixels visibles pour le laboratoire. Aucune reconnaissance anatomique des pieds ni nouvelle validation des animations historiques.",
+          "previewAnimationAllowed": true,
+          "previewAnimationReview": "États du fichier antérieur conservés pour une prévisualisation de développement, sans nouvelle approbation artistique ni validation de fidélité."
+        },
+        "singlePose": null
+      },
+      "layers": {
+        "far": {
+          "id": "final-fantasy-vii-layer-far",
+          "family": "final-fantasy-vii",
+          "kind": "layer",
+          "role": "far",
+          "src": "assets/final-fantasy-vii/layers/far.png",
+          "status": "generated",
+          "sha256": "5d573881ca7ba68b94a35c35773ab5de550cd464f0306761dc7e2894d6a02fd1",
+          "bytes": 2193725,
+          "width": 1536,
+          "height": 1024,
+          "channels": 3,
+          "alpha": false,
+          "alphaThreshold": 12,
+          "visiblePixels": 1572864,
+          "transparentPixels": 0,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "width": 1536,
+            "height": 1024
+          },
+          "margins": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "source": {
+            "src": "assets/final-fantasy-vii/illustration.png",
+            "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05",
+            "continuity": "Final Fantasy VII (1997), Cloud en tenue SOLDIER-style violette du modèle de combat original, infrastructure Mako de Midgar. Aucune tenue Remake ou Advent Children.",
+            "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+          },
+          "generationBrief": {
+            "id": "final-fantasy-vii-layer-far",
+            "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+            "promptSha256": "6cf5b5b1210f41c47f18763a72e4ece7eb45a7dcf9690be78224d9b835dc8c2f",
+            "transparentBackground": false,
+            "inputReferences": [
+              {
+                "src": "assets/final-fantasy-vii/illustration.png",
+                "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05"
+              }
+            ]
+          },
+          "expected": {
+            "realTransparency": false
+          },
+          "checks": [
+            {
+              "label": "Image décodable et non vide",
+              "passed": true
+            },
+            {
+              "label": "Plan lointain opaque",
+              "passed": true
+            }
+          ],
+          "technicalReady": true,
+          "runtimePreviewAllowed": true,
+          "artisticReview": "reviewed-with-limits",
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false,
+          "visualReview": {
+            "sha256": "5d573881ca7ba68b94a35c35773ab5de550cd464f0306761dc7e2894d6a02fd1",
+            "status": "reviewed-with-limits",
+            "report": "reviews/workshop-wave-04.json"
+          }
+        },
+        "middle": {
+          "id": "final-fantasy-vii-layer-middle",
+          "family": "final-fantasy-vii",
+          "kind": "layer",
+          "role": "middle",
+          "src": "assets/final-fantasy-vii/layers/middle.png",
+          "status": "generated",
+          "sha256": "a845f9dc8ab6a0e50221984efa5c44a708c3f822343c99792b18948a25647dbc",
+          "bytes": 1449093,
+          "width": 1536,
+          "height": 1024,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 529724,
+          "transparentPixels": 1032709,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "width": 1536,
+            "height": 721
+          },
+          "margins": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 303
+          },
+          "source": {
+            "src": "assets/final-fantasy-vii/illustration.png",
+            "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05",
+            "continuity": "Final Fantasy VII (1997), Cloud en tenue SOLDIER-style violette du modèle de combat original, infrastructure Mako de Midgar. Aucune tenue Remake ou Advent Children.",
+            "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+          },
+          "generationBrief": {
+            "id": "final-fantasy-vii-layer-middle",
+            "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+            "promptSha256": "d8f1d4b17763ff32e598b488876a221803ed43b116e4fb2449175c57f67ab741",
+            "transparentBackground": true,
+            "inputReferences": [
+              {
+                "src": "assets/final-fantasy-vii/illustration.png",
+                "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05"
+              }
+            ]
+          },
+          "expected": {
+            "realTransparency": true
+          },
+          "checks": [
+            {
+              "label": "Image décodable et non vide",
+              "passed": true
+            },
+            {
+              "label": "Transparence réelle",
+              "passed": true
+            }
+          ],
+          "technicalReady": true,
+          "runtimePreviewAllowed": true,
+          "artisticReview": "reviewed-with-limits",
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false,
+          "visualReview": {
+            "sha256": "a845f9dc8ab6a0e50221984efa5c44a708c3f822343c99792b18948a25647dbc",
+            "status": "reviewed-with-limits",
+            "report": "reviews/workshop-wave-04.json"
+          }
+        },
+        "ground": {
+          "id": "final-fantasy-vii-layer-ground",
+          "family": "final-fantasy-vii",
+          "kind": "layer",
+          "role": "ground",
+          "src": "assets/final-fantasy-vii/layers/ground.png",
+          "status": "generated",
+          "sha256": "2e0bdf1b141a5b2e65e0e0d9c75ee3ecfa14e0d1ef729b74e335e5ade8b6fba0",
+          "bytes": 1370876,
+          "width": 1536,
+          "height": 1024,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 446976,
+          "transparentPixels": 1115208,
+          "bbox": {
+            "x": 0,
+            "y": 733,
+            "width": 1536,
+            "height": 291
+          },
+          "margins": {
+            "left": 0,
+            "top": 733,
+            "right": 0,
+            "bottom": 0
+          },
+          "surfaceAnchorY": 735,
+          "surfaceAnchorFraction": 0.7177734375,
+          "surfaceAnchorMeasurement": {
+            "alphaMinimum": 230,
+            "requiredCoverage": 0.95,
+            "scope": "Repère horizontal de placement calculé sur l’opacité du PNG. Ce repère ne décrit ni le contour de collision ni une mesure canonique du niveau."
+          },
+          "source": {
+            "src": "assets/final-fantasy-vii/illustration.png",
+            "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05",
+            "continuity": "Final Fantasy VII (1997), Cloud en tenue SOLDIER-style violette du modèle de combat original, infrastructure Mako de Midgar. Aucune tenue Remake ou Advent Children.",
+            "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+          },
+          "generationBrief": {
+            "id": "final-fantasy-vii-layer-ground",
+            "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+            "promptSha256": "58e18d99f6ece3f8150923d28e21f6957fdcb3a3a5d066c0003bfd1fc316702b",
+            "transparentBackground": true,
+            "inputReferences": [
+              {
+                "src": "assets/final-fantasy-vii/illustration.png",
+                "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05"
+              }
+            ]
+          },
+          "expected": {
+            "realTransparency": true
+          },
+          "checks": [
+            {
+              "label": "Image décodable et non vide",
+              "passed": true
+            },
+            {
+              "label": "Transparence réelle",
+              "passed": true
+            }
+          ],
+          "technicalReady": true,
+          "runtimePreviewAllowed": true,
+          "artisticReview": "reviewed-with-limits",
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false,
+          "visualReview": {
+            "sha256": "2e0bdf1b141a5b2e65e0e0d9c75ee3ecfa14e0d1ef729b74e335e5ade8b6fba0",
+            "status": "reviewed-with-limits",
+            "report": "reviews/workshop-wave-04.json"
+          }
+        }
+      },
+      "components": {},
+      "animation": null
+    },
+    {
+      "id": "crash-bandicoot",
+      "universe": "Crash Bandicoot",
+      "continuity": "Crash Bandicoot 4: It’s About Time (2020), modèle de base Toys for Bob / Activision. Aucun mélange avec N. Sane Trilogy ou Titans.",
+      "existing": {
+        "illustration": {
+          "src": "assets/crash-bandicoot/illustration.png",
+          "status": "generated",
+          "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920",
+          "bytes": 2306079,
+          "width": 1536,
+          "height": 1024,
+          "channels": 3,
+          "alpha": false,
+          "alphaThreshold": 12,
+          "visiblePixels": 1572864,
+          "transparentPixels": 0,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "width": 1536,
+            "height": 1024
+          },
+          "margins": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0
+          }
+        },
+        "decor": {
+          "src": "assets/crash-bandicoot/decor.png",
+          "status": "generated",
+          "sha256": "7acef87f94bf62b4018635f4e25fd1de5f47cd001d27d04e0e80bcdff7b10057",
+          "bytes": 533028,
+          "width": 1254,
+          "height": 1254,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 283532,
+          "transparentPixels": 1278354,
+          "bbox": {
+            "x": 90,
+            "y": 417,
+            "width": 1078,
+            "height": 525
+          },
+          "margins": {
+            "left": 90,
+            "top": 417,
+            "right": 86,
+            "bottom": 312
+          }
+        },
+        "prop": {
+          "src": "assets/crash-bandicoot/prop.png",
+          "status": "generated",
+          "sha256": "b04670fb40946f8cd6ed28d620994a37258b1f9fb4d6069cd74b2bb604b78e13",
+          "bytes": 606631,
+          "width": 1254,
+          "height": 1254,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 304902,
+          "transparentPixels": 1251410,
+          "bbox": {
+            "x": 81,
+            "y": 416,
+            "width": 1091,
+            "height": 509
+          },
+          "margins": {
+            "left": 81,
+            "top": 416,
+            "right": 82,
+            "bottom": 329
+          }
+        },
+        "sprite": {
+          "src": "assets/crash-bandicoot/old-sprite.png",
+          "status": "generated",
+          "sha256": "0a6dffec19b217cc8b8e1358c6f879dfc85db8a21f09a3a780467613ae7ab567",
+          "bytes": 837593,
+          "width": 1024,
+          "height": 1024,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 214314,
+          "transparentPixels": 773785,
+          "bbox": {
+            "x": 42,
+            "y": 61,
+            "width": 934,
+            "height": 947
+          },
+          "margins": {
+            "left": 42,
+            "top": 61,
+            "right": 48,
+            "bottom": 16
+          },
+          "layout": {
+            "columns": 4,
+            "rows": 4,
+            "frames": 16,
+            "source": "docs/cg/crash-bandicoot-sprite-wave5-2026-10-22.json"
+          },
+          "classification": "existing-project-atlas",
+          "frames": [
+            {
+              "index": 0,
+              "sourceRect": {
+                "x": 0,
+                "y": 0,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 12514,
+              "transparentPixels": 49009,
+              "bbox": {
+                "x": 70,
+                "y": 61,
+                "width": 116,
+                "height": 179
+              },
+              "margins": {
+                "left": 70,
+                "top": 61,
+                "right": 70,
+                "bottom": 16
+              },
+              "anchor": {
+                "x": 127.5,
+                "y": 240
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 70,
+                "y": 237,
+                "width": 116,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 128,
+                "y": 240
+              }
+            },
+            {
+              "index": 4,
+              "sourceRect": {
+                "x": 0,
+                "y": 256,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 14870,
+              "transparentPixels": 45727,
+              "bbox": {
+                "x": 46,
+                "y": 69,
+                "width": 163,
+                "height": 171
+              },
+              "margins": {
+                "left": 46,
+                "top": 69,
+                "right": 47,
+                "bottom": 16
+              },
+              "anchor": {
+                "x": 127.5,
+                "y": 240
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 46,
+                "y": 237,
+                "width": 163,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 116,
+                "y": 240
+              }
+            },
+            {
+              "index": 5,
+              "sourceRect": {
+                "x": 256,
+                "y": 256,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 14452,
+              "transparentPixels": 46473,
+              "bbox": {
+                "x": 49,
+                "y": 70,
+                "width": 157,
+                "height": 170
+              },
+              "margins": {
+                "left": 49,
+                "top": 70,
+                "right": 50,
+                "bottom": 16
+              },
+              "anchor": {
+                "x": 127.5,
+                "y": 240
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 49,
+                "y": 237,
+                "width": 157,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 71,
+                "y": 240
+              }
+            },
+            {
+              "index": 6,
+              "sourceRect": {
+                "x": 512,
+                "y": 256,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 15260,
+              "transparentPixels": 45436,
+              "bbox": {
+                "x": 33,
+                "y": 71,
+                "width": 190,
+                "height": 169
+              },
+              "margins": {
+                "left": 33,
+                "top": 71,
+                "right": 33,
+                "bottom": 16
+              },
+              "anchor": {
+                "x": 127.5,
+                "y": 240
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 33,
+                "y": 237,
+                "width": 190,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 174,
+                "y": 240
+              }
+            },
+            {
+              "index": 7,
+              "sourceRect": {
+                "x": 768,
+                "y": 256,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 14561,
+              "transparentPixels": 46226,
+              "bbox": {
+                "x": 47,
+                "y": 85,
+                "width": 161,
+                "height": 155
+              },
+              "margins": {
+                "left": 47,
+                "top": 85,
+                "right": 48,
+                "bottom": 16
+              },
+              "anchor": {
+                "x": 127.5,
+                "y": 240
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 47,
+                "y": 237,
+                "width": 161,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 115.5,
+                "y": 240
+              }
+            }
+          ],
+          "lowerBandHorizontalSpreadPixels": 103,
+          "anchorHorizontalFallback": "La bande basse change de pied d’appui. Un centre X commun évite que la silhouette saute horizontalement entre deux cellules.",
+          "previewBodyHeight": 179,
+          "previewBodyHeightSpreadRatio": 0.1340782122905028,
+          "previewTargetHeight": 72,
+          "bboxCoordinateSpace": "frame-local",
+          "anchorCoordinateSpace": "frame-local",
+          "anchorScope": "Repère calculé sur une bande basse de pixels visibles pour le laboratoire. Aucune reconnaissance anatomique des pieds ni nouvelle validation des animations historiques.",
+          "previewAnimationAllowed": true,
+          "previewAnimationReview": "États du fichier antérieur conservés pour une prévisualisation de développement, sans nouvelle approbation artistique ni validation de fidélité."
+        },
+        "singlePose": null
+      },
+      "layers": {
+        "far": {
+          "id": "crash-bandicoot-layer-far",
+          "family": "crash-bandicoot",
+          "kind": "layer",
+          "role": "far",
+          "src": "assets/crash-bandicoot/layers/far.png",
+          "status": "generated",
+          "sha256": "2f36b7824ce98242ce9a24a11c345374b7dd4ec8c6ab69329da12283416fb1fd",
+          "bytes": 1906196,
+          "width": 1536,
+          "height": 1024,
+          "channels": 3,
+          "alpha": false,
+          "alphaThreshold": 12,
+          "visiblePixels": 1572864,
+          "transparentPixels": 0,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "width": 1536,
+            "height": 1024
+          },
+          "margins": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "source": {
+            "src": "assets/crash-bandicoot/illustration.png",
+            "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920",
+            "continuity": "Crash Bandicoot 4: It’s About Time (2020), modèle de base Toys for Bob / Activision. Aucun mélange avec N. Sane Trilogy ou Titans.",
+            "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+          },
+          "generationBrief": {
+            "id": "crash-bandicoot-layer-far",
+            "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+            "promptSha256": "71311175f9b8cf65153d0027555cce21b415578ee8ba41ad61311a9262fb46cd",
+            "transparentBackground": false,
+            "inputReferences": [
+              {
+                "src": "assets/crash-bandicoot/illustration.png",
+                "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920"
+              }
+            ]
+          },
+          "expected": {
+            "realTransparency": false
+          },
+          "checks": [
+            {
+              "label": "Image décodable et non vide",
+              "passed": true
+            },
+            {
+              "label": "Plan lointain opaque",
+              "passed": true
+            }
+          ],
+          "technicalReady": true,
+          "runtimePreviewAllowed": true,
+          "artisticReview": "reviewed-with-limits",
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false,
+          "visualReview": {
+            "sha256": "2f36b7824ce98242ce9a24a11c345374b7dd4ec8c6ab69329da12283416fb1fd",
+            "status": "reviewed-with-limits",
+            "report": "reviews/workshop-wave-04.json"
+          }
+        },
+        "middle": {
+          "id": "crash-bandicoot-layer-middle",
+          "family": "crash-bandicoot",
+          "kind": "layer",
+          "role": "middle",
+          "src": "assets/crash-bandicoot/layers/middle.png",
+          "status": "generated",
+          "sha256": "e03e09e5a8cf77ab96be9cc0259953d6cd414c039a605daf1dee0ae23242f930",
+          "bytes": 1482700,
+          "width": 1536,
+          "height": 1024,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 373087,
+          "transparentPixels": 1168000,
+          "bbox": {
+            "x": 0,
+            "y": 62,
+            "width": 1536,
+            "height": 678
+          },
+          "margins": {
+            "left": 0,
+            "top": 62,
+            "right": 0,
+            "bottom": 284
+          },
+          "source": {
+            "src": "assets/crash-bandicoot/illustration.png",
+            "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920",
+            "continuity": "Crash Bandicoot 4: It’s About Time (2020), modèle de base Toys for Bob / Activision. Aucun mélange avec N. Sane Trilogy ou Titans.",
+            "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+          },
+          "generationBrief": {
+            "id": "crash-bandicoot-layer-middle",
+            "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+            "promptSha256": "d7ba37491348cb317c21c5a94e1106845eff259b69e54e571ab36b6cc4b4e002",
+            "transparentBackground": true,
+            "inputReferences": [
+              {
+                "src": "assets/crash-bandicoot/illustration.png",
+                "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920"
+              }
+            ]
+          },
+          "expected": {
+            "realTransparency": true
+          },
+          "checks": [
+            {
+              "label": "Image décodable et non vide",
+              "passed": true
+            },
+            {
+              "label": "Transparence réelle",
+              "passed": true
+            }
+          ],
+          "technicalReady": true,
+          "runtimePreviewAllowed": true,
+          "artisticReview": "reviewed-with-limits",
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false,
+          "visualReview": {
+            "sha256": "e03e09e5a8cf77ab96be9cc0259953d6cd414c039a605daf1dee0ae23242f930",
+            "status": "reviewed-with-limits",
+            "report": "reviews/workshop-wave-04.json"
+          }
+        },
+        "ground": {
+          "id": "crash-bandicoot-layer-ground",
+          "family": "crash-bandicoot",
+          "kind": "layer",
+          "role": "ground",
+          "src": "assets/crash-bandicoot/layers/ground.png",
+          "status": "generated",
+          "sha256": "552284e1537d4f916d4f2b18e456390e594c90a6a2e9711b4bfd978d1b7160be",
+          "bytes": 1081115,
+          "width": 1536,
+          "height": 1024,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 355649,
+          "transparentPixels": 1209538,
+          "bbox": {
+            "x": 0,
+            "y": 784,
+            "width": 1536,
+            "height": 240
+          },
+          "margins": {
+            "left": 0,
+            "top": 784,
+            "right": 0,
+            "bottom": 0
+          },
+          "surfaceAnchorY": 797,
+          "surfaceAnchorFraction": 0.7783203125,
+          "surfaceAnchorMeasurement": {
+            "alphaMinimum": 230,
+            "requiredCoverage": 0.95,
+            "scope": "Repère horizontal de placement calculé sur l’opacité du PNG. Ce repère ne décrit ni le contour de collision ni une mesure canonique du niveau."
+          },
+          "source": {
+            "src": "assets/crash-bandicoot/illustration.png",
+            "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920",
+            "continuity": "Crash Bandicoot 4: It’s About Time (2020), modèle de base Toys for Bob / Activision. Aucun mélange avec N. Sane Trilogy ou Titans.",
+            "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+          },
+          "generationBrief": {
+            "id": "crash-bandicoot-layer-ground",
+            "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+            "promptSha256": "848bdbfca9546a0d18ef8e3a7ae096f63dad6f8b175bfa75f5237d112fa60960",
+            "transparentBackground": true,
+            "inputReferences": [
+              {
+                "src": "assets/crash-bandicoot/illustration.png",
+                "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920"
+              }
+            ]
+          },
+          "expected": {
+            "realTransparency": true
+          },
+          "checks": [
+            {
+              "label": "Image décodable et non vide",
+              "passed": true
+            },
+            {
+              "label": "Transparence réelle",
+              "passed": true
+            }
+          ],
+          "technicalReady": true,
+          "runtimePreviewAllowed": true,
+          "artisticReview": "reviewed-with-limits",
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false,
+          "visualReview": {
+            "sha256": "552284e1537d4f916d4f2b18e456390e594c90a6a2e9711b4bfd978d1b7160be",
+            "status": "reviewed-with-limits",
+            "report": "reviews/workshop-wave-04.json"
+          }
+        }
+      },
+      "components": {
+        "shoe-left": {
+          "id": "crash-bandicoot-shoe-left",
+          "family": "crash-bandicoot",
+          "kind": "component",
+          "role": "shoe-left",
+          "src": "assets/crash-bandicoot/components/shoe-left.png",
+          "status": "generated",
+          "sha256": "18ab3e1978b8a3b5810b3d98d37d149913f14f179f55f2ebe64d638a2b6a8e19",
+          "bytes": 722361,
+          "width": 1254,
+          "height": 1254,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 414519,
+          "transparentPixels": 1150736,
+          "bbox": {
+            "x": 163,
+            "y": 265,
+            "width": 873,
+            "height": 758
+          },
+          "margins": {
+            "left": 163,
+            "top": 265,
+            "right": 218,
+            "bottom": 231
+          },
+          "source": {
+            "src": "assets/crash-bandicoot/prop.png",
+            "sha256": "b04670fb40946f8cd6ed28d620994a37258b1f9fb4d6069cd74b2bb604b78e13",
+            "continuity": "Crash Bandicoot 4: It’s About Time (2020), modèle de base Toys for Bob / Activision. Aucun mélange avec N. Sane Trilogy ou Titans.",
+            "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+          },
+          "generationBrief": {
+            "id": "crash-bandicoot-shoe-left",
+            "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+            "promptSha256": "bf2f17f4e0c711a9f47956026b2aea5681fc473504fabdbca52de6a3645cb7d2",
+            "transparentBackground": true,
+            "inputReferences": [
+              {
+                "src": "assets/crash-bandicoot/prop.png",
+                "sha256": "b04670fb40946f8cd6ed28d620994a37258b1f9fb4d6069cd74b2bb604b78e13"
+              },
+              {
+                "src": "assets/crash-bandicoot/reference-prop.png",
+                "sha256": "7e047643f8e329264f6b02df490b98557b5eb36f594de676379874fedcdf06f8"
+              }
+            ]
+          },
+          "expected": {
+            "realTransparency": true,
+            "minimumClearMargin": 4
+          },
+          "checks": [
+            {
+              "label": "Image décodable et non vide",
+              "passed": true
+            },
+            {
+              "label": "Transparence réelle",
+              "passed": true
+            },
+            {
+              "label": "Silhouette utile entière et marge sur les quatre côtés",
+              "passed": true
+            }
+          ],
+          "technicalReady": true,
+          "runtimePreviewAllowed": true,
+          "artisticReview": "reviewed-with-limits",
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false,
+          "visualReview": {
+            "sha256": "18ab3e1978b8a3b5810b3d98d37d149913f14f179f55f2ebe64d638a2b6a8e19",
+            "status": "reviewed-with-limits",
+            "report": "reviews/workshop-wave-04.json"
+          }
+        },
+        "shoe-right": {
+          "id": "crash-bandicoot-shoe-right",
+          "family": "crash-bandicoot",
+          "kind": "component",
+          "role": "shoe-right",
+          "src": "assets/crash-bandicoot/components/shoe-right.png",
+          "status": "generated",
+          "sha256": "cc55c7240c0a458f63c73a9a626a6517b8c023bb9fdad45dee7a47095177fb52",
+          "bytes": 769846,
+          "width": 1254,
+          "height": 1254,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 441099,
+          "transparentPixels": 1124569,
+          "bbox": {
+            "x": 159,
+            "y": 277,
+            "width": 937,
+            "height": 715
+          },
+          "margins": {
+            "left": 159,
+            "top": 277,
+            "right": 158,
+            "bottom": 262
+          },
+          "source": {
+            "src": "assets/crash-bandicoot/prop.png",
+            "sha256": "b04670fb40946f8cd6ed28d620994a37258b1f9fb4d6069cd74b2bb604b78e13",
+            "continuity": "Crash Bandicoot 4: It’s About Time (2020), modèle de base Toys for Bob / Activision. Aucun mélange avec N. Sane Trilogy ou Titans.",
+            "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+          },
+          "generationBrief": {
+            "id": "crash-bandicoot-shoe-right",
+            "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+            "promptSha256": "6d43b1b98edcc58abdc5e756864c46a0ccaead391c8ffeef9b8c54c3652ee5bc",
+            "transparentBackground": true,
+            "inputReferences": [
+              {
+                "src": "assets/crash-bandicoot/prop.png",
+                "sha256": "b04670fb40946f8cd6ed28d620994a37258b1f9fb4d6069cd74b2bb604b78e13"
+              },
+              {
+                "src": "assets/crash-bandicoot/reference-prop.png",
+                "sha256": "7e047643f8e329264f6b02df490b98557b5eb36f594de676379874fedcdf06f8"
+              }
+            ]
+          },
+          "expected": {
+            "realTransparency": true,
+            "minimumClearMargin": 4
+          },
+          "checks": [
+            {
+              "label": "Image décodable et non vide",
+              "passed": true
+            },
+            {
+              "label": "Transparence réelle",
+              "passed": true
+            },
+            {
+              "label": "Silhouette utile entière et marge sur les quatre côtés",
+              "passed": true
+            }
+          ],
+          "technicalReady": true,
+          "runtimePreviewAllowed": true,
+          "artisticReview": "reviewed-with-limits",
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false,
+          "visualReview": {
+            "sha256": "cc55c7240c0a458f63c73a9a626a6517b8c023bb9fdad45dee7a47095177fb52",
+            "status": "reviewed-with-limits",
+            "report": "reviews/workshop-wave-04.json"
+          }
+        }
+      },
+      "animation": null
+    },
+    {
+      "id": "spyro",
+      "universe": "Spyro",
+      "continuity": "Spyro Reignited Trilogy (2018), modèle quadrupède de base Toys for Bob / Activision. Aucun mélange avec Skylanders ou The Legend of Spyro.",
+      "existing": {
+        "illustration": {
+          "src": "assets/spyro/illustration.png",
+          "status": "generated",
+          "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27",
+          "bytes": 2523424,
+          "width": 1536,
+          "height": 1024,
+          "channels": 3,
+          "alpha": false,
+          "alphaThreshold": 12,
+          "visiblePixels": 1572864,
+          "transparentPixels": 0,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "width": 1536,
+            "height": 1024
+          },
+          "margins": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0
+          }
+        },
+        "decor": {
+          "src": "assets/spyro/decor.png",
+          "status": "generated",
+          "sha256": "84a12a447621444c14c225e63ca846b6547a47795a820e0f60af0e4dc3cded0f",
+          "bytes": 612194,
+          "width": 1254,
+          "height": 1254,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 294260,
+          "transparentPixels": 1267488,
+          "bbox": {
+            "x": 47,
+            "y": 508,
+            "width": 1157,
+            "height": 401
+          },
+          "margins": {
+            "left": 47,
+            "top": 508,
+            "right": 50,
+            "bottom": 345
+          }
+        },
+        "prop": {
+          "src": "assets/spyro/prop.png",
+          "status": "generated",
+          "sha256": "b7812d414a70460aa2e683cb53771196213171f02c6a5a5a7ec76a77f77595f7",
+          "bytes": 415443,
+          "width": 1254,
+          "height": 1254,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 224277,
+          "transparentPixels": 1334651,
+          "bbox": {
+            "x": 271,
+            "y": 363,
+            "width": 711,
+            "height": 485
+          },
+          "margins": {
+            "left": 271,
+            "top": 363,
+            "right": 272,
+            "bottom": 406
+          }
+        },
+        "sprite": {
+          "src": "assets/spyro/old-sprite.png",
+          "status": "generated",
+          "sha256": "89eb751e99d5e0f4cc34286b9405be86c96e8156444768bce208b70b730578d9",
+          "bytes": 931214,
+          "width": 1024,
+          "height": 1024,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 355463,
+          "transparentPixels": 693113,
+          "bbox": {
+            "x": 12,
+            "y": 12,
+            "width": 1000,
+            "height": 1000
+          },
+          "margins": {
+            "left": 12,
+            "top": 12,
+            "right": 12,
+            "bottom": 12
+          },
+          "layout": {
+            "columns": 4,
+            "rows": 4,
+            "frames": 16,
+            "source": "DLC/Spyro/assets/sprites/generated/heroes/spyro/spyro-spyro.png"
+          },
+          "classification": "existing-project-atlas",
+          "frames": [
+            {
+              "index": 0,
+              "sourceRect": {
+                "x": 0,
+                "y": 0,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 23863,
+              "transparentPixels": 41673,
+              "bbox": {
+                "x": 28,
+                "y": 12,
+                "width": 200,
+                "height": 232
+              },
+              "margins": {
+                "left": 28,
+                "top": 12,
+                "right": 28,
+                "bottom": 12
+              },
+              "anchor": {
+                "x": 128,
+                "y": 244
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 28,
+                "y": 241,
+                "width": 200,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 149.5,
+                "y": 244
+              }
+            },
+            {
+              "index": 4,
+              "sourceRect": {
+                "x": 0,
+                "y": 256,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 13518,
+              "transparentPixels": 52018,
+              "bbox": {
+                "x": 12,
+                "y": 137,
+                "width": 232,
+                "height": 107
+              },
+              "margins": {
+                "left": 12,
+                "top": 137,
+                "right": 12,
+                "bottom": 12
+              },
+              "anchor": {
+                "x": 128,
+                "y": 244
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 12,
+                "y": 241,
+                "width": 232,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 170,
+                "y": 244
+              }
+            },
+            {
+              "index": 5,
+              "sourceRect": {
+                "x": 256,
+                "y": 256,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 20267,
+              "transparentPixels": 45269,
+              "bbox": {
+                "x": 12,
+                "y": 85,
+                "width": 232,
+                "height": 159
+              },
+              "margins": {
+                "left": 12,
+                "top": 85,
+                "right": 12,
+                "bottom": 12
+              },
+              "anchor": {
+                "x": 128,
+                "y": 244
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 12,
+                "y": 241,
+                "width": 232,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 146,
+                "y": 244
+              }
+            },
+            {
+              "index": 6,
+              "sourceRect": {
+                "x": 512,
+                "y": 256,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 26247,
+              "transparentPixels": 39289,
+              "bbox": {
+                "x": 12,
+                "y": 21,
+                "width": 232,
+                "height": 223
+              },
+              "margins": {
+                "left": 12,
+                "top": 21,
+                "right": 12,
+                "bottom": 12
+              },
+              "anchor": {
+                "x": 128,
+                "y": 244
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 12,
+                "y": 241,
+                "width": 232,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 83,
+                "y": 244
+              }
+            },
+            {
+              "index": 7,
+              "sourceRect": {
+                "x": 768,
+                "y": 256,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 19689,
+              "transparentPixels": 45847,
+              "bbox": {
+                "x": 12,
+                "y": 91,
+                "width": 232,
+                "height": 153
+              },
+              "margins": {
+                "left": 12,
+                "top": 91,
+                "right": 12,
+                "bottom": 12
+              },
+              "anchor": {
+                "x": 128,
+                "y": 244
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 12,
+                "y": 241,
+                "width": 232,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 140,
+                "y": 244
+              }
+            }
+          ],
+          "lowerBandHorizontalSpreadPixels": 87,
+          "anchorHorizontalFallback": "La bande basse change de pied d’appui. Un centre X commun évite que la silhouette saute horizontalement entre deux cellules.",
+          "previewBodyHeight": 232,
+          "previewBodyHeightSpreadRatio": 0.5387931034482759,
+          "previewTargetHeight": 72,
+          "bboxCoordinateSpace": "frame-local",
+          "anchorCoordinateSpace": "frame-local",
+          "anchorScope": "Repère calculé sur une bande basse de pixels visibles pour le laboratoire. Aucune reconnaissance anatomique des pieds ni nouvelle validation des animations historiques.",
+          "previewAnimationAllowed": false,
+          "previewAnimationReview": "Les cellules 4 à 7 représentent des états distincts de glissade, vol, saut et charge, avec une variation importante des hauteurs. Le laboratoire conserve la pose fixe."
+        },
+        "singlePose": null
+      },
+      "layers": {
+        "far": {
+          "id": "spyro-layer-far",
+          "family": "spyro",
+          "kind": "layer",
+          "role": "far",
+          "src": "assets/spyro/layers/far.png",
+          "status": "generated",
+          "sha256": "d79f59cebe8b1a0c10bf5e722c43eb01365cd5740f2ae7220b2e1c4381aef28f",
+          "bytes": 1636538,
+          "width": 1536,
+          "height": 1024,
+          "channels": 3,
+          "alpha": false,
+          "alphaThreshold": 12,
+          "visiblePixels": 1572864,
+          "transparentPixels": 0,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "width": 1536,
+            "height": 1024
+          },
+          "margins": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "source": {
+            "src": "assets/spyro/illustration.png",
+            "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27",
+            "continuity": "Spyro Reignited Trilogy (2018), modèle quadrupède de base Toys for Bob / Activision. Aucun mélange avec Skylanders ou The Legend of Spyro.",
+            "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+          },
+          "generationBrief": {
+            "id": "spyro-layer-far",
+            "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+            "promptSha256": "ce740182ccd684e4338de06568fa865a85aa473992370a2497aae8fb507ed8a0",
+            "transparentBackground": false,
+            "inputReferences": [
+              {
+                "src": "assets/spyro/illustration.png",
+                "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27"
+              }
+            ]
+          },
+          "expected": {
+            "realTransparency": false
+          },
+          "checks": [
+            {
+              "label": "Image décodable et non vide",
+              "passed": true
+            },
+            {
+              "label": "Plan lointain opaque",
+              "passed": true
+            }
+          ],
+          "technicalReady": true,
+          "runtimePreviewAllowed": true,
+          "artisticReview": "reviewed-with-limits",
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false,
+          "visualReview": {
+            "sha256": "d79f59cebe8b1a0c10bf5e722c43eb01365cd5740f2ae7220b2e1c4381aef28f",
+            "status": "reviewed-with-limits",
+            "report": "reviews/workshop-wave-04.json"
+          }
+        },
+        "middle": {
+          "id": "spyro-layer-middle",
+          "family": "spyro",
+          "kind": "layer",
+          "role": "middle",
+          "src": "assets/spyro/layers/middle.png",
+          "status": "generated",
+          "sha256": "effc49686a87371bc5ca9b71479d14a8e5d5e4c7683ad33473e25f3b63b8066e",
+          "bytes": 1337981,
+          "width": 1536,
+          "height": 1024,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 227494,
+          "transparentPixels": 1331859,
+          "bbox": {
+            "x": 4,
+            "y": 138,
+            "width": 1529,
+            "height": 561
+          },
+          "margins": {
+            "left": 4,
+            "top": 138,
+            "right": 3,
+            "bottom": 325
+          },
+          "source": {
+            "src": "assets/spyro/illustration.png",
+            "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27",
+            "continuity": "Spyro Reignited Trilogy (2018), modèle quadrupède de base Toys for Bob / Activision. Aucun mélange avec Skylanders ou The Legend of Spyro.",
+            "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+          },
+          "generationBrief": {
+            "id": "spyro-layer-middle",
+            "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+            "promptSha256": "39886cac9f54eb118412dcef6afee5d43d01369b1268c89213e068d85918b4a2",
+            "transparentBackground": true,
+            "inputReferences": [
+              {
+                "src": "assets/spyro/illustration.png",
+                "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27"
+              }
+            ]
+          },
+          "expected": {
+            "realTransparency": true
+          },
+          "checks": [
+            {
+              "label": "Image décodable et non vide",
+              "passed": true
+            },
+            {
+              "label": "Transparence réelle",
+              "passed": true
+            }
+          ],
+          "technicalReady": true,
+          "runtimePreviewAllowed": true,
+          "artisticReview": "reviewed-with-limits",
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false,
+          "visualReview": {
+            "sha256": "effc49686a87371bc5ca9b71479d14a8e5d5e4c7683ad33473e25f3b63b8066e",
+            "status": "reviewed-with-limits",
+            "report": "reviews/workshop-wave-04.json"
+          }
+        },
+        "ground": {
+          "id": "spyro-layer-ground",
+          "family": "spyro",
+          "kind": "layer",
+          "role": "ground",
+          "src": "assets/spyro/layers/ground.png",
+          "status": "generated",
+          "sha256": "002c017fb08a03f8477f8aefb118f6293732f61ff3baa573cc5e49abfcea8564",
+          "bytes": 1364115,
+          "width": 1536,
+          "height": 1024,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 464701,
+          "transparentPixels": 1076082,
+          "bbox": {
+            "x": 0,
+            "y": 716,
+            "width": 1536,
+            "height": 308
+          },
+          "margins": {
+            "left": 0,
+            "top": 716,
+            "right": 0,
+            "bottom": 0
+          },
+          "surfaceAnchorY": 728,
+          "surfaceAnchorFraction": 0.7109375,
+          "surfaceAnchorMeasurement": {
+            "alphaMinimum": 230,
+            "requiredCoverage": 0.95,
+            "scope": "Repère horizontal de placement calculé sur l’opacité du PNG. Ce repère ne décrit ni le contour de collision ni une mesure canonique du niveau."
+          },
+          "source": {
+            "src": "assets/spyro/illustration.png",
+            "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27",
+            "continuity": "Spyro Reignited Trilogy (2018), modèle quadrupède de base Toys for Bob / Activision. Aucun mélange avec Skylanders ou The Legend of Spyro.",
+            "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+          },
+          "generationBrief": {
+            "id": "spyro-layer-ground",
+            "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+            "promptSha256": "f66332d67389aeaf6d04259b53736e940226611f1f790f91a93ba669b01b925f",
+            "transparentBackground": true,
+            "inputReferences": [
+              {
+                "src": "assets/spyro/illustration.png",
+                "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27"
+              }
+            ]
+          },
+          "expected": {
+            "realTransparency": true
+          },
+          "checks": [
+            {
+              "label": "Image décodable et non vide",
+              "passed": true
+            },
+            {
+              "label": "Transparence réelle",
+              "passed": true
+            }
+          ],
+          "technicalReady": true,
+          "runtimePreviewAllowed": true,
+          "artisticReview": "reviewed-with-limits",
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false,
+          "visualReview": {
+            "sha256": "002c017fb08a03f8477f8aefb118f6293732f61ff3baa573cc5e49abfcea8564",
+            "status": "reviewed-with-limits",
+            "report": "reviews/workshop-wave-04.json"
+          }
+        }
+      },
+      "components": {},
+      "animation": null
+    },
+    {
+      "id": "portal",
+      "universe": "Portal",
+      "continuity": "Portal 2 (Valve, 2011), Chell du modèle final avec combinaison orange abaissée et Long Fall Boots. Aucune combinaison fermée Portal 1.",
+      "existing": {
+        "illustration": {
+          "src": "assets/portal/illustration.png",
+          "status": "generated",
+          "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751",
+          "bytes": 2731389,
+          "width": 1536,
+          "height": 1024,
+          "channels": 3,
+          "alpha": false,
+          "alphaThreshold": 12,
+          "visiblePixels": 1572864,
+          "transparentPixels": 0,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "width": 1536,
+            "height": 1024
+          },
+          "margins": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0
+          }
+        },
+        "decor": {
+          "src": "assets/portal/decor.png",
+          "status": "generated",
+          "sha256": "5fa67cbc0a61a30f008cd7f04d29c7254c1af720282eb43e4a6e6595ba5072f7",
+          "bytes": 1664923,
+          "width": 1254,
+          "height": 1254,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 699883,
+          "transparentPixels": 858213,
+          "bbox": {
+            "x": 145,
+            "y": 99,
+            "width": 964,
+            "height": 1054
+          },
+          "margins": {
+            "left": 145,
+            "top": 99,
+            "right": 145,
+            "bottom": 101
+          }
+        },
+        "prop": {
+          "src": "assets/portal/prop.png",
+          "status": "generated",
+          "sha256": "7a5ce7112f6cc31c717c368f33d932cff65fcbe9dc5499616880eded2990405c",
+          "bytes": 747733,
+          "width": 1254,
+          "height": 1254,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 400116,
+          "transparentPixels": 1150790,
+          "bbox": {
+            "x": 149,
+            "y": 137,
+            "width": 963,
+            "height": 976
+          },
+          "margins": {
+            "left": 149,
+            "top": 137,
+            "right": 142,
+            "bottom": 141
+          }
+        },
+        "sprite": {
+          "src": "assets/portal/old-sprite.png",
+          "status": "generated",
+          "sha256": "8746d4d8639c1d5cfb9a5d1486b8604ec1e09beccdbc4aa8ae764fdfccb292c2",
+          "bytes": 736664,
+          "width": 1024,
+          "height": 1024,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 187249,
+          "transparentPixels": 861327,
+          "bbox": {
+            "x": 25,
+            "y": 22,
+            "width": 975,
+            "height": 972
+          },
+          "margins": {
+            "left": 25,
+            "top": 22,
+            "right": 24,
+            "bottom": 30
+          },
+          "layout": {
+            "columns": 4,
+            "rows": 4,
+            "frames": 16,
+            "source": "DLC/Portal/assets/sprites/generated/heroes/portal/chell.png"
+          },
+          "classification": "existing-project-atlas",
+          "frames": [
+            {
+              "index": 0,
+              "sourceRect": {
+                "x": 0,
+                "y": 0,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 11174,
+              "transparentPixels": 54362,
+              "bbox": {
+                "x": 61,
+                "y": 23,
+                "width": 128,
+                "height": 214
+              },
+              "margins": {
+                "left": 61,
+                "top": 23,
+                "right": 67,
+                "bottom": 19
+              },
+              "anchor": {
+                "x": 110.5,
+                "y": 237
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 61,
+                "y": 234,
+                "width": 128,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 71,
+                "y": 237
+              }
+            },
+            {
+              "index": 4,
+              "sourceRect": {
+                "x": 0,
+                "y": 256,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 10627,
+              "transparentPixels": 54909,
+              "bbox": {
+                "x": 25,
+                "y": 21,
+                "width": 171,
+                "height": 204
+              },
+              "margins": {
+                "left": 25,
+                "top": 21,
+                "right": 60,
+                "bottom": 31
+              },
+              "anchor": {
+                "x": 110.5,
+                "y": 225
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 25,
+                "y": 222,
+                "width": 171,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 164.5,
+                "y": 225
+              }
+            },
+            {
+              "index": 5,
+              "sourceRect": {
+                "x": 256,
+                "y": 256,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 10742,
+              "transparentPixels": 54794,
+              "bbox": {
+                "x": 18,
+                "y": 24,
+                "width": 187,
+                "height": 204
+              },
+              "margins": {
+                "left": 18,
+                "top": 24,
+                "right": 51,
+                "bottom": 28
+              },
+              "anchor": {
+                "x": 110.5,
+                "y": 228
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 18,
+                "y": 225,
+                "width": 187,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 157.5,
+                "y": 228
+              }
+            },
+            {
+              "index": 6,
+              "sourceRect": {
+                "x": 512,
+                "y": 256,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 9787,
+              "transparentPixels": 55749,
+              "bbox": {
+                "x": 16,
+                "y": 26,
+                "width": 171,
+                "height": 200
+              },
+              "margins": {
+                "left": 16,
+                "top": 26,
+                "right": 69,
+                "bottom": 30
+              },
+              "anchor": {
+                "x": 110.5,
+                "y": 226
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 16,
+                "y": 223,
+                "width": 171,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 86,
+                "y": 226
+              }
+            },
+            {
+              "index": 7,
+              "sourceRect": {
+                "x": 768,
+                "y": 256,
+                "width": 256,
+                "height": 256
+              },
+              "visiblePixels": 10578,
+              "transparentPixels": 54958,
+              "bbox": {
+                "x": 17,
+                "y": 27,
+                "width": 169,
+                "height": 201
+              },
+              "margins": {
+                "left": 17,
+                "top": 27,
+                "right": 70,
+                "bottom": 28
+              },
+              "anchor": {
+                "x": 110.5,
+                "y": 228
+              },
+              "anchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+              "anchorSampleBand": {
+                "x": 17,
+                "y": 225,
+                "width": 169,
+                "height": 3
+              },
+              "measuredLowerBandAnchor": {
+                "x": 152,
+                "y": 228
+              }
+            }
+          ],
+          "lowerBandHorizontalSpreadPixels": 93.5,
+          "anchorHorizontalFallback": "La bande basse change de pied d’appui. Un centre X commun évite que la silhouette saute horizontalement entre deux cellules.",
+          "previewBodyHeight": 214,
+          "previewBodyHeightSpreadRatio": 0.06542056074766354,
+          "previewTargetHeight": 72,
+          "bboxCoordinateSpace": "frame-local",
+          "anchorCoordinateSpace": "frame-local",
+          "anchorScope": "Repère calculé sur une bande basse de pixels visibles pour le laboratoire. Aucune reconnaissance anatomique des pieds ni nouvelle validation des animations historiques.",
+          "previewAnimationAllowed": false,
+          "previewAnimationReview": "États du fichier antérieur conservés pour une prévisualisation de développement, sans nouvelle approbation artistique ni validation de fidélité."
+        },
+        "singlePose": {
+          "src": "assets/portal/sprite.png",
+          "status": "generated",
+          "sha256": "dcad566fc6a10f5daafa17344e363b03f6581d2178bc2a6d890f97e2eb3e8506",
+          "bytes": 598029,
+          "width": 1254,
+          "height": 1254,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 244354,
+          "transparentPixels": 1305467,
+          "bbox": {
+            "x": 426,
+            "y": 32,
+            "width": 398,
+            "height": 1180
+          },
+          "margins": {
+            "left": 426,
+            "top": 32,
+            "right": 430,
+            "bottom": 42
+          },
+          "classification": "existing-single-pose"
+        }
+      },
+      "layers": {
+        "far": {
+          "id": "portal-layer-far",
+          "family": "portal",
+          "kind": "layer",
+          "role": "far",
+          "src": "assets/portal/layers/far.png",
+          "status": "generated",
+          "sha256": "788b283a74aea61f5b016494d95596a7a8a69ef0d48d869bd5821c230111f22b",
+          "bytes": 2380083,
+          "width": 1536,
+          "height": 1024,
+          "channels": 3,
+          "alpha": false,
+          "alphaThreshold": 12,
+          "visiblePixels": 1572864,
+          "transparentPixels": 0,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "width": 1536,
+            "height": 1024
+          },
+          "margins": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "source": {
+            "src": "assets/portal/illustration.png",
+            "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751",
+            "continuity": "Portal 2 (Valve, 2011), Chell du modèle final avec combinaison orange abaissée et Long Fall Boots. Aucune combinaison fermée Portal 1.",
+            "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+          },
+          "generationBrief": {
+            "id": "portal-layer-far",
+            "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+            "promptSha256": "bda163734e4a8567a513b123c2aa65a10df65403a6eeeb131d3527ac06e39dfa",
+            "transparentBackground": false,
+            "inputReferences": [
+              {
+                "src": "assets/portal/illustration.png",
+                "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751"
+              }
+            ]
+          },
+          "expected": {
+            "realTransparency": false
+          },
+          "checks": [
+            {
+              "label": "Image décodable et non vide",
+              "passed": true
+            },
+            {
+              "label": "Plan lointain opaque",
+              "passed": true
+            }
+          ],
+          "technicalReady": true,
+          "runtimePreviewAllowed": true,
+          "artisticReview": "reviewed-with-limits",
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false,
+          "visualReview": {
+            "sha256": "788b283a74aea61f5b016494d95596a7a8a69ef0d48d869bd5821c230111f22b",
+            "status": "reviewed-with-limits",
+            "report": "reviews/workshop-wave-04.json"
+          }
+        },
+        "middle": {
+          "id": "portal-layer-middle",
+          "family": "portal",
+          "kind": "layer",
+          "role": "middle",
+          "src": "assets/portal/layers/middle.png",
+          "status": "generated",
+          "sha256": "22dbf7e5e0c3a93be4d1c5bbd71837b0f7499f640fd146a7b5c59a721d3c6be0",
+          "bytes": 1524374,
+          "width": 1536,
+          "height": 1024,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 375489,
+          "transparentPixels": 1170146,
+          "bbox": {
+            "x": 7,
+            "y": 0,
+            "width": 1529,
+            "height": 746
+          },
+          "margins": {
+            "left": 7,
+            "top": 0,
+            "right": 0,
+            "bottom": 278
+          },
+          "source": {
+            "src": "assets/portal/illustration.png",
+            "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751",
+            "continuity": "Portal 2 (Valve, 2011), Chell du modèle final avec combinaison orange abaissée et Long Fall Boots. Aucune combinaison fermée Portal 1.",
+            "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+          },
+          "generationBrief": {
+            "id": "portal-layer-middle",
+            "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+            "promptSha256": "01b3b4a5fb3674973a0e93f4bbc58438f2af897de4577498d8cfec05abc01d8a",
+            "transparentBackground": true,
+            "inputReferences": [
+              {
+                "src": "assets/portal/illustration.png",
+                "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751"
+              }
+            ]
+          },
+          "expected": {
+            "realTransparency": true
+          },
+          "checks": [
+            {
+              "label": "Image décodable et non vide",
+              "passed": true
+            },
+            {
+              "label": "Transparence réelle",
+              "passed": true
+            }
+          ],
+          "technicalReady": true,
+          "runtimePreviewAllowed": true,
+          "artisticReview": "reviewed-with-limits",
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false,
+          "visualReview": {
+            "sha256": "22dbf7e5e0c3a93be4d1c5bbd71837b0f7499f640fd146a7b5c59a721d3c6be0",
+            "status": "reviewed-with-limits",
+            "report": "reviews/workshop-wave-04.json"
+          }
+        },
+        "ground": {
+          "id": "portal-layer-ground",
+          "family": "portal",
+          "kind": "layer",
+          "role": "ground",
+          "src": "assets/portal/layers/ground.png",
+          "status": "generated",
+          "sha256": "dc26dacbcd6025f6022a1e4227518bd20611f5eadb94b35f575bbda12a093c59",
+          "bytes": 1131528,
+          "width": 1536,
+          "height": 1024,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 388803,
+          "transparentPixels": 1174453,
+          "bbox": {
+            "x": 0,
+            "y": 770,
+            "width": 1536,
+            "height": 254
+          },
+          "margins": {
+            "left": 0,
+            "top": 770,
+            "right": 0,
+            "bottom": 0
+          },
+          "surfaceAnchorY": 773,
+          "surfaceAnchorFraction": 0.7548828125,
+          "surfaceAnchorMeasurement": {
+            "alphaMinimum": 230,
+            "requiredCoverage": 0.95,
+            "scope": "Repère horizontal de placement calculé sur l’opacité du PNG. Ce repère ne décrit ni le contour de collision ni une mesure canonique du niveau."
+          },
+          "source": {
+            "src": "assets/portal/illustration.png",
+            "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751",
+            "continuity": "Portal 2 (Valve, 2011), Chell du modèle final avec combinaison orange abaissée et Long Fall Boots. Aucune combinaison fermée Portal 1.",
+            "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+          },
+          "generationBrief": {
+            "id": "portal-layer-ground",
+            "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+            "promptSha256": "38bf7f136886fdd27bedd47326ad705d360901e479037231e9ce1393a2e0a177",
+            "transparentBackground": true,
+            "inputReferences": [
+              {
+                "src": "assets/portal/illustration.png",
+                "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751"
+              }
+            ]
+          },
+          "expected": {
+            "realTransparency": true
+          },
+          "checks": [
+            {
+              "label": "Image décodable et non vide",
+              "passed": true
+            },
+            {
+              "label": "Transparence réelle",
+              "passed": true
+            }
+          ],
+          "technicalReady": true,
+          "runtimePreviewAllowed": true,
+          "artisticReview": "reviewed-with-limits",
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false,
+          "visualReview": {
+            "sha256": "dc26dacbcd6025f6022a1e4227518bd20611f5eadb94b35f575bbda12a093c59",
+            "status": "reviewed-with-limits",
+            "report": "reviews/workshop-wave-04.json"
+          }
+        }
+      },
+      "components": {
+        "shoe-left": {
+          "id": "portal-shoe-left",
+          "family": "portal",
+          "kind": "component",
+          "role": "shoe-left",
+          "src": "assets/portal/components/shoe-left.png",
+          "status": "generated",
+          "sha256": "b0ea8ea2857d9fff8082e221ad33b5af29218c6066f5039ceb53e7e4fc9f42e7",
+          "bytes": 484986,
+          "width": 1254,
+          "height": 1254,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 268455,
+          "transparentPixels": 1295309,
+          "bbox": {
+            "x": 367,
+            "y": 95,
+            "width": 503,
+            "height": 1085
+          },
+          "margins": {
+            "left": 367,
+            "top": 95,
+            "right": 384,
+            "bottom": 74
+          },
+          "source": {
+            "src": "assets/portal/prop.png",
+            "sha256": "7a5ce7112f6cc31c717c368f33d932cff65fcbe9dc5499616880eded2990405c",
+            "continuity": "Portal 2 (Valve, 2011), Chell du modèle final avec combinaison orange abaissée et Long Fall Boots. Aucune combinaison fermée Portal 1.",
+            "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+          },
+          "generationBrief": {
+            "id": "portal-shoe-left",
+            "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+            "promptSha256": "fa6d5b42cb44a97328afb2de6ba808486048f877acfeb8caee261c4a58375fa2",
+            "transparentBackground": true,
+            "inputReferences": [
+              {
+                "src": "assets/portal/prop.png",
+                "sha256": "7a5ce7112f6cc31c717c368f33d932cff65fcbe9dc5499616880eded2990405c"
+              },
+              {
+                "src": "assets/portal/reference-prop.png",
+                "sha256": "12e8edafe708ab1e348ff1997335c0fcd9c223e89cc7bc2c1a208f9ce611a9a1"
+              }
+            ]
+          },
+          "expected": {
+            "realTransparency": true,
+            "minimumClearMargin": 4
+          },
+          "checks": [
+            {
+              "label": "Image décodable et non vide",
+              "passed": true
+            },
+            {
+              "label": "Transparence réelle",
+              "passed": true
+            },
+            {
+              "label": "Silhouette utile entière et marge sur les quatre côtés",
+              "passed": true
+            }
+          ],
+          "technicalReady": true,
+          "runtimePreviewAllowed": true,
+          "artisticReview": "reviewed-with-limits",
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false,
+          "visualReview": {
+            "sha256": "b0ea8ea2857d9fff8082e221ad33b5af29218c6066f5039ceb53e7e4fc9f42e7",
+            "status": "reviewed-with-limits",
+            "report": "reviews/workshop-wave-04.json"
+          }
+        },
+        "shoe-right": {
+          "id": "portal-shoe-right",
+          "family": "portal",
+          "kind": "component",
+          "role": "shoe-right",
+          "src": "assets/portal/components/shoe-right.png",
+          "status": "generated",
+          "sha256": "064d66dec18baa0563b3769dd3a02a00148146da17bb529cdf792268d84667d2",
+          "bytes": 453156,
+          "width": 1254,
+          "height": 1254,
+          "channels": 4,
+          "alpha": true,
+          "alphaThreshold": 12,
+          "visiblePixels": 244102,
+          "transparentPixels": 1319560,
+          "bbox": {
+            "x": 403,
+            "y": 126,
+            "width": 456,
+            "height": 1021
+          },
+          "margins": {
+            "left": 403,
+            "top": 126,
+            "right": 395,
+            "bottom": 107
+          },
+          "source": {
+            "src": "assets/portal/prop.png",
+            "sha256": "7a5ce7112f6cc31c717c368f33d932cff65fcbe9dc5499616880eded2990405c",
+            "continuity": "Portal 2 (Valve, 2011), Chell du modèle final avec combinaison orange abaissée et Long Fall Boots. Aucune combinaison fermée Portal 1.",
+            "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+          },
+          "generationBrief": {
+            "id": "portal-shoe-right",
+            "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+            "promptSha256": "24a655ec0e18a15f97a08ad3bfe7d1923213b0b3815105024561c38906f9ecd1",
+            "transparentBackground": true,
+            "inputReferences": [
+              {
+                "src": "assets/portal/prop.png",
+                "sha256": "7a5ce7112f6cc31c717c368f33d932cff65fcbe9dc5499616880eded2990405c"
+              },
+              {
+                "src": "assets/portal/reference-prop.png",
+                "sha256": "12e8edafe708ab1e348ff1997335c0fcd9c223e89cc7bc2c1a208f9ce611a9a1"
+              }
+            ]
+          },
+          "expected": {
+            "realTransparency": true,
+            "minimumClearMargin": 4
+          },
+          "checks": [
+            {
+              "label": "Image décodable et non vide",
+              "passed": true
+            },
+            {
+              "label": "Transparence réelle",
+              "passed": true
+            },
+            {
+              "label": "Silhouette utile entière et marge sur les quatre côtés",
+              "passed": true
+            }
+          ],
+          "technicalReady": true,
+          "runtimePreviewAllowed": true,
+          "artisticReview": "reviewed-with-limits",
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false,
+          "visualReview": {
+            "sha256": "064d66dec18baa0563b3769dd3a02a00148146da17bb529cdf792268d84667d2",
+            "status": "reviewed-with-limits",
+            "report": "reviews/workshop-wave-04.json"
+          }
+        }
+      },
+      "animation": {
+        "id": "portal-chell-walk",
+        "family": "portal",
+        "kind": "animation",
+        "role": "walk",
+        "src": "assets/portal/animation/chell-walk.png",
+        "status": "generated",
+        "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000",
+        "bytes": 1953575,
+        "width": 1536,
+        "height": 1024,
+        "channels": 4,
+        "alpha": true,
+        "alphaThreshold": 12,
+        "visiblePixels": 453369,
+        "transparentPixels": 1064476,
+        "bbox": {
+          "x": 16,
+          "y": 112,
+          "width": 1449,
+          "height": 799
+        },
+        "margins": {
+          "left": 16,
+          "top": 112,
+          "right": 71,
+          "bottom": 113
+        },
+        "source": {
+          "src": "assets/portal/sprite.png",
+          "sha256": "dcad566fc6a10f5daafa17344e363b03f6581d2178bc2a6d890f97e2eb3e8506",
+          "continuity": "Portal 2 (Valve, 2011), Chell du modèle final avec combinaison orange abaissée et Long Fall Boots. Aucune combinaison fermée Portal 1.",
+          "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+        },
+        "generationBrief": {
+          "id": "portal-chell-walk",
+          "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+          "promptSha256": "105a85e986938184a9d9da955d4c5f74434fb986e32232147e873c6f0ef3c5b9",
+          "transparentBackground": true,
+          "inputReferences": [
+            {
+              "src": "assets/portal/sprite.png",
+              "sha256": "dcad566fc6a10f5daafa17344e363b03f6581d2178bc2a6d890f97e2eb3e8506"
+            },
+            {
+              "src": "assets/portal/animation/chell-walk-attempt-01.png",
+              "sha256": "daea29284a71a0d10afa3103647a1d33b54ef28e82946ca193201653ddff7418"
+            }
+          ]
+        },
+        "expected": {
+          "realTransparency": true
+        },
+        "checks": [
+          {
+            "label": "Image décodable et non vide",
+            "passed": true
+          },
+          {
+            "label": "Transparence réelle",
+            "passed": true
+          },
+          {
+            "label": "Grille de quatre cellules entières",
+            "passed": true
+          },
+          {
+            "label": "Quatre cellules visibles et détourées",
+            "passed": true
+          },
+          {
+            "label": "Quatre silhouettes entières dans leurs cellules",
+            "passed": false
+          },
+          {
+            "label": "Cellules de pixels distinctes, sans duplication exacte",
+            "passed": true
+          }
+        ],
+        "technicalReady": false,
+        "runtimePreviewAllowed": false,
+        "artisticReview": "review-required",
+        "canonicalFidelityApproved": false,
+        "runtimeIntegrated": false,
+        "visualReview": {
+          "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000",
+          "status": "review-required",
+          "report": "reviews/workshop-wave-04.json"
+        },
+        "columns": 4,
+        "rows": 1,
+        "frameCount": 4,
+        "fps": 6,
+        "bboxCoordinateSpace": "frame-local",
+        "anchorCoordinateSpace": "frame-local",
+        "frames": [
+          {
+            "index": 0,
+            "sourceRect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 1024
+            },
+            "visiblePixels": 123203,
+            "transparentPixels": 254513,
+            "bbox": {
+              "x": 16,
+              "y": 112,
+              "width": 368,
+              "height": 799
+            },
+            "margins": {
+              "left": 16,
+              "top": 112,
+              "right": 0,
+              "bottom": 113
+            },
+            "pixelSha256": "0d9381db130e383dd24aa91f9d0bd0a0e95070f0cf77ec0a1d0c879304f6d9d4",
+            "source": {
+              "src": "assets/portal/animation/chell-walk.png",
+              "status": "generated",
+              "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000",
+              "width": 1536,
+              "height": 1024,
+              "alpha": true
+            },
+            "normalizationScale": 1,
+            "sourceScale": 1,
+            "anchor": {
+              "x": 200,
+              "y": 911
+            }
+          },
+          {
+            "index": 1,
+            "sourceRect": {
+              "x": 384,
+              "y": 0,
+              "width": 384,
+              "height": 1024
+            },
+            "visiblePixels": 107066,
+            "transparentPixels": 272592,
+            "bbox": {
+              "x": 0,
+              "y": 112,
+              "width": 325,
+              "height": 798
+            },
+            "margins": {
+              "left": 0,
+              "top": 112,
+              "right": 59,
+              "bottom": 114
+            },
+            "pixelSha256": "0c3aa9195df2d839cbfdbca67ba6b9c3dd89a358976c2db464ee72c92c85a50f",
+            "source": {
+              "src": "assets/portal/animation/chell-walk.png",
+              "status": "generated",
+              "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000",
+              "width": 1536,
+              "height": 1024,
+              "alpha": true
+            },
+            "normalizationScale": 1,
+            "sourceScale": 1,
+            "anchor": {
+              "x": 162.5,
+              "y": 910
+            }
+          },
+          {
+            "index": 2,
+            "sourceRect": {
+              "x": 768,
+              "y": 0,
+              "width": 384,
+              "height": 1024
+            },
+            "visiblePixels": 118168,
+            "transparentPixels": 260884,
+            "bbox": {
+              "x": 0,
+              "y": 112,
+              "width": 384,
+              "height": 799
+            },
+            "margins": {
+              "left": 0,
+              "top": 112,
+              "right": 0,
+              "bottom": 113
+            },
+            "pixelSha256": "bbc8d15a64ed27c70c9b512236f12084755bd24076b480351ea6a37dfd995249",
+            "source": {
+              "src": "assets/portal/animation/chell-walk.png",
+              "status": "generated",
+              "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000",
+              "width": 1536,
+              "height": 1024,
+              "alpha": true
+            },
+            "normalizationScale": 1,
+            "sourceScale": 1,
+            "anchor": {
+              "x": 192,
+              "y": 911
+            }
+          },
+          {
+            "index": 3,
+            "sourceRect": {
+              "x": 1152,
+              "y": 0,
+              "width": 384,
+              "height": 1024
+            },
+            "visiblePixels": 104932,
+            "transparentPixels": 276487,
+            "bbox": {
+              "x": 0,
+              "y": 112,
+              "width": 313,
+              "height": 798
+            },
+            "margins": {
+              "left": 0,
+              "top": 112,
+              "right": 71,
+              "bottom": 114
+            },
+            "pixelSha256": "fac40753b7ccbc7b75e72a3276a98898f59db8a87eaa97926548632762083214",
+            "source": {
+              "src": "assets/portal/animation/chell-walk.png",
+              "status": "generated",
+              "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000",
+              "width": 1536,
+              "height": 1024,
+              "alpha": true
+            },
+            "normalizationScale": 1,
+            "sourceScale": 1,
+            "anchor": {
+              "x": 156.5,
+              "y": 910
+            }
+          }
+        ],
+        "previewScope": "Aperçu de développement uniquement, sans intégration aux modes de jeu ni approbation 1:1.",
+        "gridDivisible": true,
+        "bodyHeightSpreadRatio": 0.0012515644555694619,
+        "previewBodyHeight": 799,
+        "distinctPixelCellsDoNotCertifyAnimation": true,
+        "sourceImages": [
+          {
+            "src": "assets/portal/animation/chell-walk.png",
+            "status": "generated",
+            "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000",
+            "width": 1536,
+            "height": 1024,
+            "alpha": true
+          }
+        ],
+        "sequenceSha256": "58fecb8f13d4ad82ea28516c919129eecc80ddb520b29cf247758f4d1fabe453",
+        "classification": "single-sheet-four-frame-study"
+      }
+    }
+  ],
+  "entries": [
+    {
+      "id": "final-fantasy-vii-layer-far",
+      "family": "final-fantasy-vii",
+      "kind": "layer",
+      "role": "far",
+      "src": "assets/final-fantasy-vii/layers/far.png",
+      "status": "generated",
+      "sha256": "5d573881ca7ba68b94a35c35773ab5de550cd464f0306761dc7e2894d6a02fd1",
+      "bytes": 2193725,
+      "width": 1536,
+      "height": 1024,
+      "channels": 3,
+      "alpha": false,
+      "alphaThreshold": 12,
+      "visiblePixels": 1572864,
+      "transparentPixels": 0,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1536,
+        "height": 1024
+      },
+      "margins": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "source": {
+        "src": "assets/final-fantasy-vii/illustration.png",
+        "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05",
+        "continuity": "Final Fantasy VII (1997), Cloud en tenue SOLDIER-style violette du modèle de combat original, infrastructure Mako de Midgar. Aucune tenue Remake ou Advent Children.",
+        "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+      },
+      "generationBrief": {
+        "id": "final-fantasy-vii-layer-far",
+        "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+        "promptSha256": "6cf5b5b1210f41c47f18763a72e4ece7eb45a7dcf9690be78224d9b835dc8c2f",
+        "transparentBackground": false,
+        "inputReferences": [
+          {
+            "src": "assets/final-fantasy-vii/illustration.png",
+            "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05"
+          }
+        ]
+      },
+      "expected": {
+        "realTransparency": false
+      },
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Plan lointain opaque",
+          "passed": true
+        }
+      ],
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "artisticReview": "reviewed-with-limits",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "visualReview": {
+        "sha256": "5d573881ca7ba68b94a35c35773ab5de550cd464f0306761dc7e2894d6a02fd1",
+        "status": "reviewed-with-limits",
+        "report": "reviews/workshop-wave-04.json"
+      }
+    },
+    {
+      "id": "final-fantasy-vii-layer-middle",
+      "family": "final-fantasy-vii",
+      "kind": "layer",
+      "role": "middle",
+      "src": "assets/final-fantasy-vii/layers/middle.png",
+      "status": "generated",
+      "sha256": "a845f9dc8ab6a0e50221984efa5c44a708c3f822343c99792b18948a25647dbc",
+      "bytes": 1449093,
+      "width": 1536,
+      "height": 1024,
+      "channels": 4,
+      "alpha": true,
+      "alphaThreshold": 12,
+      "visiblePixels": 529724,
+      "transparentPixels": 1032709,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1536,
+        "height": 721
+      },
+      "margins": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 303
+      },
+      "source": {
+        "src": "assets/final-fantasy-vii/illustration.png",
+        "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05",
+        "continuity": "Final Fantasy VII (1997), Cloud en tenue SOLDIER-style violette du modèle de combat original, infrastructure Mako de Midgar. Aucune tenue Remake ou Advent Children.",
+        "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+      },
+      "generationBrief": {
+        "id": "final-fantasy-vii-layer-middle",
+        "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+        "promptSha256": "d8f1d4b17763ff32e598b488876a221803ed43b116e4fb2449175c57f67ab741",
+        "transparentBackground": true,
+        "inputReferences": [
+          {
+            "src": "assets/final-fantasy-vii/illustration.png",
+            "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05"
+          }
+        ]
+      },
+      "expected": {
+        "realTransparency": true
+      },
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        }
+      ],
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "artisticReview": "reviewed-with-limits",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "visualReview": {
+        "sha256": "a845f9dc8ab6a0e50221984efa5c44a708c3f822343c99792b18948a25647dbc",
+        "status": "reviewed-with-limits",
+        "report": "reviews/workshop-wave-04.json"
+      }
+    },
+    {
+      "id": "final-fantasy-vii-layer-ground",
+      "family": "final-fantasy-vii",
+      "kind": "layer",
+      "role": "ground",
+      "src": "assets/final-fantasy-vii/layers/ground.png",
+      "status": "generated",
+      "sha256": "2e0bdf1b141a5b2e65e0e0d9c75ee3ecfa14e0d1ef729b74e335e5ade8b6fba0",
+      "bytes": 1370876,
+      "width": 1536,
+      "height": 1024,
+      "channels": 4,
+      "alpha": true,
+      "alphaThreshold": 12,
+      "visiblePixels": 446976,
+      "transparentPixels": 1115208,
+      "bbox": {
+        "x": 0,
+        "y": 733,
+        "width": 1536,
+        "height": 291
+      },
+      "margins": {
+        "left": 0,
+        "top": 733,
+        "right": 0,
+        "bottom": 0
+      },
+      "surfaceAnchorY": 735,
+      "surfaceAnchorFraction": 0.7177734375,
+      "surfaceAnchorMeasurement": {
+        "alphaMinimum": 230,
+        "requiredCoverage": 0.95,
+        "scope": "Repère horizontal de placement calculé sur l’opacité du PNG. Ce repère ne décrit ni le contour de collision ni une mesure canonique du niveau."
+      },
+      "source": {
+        "src": "assets/final-fantasy-vii/illustration.png",
+        "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05",
+        "continuity": "Final Fantasy VII (1997), Cloud en tenue SOLDIER-style violette du modèle de combat original, infrastructure Mako de Midgar. Aucune tenue Remake ou Advent Children.",
+        "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+      },
+      "generationBrief": {
+        "id": "final-fantasy-vii-layer-ground",
+        "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+        "promptSha256": "58e18d99f6ece3f8150923d28e21f6957fdcb3a3a5d066c0003bfd1fc316702b",
+        "transparentBackground": true,
+        "inputReferences": [
+          {
+            "src": "assets/final-fantasy-vii/illustration.png",
+            "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05"
+          }
+        ]
+      },
+      "expected": {
+        "realTransparency": true
+      },
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        }
+      ],
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "artisticReview": "reviewed-with-limits",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "visualReview": {
+        "sha256": "2e0bdf1b141a5b2e65e0e0d9c75ee3ecfa14e0d1ef729b74e335e5ade8b6fba0",
+        "status": "reviewed-with-limits",
+        "report": "reviews/workshop-wave-04.json"
+      }
+    },
+    {
+      "id": "crash-bandicoot-layer-far",
+      "family": "crash-bandicoot",
+      "kind": "layer",
+      "role": "far",
+      "src": "assets/crash-bandicoot/layers/far.png",
+      "status": "generated",
+      "sha256": "2f36b7824ce98242ce9a24a11c345374b7dd4ec8c6ab69329da12283416fb1fd",
+      "bytes": 1906196,
+      "width": 1536,
+      "height": 1024,
+      "channels": 3,
+      "alpha": false,
+      "alphaThreshold": 12,
+      "visiblePixels": 1572864,
+      "transparentPixels": 0,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1536,
+        "height": 1024
+      },
+      "margins": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "source": {
+        "src": "assets/crash-bandicoot/illustration.png",
+        "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920",
+        "continuity": "Crash Bandicoot 4: It’s About Time (2020), modèle de base Toys for Bob / Activision. Aucun mélange avec N. Sane Trilogy ou Titans.",
+        "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+      },
+      "generationBrief": {
+        "id": "crash-bandicoot-layer-far",
+        "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+        "promptSha256": "71311175f9b8cf65153d0027555cce21b415578ee8ba41ad61311a9262fb46cd",
+        "transparentBackground": false,
+        "inputReferences": [
+          {
+            "src": "assets/crash-bandicoot/illustration.png",
+            "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920"
+          }
+        ]
+      },
+      "expected": {
+        "realTransparency": false
+      },
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Plan lointain opaque",
+          "passed": true
+        }
+      ],
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "artisticReview": "reviewed-with-limits",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "visualReview": {
+        "sha256": "2f36b7824ce98242ce9a24a11c345374b7dd4ec8c6ab69329da12283416fb1fd",
+        "status": "reviewed-with-limits",
+        "report": "reviews/workshop-wave-04.json"
+      }
+    },
+    {
+      "id": "crash-bandicoot-layer-middle",
+      "family": "crash-bandicoot",
+      "kind": "layer",
+      "role": "middle",
+      "src": "assets/crash-bandicoot/layers/middle.png",
+      "status": "generated",
+      "sha256": "e03e09e5a8cf77ab96be9cc0259953d6cd414c039a605daf1dee0ae23242f930",
+      "bytes": 1482700,
+      "width": 1536,
+      "height": 1024,
+      "channels": 4,
+      "alpha": true,
+      "alphaThreshold": 12,
+      "visiblePixels": 373087,
+      "transparentPixels": 1168000,
+      "bbox": {
+        "x": 0,
+        "y": 62,
+        "width": 1536,
+        "height": 678
+      },
+      "margins": {
+        "left": 0,
+        "top": 62,
+        "right": 0,
+        "bottom": 284
+      },
+      "source": {
+        "src": "assets/crash-bandicoot/illustration.png",
+        "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920",
+        "continuity": "Crash Bandicoot 4: It’s About Time (2020), modèle de base Toys for Bob / Activision. Aucun mélange avec N. Sane Trilogy ou Titans.",
+        "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+      },
+      "generationBrief": {
+        "id": "crash-bandicoot-layer-middle",
+        "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+        "promptSha256": "d7ba37491348cb317c21c5a94e1106845eff259b69e54e571ab36b6cc4b4e002",
+        "transparentBackground": true,
+        "inputReferences": [
+          {
+            "src": "assets/crash-bandicoot/illustration.png",
+            "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920"
+          }
+        ]
+      },
+      "expected": {
+        "realTransparency": true
+      },
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        }
+      ],
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "artisticReview": "reviewed-with-limits",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "visualReview": {
+        "sha256": "e03e09e5a8cf77ab96be9cc0259953d6cd414c039a605daf1dee0ae23242f930",
+        "status": "reviewed-with-limits",
+        "report": "reviews/workshop-wave-04.json"
+      }
+    },
+    {
+      "id": "crash-bandicoot-layer-ground",
+      "family": "crash-bandicoot",
+      "kind": "layer",
+      "role": "ground",
+      "src": "assets/crash-bandicoot/layers/ground.png",
+      "status": "generated",
+      "sha256": "552284e1537d4f916d4f2b18e456390e594c90a6a2e9711b4bfd978d1b7160be",
+      "bytes": 1081115,
+      "width": 1536,
+      "height": 1024,
+      "channels": 4,
+      "alpha": true,
+      "alphaThreshold": 12,
+      "visiblePixels": 355649,
+      "transparentPixels": 1209538,
+      "bbox": {
+        "x": 0,
+        "y": 784,
+        "width": 1536,
+        "height": 240
+      },
+      "margins": {
+        "left": 0,
+        "top": 784,
+        "right": 0,
+        "bottom": 0
+      },
+      "surfaceAnchorY": 797,
+      "surfaceAnchorFraction": 0.7783203125,
+      "surfaceAnchorMeasurement": {
+        "alphaMinimum": 230,
+        "requiredCoverage": 0.95,
+        "scope": "Repère horizontal de placement calculé sur l’opacité du PNG. Ce repère ne décrit ni le contour de collision ni une mesure canonique du niveau."
+      },
+      "source": {
+        "src": "assets/crash-bandicoot/illustration.png",
+        "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920",
+        "continuity": "Crash Bandicoot 4: It’s About Time (2020), modèle de base Toys for Bob / Activision. Aucun mélange avec N. Sane Trilogy ou Titans.",
+        "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+      },
+      "generationBrief": {
+        "id": "crash-bandicoot-layer-ground",
+        "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+        "promptSha256": "848bdbfca9546a0d18ef8e3a7ae096f63dad6f8b175bfa75f5237d112fa60960",
+        "transparentBackground": true,
+        "inputReferences": [
+          {
+            "src": "assets/crash-bandicoot/illustration.png",
+            "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920"
+          }
+        ]
+      },
+      "expected": {
+        "realTransparency": true
+      },
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        }
+      ],
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "artisticReview": "reviewed-with-limits",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "visualReview": {
+        "sha256": "552284e1537d4f916d4f2b18e456390e594c90a6a2e9711b4bfd978d1b7160be",
+        "status": "reviewed-with-limits",
+        "report": "reviews/workshop-wave-04.json"
+      }
+    },
+    {
+      "id": "crash-bandicoot-shoe-left",
+      "family": "crash-bandicoot",
+      "kind": "component",
+      "role": "shoe-left",
+      "src": "assets/crash-bandicoot/components/shoe-left.png",
+      "status": "generated",
+      "sha256": "18ab3e1978b8a3b5810b3d98d37d149913f14f179f55f2ebe64d638a2b6a8e19",
+      "bytes": 722361,
+      "width": 1254,
+      "height": 1254,
+      "channels": 4,
+      "alpha": true,
+      "alphaThreshold": 12,
+      "visiblePixels": 414519,
+      "transparentPixels": 1150736,
+      "bbox": {
+        "x": 163,
+        "y": 265,
+        "width": 873,
+        "height": 758
+      },
+      "margins": {
+        "left": 163,
+        "top": 265,
+        "right": 218,
+        "bottom": 231
+      },
+      "source": {
+        "src": "assets/crash-bandicoot/prop.png",
+        "sha256": "b04670fb40946f8cd6ed28d620994a37258b1f9fb4d6069cd74b2bb604b78e13",
+        "continuity": "Crash Bandicoot 4: It’s About Time (2020), modèle de base Toys for Bob / Activision. Aucun mélange avec N. Sane Trilogy ou Titans.",
+        "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+      },
+      "generationBrief": {
+        "id": "crash-bandicoot-shoe-left",
+        "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+        "promptSha256": "bf2f17f4e0c711a9f47956026b2aea5681fc473504fabdbca52de6a3645cb7d2",
+        "transparentBackground": true,
+        "inputReferences": [
+          {
+            "src": "assets/crash-bandicoot/prop.png",
+            "sha256": "b04670fb40946f8cd6ed28d620994a37258b1f9fb4d6069cd74b2bb604b78e13"
+          },
+          {
+            "src": "assets/crash-bandicoot/reference-prop.png",
+            "sha256": "7e047643f8e329264f6b02df490b98557b5eb36f594de676379874fedcdf06f8"
+          }
+        ]
+      },
+      "expected": {
+        "realTransparency": true,
+        "minimumClearMargin": 4
+      },
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Silhouette utile entière et marge sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "artisticReview": "reviewed-with-limits",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "visualReview": {
+        "sha256": "18ab3e1978b8a3b5810b3d98d37d149913f14f179f55f2ebe64d638a2b6a8e19",
+        "status": "reviewed-with-limits",
+        "report": "reviews/workshop-wave-04.json"
+      }
+    },
+    {
+      "id": "crash-bandicoot-shoe-right",
+      "family": "crash-bandicoot",
+      "kind": "component",
+      "role": "shoe-right",
+      "src": "assets/crash-bandicoot/components/shoe-right.png",
+      "status": "generated",
+      "sha256": "cc55c7240c0a458f63c73a9a626a6517b8c023bb9fdad45dee7a47095177fb52",
+      "bytes": 769846,
+      "width": 1254,
+      "height": 1254,
+      "channels": 4,
+      "alpha": true,
+      "alphaThreshold": 12,
+      "visiblePixels": 441099,
+      "transparentPixels": 1124569,
+      "bbox": {
+        "x": 159,
+        "y": 277,
+        "width": 937,
+        "height": 715
+      },
+      "margins": {
+        "left": 159,
+        "top": 277,
+        "right": 158,
+        "bottom": 262
+      },
+      "source": {
+        "src": "assets/crash-bandicoot/prop.png",
+        "sha256": "b04670fb40946f8cd6ed28d620994a37258b1f9fb4d6069cd74b2bb604b78e13",
+        "continuity": "Crash Bandicoot 4: It’s About Time (2020), modèle de base Toys for Bob / Activision. Aucun mélange avec N. Sane Trilogy ou Titans.",
+        "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+      },
+      "generationBrief": {
+        "id": "crash-bandicoot-shoe-right",
+        "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+        "promptSha256": "6d43b1b98edcc58abdc5e756864c46a0ccaead391c8ffeef9b8c54c3652ee5bc",
+        "transparentBackground": true,
+        "inputReferences": [
+          {
+            "src": "assets/crash-bandicoot/prop.png",
+            "sha256": "b04670fb40946f8cd6ed28d620994a37258b1f9fb4d6069cd74b2bb604b78e13"
+          },
+          {
+            "src": "assets/crash-bandicoot/reference-prop.png",
+            "sha256": "7e047643f8e329264f6b02df490b98557b5eb36f594de676379874fedcdf06f8"
+          }
+        ]
+      },
+      "expected": {
+        "realTransparency": true,
+        "minimumClearMargin": 4
+      },
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Silhouette utile entière et marge sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "artisticReview": "reviewed-with-limits",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "visualReview": {
+        "sha256": "cc55c7240c0a458f63c73a9a626a6517b8c023bb9fdad45dee7a47095177fb52",
+        "status": "reviewed-with-limits",
+        "report": "reviews/workshop-wave-04.json"
+      }
+    },
+    {
+      "id": "spyro-layer-far",
+      "family": "spyro",
+      "kind": "layer",
+      "role": "far",
+      "src": "assets/spyro/layers/far.png",
+      "status": "generated",
+      "sha256": "d79f59cebe8b1a0c10bf5e722c43eb01365cd5740f2ae7220b2e1c4381aef28f",
+      "bytes": 1636538,
+      "width": 1536,
+      "height": 1024,
+      "channels": 3,
+      "alpha": false,
+      "alphaThreshold": 12,
+      "visiblePixels": 1572864,
+      "transparentPixels": 0,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1536,
+        "height": 1024
+      },
+      "margins": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "source": {
+        "src": "assets/spyro/illustration.png",
+        "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27",
+        "continuity": "Spyro Reignited Trilogy (2018), modèle quadrupède de base Toys for Bob / Activision. Aucun mélange avec Skylanders ou The Legend of Spyro.",
+        "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+      },
+      "generationBrief": {
+        "id": "spyro-layer-far",
+        "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+        "promptSha256": "ce740182ccd684e4338de06568fa865a85aa473992370a2497aae8fb507ed8a0",
+        "transparentBackground": false,
+        "inputReferences": [
+          {
+            "src": "assets/spyro/illustration.png",
+            "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27"
+          }
+        ]
+      },
+      "expected": {
+        "realTransparency": false
+      },
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Plan lointain opaque",
+          "passed": true
+        }
+      ],
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "artisticReview": "reviewed-with-limits",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "visualReview": {
+        "sha256": "d79f59cebe8b1a0c10bf5e722c43eb01365cd5740f2ae7220b2e1c4381aef28f",
+        "status": "reviewed-with-limits",
+        "report": "reviews/workshop-wave-04.json"
+      }
+    },
+    {
+      "id": "spyro-layer-middle",
+      "family": "spyro",
+      "kind": "layer",
+      "role": "middle",
+      "src": "assets/spyro/layers/middle.png",
+      "status": "generated",
+      "sha256": "effc49686a87371bc5ca9b71479d14a8e5d5e4c7683ad33473e25f3b63b8066e",
+      "bytes": 1337981,
+      "width": 1536,
+      "height": 1024,
+      "channels": 4,
+      "alpha": true,
+      "alphaThreshold": 12,
+      "visiblePixels": 227494,
+      "transparentPixels": 1331859,
+      "bbox": {
+        "x": 4,
+        "y": 138,
+        "width": 1529,
+        "height": 561
+      },
+      "margins": {
+        "left": 4,
+        "top": 138,
+        "right": 3,
+        "bottom": 325
+      },
+      "source": {
+        "src": "assets/spyro/illustration.png",
+        "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27",
+        "continuity": "Spyro Reignited Trilogy (2018), modèle quadrupède de base Toys for Bob / Activision. Aucun mélange avec Skylanders ou The Legend of Spyro.",
+        "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+      },
+      "generationBrief": {
+        "id": "spyro-layer-middle",
+        "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+        "promptSha256": "39886cac9f54eb118412dcef6afee5d43d01369b1268c89213e068d85918b4a2",
+        "transparentBackground": true,
+        "inputReferences": [
+          {
+            "src": "assets/spyro/illustration.png",
+            "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27"
+          }
+        ]
+      },
+      "expected": {
+        "realTransparency": true
+      },
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        }
+      ],
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "artisticReview": "reviewed-with-limits",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "visualReview": {
+        "sha256": "effc49686a87371bc5ca9b71479d14a8e5d5e4c7683ad33473e25f3b63b8066e",
+        "status": "reviewed-with-limits",
+        "report": "reviews/workshop-wave-04.json"
+      }
+    },
+    {
+      "id": "spyro-layer-ground",
+      "family": "spyro",
+      "kind": "layer",
+      "role": "ground",
+      "src": "assets/spyro/layers/ground.png",
+      "status": "generated",
+      "sha256": "002c017fb08a03f8477f8aefb118f6293732f61ff3baa573cc5e49abfcea8564",
+      "bytes": 1364115,
+      "width": 1536,
+      "height": 1024,
+      "channels": 4,
+      "alpha": true,
+      "alphaThreshold": 12,
+      "visiblePixels": 464701,
+      "transparentPixels": 1076082,
+      "bbox": {
+        "x": 0,
+        "y": 716,
+        "width": 1536,
+        "height": 308
+      },
+      "margins": {
+        "left": 0,
+        "top": 716,
+        "right": 0,
+        "bottom": 0
+      },
+      "surfaceAnchorY": 728,
+      "surfaceAnchorFraction": 0.7109375,
+      "surfaceAnchorMeasurement": {
+        "alphaMinimum": 230,
+        "requiredCoverage": 0.95,
+        "scope": "Repère horizontal de placement calculé sur l’opacité du PNG. Ce repère ne décrit ni le contour de collision ni une mesure canonique du niveau."
+      },
+      "source": {
+        "src": "assets/spyro/illustration.png",
+        "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27",
+        "continuity": "Spyro Reignited Trilogy (2018), modèle quadrupède de base Toys for Bob / Activision. Aucun mélange avec Skylanders ou The Legend of Spyro.",
+        "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+      },
+      "generationBrief": {
+        "id": "spyro-layer-ground",
+        "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+        "promptSha256": "f66332d67389aeaf6d04259b53736e940226611f1f790f91a93ba669b01b925f",
+        "transparentBackground": true,
+        "inputReferences": [
+          {
+            "src": "assets/spyro/illustration.png",
+            "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27"
+          }
+        ]
+      },
+      "expected": {
+        "realTransparency": true
+      },
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        }
+      ],
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "artisticReview": "reviewed-with-limits",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "visualReview": {
+        "sha256": "002c017fb08a03f8477f8aefb118f6293732f61ff3baa573cc5e49abfcea8564",
+        "status": "reviewed-with-limits",
+        "report": "reviews/workshop-wave-04.json"
+      }
+    },
+    {
+      "id": "portal-layer-far",
+      "family": "portal",
+      "kind": "layer",
+      "role": "far",
+      "src": "assets/portal/layers/far.png",
+      "status": "generated",
+      "sha256": "788b283a74aea61f5b016494d95596a7a8a69ef0d48d869bd5821c230111f22b",
+      "bytes": 2380083,
+      "width": 1536,
+      "height": 1024,
+      "channels": 3,
+      "alpha": false,
+      "alphaThreshold": 12,
+      "visiblePixels": 1572864,
+      "transparentPixels": 0,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1536,
+        "height": 1024
+      },
+      "margins": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "source": {
+        "src": "assets/portal/illustration.png",
+        "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751",
+        "continuity": "Portal 2 (Valve, 2011), Chell du modèle final avec combinaison orange abaissée et Long Fall Boots. Aucune combinaison fermée Portal 1.",
+        "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+      },
+      "generationBrief": {
+        "id": "portal-layer-far",
+        "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+        "promptSha256": "bda163734e4a8567a513b123c2aa65a10df65403a6eeeb131d3527ac06e39dfa",
+        "transparentBackground": false,
+        "inputReferences": [
+          {
+            "src": "assets/portal/illustration.png",
+            "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751"
+          }
+        ]
+      },
+      "expected": {
+        "realTransparency": false
+      },
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Plan lointain opaque",
+          "passed": true
+        }
+      ],
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "artisticReview": "reviewed-with-limits",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "visualReview": {
+        "sha256": "788b283a74aea61f5b016494d95596a7a8a69ef0d48d869bd5821c230111f22b",
+        "status": "reviewed-with-limits",
+        "report": "reviews/workshop-wave-04.json"
+      }
+    },
+    {
+      "id": "portal-layer-middle",
+      "family": "portal",
+      "kind": "layer",
+      "role": "middle",
+      "src": "assets/portal/layers/middle.png",
+      "status": "generated",
+      "sha256": "22dbf7e5e0c3a93be4d1c5bbd71837b0f7499f640fd146a7b5c59a721d3c6be0",
+      "bytes": 1524374,
+      "width": 1536,
+      "height": 1024,
+      "channels": 4,
+      "alpha": true,
+      "alphaThreshold": 12,
+      "visiblePixels": 375489,
+      "transparentPixels": 1170146,
+      "bbox": {
+        "x": 7,
+        "y": 0,
+        "width": 1529,
+        "height": 746
+      },
+      "margins": {
+        "left": 7,
+        "top": 0,
+        "right": 0,
+        "bottom": 278
+      },
+      "source": {
+        "src": "assets/portal/illustration.png",
+        "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751",
+        "continuity": "Portal 2 (Valve, 2011), Chell du modèle final avec combinaison orange abaissée et Long Fall Boots. Aucune combinaison fermée Portal 1.",
+        "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+      },
+      "generationBrief": {
+        "id": "portal-layer-middle",
+        "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+        "promptSha256": "01b3b4a5fb3674973a0e93f4bbc58438f2af897de4577498d8cfec05abc01d8a",
+        "transparentBackground": true,
+        "inputReferences": [
+          {
+            "src": "assets/portal/illustration.png",
+            "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751"
+          }
+        ]
+      },
+      "expected": {
+        "realTransparency": true
+      },
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        }
+      ],
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "artisticReview": "reviewed-with-limits",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "visualReview": {
+        "sha256": "22dbf7e5e0c3a93be4d1c5bbd71837b0f7499f640fd146a7b5c59a721d3c6be0",
+        "status": "reviewed-with-limits",
+        "report": "reviews/workshop-wave-04.json"
+      }
+    },
+    {
+      "id": "portal-layer-ground",
+      "family": "portal",
+      "kind": "layer",
+      "role": "ground",
+      "src": "assets/portal/layers/ground.png",
+      "status": "generated",
+      "sha256": "dc26dacbcd6025f6022a1e4227518bd20611f5eadb94b35f575bbda12a093c59",
+      "bytes": 1131528,
+      "width": 1536,
+      "height": 1024,
+      "channels": 4,
+      "alpha": true,
+      "alphaThreshold": 12,
+      "visiblePixels": 388803,
+      "transparentPixels": 1174453,
+      "bbox": {
+        "x": 0,
+        "y": 770,
+        "width": 1536,
+        "height": 254
+      },
+      "margins": {
+        "left": 0,
+        "top": 770,
+        "right": 0,
+        "bottom": 0
+      },
+      "surfaceAnchorY": 773,
+      "surfaceAnchorFraction": 0.7548828125,
+      "surfaceAnchorMeasurement": {
+        "alphaMinimum": 230,
+        "requiredCoverage": 0.95,
+        "scope": "Repère horizontal de placement calculé sur l’opacité du PNG. Ce repère ne décrit ni le contour de collision ni une mesure canonique du niveau."
+      },
+      "source": {
+        "src": "assets/portal/illustration.png",
+        "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751",
+        "continuity": "Portal 2 (Valve, 2011), Chell du modèle final avec combinaison orange abaissée et Long Fall Boots. Aucune combinaison fermée Portal 1.",
+        "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+      },
+      "generationBrief": {
+        "id": "portal-layer-ground",
+        "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+        "promptSha256": "38bf7f136886fdd27bedd47326ad705d360901e479037231e9ce1393a2e0a177",
+        "transparentBackground": true,
+        "inputReferences": [
+          {
+            "src": "assets/portal/illustration.png",
+            "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751"
+          }
+        ]
+      },
+      "expected": {
+        "realTransparency": true
+      },
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        }
+      ],
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "artisticReview": "reviewed-with-limits",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "visualReview": {
+        "sha256": "dc26dacbcd6025f6022a1e4227518bd20611f5eadb94b35f575bbda12a093c59",
+        "status": "reviewed-with-limits",
+        "report": "reviews/workshop-wave-04.json"
+      }
+    },
+    {
+      "id": "portal-shoe-left",
+      "family": "portal",
+      "kind": "component",
+      "role": "shoe-left",
+      "src": "assets/portal/components/shoe-left.png",
+      "status": "generated",
+      "sha256": "b0ea8ea2857d9fff8082e221ad33b5af29218c6066f5039ceb53e7e4fc9f42e7",
+      "bytes": 484986,
+      "width": 1254,
+      "height": 1254,
+      "channels": 4,
+      "alpha": true,
+      "alphaThreshold": 12,
+      "visiblePixels": 268455,
+      "transparentPixels": 1295309,
+      "bbox": {
+        "x": 367,
+        "y": 95,
+        "width": 503,
+        "height": 1085
+      },
+      "margins": {
+        "left": 367,
+        "top": 95,
+        "right": 384,
+        "bottom": 74
+      },
+      "source": {
+        "src": "assets/portal/prop.png",
+        "sha256": "7a5ce7112f6cc31c717c368f33d932cff65fcbe9dc5499616880eded2990405c",
+        "continuity": "Portal 2 (Valve, 2011), Chell du modèle final avec combinaison orange abaissée et Long Fall Boots. Aucune combinaison fermée Portal 1.",
+        "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+      },
+      "generationBrief": {
+        "id": "portal-shoe-left",
+        "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+        "promptSha256": "fa6d5b42cb44a97328afb2de6ba808486048f877acfeb8caee261c4a58375fa2",
+        "transparentBackground": true,
+        "inputReferences": [
+          {
+            "src": "assets/portal/prop.png",
+            "sha256": "7a5ce7112f6cc31c717c368f33d932cff65fcbe9dc5499616880eded2990405c"
+          },
+          {
+            "src": "assets/portal/reference-prop.png",
+            "sha256": "12e8edafe708ab1e348ff1997335c0fcd9c223e89cc7bc2c1a208f9ce611a9a1"
+          }
+        ]
+      },
+      "expected": {
+        "realTransparency": true,
+        "minimumClearMargin": 4
+      },
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Silhouette utile entière et marge sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "artisticReview": "reviewed-with-limits",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "visualReview": {
+        "sha256": "b0ea8ea2857d9fff8082e221ad33b5af29218c6066f5039ceb53e7e4fc9f42e7",
+        "status": "reviewed-with-limits",
+        "report": "reviews/workshop-wave-04.json"
+      }
+    },
+    {
+      "id": "portal-shoe-right",
+      "family": "portal",
+      "kind": "component",
+      "role": "shoe-right",
+      "src": "assets/portal/components/shoe-right.png",
+      "status": "generated",
+      "sha256": "064d66dec18baa0563b3769dd3a02a00148146da17bb529cdf792268d84667d2",
+      "bytes": 453156,
+      "width": 1254,
+      "height": 1254,
+      "channels": 4,
+      "alpha": true,
+      "alphaThreshold": 12,
+      "visiblePixels": 244102,
+      "transparentPixels": 1319560,
+      "bbox": {
+        "x": 403,
+        "y": 126,
+        "width": 456,
+        "height": 1021
+      },
+      "margins": {
+        "left": 403,
+        "top": 126,
+        "right": 395,
+        "bottom": 107
+      },
+      "source": {
+        "src": "assets/portal/prop.png",
+        "sha256": "7a5ce7112f6cc31c717c368f33d932cff65fcbe9dc5499616880eded2990405c",
+        "continuity": "Portal 2 (Valve, 2011), Chell du modèle final avec combinaison orange abaissée et Long Fall Boots. Aucune combinaison fermée Portal 1.",
+        "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+      },
+      "generationBrief": {
+        "id": "portal-shoe-right",
+        "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+        "promptSha256": "24a655ec0e18a15f97a08ad3bfe7d1923213b0b3815105024561c38906f9ecd1",
+        "transparentBackground": true,
+        "inputReferences": [
+          {
+            "src": "assets/portal/prop.png",
+            "sha256": "7a5ce7112f6cc31c717c368f33d932cff65fcbe9dc5499616880eded2990405c"
+          },
+          {
+            "src": "assets/portal/reference-prop.png",
+            "sha256": "12e8edafe708ab1e348ff1997335c0fcd9c223e89cc7bc2c1a208f9ce611a9a1"
+          }
+        ]
+      },
+      "expected": {
+        "realTransparency": true,
+        "minimumClearMargin": 4
+      },
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Silhouette utile entière et marge sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "artisticReview": "reviewed-with-limits",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "visualReview": {
+        "sha256": "064d66dec18baa0563b3769dd3a02a00148146da17bb529cdf792268d84667d2",
+        "status": "reviewed-with-limits",
+        "report": "reviews/workshop-wave-04.json"
+      }
+    },
+    {
+      "id": "portal-chell-walk",
+      "family": "portal",
+      "kind": "animation",
+      "role": "walk",
+      "src": "assets/portal/animation/chell-walk.png",
+      "status": "generated",
+      "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000",
+      "bytes": 1953575,
+      "width": 1536,
+      "height": 1024,
+      "channels": 4,
+      "alpha": true,
+      "alphaThreshold": 12,
+      "visiblePixels": 453369,
+      "transparentPixels": 1064476,
+      "bbox": {
+        "x": 16,
+        "y": 112,
+        "width": 1449,
+        "height": 799
+      },
+      "margins": {
+        "left": 16,
+        "top": 112,
+        "right": 71,
+        "bottom": 113
+      },
+      "source": {
+        "src": "assets/portal/sprite.png",
+        "sha256": "dcad566fc6a10f5daafa17344e363b03f6581d2178bc2a6d890f97e2eb3e8506",
+        "continuity": "Portal 2 (Valve, 2011), Chell du modèle final avec combinaison orange abaissée et Long Fall Boots. Aucune combinaison fermée Portal 1.",
+        "scope": "Image antérieure de l’atelier utilisée comme référence de direction et d’identité. Aucune mesure canonique déduite."
+      },
+      "generationBrief": {
+        "id": "portal-chell-walk",
+        "promptRecordFile": "scripts/artReview/prompts-workshop-wave-04.json",
+        "promptSha256": "105a85e986938184a9d9da955d4c5f74434fb986e32232147e873c6f0ef3c5b9",
+        "transparentBackground": true,
+        "inputReferences": [
+          {
+            "src": "assets/portal/sprite.png",
+            "sha256": "dcad566fc6a10f5daafa17344e363b03f6581d2178bc2a6d890f97e2eb3e8506"
+          },
+          {
+            "src": "assets/portal/animation/chell-walk-attempt-01.png",
+            "sha256": "daea29284a71a0d10afa3103647a1d33b54ef28e82946ca193201653ddff7418"
+          }
+        ]
+      },
+      "expected": {
+        "realTransparency": true
+      },
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Grille de quatre cellules entières",
+          "passed": true
+        },
+        {
+          "label": "Quatre cellules visibles et détourées",
+          "passed": true
+        },
+        {
+          "label": "Quatre silhouettes entières dans leurs cellules",
+          "passed": false
+        },
+        {
+          "label": "Cellules de pixels distinctes, sans duplication exacte",
+          "passed": true
+        }
+      ],
+      "technicalReady": false,
+      "runtimePreviewAllowed": false,
+      "artisticReview": "review-required",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "visualReview": {
+        "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000",
+        "status": "review-required",
+        "report": "reviews/workshop-wave-04.json"
+      },
+      "columns": 4,
+      "rows": 1,
+      "frameCount": 4,
+      "fps": 6,
+      "bboxCoordinateSpace": "frame-local",
+      "anchorCoordinateSpace": "frame-local",
+      "frames": [
+        {
+          "index": 0,
+          "sourceRect": {
+            "x": 0,
+            "y": 0,
+            "width": 384,
+            "height": 1024
+          },
+          "visiblePixels": 123203,
+          "transparentPixels": 254513,
+          "bbox": {
+            "x": 16,
+            "y": 112,
+            "width": 368,
+            "height": 799
+          },
+          "margins": {
+            "left": 16,
+            "top": 112,
+            "right": 0,
+            "bottom": 113
+          },
+          "pixelSha256": "0d9381db130e383dd24aa91f9d0bd0a0e95070f0cf77ec0a1d0c879304f6d9d4",
+          "source": {
+            "src": "assets/portal/animation/chell-walk.png",
+            "status": "generated",
+            "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000",
+            "width": 1536,
+            "height": 1024,
+            "alpha": true
+          },
+          "normalizationScale": 1,
+          "sourceScale": 1,
+          "anchor": {
+            "x": 200,
+            "y": 911
+          }
+        },
+        {
+          "index": 1,
+          "sourceRect": {
+            "x": 384,
+            "y": 0,
+            "width": 384,
+            "height": 1024
+          },
+          "visiblePixels": 107066,
+          "transparentPixels": 272592,
+          "bbox": {
+            "x": 0,
+            "y": 112,
+            "width": 325,
+            "height": 798
+          },
+          "margins": {
+            "left": 0,
+            "top": 112,
+            "right": 59,
+            "bottom": 114
+          },
+          "pixelSha256": "0c3aa9195df2d839cbfdbca67ba6b9c3dd89a358976c2db464ee72c92c85a50f",
+          "source": {
+            "src": "assets/portal/animation/chell-walk.png",
+            "status": "generated",
+            "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000",
+            "width": 1536,
+            "height": 1024,
+            "alpha": true
+          },
+          "normalizationScale": 1,
+          "sourceScale": 1,
+          "anchor": {
+            "x": 162.5,
+            "y": 910
+          }
+        },
+        {
+          "index": 2,
+          "sourceRect": {
+            "x": 768,
+            "y": 0,
+            "width": 384,
+            "height": 1024
+          },
+          "visiblePixels": 118168,
+          "transparentPixels": 260884,
+          "bbox": {
+            "x": 0,
+            "y": 112,
+            "width": 384,
+            "height": 799
+          },
+          "margins": {
+            "left": 0,
+            "top": 112,
+            "right": 0,
+            "bottom": 113
+          },
+          "pixelSha256": "bbc8d15a64ed27c70c9b512236f12084755bd24076b480351ea6a37dfd995249",
+          "source": {
+            "src": "assets/portal/animation/chell-walk.png",
+            "status": "generated",
+            "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000",
+            "width": 1536,
+            "height": 1024,
+            "alpha": true
+          },
+          "normalizationScale": 1,
+          "sourceScale": 1,
+          "anchor": {
+            "x": 192,
+            "y": 911
+          }
+        },
+        {
+          "index": 3,
+          "sourceRect": {
+            "x": 1152,
+            "y": 0,
+            "width": 384,
+            "height": 1024
+          },
+          "visiblePixels": 104932,
+          "transparentPixels": 276487,
+          "bbox": {
+            "x": 0,
+            "y": 112,
+            "width": 313,
+            "height": 798
+          },
+          "margins": {
+            "left": 0,
+            "top": 112,
+            "right": 71,
+            "bottom": 114
+          },
+          "pixelSha256": "fac40753b7ccbc7b75e72a3276a98898f59db8a87eaa97926548632762083214",
+          "source": {
+            "src": "assets/portal/animation/chell-walk.png",
+            "status": "generated",
+            "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000",
+            "width": 1536,
+            "height": 1024,
+            "alpha": true
+          },
+          "normalizationScale": 1,
+          "sourceScale": 1,
+          "anchor": {
+            "x": 156.5,
+            "y": 910
+          }
+        }
+      ],
+      "previewScope": "Aperçu de développement uniquement, sans intégration aux modes de jeu ni approbation 1:1.",
+      "gridDivisible": true,
+      "bodyHeightSpreadRatio": 0.0012515644555694619,
+      "previewBodyHeight": 799,
+      "distinctPixelCellsDoNotCertifyAnimation": true,
+      "sourceImages": [
+        {
+          "src": "assets/portal/animation/chell-walk.png",
+          "status": "generated",
+          "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000",
+          "width": 1536,
+          "height": 1024,
+          "alpha": true
+        }
+      ],
+      "sequenceSha256": "58fecb8f13d4ad82ea28516c919129eecc80ddb520b29cf247758f4d1fabe453",
+      "classification": "single-sheet-four-frame-study"
+    }
+  ],
+  "totals": {
+    "planned": 17,
+    "generated": 17,
+    "missing": 0,
+    "technicalReady": 16,
+    "runtimePreviewAllowed": 16,
+    "canonicalFidelityApproved": 0,
+    "runtimeIntegrated": 0,
+    "blockedCorrectionAttempts": 1,
+    "layers": {
+      "planned": 12,
+      "generated": 12,
+      "missing": 0,
+      "technicalReady": 12
+    },
+    "components": {
+      "planned": 4,
+      "generated": 4,
+      "missing": 0,
+      "technicalReady": 4
+    },
+    "animation": {
+      "planned": 1,
+      "generated": 1,
+      "missing": 0,
+      "technicalReady": 0
+    }
+  }
+}

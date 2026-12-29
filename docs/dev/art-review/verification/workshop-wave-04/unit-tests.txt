@@ -1,0 +1,31 @@
+✔ hue selection wraps around red while primary colors round-trip (12.666542ms)
+✔ red fabric palette preserves white laces, black soles, alpha and original buffer (3.98912ms)
+✔ warm golden highlights in the red fabric follow its tint without selecting cream laces (0.639795ms)
+✔ white shell material acquires tint while dark braces and colored skin stay unchanged (0.50794ms)
+✔ clothing polygon is relative to alpha silhouette and excludes identical-color face and hands (20.090883ms)
+✔ atlas frames receive independent garment regions, excluding each head and unused cells (5.907893ms)
+✔ original reset restores exact bytes and mask display preserves partial transparency (0.359541ms)
+✔ empty image and invalid mask/layout dimensions are handled without fabricating coverage (0.445227ms)
+✔ source resolution never treats an absent, unreviewed or grouped image as ready equipment (0.802025ms)
+✔ skin exclusions apply to their own atlas frame without erasing the other frame garment (5.202511ms)
+✔ reviewed atlas mask profiles require the exact source SHA, source path and grid (0.60262ms)
+✔ the standalone clock and source ownership helpers match the actual engine (55.159118ms)
+✔ one input source cannot release another, and clearing removes all owners (0.642639ms)
+✔ pause and resume reset the real fixed-step clock without replaying elapsed time (0.706793ms)
+✔ final-fantasy-vii can traverse every gap, collect three points and reach the exit (5.364199ms)
+✔ crash-bandicoot can traverse every gap, collect three points and reach the exit (4.160653ms)
+✔ spyro can traverse every gap, collect three points and reach the exit (4.13157ms)
+✔ portal can traverse every gap, collect three points and reach the exit (3.864937ms)
+✔ solid walls block the body until a new jump clears their top (0.487159ms)
+✔ a head collision resolves against the underside rather than passing through (0.285732ms)
+✔ falling through a gap returns to the last reached checkpoint and clears motion (2.64802ms)
+✔ the buffered press lands on a solid platform before the next jump and does not bunny-hop while held (1.2936ms)
+✔ camera bounds adapt to a viewport wider than a course and respawn keeps course identity (0.273924ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 533.018322

@@ -13,20 +13,33 @@ def archive_gallery(root, output):
     gallery = root / 'docs/dev/art-review'
     catalogue = json.loads((gallery / 'catalogue.json').read_text(encoding='utf-8'))
     generated = [entry for entry in catalogue['entries'] if entry['status'] == 'generated']
+    workshop_file = gallery / 'workshop-assets.json'
+    workshop = json.loads(workshop_file.read_text(encoding='utf-8')) if workshop_file.is_file() else None
+    groups = []
     for entry in catalogue['entries']:
         required = [entry.get('old'), entry.get('reference'),
                     *entry.get('historical', []), *entry.get('attempts', []),
                     *entry.get('canonicalReferences', [])]
         if entry['status'] == 'generated':
             required.append(entry.get('candidate'))
+        groups.append((entry['id'], required))
+    if workshop:
+        for entry in workshop['entries']:
+            required = [entry.get('source'), *(entry.get('generationBrief') or {}).get('inputReferences', [])]
+            if entry['status'] == 'generated':
+                required.append(entry)
+            groups.append((entry['id'], required))
+        provenance = json.loads((gallery / 'runtime/engine-provenance.json').read_text(encoding='utf-8'))
+        groups.append(('contrats du moteur', [{'src': 'runtime/' + item['copy'], 'sha256': item['sha256']} for item in provenance['files']]))
+    for identity, required in groups:
         for asset in required:
             if not asset or not asset.get('src'):
                 continue
             file = (gallery / asset['src']).resolve()
             if not file.is_relative_to(gallery.resolve()) or not file.is_file():
-                raise ValueError(f"Asset absent ou chemin incorrect pour {entry['id']}")
+                raise ValueError(f"Asset absent ou chemin incorrect pour {identity}")
             if hashlib.sha256(file.read_bytes()).hexdigest() != asset['sha256']:
-                raise ValueError(f"Empreinte différente pour {entry['id']} et {asset['src']}")
+                raise ValueError(f"Empreinte différente pour {identity} et {asset['src']}")
 
     output = output.resolve()
     files = sorted(file for file in gallery.rglob('*')
@@ -37,11 +50,13 @@ def archive_gallery(root, output):
     dirty = bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=root, text=True))
     manifest = {'repositoryHead': commit, 'workingTreeDirty': dirty,
                 'generated': len(generated), 'entries': len(catalogue['entries']), 'files': []}
+    if workshop:
+        manifest['workshopAssets'] = {**workshop['totals'], 'sourceManifestSha256': hashlib.sha256(workshop_file.read_bytes()).hexdigest()}
     readme = (
         'Atelier visuel de Multiverse Breach\n\n'
         f"{len(generated)} propositions générées pour {len(catalogue['entries'])} entrées.\n"
         'Les anciennes images, références et essais conservés sont inclus.\n'
-        'Les nouveaux sprites de personnages sont des poses fixes.\n'
+        'Le catalogue conserve les poses fixes et les anciens atlas.\n'
         'La fidélité absolue 1:1 et une intégration dans le jeu restent à valider.\n\n'
         'Extraire le dossier atelier-visuel puis lancer un serveur HTTP dans ce dossier.\n'
         'Avec Python déjà installé, utiliser la commande suivante.\n'
@@ -51,6 +66,14 @@ def archive_gallery(root, output):
         'de revue précisent les résultats et leurs limites. Aucun CDN ni service\n'
         'distant ne sont nécessaires pour consulter les images de cette archive.\n'
     )
+    if workshop:
+        readme += (
+            '\nLe laboratoire jouable se trouve à http://127.0.0.1:49665/workshop.html\n'
+            f"{workshop['totals']['generated']} images produites pour {workshop['totals']['planned']} éléments de cet assemblage.\n"
+            'Quatre parcours de développement, plans séparés et palettes locales.\n'
+            'Les animations disponibles dépendent de leurs contrôles et de leur revue.\n'
+            'Les parcours ne remplacent pas les niveaux du jeu ni leurs cartes canoniques.\n'
+        )
     output.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(output, 'w', ZIP_DEFLATED, compresslevel=6) as archive:
         archive.writestr('LIRE.txt', readme)

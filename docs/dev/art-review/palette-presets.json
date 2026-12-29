@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "scope": "Prévisualisation de teintes en mémoire dans l’atelier. Les images sources restent intactes. Les masques calculés et les variantes ne sont pas approuvés pour le jeu.",
+  "masks": {
+    "crash-red-fabric": {
+      "label": "Toile rouge des baskets",
+      "mode": "chromatic",
+      "hue": 0,
+      "hueRadius": 0.135,
+      "hueFeather": 0.022,
+      "saturationMin": 0.48,
+      "saturationFeather": 0.1,
+      "valueMin": 0.08,
+      "valueFeather": 0.05,
+      "note": "Les lacets et semelles peu saturés restent exclus. Les reflets rouges très pâles et les coutures doivent être relus sur chaque pièce."
+    },
+    "portal-white-shell": {
+      "label": "Coque claire des Long Fall Boots",
+      "mode": "achromatic",
+      "saturationMax": 0.24,
+      "saturationFeather": 0.07,
+      "valueMin": 0.44,
+      "valueFeather": 0.12,
+      "note": "La coque claire reçoit une teinte de matière. Les brides et ressorts sombres restent exclus. Leurs petits reflets clairs peuvent demander un masque peint lors de l’intégration."
+    },
+    "chell-orange-cloth": {
+      "label": "Combinaison orange de Chell",
+      "mode": "chromatic",
+      "hue": 0.065,
+      "hueRadius": 0.067,
+      "hueFeather": 0.018,
+      "saturationMin": 0.48,
+      "saturationFeather": 0.08,
+      "valueMin": 0.075,
+      "valueFeather": 0.05,
+      "polygon": [[0.21, 0.41], [0.79, 0.41], [0.87, 0.59], [0.81, 0.76], [0.62, 0.77], [0.52, 0.64], [0.43, 0.77], [0.16, 0.76], [0.12, 0.58]],
+      "note": "La sélection est limitée à une zone du vêtement dans la silhouette visible. Le visage, les mains, le débardeur et les mollets sont exclus de cette zone. Les plis de la taille et la jonction entre les jambes restent à vérifier."
+    }
+  },
+  "presets": [
+    {"id": "original", "label": "Couleurs d’origine", "mode": "original"},
+    {"id": "nexus-blue", "label": "Nexus · bleu", "color": "#5479d5"},
+    {"id": "jade", "label": "Jade", "color": "#2caa84"},
+    {"id": "plum", "label": "Prune", "color": "#b15abf"},
+    {"id": "ochre", "label": "Ocre", "color": "#d8aa4d"},
+    {"id": "graphite", "label": "Graphite", "color": "#727984"},
+    {"id": "custom", "label": "Teinte libre", "color": "#5479d5"}
+  ],
+  "assets": [
+    {"id": "portal-chell", "universeId": "portal", "label": "Chell · combinaison", "src": "assets/portal/sprite.png", "maskId": "chell-orange-cloth", "kind": "single-pose", "note": "Une pose fixe. Ce masque ne décrit pas automatiquement les futures images de l’atlas animé."},
+    {"id": "crash-shoe-left", "universeId": "crash-bandicoot", "label": "Crash 4 · basket gauche", "src": "assets/crash-bandicoot/components/shoe-left.png", "fallbackSrc": "assets/crash-bandicoot/prop.png", "component": "shoe-left", "maskId": "crash-red-fabric", "kind": "equipment"},
+    {"id": "crash-shoe-right", "universeId": "crash-bandicoot", "label": "Crash 4 · basket droite", "src": "assets/crash-bandicoot/components/shoe-right.png", "fallbackSrc": "assets/crash-bandicoot/prop.png", "component": "shoe-right", "maskId": "crash-red-fabric", "kind": "equipment"},
+    {"id": "portal-shoe-left", "universeId": "portal", "label": "Portal 2 · botte gauche", "src": "assets/portal/components/shoe-left.png", "fallbackSrc": "assets/portal/prop.png", "component": "shoe-left", "maskId": "portal-white-shell", "kind": "equipment"},
+    {"id": "portal-shoe-right", "universeId": "portal", "label": "Portal 2 · botte droite", "src": "assets/portal/components/shoe-right.png", "fallbackSrc": "assets/portal/prop.png", "component": "shoe-right", "maskId": "portal-white-shell", "kind": "equipment"}
+  ]
+}

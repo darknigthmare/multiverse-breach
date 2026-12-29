@@ -1,5 +1,12 @@
 # Atelier visuel de développement
 
+Le [laboratoire jouable](workshop.html) assemble quatre univers avec plans de
+parallaxe, collisions et palettes locales. Le
+[bilan d’assemblage](integration-workshop-wave-04.md) et la
+[bible correspondante](bible-workshop-wave-04.md) distinguent les éléments
+utilisables des études d’animation non validées. Le laboratoire reste dans
+la documentation de développement et ne remplace aucun mode du jeu.
+
 La galerie présente les illustrations, sprites, décors et objets en cours de
 production. Chaque fiche conserve sa continuité, sa consigne de génération, les
 références disponibles et l’ancienne version lorsque celle-ci existe.
@@ -34,7 +41,7 @@ Pour exporter la collection complète avec ses références et ses rapports,
 exécuter depuis la racine du dépôt la commande suivante.
 
 ```bash
-python3 scripts/artReview/packageGallery.py --output /tmp/Multiverse-Breach-atelier-visuel-vague-03.zip
+python3 scripts/artReview/packageGallery.py --output /tmp/Multiverse-Breach-atelier-jouable-vague-04.zip
 ```
 
 L’export vérifie les empreintes des fichiers et relit l’archive produite. Son
@@ -173,6 +180,22 @@ python3 scripts/artReview/browserArtReview.py --output /tmp/art-review-check
 
 Pour sélectionner un Chromium déjà installé, ajouter par exemple
 `--chromium /usr/bin/chromium`. Cette option a été utilisée pour la vague 3.
+
+Les contrôles propres au laboratoire réutilisent les images réelles et les
+petits contrats de temps et de commandes du jeu, copiés avec provenance.
+
+```bash
+node scripts/artReview/buildWorkshopAssets.mjs --check
+node scripts/artReview/auditWorkshopAssets.mjs
+node --test scripts/artReview/workshopRuntime.test.mjs scripts/artReview/paletteWorkshop.test.mjs
+python3 scripts/artReview/browserWorkshop.py --chromium /usr/bin/chromium --output /tmp/workshop-check
+```
+
+Le manifeste [workshop-assets.json](workshop-assets.json) conserve les mesures,
+les ancrages et les états de prévisualisation. Le
+[journal de génération](execution-workshop-wave-04.json) inclut les essais
+conservés et la pose corrective refusée. La génération d’un fichier n’active
+pas une animation dont les cellules ou le mouvement échouent à la revue.
 
 Il vérifie les quatre formats 1280 × 920, 390 × 844, 320 × 568 et 568 × 320,
 les filtres de vague, les compteurs, les anciens liens, les profils d’URL,

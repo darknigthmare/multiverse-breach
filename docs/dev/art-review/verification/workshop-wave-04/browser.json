@@ -1,0 +1,425 @@
+{
+  "scope": "Standalone development courses, actual native keyboard/touch traversal; no production game or canonical fidelity approval",
+  "smokeOnly": false,
+  "complete": true,
+  "sourceSha256": {
+    "workshop.html": "96f8ca705b69afb53142a7c2fa452a1ff307b0915815da0579681238c32da67e",
+    "workshop.js": "5af6eebeb9fbe2d2981eef8db46a0b55a27427e5282f0f1466c75aaceef69394",
+    "workshop.css": "29d49a431924033463357640b82001a5f43133f2ee1119b9c6ba60f605553cad",
+    "workshop-assets.json": "4af612b4d34db0a38cbec76d1b78c744f3118635bd83bed28f9199ccf57360ba",
+    "workshopPalette.js": "209c2e3a7b2114afae35ed9640fd9d41b8247632fe8b4ecef1ade85818acfc93",
+    "palette-presets.json": "122fb26ff2149fbff766177fc69fd20ff193d2fe34fd55ee70adbcc5dce84802",
+    "runtime/sceneRuntime.js": "57dc34462ccf247368124c903c0cf0a9f796cdb1283164e6d18848a3c164a700",
+    "runtime/sceneRenderer.js": "62f30cc66315130c7a2b8227a8467559a435f57c2789191aa97aa692f2941aa5",
+    "index.html": "935884a66cf63f144956df34a3c613ed8d3184f7f518780c9a938f67085ba42d",
+    "gallery.js": "d87aa333f80bb5112aa5c7ddfeef629a7798ecbef9328778b3780ccc1fbb211b",
+    "gallery.css": "44358e67cfd31bf35df6085347a8f4ec521527eb1cc29e63feea4dcbf51c05c3"
+  },
+  "sourceFilesUnchangedDuringSuite": true,
+  "results": [
+    {
+      "width": 1280,
+      "height": 920,
+      "lifecycle": {
+        "keyboardAliases": "passed",
+        "buttonActivationSources": "passed",
+        "twoNativeTouchContacts": "passed",
+        "pauseResumeHeldRepeat": "passed",
+        "blurLifecycle": "passed"
+      },
+      "traversals": [
+        {
+          "scene": "final-fantasy-vii",
+          "points": 3,
+          "completed": true,
+          "respawns": 0,
+          "simulationTicks": 607,
+          "secondsObserved": 9.93,
+          "input": "native-keyboard",
+          "actorFramesObserved": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "actorVisualKinds": [
+            "existing-project-walk-preview"
+          ],
+          "actorSourcesObserved": [
+            "assets/final-fantasy-vii/old-sprite.png"
+          ]
+        },
+        {
+          "scene": "crash-bandicoot",
+          "points": 3,
+          "completed": true,
+          "respawns": 0,
+          "simulationTicks": 620,
+          "secondsObserved": 10.24,
+          "input": "native-keyboard",
+          "actorFramesObserved": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "actorVisualKinds": [
+            "existing-project-walk-preview"
+          ],
+          "actorSourcesObserved": [
+            "assets/crash-bandicoot/old-sprite.png"
+          ]
+        },
+        {
+          "scene": "spyro",
+          "points": 3,
+          "completed": true,
+          "respawns": 0,
+          "simulationTicks": 638,
+          "secondsObserved": 10.59,
+          "input": "native-keyboard",
+          "actorFramesObserved": [
+            0
+          ],
+          "actorVisualKinds": [
+            "existing-project-pose"
+          ],
+          "actorSourcesObserved": [
+            "assets/spyro/old-sprite.png"
+          ]
+        },
+        {
+          "scene": "portal",
+          "points": 3,
+          "completed": true,
+          "respawns": 0,
+          "simulationTicks": 551,
+          "secondsObserved": 9.27,
+          "input": "native-keyboard",
+          "actorFramesObserved": [
+            0
+          ],
+          "actorVisualKinds": [
+            "single-pose-study"
+          ],
+          "actorSourcesObserved": [
+            "assets/portal/sprite.png"
+          ]
+        }
+      ],
+      "galleryNavigation": "passed",
+      "fullscreenLayout": "passed",
+      "palettePause": "passed",
+      "paletteOnActor": "passed",
+      "walkPaletteCombined": "not-enabled-unreviewed-cycle",
+      "chellWalkingVisual": "verified-static-pose-fallback",
+      "pageErrors": [],
+      "httpErrors": [],
+      "remoteRequests": [],
+      "result": "passed"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "lifecycle": {
+        "keyboardAliases": "passed",
+        "buttonActivationSources": "passed",
+        "twoNativeTouchContacts": "passed",
+        "pauseResumeHeldRepeat": "passed",
+        "blurLifecycle": "passed"
+      },
+      "traversals": [
+        {
+          "scene": "final-fantasy-vii",
+          "points": 3,
+          "completed": true,
+          "respawns": 0,
+          "simulationTicks": 592,
+          "secondsObserved": 10.09,
+          "input": "native-keyboard",
+          "actorFramesObserved": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "actorVisualKinds": [
+            "existing-project-walk-preview"
+          ],
+          "actorSourcesObserved": [
+            "assets/final-fantasy-vii/old-sprite.png"
+          ]
+        },
+        {
+          "scene": "crash-bandicoot",
+          "points": 3,
+          "completed": true,
+          "respawns": 0,
+          "simulationTicks": 626,
+          "secondsObserved": 10.26,
+          "input": "native-keyboard",
+          "actorFramesObserved": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "actorVisualKinds": [
+            "existing-project-walk-preview"
+          ],
+          "actorSourcesObserved": [
+            "assets/crash-bandicoot/old-sprite.png"
+          ]
+        },
+        {
+          "scene": "spyro",
+          "points": 3,
+          "completed": true,
+          "respawns": 0,
+          "simulationTicks": 632,
+          "secondsObserved": 10.47,
+          "input": "native-keyboard",
+          "actorFramesObserved": [
+            0
+          ],
+          "actorVisualKinds": [
+            "existing-project-pose"
+          ],
+          "actorSourcesObserved": [
+            "assets/spyro/old-sprite.png"
+          ]
+        },
+        {
+          "scene": "portal",
+          "points": 3,
+          "completed": true,
+          "respawns": 0,
+          "simulationTicks": 552,
+          "secondsObserved": 9.25,
+          "input": "native-keyboard",
+          "actorFramesObserved": [
+            0
+          ],
+          "actorVisualKinds": [
+            "single-pose-study"
+          ],
+          "actorSourcesObserved": [
+            "assets/portal/sprite.png"
+          ]
+        }
+      ],
+      "galleryNavigation": "passed",
+      "fullscreenLayout": "passed",
+      "palettePause": "passed",
+      "paletteOnActor": "passed",
+      "walkPaletteCombined": "not-enabled-unreviewed-cycle",
+      "chellWalkingVisual": "verified-static-pose-fallback",
+      "pageErrors": [],
+      "httpErrors": [],
+      "remoteRequests": [],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "lifecycle": {
+        "keyboardAliases": "passed",
+        "buttonActivationSources": "passed",
+        "twoNativeTouchContacts": "passed",
+        "pauseResumeHeldRepeat": "passed",
+        "blurLifecycle": "passed"
+      },
+      "traversals": [
+        {
+          "scene": "final-fantasy-vii",
+          "points": 3,
+          "completed": true,
+          "respawns": 0,
+          "simulationTicks": 593,
+          "secondsObserved": 9.87,
+          "input": "native-keyboard",
+          "actorFramesObserved": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "actorVisualKinds": [
+            "existing-project-walk-preview"
+          ],
+          "actorSourcesObserved": [
+            "assets/final-fantasy-vii/old-sprite.png"
+          ]
+        },
+        {
+          "scene": "crash-bandicoot",
+          "points": 3,
+          "completed": true,
+          "respawns": 0,
+          "simulationTicks": 620,
+          "secondsObserved": 10.25,
+          "input": "native-keyboard",
+          "actorFramesObserved": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "actorVisualKinds": [
+            "existing-project-walk-preview"
+          ],
+          "actorSourcesObserved": [
+            "assets/crash-bandicoot/old-sprite.png"
+          ]
+        },
+        {
+          "scene": "spyro",
+          "points": 3,
+          "completed": true,
+          "respawns": 0,
+          "simulationTicks": 635,
+          "secondsObserved": 10.45,
+          "input": "native-keyboard",
+          "actorFramesObserved": [
+            0
+          ],
+          "actorVisualKinds": [
+            "existing-project-pose"
+          ],
+          "actorSourcesObserved": [
+            "assets/spyro/old-sprite.png"
+          ]
+        },
+        {
+          "scene": "portal",
+          "points": 3,
+          "completed": true,
+          "respawns": 0,
+          "simulationTicks": 552,
+          "secondsObserved": 9.2,
+          "input": "native-keyboard",
+          "actorFramesObserved": [
+            0
+          ],
+          "actorVisualKinds": [
+            "single-pose-study"
+          ],
+          "actorSourcesObserved": [
+            "assets/portal/sprite.png"
+          ]
+        }
+      ],
+      "galleryNavigation": "passed",
+      "fullscreenLayout": "passed",
+      "palettePause": "passed",
+      "paletteOnActor": "passed",
+      "walkPaletteCombined": "not-enabled-unreviewed-cycle",
+      "chellWalkingVisual": "verified-static-pose-fallback",
+      "pageErrors": [],
+      "httpErrors": [],
+      "remoteRequests": [],
+      "result": "passed"
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "lifecycle": {
+        "keyboardAliases": "passed",
+        "buttonActivationSources": "passed",
+        "twoNativeTouchContacts": "passed",
+        "pauseResumeHeldRepeat": "passed",
+        "blurLifecycle": "passed"
+      },
+      "traversals": [
+        {
+          "scene": "final-fantasy-vii",
+          "points": 3,
+          "completed": true,
+          "respawns": 0,
+          "simulationTicks": 589,
+          "secondsObserved": 9.85,
+          "input": "native-keyboard",
+          "actorFramesObserved": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "actorVisualKinds": [
+            "existing-project-walk-preview"
+          ],
+          "actorSourcesObserved": [
+            "assets/final-fantasy-vii/old-sprite.png"
+          ]
+        },
+        {
+          "scene": "crash-bandicoot",
+          "points": 3,
+          "completed": true,
+          "respawns": 0,
+          "simulationTicks": 620,
+          "secondsObserved": 10.25,
+          "input": "native-keyboard",
+          "actorFramesObserved": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "actorVisualKinds": [
+            "existing-project-walk-preview"
+          ],
+          "actorSourcesObserved": [
+            "assets/crash-bandicoot/old-sprite.png"
+          ]
+        },
+        {
+          "scene": "spyro",
+          "points": 3,
+          "completed": true,
+          "respawns": 0,
+          "simulationTicks": 630,
+          "secondsObserved": 10.45,
+          "input": "native-keyboard",
+          "actorFramesObserved": [
+            0
+          ],
+          "actorVisualKinds": [
+            "existing-project-pose"
+          ],
+          "actorSourcesObserved": [
+            "assets/spyro/old-sprite.png"
+          ]
+        },
+        {
+          "scene": "portal",
+          "points": 3,
+          "completed": true,
+          "respawns": 0,
+          "simulationTicks": 552,
+          "secondsObserved": 9.25,
+          "input": "native-keyboard",
+          "actorFramesObserved": [
+            0
+          ],
+          "actorVisualKinds": [
+            "single-pose-study"
+          ],
+          "actorSourcesObserved": [
+            "assets/portal/sprite.png"
+          ]
+        }
+      ],
+      "galleryNavigation": "passed",
+      "fullscreenLayout": "passed",
+      "palettePause": "passed",
+      "paletteOnActor": "passed",
+      "walkPaletteCombined": "not-enabled-unreviewed-cycle",
+      "chellWalkingVisual": "verified-static-pose-fallback",
+      "pageErrors": [],
+      "httpErrors": [],
+      "remoteRequests": [],
+      "result": "passed"
+    }
+  ]
+}

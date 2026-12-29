@@ -1,0 +1,1644 @@
+{
+  "batch": "workshop-wave-04",
+  "reviewedAt": "2026-12-29",
+  "sourceCommit": "ba9f29505470952e406ffd746319e2bd25711d6b",
+  "scope": "Revue de développement des 17 images courantes et de quatre assemblages hors jeu. Ne constitue ni une validation canonique 1:1, ni une livraison dans les modes de production.",
+  "method": [
+    "Lecture des PNG sources sans modification ; mesures RGBA, vraies zones transparentes, boîtes visibles, marges et empreintes SHA-256.",
+    "Comparaison des illustrations antérieures conservées et des nouveaux plans reconstruits. Contrôle des plans intermédiaires et des pièces sur blanc, sombre et damier.",
+    "Lecture de l’atlas entier, de ses cellules nominales agrandies et des poses à 72 pixels. Les empreintes de cellules distinctes sont un contrôle de duplication exacte, pas une preuve de mouvement.",
+    "Lecture des quatre canvases réels du laboratoire à 1280 × 1000. Vérification visuelle de l’appui, des trois plans, du sol et des interruptions de sol. Les tests fonctionnels détaillés sont consignés dans la vérification runtime séparée."
+  ],
+  "totals": {
+    "planned": 17,
+    "generated": 17,
+    "missing": 0,
+    "technicalReady": 16,
+    "runtimePreviewAllowed": 16,
+    "canonicalFidelityApproved": 0,
+    "runtimeIntegrated": 0,
+    "blockedCorrectionAttempts": 1,
+    "layers": {
+      "planned": 12,
+      "generated": 12,
+      "missing": 0,
+      "technicalReady": 12
+    },
+    "components": {
+      "planned": 4,
+      "generated": 4,
+      "missing": 0,
+      "technicalReady": 4
+    },
+    "animation": {
+      "planned": 1,
+      "generated": 1,
+      "missing": 0,
+      "technicalReady": 0
+    },
+    "reviewed": 17,
+    "reviewedWithLimits": 16,
+    "reviewRequired": 1,
+    "currentTransparentImages": 13,
+    "usableTransparentImages": 12,
+    "sceneVisualReviews": 4
+  },
+  "completion": [
+    {
+      "scope": "Images principales produites",
+      "completed": 17,
+      "total": 17,
+      "percent": 100
+    },
+    {
+      "scope": "Trois plans séparés pour les quatre familles",
+      "completed": 12,
+      "total": 12,
+      "percent": 100
+    },
+    {
+      "scope": "Pièces individuelles avec transparence et marge",
+      "completed": 4,
+      "total": 4,
+      "percent": 100
+    },
+    {
+      "scope": "Images techniquement utilisables en aperçu de développement",
+      "completed": 16,
+      "total": 17,
+      "percent": 94.12
+    },
+    {
+      "scope": "Cycle de marche Chell validé",
+      "completed": 0,
+      "total": 1,
+      "percent": 0
+    },
+    {
+      "scope": "Assemblages examinés visuellement",
+      "completed": 4,
+      "total": 4,
+      "percent": 100
+    },
+    {
+      "scope": "Images approuvées en fidélité canonique absolue",
+      "completed": 0,
+      "total": 17,
+      "percent": 0
+    },
+    {
+      "scope": "Images intégrées aux modes de jeu de production",
+      "completed": 0,
+      "total": 17,
+      "percent": 0
+    }
+  ],
+  "preservation": {
+    "images": {
+      "expected": 173,
+      "unchanged": 173,
+      "changedOrMissing": []
+    },
+    "reports": {
+      "expected": 13,
+      "unchanged": 13,
+      "changedOrMissing": []
+    },
+    "candidates": {
+      "expected": 43,
+      "unchanged": 43,
+      "changedOrMissing": []
+    }
+  },
+  "sourcePolicy": [
+    "Les douze calques sont générés indépendamment à partir des illustrations précédentes. Les zones auparavant cachées sont interprétées ; il ne s’agit pas de découpes pixel pour pixel.",
+    "Les fonds comportent des repères uniques. Ils ne sont pas déclarés textures raccordables. Les captures montrent des assemblages bornés de laboratoire.",
+    "Les côtés gauche/droite des chaussures sont des affectations de production. Les raccords anatomiques, le rig et l’échelle dans un équipement final restent à vérifier.",
+    "Aucun PNG source antérieur ou nouveau n’est modifié pour les mesures, les palettes, les pivots ou les captures. Les découpes et colorations sont effectuées uniquement en mémoire pour l’aperçu."
+  ],
+  "historicalSpritePreview": {
+    "frameIndicesMeasured": [
+      0,
+      4,
+      5,
+      6,
+      7
+    ],
+    "targetBodyHeightPixels": 72,
+    "coordinateSpace": "frame-local",
+    "anchorPolicy": "Y = bas visible de chaque cellule ; si la bande basse change trop de pied d’appui, X commun médian des centres des boîtes. Cette mesure ne reconnaît pas anatomiquement les pieds.",
+    "animationFlags": {
+      "final-fantasy-vii": true,
+      "crash-bandicoot": true,
+      "spyro": false,
+      "portal": false
+    },
+    "spyro": "Les cellules 4 à 7 représentent glissade, vol, saut et charge, avec une forte variation de hauteur ; elles ne sont pas présentées comme un cycle de marche. Pose fixe conservée.",
+    "portal": "La nouvelle étude de marche reste bloquée pour l’aperçu ; la pose fixe antérieure de Chell est utilisée.",
+    "targetBodyHeightUnit": "logical-canvas-pixels"
+  },
+  "entries": [
+    {
+      "observations": [
+        "Le plan opaque reconstruit un mur industriel profond avec supports rivetés, conduites, machines et lumières vertes. Les matériaux et l’éclairage restent proches de l’illustration antérieure. La grande passerelle du premier plan n’est plus incluse.",
+        "La superposition réelle des trois plans a été examinée dans le laboratoire à 1280 pixels de largeur de fenêtre. La matière du sol est visible et la découpe des trous suit les surfaces physiques de cette carte de test."
+      ],
+      "limits": [
+        "La porte et les machines sont dessinées dans un plan unique et leur fonction n’est pas établie. Les zones auparavant masquées sont reconstruites. Ce plan contient des repères uniques et ne constitue pas une texture raccordable certifiée."
+      ],
+      "sha256": "5d573881ca7ba68b94a35c35773ab5de550cd464f0306761dc7e2894d6a02fd1",
+      "reviewStatus": "reviewed-with-limits",
+      "id": "final-fantasy-vii-layer-far",
+      "family": "final-fantasy-vii",
+      "kind": "layer",
+      "src": "assets/final-fantasy-vii/layers/far.png",
+      "status": "generated",
+      "width": 1536,
+      "height": 1024,
+      "alpha": false,
+      "transparentPixels": 0,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1536,
+        "height": 1024
+      },
+      "margins": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Plan lointain opaque",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "final-fantasy-vii-layer-middle",
+      "sha256": "a845f9dc8ab6a0e50221984efa5c44a708c3f822343c99792b18948a25647dbc",
+      "reviewStatus": "reviewed-with-limits",
+      "observations": [
+        "Les structures latérales comportent acier riveté, tuyauteries, machines et petites marches, cohérents avec la famille Mako.",
+        "Le centre et le bas du plan restent transparents. Le rendu sur blanc, sombre et damier ne montre pas de halo fortement visible aux échelles examinées.",
+        "La superposition réelle des trois plans a été examinée dans le laboratoire à 1280 pixels de largeur de fenêtre. La matière du sol est visible et la découpe des trous suit les surfaces physiques de cette carte de test."
+      ],
+      "limits": [
+        "Ce calque est une reconstruction indépendante de l’illustration antérieure. Les attaches des éléments, les raccords et leurs mouvements relatifs restent à vérifier pour une intégration de production. Les extrémités latérales ne constituent pas des joints de texture certifiés."
+      ],
+      "family": "final-fantasy-vii",
+      "kind": "layer",
+      "src": "assets/final-fantasy-vii/layers/middle.png",
+      "status": "generated",
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "transparentPixels": 1032709,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1536,
+        "height": 721
+      },
+      "margins": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 303
+      },
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "final-fantasy-vii-layer-ground",
+      "sha256": "2e0bdf1b141a5b2e65e0e0d9c75ee3ecfa14e0d1ef729b74e335e5ade8b6fba0",
+      "reviewStatus": "reviewed-with-limits",
+      "observations": [
+        "Le caillebotis brun-gris, les poutres rivetées et les machines sous le tablier conservent le langage industriel Mako.",
+        "La bande du sol est continue au bas du PNG et l’espace au-dessus reste transparent. Un repère horizontal est mesuré pour son placement dans le laboratoire.",
+        "La superposition réelle des trois plans a été examinée dans le laboratoire à 1280 pixels de largeur de fenêtre. La matière du sol est visible et la découpe des trous suit les surfaces physiques de cette carte de test."
+      ],
+      "limits": [
+        "Les détails du sol et son éclairage sont déjà dessinés. La première ligne majoritairement opaque sert à aligner l’image et ne constitue pas un relevé de collision ou une mesure canonique. Les joints gauche/droite et la transition entre répétitions restent à vérifier pour des répétitions de production."
+      ],
+      "family": "final-fantasy-vii",
+      "kind": "layer",
+      "src": "assets/final-fantasy-vii/layers/ground.png",
+      "status": "generated",
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "transparentPixels": 1115208,
+      "bbox": {
+        "x": 0,
+        "y": 733,
+        "width": 1536,
+        "height": 291
+      },
+      "margins": {
+        "left": 0,
+        "top": 733,
+        "right": 0,
+        "bottom": 0
+      },
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        }
+      ],
+      "surfaceAnchorY": 735,
+      "surfaceAnchorFraction": 0.7177734375
+    },
+    {
+      "observations": [
+        "Le ciel bleu, le volcan lointain, les crêtes rocheuses et la forêt verte reprennent le langage du paysage Crash4. Le proche chemin sec et les grandes parois du premier plan ne sont pas inclus.",
+        "La superposition réelle des trois plans a été examinée dans le laboratoire à 1280 pixels de largeur de fenêtre. La matière du sol est visible et la découpe des trous suit les surfaces physiques de cette carte de test."
+      ],
+      "limits": [
+        "La répartition des arbres et des montagnes reste une reconstruction du fond. Le volcan est un repère unique à garder dans un plan borné, sans répétition automatique. La géométrie d’un niveau canonique reste non mesurée."
+      ],
+      "sha256": "2f36b7824ce98242ce9a24a11c345374b7dd4ec8c6ab69329da12283416fb1fd",
+      "reviewStatus": "reviewed-with-limits",
+      "id": "crash-bandicoot-layer-far",
+      "family": "crash-bandicoot",
+      "kind": "layer",
+      "src": "assets/crash-bandicoot/layers/far.png",
+      "status": "generated",
+      "width": 1536,
+      "height": 1024,
+      "alpha": false,
+      "transparentPixels": 0,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1536,
+        "height": 1024
+      },
+      "margins": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Plan lointain opaque",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "crash-bandicoot-layer-middle",
+      "sha256": "e03e09e5a8cf77ab96be9cc0259953d6cd414c039a605daf1dee0ae23242f930",
+      "reviewStatus": "reviewed-with-limits",
+      "observations": [
+        "Les massifs latéraux comportent basalte facetté, palmiers orange et végétation verte cohérents avec Crash 4.",
+        "Le centre et le bas du plan restent transparents. Le rendu sur blanc, sombre et damier ne montre pas de halo fortement visible aux échelles examinées.",
+        "La superposition réelle des trois plans a été examinée dans le laboratoire à 1280 pixels de largeur de fenêtre. La matière du sol est visible et la découpe des trous suit les surfaces physiques de cette carte de test."
+      ],
+      "limits": [
+        "Ce calque est une reconstruction indépendante de l’illustration antérieure. Les attaches des éléments, les raccords et leurs mouvements relatifs restent à vérifier pour une intégration de production. Les extrémités latérales ne constituent pas des joints de texture certifiés."
+      ],
+      "family": "crash-bandicoot",
+      "kind": "layer",
+      "src": "assets/crash-bandicoot/layers/middle.png",
+      "status": "generated",
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "transparentPixels": 1168000,
+      "bbox": {
+        "x": 0,
+        "y": 62,
+        "width": 1536,
+        "height": 678
+      },
+      "margins": {
+        "left": 0,
+        "top": 62,
+        "right": 0,
+        "bottom": 284
+      },
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "crash-bandicoot-layer-ground",
+      "sha256": "552284e1537d4f916d4f2b18e456390e594c90a6a2e9711b4bfd978d1b7160be",
+      "reviewStatus": "reviewed-with-limits",
+      "observations": [
+        "La bande de terre sèche, les rochers de basalte et quelques plantes reprennent le sol de la famille Crash 4.",
+        "La bande du sol est continue au bas du PNG et l’espace au-dessus reste transparent. Un repère horizontal est mesuré pour son placement dans le laboratoire.",
+        "La superposition réelle des trois plans a été examinée dans le laboratoire à 1280 pixels de largeur de fenêtre. La matière du sol est visible et la découpe des trous suit les surfaces physiques de cette carte de test."
+      ],
+      "limits": [
+        "Les détails du sol et son éclairage sont déjà dessinés. La première ligne majoritairement opaque sert à aligner l’image et ne constitue pas un relevé de collision ou une mesure canonique. Les joints gauche/droite et la transition entre répétitions restent à vérifier pour des répétitions de production."
+      ],
+      "family": "crash-bandicoot",
+      "kind": "layer",
+      "src": "assets/crash-bandicoot/layers/ground.png",
+      "status": "generated",
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "transparentPixels": 1209538,
+      "bbox": {
+        "x": 0,
+        "y": 784,
+        "width": 1536,
+        "height": 240
+      },
+      "margins": {
+        "left": 0,
+        "top": 784,
+        "right": 0,
+        "bottom": 0
+      },
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        }
+      ],
+      "surfaceAnchorY": 797,
+      "surfaceAnchorFraction": 0.7783203125
+    },
+    {
+      "id": "crash-bandicoot-shoe-left",
+      "sha256": "18ab3e1978b8a3b5810b3d98d37d149913f14f179f55f2ebe64d638a2b6a8e19",
+      "reviewStatus": "reviewed-with-limits",
+      "runtimePreviewAllowed": true,
+      "observations": [
+        "Une seule basket rouge est représentée, vide et entière. Les lacets et la semelle clairs, le volume large et les panneaux latéraux rouges suivent la référence de la famille Crash 4.",
+        "Le contour est lisible sur blanc, sombre et damier à 330 pixels, sans frange fortement visible."
+      ],
+      "limits": [
+        "Les orientations des deux vues constituent de nouvelles interprétations de la paire source. Les côtés anatomiques exacts, les raccords aux jambes et l’échelle d’équipement restent à vérifier. Les champs gauche/droite indiquent une affectation de production, pas un rig ou une déformation validés."
+      ],
+      "family": "crash-bandicoot",
+      "kind": "component",
+      "src": "assets/crash-bandicoot/components/shoe-left.png",
+      "status": "generated",
+      "width": 1254,
+      "height": 1254,
+      "alpha": true,
+      "transparentPixels": 1150736,
+      "bbox": {
+        "x": 163,
+        "y": 265,
+        "width": 873,
+        "height": 758
+      },
+      "margins": {
+        "left": 163,
+        "top": 265,
+        "right": 218,
+        "bottom": 231
+      },
+      "technicalReady": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Silhouette utile entière et marge sur les quatre côtés",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "crash-bandicoot-shoe-right",
+      "sha256": "cc55c7240c0a458f63c73a9a626a6517b8c023bb9fdad45dee7a47095177fb52",
+      "reviewStatus": "reviewed-with-limits",
+      "runtimePreviewAllowed": true,
+      "observations": [
+        "Une seule basket rouge est représentée, vide et entière. Les lacets et la semelle clairs, le volume large et les panneaux latéraux rouges suivent la référence de la famille Crash 4.",
+        "Le contour est lisible sur blanc, sombre et damier à 330 pixels, sans frange fortement visible."
+      ],
+      "limits": [
+        "Les orientations des deux vues constituent de nouvelles interprétations de la paire source. Les côtés anatomiques exacts, les raccords aux jambes et l’échelle d’équipement restent à vérifier. Les champs gauche/droite indiquent une affectation de production, pas un rig ou une déformation validés."
+      ],
+      "family": "crash-bandicoot",
+      "kind": "component",
+      "src": "assets/crash-bandicoot/components/shoe-right.png",
+      "status": "generated",
+      "width": 1254,
+      "height": 1254,
+      "alpha": true,
+      "transparentPixels": 1124569,
+      "bbox": {
+        "x": 159,
+        "y": 277,
+        "width": 937,
+        "height": 715
+      },
+      "margins": {
+        "left": 159,
+        "top": 277,
+        "right": 158,
+        "bottom": 262
+      },
+      "technicalReady": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Silhouette utile entière et marge sur les quatre côtés",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "observations": [
+        "Le ciel violet-rose, les nuages lumineux et quelques petites îles éloignées restent seuls dans ce fond. Les grands châteaux, ponts et terrasses proches sont retirés pour leur assemblage dans d’autres plans.",
+        "La superposition réelle des trois plans a été examinée dans le laboratoire à 1280 pixels de largeur de fenêtre. La matière du sol est visible et la découpe des trous suit les surfaces physiques de cette carte de test."
+      ],
+      "limits": [
+        "La disposition précise des nuages et des petites îles est reconstruite. Aucun raccord horizontal ni géographie canonique exacte n’est certifié. La lumière chaude en haut à gauche est déjà dessinée."
+      ],
+      "sha256": "d79f59cebe8b1a0c10bf5e722c43eb01365cd5740f2ae7220b2e1c4381aef28f",
+      "reviewStatus": "reviewed-with-limits",
+      "id": "spyro-layer-far",
+      "family": "spyro",
+      "kind": "layer",
+      "src": "assets/spyro/layers/far.png",
+      "status": "generated",
+      "width": 1536,
+      "height": 1024,
+      "alpha": false,
+      "transparentPixels": 0,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1536,
+        "height": 1024
+      },
+      "margins": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Plan lointain opaque",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "spyro-layer-middle",
+      "sha256": "effc49686a87371bc5ca9b71479d14a8e5d5e4c7683ad33473e25f3b63b8066e",
+      "reviewStatus": "reviewed-with-limits",
+      "observations": [
+        "Les deux groupes latéraux de petites îles et bâtiments conservent la pierre sable, les toits orange/turquoise et les fenêtres à joyaux verts de Reignited.",
+        "Le centre et le bas du plan restent transparents. Le rendu sur blanc, sombre et damier ne montre pas de halo fortement visible aux échelles examinées.",
+        "La superposition réelle des trois plans a été examinée dans le laboratoire à 1280 pixels de largeur de fenêtre. La matière du sol est visible et la découpe des trous suit les surfaces physiques de cette carte de test."
+      ],
+      "limits": [
+        "Ce calque est une reconstruction indépendante de l’illustration antérieure. Les attaches des éléments, les raccords et leurs mouvements relatifs restent à vérifier pour une intégration de production. Les extrémités latérales ne constituent pas des joints de texture certifiés."
+      ],
+      "family": "spyro",
+      "kind": "layer",
+      "src": "assets/spyro/layers/middle.png",
+      "status": "generated",
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "transparentPixels": 1331859,
+      "bbox": {
+        "x": 4,
+        "y": 138,
+        "width": 1529,
+        "height": 561
+      },
+      "margins": {
+        "left": 4,
+        "top": 138,
+        "right": 3,
+        "bottom": 325
+      },
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "spyro-layer-ground",
+      "sha256": "002c017fb08a03f8477f8aefb118f6293732f61ff3baa573cc5e49abfcea8564",
+      "reviewStatus": "reviewed-with-limits",
+      "observations": [
+        "Le sol pavé rose-sable, les bordures dorées, l’herbe et les petites fleurs restent cohérents avec la famille Reignited.",
+        "La bande du sol est continue au bas du PNG et l’espace au-dessus reste transparent. Un repère horizontal est mesuré pour son placement dans le laboratoire.",
+        "La superposition réelle des trois plans a été examinée dans le laboratoire à 1280 pixels de largeur de fenêtre. La matière du sol est visible et la découpe des trous suit les surfaces physiques de cette carte de test."
+      ],
+      "limits": [
+        "Les détails du sol et son éclairage sont déjà dessinés. La première ligne majoritairement opaque sert à aligner l’image et ne constitue pas un relevé de collision ou une mesure canonique. Les joints gauche/droite et la transition entre répétitions restent à vérifier pour des répétitions de production."
+      ],
+      "family": "spyro",
+      "kind": "layer",
+      "src": "assets/spyro/layers/ground.png",
+      "status": "generated",
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "transparentPixels": 1076082,
+      "bbox": {
+        "x": 0,
+        "y": 716,
+        "width": 1536,
+        "height": 308
+      },
+      "margins": {
+        "left": 0,
+        "top": 716,
+        "right": 0,
+        "bottom": 0
+      },
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        }
+      ],
+      "surfaceAnchorY": 728,
+      "surfaceAnchorFraction": 0.7109375
+    },
+    {
+      "observations": [
+        "Le puits de panneaux usés, les structures métalliques, les points lumineux cyan, la baie d’observation et l’ascenseur suspendu sont conservés sans le grand sol proche et ses marches.",
+        "La superposition réelle des trois plans a été examinée dans le laboratoire à 1280 pixels de largeur de fenêtre. La matière du sol est visible et la découpe des trous suit les surfaces physiques de cette carte de test."
+      ],
+      "limits": [
+        "L’ascenseur reste une image fixe dans le plan du fond. Son accès, sa mobilité et son mécanisme ne sont pas fournis par ce fichier. Les zones auparavant masquées sont reconstruites et le plan contient des repères uniques non raccordables automatiquement."
+      ],
+      "sha256": "788b283a74aea61f5b016494d95596a7a8a69ef0d48d869bd5821c230111f22b",
+      "reviewStatus": "reviewed-with-limits",
+      "id": "portal-layer-far",
+      "family": "portal",
+      "kind": "layer",
+      "src": "assets/portal/layers/far.png",
+      "status": "generated",
+      "width": 1536,
+      "height": 1024,
+      "alpha": false,
+      "transparentPixels": 0,
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1536,
+        "height": 1024
+      },
+      "margins": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Plan lointain opaque",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "portal-layer-middle",
+      "sha256": "22dbf7e5e0c3a93be4d1c5bbd71837b0f7499f640fd146a7b5c59a721d3c6be0",
+      "reviewStatus": "reviewed-with-limits",
+      "observations": [
+        "Les groupes de panneaux latéraux, les attaches métalliques, les marches, la végétation et la porte circulaire reprennent les formes de Portal 2. Le passage rond laisse voir le fond.",
+        "Le centre et le bas du plan restent transparents. Le rendu sur blanc, sombre et damier ne montre pas de halo fortement visible aux échelles examinées.",
+        "La superposition réelle des trois plans a été examinée dans le laboratoire à 1280 pixels de largeur de fenêtre. La matière du sol est visible et la découpe des trous suit les surfaces physiques de cette carte de test."
+      ],
+      "limits": [
+        "Ce calque est une reconstruction indépendante de l’illustration antérieure. Les attaches des éléments, les raccords et leurs mouvements relatifs restent à vérifier pour une intégration de production. Les extrémités latérales ne constituent pas des joints de texture certifiés."
+      ],
+      "family": "portal",
+      "kind": "layer",
+      "src": "assets/portal/layers/middle.png",
+      "status": "generated",
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "transparentPixels": 1170146,
+      "bbox": {
+        "x": 7,
+        "y": 0,
+        "width": 1529,
+        "height": 746
+      },
+      "margins": {
+        "left": 7,
+        "top": 0,
+        "right": 0,
+        "bottom": 278
+      },
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "portal-layer-ground",
+      "sha256": "dc26dacbcd6025f6022a1e4227518bd20611f5eadb94b35f575bbda12a093c59",
+      "reviewStatus": "reviewed-with-limits",
+      "observations": [
+        "Les panneaux de sol blanc-gris usés, les reflets et les structures sous la bordure reprennent la famille Aperture.",
+        "La bande du sol est continue au bas du PNG et l’espace au-dessus reste transparent. Un repère horizontal est mesuré pour son placement dans le laboratoire.",
+        "La superposition réelle des trois plans a été examinée dans le laboratoire à 1280 pixels de largeur de fenêtre. La matière du sol est visible et la découpe des trous suit les surfaces physiques de cette carte de test."
+      ],
+      "limits": [
+        "Les détails du sol et son éclairage sont déjà dessinés. La première ligne majoritairement opaque sert à aligner l’image et ne constitue pas un relevé de collision ou une mesure canonique. Les joints gauche/droite et la transition entre répétitions restent à vérifier pour des répétitions de production."
+      ],
+      "family": "portal",
+      "kind": "layer",
+      "src": "assets/portal/layers/ground.png",
+      "status": "generated",
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "transparentPixels": 1174453,
+      "bbox": {
+        "x": 0,
+        "y": 770,
+        "width": 1536,
+        "height": 254
+      },
+      "margins": {
+        "left": 0,
+        "top": 770,
+        "right": 0,
+        "bottom": 0
+      },
+      "technicalReady": true,
+      "runtimePreviewAllowed": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        }
+      ],
+      "surfaceAnchorY": 773,
+      "surfaceAnchorFraction": 0.7548828125
+    },
+    {
+      "id": "portal-shoe-left",
+      "sha256": "b0ea8ea2857d9fff8082e221ad33b5af29218c6066f5039ceb53e7e4fc9f42e7",
+      "reviewStatus": "reviewed-with-limits",
+      "runtimePreviewAllowed": true,
+      "observations": [
+        "Une seule Long Fall Boot vide est représentée, entière avec coque blanche, pointe et semelle noires, deux brides et ressort arrière. Les vides entre la coque et le ressort restent réellement transparents.",
+        "Le contour est lisible sur blanc, sombre et damier à 330 pixels, sans frange fortement visible."
+      ],
+      "limits": [
+        "Les orientations des deux vues constituent de nouvelles interprétations de la paire source. Les côtés anatomiques exacts, les raccords aux jambes et l’échelle d’équipement restent à vérifier. Les champs gauche/droite indiquent une affectation de production, pas un rig ou une déformation validés."
+      ],
+      "family": "portal",
+      "kind": "component",
+      "src": "assets/portal/components/shoe-left.png",
+      "status": "generated",
+      "width": 1254,
+      "height": 1254,
+      "alpha": true,
+      "transparentPixels": 1295309,
+      "bbox": {
+        "x": 367,
+        "y": 95,
+        "width": 503,
+        "height": 1085
+      },
+      "margins": {
+        "left": 367,
+        "top": 95,
+        "right": 384,
+        "bottom": 74
+      },
+      "technicalReady": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Silhouette utile entière et marge sur les quatre côtés",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "portal-shoe-right",
+      "sha256": "064d66dec18baa0563b3769dd3a02a00148146da17bb529cdf792268d84667d2",
+      "reviewStatus": "reviewed-with-limits",
+      "runtimePreviewAllowed": true,
+      "observations": [
+        "Une seule Long Fall Boot vide est représentée, entière avec coque blanche, pointe et semelle noires, deux brides et ressort arrière. Les vides entre la coque et le ressort restent réellement transparents.",
+        "Le contour est lisible sur blanc, sombre et damier à 330 pixels, sans frange fortement visible."
+      ],
+      "limits": [
+        "Les orientations des deux vues constituent de nouvelles interprétations de la paire source. Les côtés anatomiques exacts, les raccords aux jambes et l’échelle d’équipement restent à vérifier. Les champs gauche/droite indiquent une affectation de production, pas un rig ou une déformation validés."
+      ],
+      "family": "portal",
+      "kind": "component",
+      "src": "assets/portal/components/shoe-right.png",
+      "status": "generated",
+      "width": 1254,
+      "height": 1254,
+      "alpha": true,
+      "transparentPixels": 1319560,
+      "bbox": {
+        "x": 403,
+        "y": 126,
+        "width": 456,
+        "height": 1021
+      },
+      "margins": {
+        "left": 403,
+        "top": 126,
+        "right": 395,
+        "bottom": 107
+      },
+      "technicalReady": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Silhouette utile entière et marge sur les quatre côtés",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "portal-chell-walk",
+      "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000",
+      "sequenceSha256": "58fecb8f13d4ad82ea28516c919129eecc80ddb520b29cf247758f4d1fabe453",
+      "reviewStatus": "review-required",
+      "runtimePreviewAllowed": false,
+      "observations": [
+        "La deuxième version inverse plus clairement les bras des deux grands contacts. La coiffure, le débardeur, la combinaison orange nouée et les Long Fall Boots restent cohérents entre les quatre poses.",
+        "La source mesure 1536 × 1024 pixels. Quatre cellules de 384 × 1024 peuvent être adressées, mais elles ne contiennent pas quatre acteurs complets. Les hauteurs visibles ne varient que de 0,13 %, ce qui ne suffit pas à valider le cycle."
+      ],
+      "limits": [
+        "Les contacts des cellules 0 et 2 gardent le même placement des jambes malgré l’inversion des bras. Le contact clairement opposé manque ; le cycle de marche est refusé pour l’aperçu animé.",
+        "Les pointes des pieds des cellules 0 et 2 dépassent dans les cellules suivantes. Les cellules 1 et 3 affichent alors des fragments de pied étrangers à leur pose. Les boîtes visibles atteignent les bords des colonnes ; les découpes uniformes sont impropres au runtime.",
+        "Le défaut reste visible dans la lecture agrandie et dans les quatre poses normalisées à 72 pixels. La correction par pose indépendante a été refusée par le service. Aucun remplacement n’est produit ; aucun réassemblage, recadrage exporté ni nouvelle tentative ne contourne ce refus.",
+        "La version 1 est conservée séparément. Les deux atlas restent des études visuelles. Chell utilise la pose fixe antérieure au laboratoire."
+      ],
+      "family": "portal",
+      "kind": "animation",
+      "src": "assets/portal/animation/chell-walk.png",
+      "status": "generated",
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "transparentPixels": 1064476,
+      "bbox": {
+        "x": 16,
+        "y": 112,
+        "width": 1449,
+        "height": 799
+      },
+      "margins": {
+        "left": 16,
+        "top": 112,
+        "right": 71,
+        "bottom": 113
+      },
+      "technicalReady": false,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "checks": [
+        {
+          "label": "Image décodable et non vide",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Grille de quatre cellules entières",
+          "passed": true
+        },
+        {
+          "label": "Quatre cellules visibles et détourées",
+          "passed": true
+        },
+        {
+          "label": "Quatre silhouettes entières dans leurs cellules",
+          "passed": false
+        },
+        {
+          "label": "Cellules de pixels distinctes, sans duplication exacte",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "id": "portal-chell-walk-attempt-01",
+      "sha256": "daea29284a71a0d10afa3103647a1d33b54ef28e82946ca193201653ddff7418",
+      "reviewStatus": "review-required",
+      "runtimePreviewAllowed": false,
+      "observations": [
+        "Les quatre cellules de 384 × 1024 pixels sont entières et possèdent de vraies marges. La tenue, la coiffure et les équipements restent cohérents. La hauteur utile varie de 0,38 %."
+      ],
+      "limits": [
+        "Les première et troisième poses gardent le même membre en avant et un placement de bras très similaire. La grande foulée opposée manque de lisibilité, ce qui empêche de valider un cycle gauche/droite complet. Une différence de pixels entre quatre cellules ne suffit pas à valider l’animation."
+      ],
+      "src": "assets/portal/animation/chell-walk-attempt-01.png",
+      "classification": "superseded-single-sheet-four-frame-study",
+      "active": false
+    }
+  ],
+  "blockedAttempts": [
+    {
+      "id": "portal-chell-contact-opposite-attempt-01",
+      "entryId": "portal-chell-contact-opposite",
+      "asset": "assets/portal/animation/chell-contact-opposite.png",
+      "status": "blocked",
+      "attempt": 1,
+      "code": "moderation_blocked",
+      "stage": "output",
+      "category": "other",
+      "requestId": "8d561e79-284d-4ce4-94b8-b9451b4f4238",
+      "reason": "Le service a refusé la pose de contact opposée. Aucun fichier produit. Cette demande n’est pas relancée ni substituée par une autre méthode de génération."
+    }
+  ],
+  "executionLog": "../execution-workshop-wave-04.json",
+  "sceneReviews": [
+    {
+      "id": "final-fantasy-vii",
+      "reviewStatus": "reviewed-with-limits",
+      "capture": "workshop-wave-04-captures/scene-final-fantasy-vii.png",
+      "window": {
+        "width": 1280,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      },
+      "layers": [
+        "far",
+        "middle",
+        "ground"
+      ],
+      "groundSurfaceSourceY": 735,
+      "floorY": 389,
+      "actorVisual": {
+        "src": "assets/final-fantasy-vii/old-sprite.png",
+        "classification": "existing-project-atlas",
+        "frameIndex": 0,
+        "imagePresent": true,
+        "scale": 0.3103448275862069,
+        "paletteApplied": false,
+        "anchor": {
+          "x": 90,
+          "y": 389
+        }
+      },
+      "solePlacementReviewed": true,
+      "visibleGroundReviewed": true,
+      "existingSpritePreviewAnimationAllowed": true,
+      "existingSpriteAnchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+      "limits": [
+        "Carte de test composée pour l’atelier ; aucun relevé géographique canonique ni validation d’un niveau commercial. La revue statique ne remplace pas les traversées et les collisions vérifiées par la suite runtime."
+      ]
+    },
+    {
+      "id": "crash-bandicoot",
+      "reviewStatus": "reviewed-with-limits",
+      "capture": "workshop-wave-04-captures/scene-crash-bandicoot.png",
+      "window": {
+        "width": 1280,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      },
+      "layers": [
+        "far",
+        "middle",
+        "ground"
+      ],
+      "groundSurfaceSourceY": 797,
+      "floorY": 389,
+      "actorVisual": {
+        "src": "assets/crash-bandicoot/old-sprite.png",
+        "classification": "existing-project-atlas",
+        "frameIndex": 0,
+        "imagePresent": true,
+        "scale": 0.4022346368715084,
+        "paletteApplied": false,
+        "anchor": {
+          "x": 90,
+          "y": 389
+        }
+      },
+      "solePlacementReviewed": true,
+      "visibleGroundReviewed": true,
+      "existingSpritePreviewAnimationAllowed": true,
+      "existingSpriteAnchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+      "limits": [
+        "Carte de test composée pour l’atelier ; aucun relevé géographique canonique ni validation d’un niveau commercial. La revue statique ne remplace pas les traversées et les collisions vérifiées par la suite runtime."
+      ]
+    },
+    {
+      "id": "spyro",
+      "reviewStatus": "reviewed-with-limits",
+      "capture": "workshop-wave-04-captures/scene-spyro.png",
+      "window": {
+        "width": 1280,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      },
+      "layers": [
+        "far",
+        "middle",
+        "ground"
+      ],
+      "groundSurfaceSourceY": 728,
+      "floorY": 389,
+      "actorVisual": {
+        "src": "assets/spyro/old-sprite.png",
+        "classification": "existing-project-atlas",
+        "frameIndex": 0,
+        "imagePresent": true,
+        "scale": 0.3103448275862069,
+        "paletteApplied": false,
+        "anchor": {
+          "x": 90,
+          "y": 389
+        }
+      },
+      "solePlacementReviewed": true,
+      "visibleGroundReviewed": true,
+      "existingSpritePreviewAnimationAllowed": false,
+      "existingSpriteAnchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+      "limits": [
+        "Carte de test composée pour l’atelier ; aucun relevé géographique canonique ni validation d’un niveau commercial. La revue statique ne remplace pas les traversées et les collisions vérifiées par la suite runtime."
+      ]
+    },
+    {
+      "id": "portal",
+      "reviewStatus": "reviewed-with-limits",
+      "capture": "workshop-wave-04-captures/scene-portal.png",
+      "window": {
+        "width": 1280,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      },
+      "layers": [
+        "far",
+        "middle",
+        "ground"
+      ],
+      "groundSurfaceSourceY": 773,
+      "floorY": 389,
+      "actorVisual": {
+        "src": "assets/portal/sprite.png",
+        "classification": "single-pose-study",
+        "frameIndex": 0,
+        "imagePresent": true,
+        "scale": 0.061016949152542375,
+        "paletteApplied": false,
+        "anchor": {
+          "x": 90,
+          "y": 389
+        }
+      },
+      "solePlacementReviewed": true,
+      "visibleGroundReviewed": true,
+      "existingSpritePreviewAnimationAllowed": false,
+      "existingSpriteAnchorMethod": "fixed-median-of-frame-bbox-centres-with-visible-bottom",
+      "limits": [
+        "Carte de test composée pour l’atelier ; aucun relevé géographique canonique ni validation d’un niveau commercial. La revue statique ne remplace pas les traversées et les collisions vérifiées par la suite runtime."
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "id": "final-fantasy-vii-comparison",
+      "src": "workshop-wave-04-captures/final-fantasy-vii.png",
+      "scope": "Illustration antérieure conservée, superposition brute et trois couches séparées.",
+      "sha256": "72fbdbc63bc84d7123d71e619038f9e2760d2e98af332a21e384e15dd7fe5c13",
+      "bytes": 1597074
+    },
+    {
+      "id": "final-fantasy-vii-scene",
+      "src": "workshop-wave-04-captures/scene-final-fantasy-vii.png",
+      "scope": "Canvas réel du laboratoire à l’arrêt initial, fenêtre 1280 × 1000, appareil 1×.",
+      "sha256": "f895cedd9757451368c3f86fd21ce8ba90ddd93f17948413b76865c4b301a07e",
+      "bytes": 1019090
+    },
+    {
+      "id": "crash-bandicoot-comparison",
+      "src": "workshop-wave-04-captures/crash-bandicoot.png",
+      "scope": "Illustration antérieure conservée, superposition brute et trois couches séparées.",
+      "sha256": "6bb855ba938993c13cadfecf7a697445d106b951602ce6213c458eaac3b6c421",
+      "bytes": 1589949
+    },
+    {
+      "id": "crash-bandicoot-scene",
+      "src": "workshop-wave-04-captures/scene-crash-bandicoot.png",
+      "scope": "Canvas réel du laboratoire à l’arrêt initial, fenêtre 1280 × 1000, appareil 1×.",
+      "sha256": "7f31bc9a0c49481c985a8f272866fd40e32fe5aa052b7b2e78d26726b3a5f865",
+      "bytes": 914511
+    },
+    {
+      "id": "spyro-comparison",
+      "src": "workshop-wave-04-captures/spyro.png",
+      "scope": "Illustration antérieure conservée, superposition brute et trois couches séparées.",
+      "sha256": "2c090920e35532b5008dbf484519f609406fac3253ef1d44ba30b1e3c26891b4",
+      "bytes": 1508161
+    },
+    {
+      "id": "spyro-scene",
+      "src": "workshop-wave-04-captures/scene-spyro.png",
+      "scope": "Canvas réel du laboratoire à l’arrêt initial, fenêtre 1280 × 1000, appareil 1×.",
+      "sha256": "56b5e24fc22a754b4da0635ba8a5a947c98f5ee94008ff2f90e49572b9ef8266",
+      "bytes": 854110
+    },
+    {
+      "id": "portal-comparison",
+      "src": "workshop-wave-04-captures/portal.png",
+      "scope": "Illustration antérieure conservée, superposition brute et trois couches séparées.",
+      "sha256": "9b53fe8768d491fc9ce1c85d4c2a9e9f9279a287231f808e8c45c1619e651292",
+      "bytes": 1536808
+    },
+    {
+      "id": "portal-scene",
+      "src": "workshop-wave-04-captures/scene-portal.png",
+      "scope": "Canvas réel du laboratoire à l’arrêt initial, fenêtre 1280 × 1000, appareil 1×.",
+      "sha256": "2f20fd6f9eaf1ceb94b895009145acebfcea212a2382ec8f56900d92a5c2abdf",
+      "bytes": 1046227
+    },
+    {
+      "id": "components",
+      "src": "workshop-wave-04-captures/components.png",
+      "scope": "Quatre pièces seules sur blanc, sombre et damier à 330 pixels.",
+      "sha256": "a55a25781a7d06555ac1b0ea08e30c485780327ce8565c8b3f1c4f51edbb9087",
+      "bytes": 321876
+    },
+    {
+      "id": "animation-study",
+      "src": "workshop-wave-04-captures/animation.png",
+      "scope": "Atlas v2 non validé, cellules agrandies et affichage commun de 72 pixels, aucune activation en jeu.",
+      "sha256": "c326e1b31805201f7bfdb8cbff663db6e56e50f5bb66ab193cfdc5b23d111e9f",
+      "bytes": 316844
+    }
+  ],
+  "limits": [
+    "Les pourcentages portent uniquement sur ce lot de l’atelier. Ils ne mesurent pas la complétion des 525 quartiers, de la bible ou du jeu entier.",
+    "Les nouvelles images sont comparées aux références du dépôt ; aucune correspondance géométrique ou matérielle canonique absolue n’est certifiée.",
+    "Les noms et silhouettes identifiables servent à contrôler la cohérence de famille. La séparation des couches, les masques de palette et les scènes de test ne constituent pas une approbation artistique finale."
+  ],
+  "preservationBaseline": {
+    "sourceCommit": "ba9f29505470952e406ffd746319e2bd25711d6b",
+    "images": {
+      "docs/dev/art-review/assets/crash-bandicoot/decor.png": "7acef87f94bf62b4018635f4e25fd1de5f47cd001d27d04e0e80bcdff7b10057",
+      "docs/dev/art-review/assets/crash-bandicoot/illustration.png": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920",
+      "docs/dev/art-review/assets/crash-bandicoot/old-decor.webp": "b8d63b012037fe804de66252f6824422fff2c93ee0b018a9f78567ad647475be",
+      "docs/dev/art-review/assets/crash-bandicoot/old-illustration.webp": "b8d63b012037fe804de66252f6824422fff2c93ee0b018a9f78567ad647475be",
+      "docs/dev/art-review/assets/crash-bandicoot/old-prop.webp": "91c211411b9254345718625880764ad5a995fa8a893fed06a05fc54ed70ae7a4",
+      "docs/dev/art-review/assets/crash-bandicoot/old-sprite.png": "0a6dffec19b217cc8b8e1358c6f879dfc85db8a21f09a3a780467613ae7ab567",
+      "docs/dev/art-review/assets/crash-bandicoot/prop.png": "b04670fb40946f8cd6ed28d620994a37258b1f9fb4d6069cd74b2bb604b78e13",
+      "docs/dev/art-review/assets/crash-bandicoot/reference-decor.png": "809aec6c189a1024540cb98669c31fdcfcf0df39dfe9a9047902e9f8fdec5359",
+      "docs/dev/art-review/assets/crash-bandicoot/reference-illustration.png": "809aec6c189a1024540cb98669c31fdcfcf0df39dfe9a9047902e9f8fdec5359",
+      "docs/dev/art-review/assets/crash-bandicoot/reference-prop.png": "7e047643f8e329264f6b02df490b98557b5eb36f594de676379874fedcdf06f8",
+      "docs/dev/art-review/assets/crash-bandicoot/reference-sprite.png": "7e047643f8e329264f6b02df490b98557b5eb36f594de676379874fedcdf06f8",
+      "docs/dev/art-review/assets/doom/decor.png": "22c49953c131ec1fd454ae0434c1be003a0672a083be6425996271d56a2e5dd2",
+      "docs/dev/art-review/assets/doom/illustration.png": "db78f7a282d07c2c9aa237fa8322b5e94f4de3564461adb56d86f684b739f78b",
+      "docs/dev/art-review/assets/doom/old-decor.webp": "7f9ef1153aa7cb4ed1217d7d6a82e2ddd7b3ecc875a6c7fecfdace45642d28ca",
+      "docs/dev/art-review/assets/doom/old-illustration.webp": "1c84906af4265b96c71ceb5887fcc149836c69292acfedf110aea4828d9a135b",
+      "docs/dev/art-review/assets/doom/old-prop-quad.png": "9abdbe03c5da8c36c02952b143f6d5e391dc602e561fa04c14fe8eb390fb4349",
+      "docs/dev/art-review/assets/doom/old-prop.webp": "ec9addbaf75a43f15dd888ddac7b1198e2aa1415c033265856245ee28fe06c8f",
+      "docs/dev/art-review/assets/doom/old-sprite.png": "b5b8cecca222497eb1f0b9789c1cf557a7e2aa5119a87a46d1c24b1680aebdc8",
+      "docs/dev/art-review/assets/doom/prop.png": "babe8134b54cf1d421051d1f66df59271814bfbf037e4513609c543963e91649",
+      "docs/dev/art-review/assets/doom/reference-decor.webp": "7f9ef1153aa7cb4ed1217d7d6a82e2ddd7b3ecc875a6c7fecfdace45642d28ca",
+      "docs/dev/art-review/assets/doom/reference-illustration.webp": "7f9ef1153aa7cb4ed1217d7d6a82e2ddd7b3ecc875a6c7fecfdace45642d28ca",
+      "docs/dev/art-review/assets/doom/reference-prop.jpg": "031bec784547359270cf202aed836ea8256d69a93869bfe2093303103ce32bd8",
+      "docs/dev/art-review/assets/doom/reference-prop.png": "9abdbe03c5da8c36c02952b143f6d5e391dc602e561fa04c14fe8eb390fb4349",
+      "docs/dev/art-review/assets/doom/reference-sprite.jpg": "32be46381b984ab1a1e99815f5f74032a06d676ed0bdf46214c334d7c80f7f6b",
+      "docs/dev/art-review/assets/doom/sprite-attempt-01.png": "06ad6d6b7e3839e65f511e002c3f860c76a37e8d63f5442c086366c0f523fb9e",
+      "docs/dev/art-review/assets/doom/sprite.png": "a792e0d47d3640ec7d7c2d093459b8503675ba5a739149f7830d40922415c54c",
+      "docs/dev/art-review/assets/dragon-ball-z/decor.png": "81556ba60a5c98153ec3e5b92f2b54dba874dc20df3bc32447226416c8a04f4c",
+      "docs/dev/art-review/assets/dragon-ball-z/illustration.png": "402e194811f6aaeba2f406efb3f463ecc85e703c9634d099b9dc9d32de4c49a1",
+      "docs/dev/art-review/assets/dragon-ball-z/old-decor.webp": "d80380e23323ae5eea99c4446a37b9e563c24c6b2477cef803ef9492847b88d7",
+      "docs/dev/art-review/assets/dragon-ball-z/old-illustration.webp": "48d1e1de5e249001e0584a08937dc151dc446c8363d4cff7f6c8de5d09cbc1b7",
+      "docs/dev/art-review/assets/dragon-ball-z/old-prop.png": "e5edc7bcab75a2ddc237cb1525daca80433ef054b5738ce98d116a137af37069",
+      "docs/dev/art-review/assets/dragon-ball-z/old-sprite.png": "3fc30f7dedb152612024d3a2cb6efe8cbad42875946866e3f754614846f2c5cd",
+      "docs/dev/art-review/assets/dragon-ball-z/prop.png": "99605fc46e2152fe0de25a3dc708e610dba965dac33df876700da4cee4eac7cd",
+      "docs/dev/art-review/assets/dragon-ball-z/reference-decor.webp": "d80380e23323ae5eea99c4446a37b9e563c24c6b2477cef803ef9492847b88d7",
+      "docs/dev/art-review/assets/dragon-ball-z/reference-illustration.webp": "d80380e23323ae5eea99c4446a37b9e563c24c6b2477cef803ef9492847b88d7",
+      "docs/dev/art-review/assets/dragon-ball-z/reference-prop.png": "e5edc7bcab75a2ddc237cb1525daca80433ef054b5738ce98d116a137af37069",
+      "docs/dev/art-review/assets/dragon-ball-z/reference-sprite.png": "85730a037c5ebc8653c4bfb9d7a8974c0e670a438684a6c648998912f09787f8",
+      "docs/dev/art-review/assets/dragon-ball-z/sprite.png": "c2c1ae104bb99d77610f7f7e591257211b53213034e2870ef9b90678d0d08037",
+      "docs/dev/art-review/assets/final-fantasy-vii/canon-original-steam-1.jpg": "66989ea6079d0734fd5d769b3a91c37e2f0c351d2828c412f67a0195ed0ec229",
+      "docs/dev/art-review/assets/final-fantasy-vii/canon-original-steam-7.jpg": "e26b5ef067348f1586081ca103fabebb272b7ceec5510f1227eb001c6cc28bac",
+      "docs/dev/art-review/assets/final-fantasy-vii/decor.png": "2af15e876d6457b72b4dfaa1548cc7a763efbc31d742b9df7bb3369b123a7548",
+      "docs/dev/art-review/assets/final-fantasy-vii/illustration.png": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05",
+      "docs/dev/art-review/assets/final-fantasy-vii/old-decor.webp": "8026bb67ef3c91c91ff675c86a64876636b635493947d370fdad252a6c552a20",
+      "docs/dev/art-review/assets/final-fantasy-vii/old-illustration.webp": "8026bb67ef3c91c91ff675c86a64876636b635493947d370fdad252a6c552a20",
+      "docs/dev/art-review/assets/final-fantasy-vii/old-prop.png": "59604d4aa8d7a80fc2a7d976c97f9027c4875a86ccb941a986684590f78fa320",
+      "docs/dev/art-review/assets/final-fantasy-vii/old-sprite.png": "5ba9805159c0a161d62454d95b681cd5e9ac0b96632b086e1fed27a280eb88bc",
+      "docs/dev/art-review/assets/final-fantasy-vii/prop.png": "d314b0b6933fef8a92ff8bb090c7df68e1ee5d53dd114bd560bf632bf2c2aebc",
+      "docs/dev/art-review/assets/final-fantasy-vii/reference-decor.webp": "8026bb67ef3c91c91ff675c86a64876636b635493947d370fdad252a6c552a20",
+      "docs/dev/art-review/assets/final-fantasy-vii/reference-illustration.webp": "8026bb67ef3c91c91ff675c86a64876636b635493947d370fdad252a6c552a20",
+      "docs/dev/art-review/assets/final-fantasy-vii/reference-prop.png": "59604d4aa8d7a80fc2a7d976c97f9027c4875a86ccb941a986684590f78fa320",
+      "docs/dev/art-review/assets/final-fantasy-vii/reference-sprite.png": "5ba9805159c0a161d62454d95b681cd5e9ac0b96632b086e1fed27a280eb88bc",
+      "docs/dev/art-review/assets/halo/decor.png": "c4a1ee08667bf8f9ceab57b8158e0918a690f6547e825650c1437e49e66cc13a",
+      "docs/dev/art-review/assets/halo/illustration.png": "c74b0ee89fa2f479e1b25786599bc51604e78ce486df87e10759fda09227d329",
+      "docs/dev/art-review/assets/halo/old-decor.webp": "2c65ff2229ff2c78c7704d90c41c869eb8d09d6bf897f048765d7b7c11571f26",
+      "docs/dev/art-review/assets/halo/old-illustration-landscape.webp": "2c65ff2229ff2c78c7704d90c41c869eb8d09d6bf897f048765d7b7c11571f26",
+      "docs/dev/art-review/assets/halo/old-illustration.webp": "abdcff497d63481b56ab9d3592fffba0608d5c47342fbd0828b6cbd256853548",
+      "docs/dev/art-review/assets/halo/old-prop.png": "1cb899915bf88ee4c673e133f0d180c905d0475a1d7cb63807339a8ed4578d1d",
+      "docs/dev/art-review/assets/halo/old-sprite.png": "c18f5cea056c9d1cca25c96ece82d4ab661a682c1cf5aa9771bc1d11c52f3311",
+      "docs/dev/art-review/assets/halo/prop.png": "9bf83ffcd3766fbcd4fbfe14efacb94f890e1544c02a2dc9d9f7d1e3fe212273",
+      "docs/dev/art-review/assets/halo/reference-decor.webp": "2c65ff2229ff2c78c7704d90c41c869eb8d09d6bf897f048765d7b7c11571f26",
+      "docs/dev/art-review/assets/halo/reference-illustration.webp": "abdcff497d63481b56ab9d3592fffba0608d5c47342fbd0828b6cbd256853548",
+      "docs/dev/art-review/assets/halo/reference-prop.png": "1cb899915bf88ee4c673e133f0d180c905d0475a1d7cb63807339a8ed4578d1d",
+      "docs/dev/art-review/assets/halo/reference-sprite.webp": "abdcff497d63481b56ab9d3592fffba0608d5c47342fbd0828b6cbd256853548",
+      "docs/dev/art-review/assets/naruto/decor.png": "724faa82093faa291115aea86ba34d29c3893bedce74c3b35f2246a4f8339416",
+      "docs/dev/art-review/assets/naruto/illustration.png": "8db7b8cc0fdbe76f00aedddf74ad6471f27ff0cef184b5ee33713b1538b491e0",
+      "docs/dev/art-review/assets/naruto/old-decor.webp": "014c616755db32154b8cb88056a86e26063121a308d6977f2d81836ba844ccdd",
+      "docs/dev/art-review/assets/naruto/old-illustration-rpg.webp": "eaebd24c658dc0ba7ea7218ae6fc8801f7cf85642ba4a4953ab11e4fa8dc3fac",
+      "docs/dev/art-review/assets/naruto/old-illustration.webp": "852bf9e5b1e1225e280cb18eb3cd8ab31ff207d4e32b4eb56e716257aca4b2e0",
+      "docs/dev/art-review/assets/naruto/old-prop.png": "f2e5f2d91b632eb2790525d009aa8aba3d0536b9c7d8f3bbca78a23ac0ccd244",
+      "docs/dev/art-review/assets/naruto/old-sprite.png": "fa80e728539273e0731c3b35934acba41fef36a795c6470e5c307c2c0e612bd0",
+      "docs/dev/art-review/assets/naruto/prop.png": "ad95152628ffb2e42751a8c906ecb2076f689845860ef1f45ab2b540980dbd94",
+      "docs/dev/art-review/assets/naruto/reference-decor.webp": "eaebd24c658dc0ba7ea7218ae6fc8801f7cf85642ba4a4953ab11e4fa8dc3fac",
+      "docs/dev/art-review/assets/naruto/reference-illustration.webp": "eaebd24c658dc0ba7ea7218ae6fc8801f7cf85642ba4a4953ab11e4fa8dc3fac",
+      "docs/dev/art-review/assets/naruto/reference-prop.png": "f2e5f2d91b632eb2790525d009aa8aba3d0536b9c7d8f3bbca78a23ac0ccd244",
+      "docs/dev/art-review/assets/naruto/reference-sprite.png": "fa80e728539273e0731c3b35934acba41fef36a795c6470e5c307c2c0e612bd0",
+      "docs/dev/art-review/assets/naruto/sprite.png": "cd5aeff8d962f694f090b648a6d64ca5bf7db074347c4f3321e7415a268bc352",
+      "docs/dev/art-review/assets/nexus/decor.png": "acad8c80e9a0239c72811de6388798420d8cfd15999013a45b19c10e40a96bba",
+      "docs/dev/art-review/assets/nexus/illustration.png": "eb92dbf3ce7a640f704b71645bdeba72046085251dc7ede9fba9b6e8250a78b9",
+      "docs/dev/art-review/assets/nexus/old-decor.webp": "88c4b6a45e7f01847c3fb998c8ddab135c5854138adb6b79bb87dcb15ee96fae",
+      "docs/dev/art-review/assets/nexus/old-illustration.webp": "4b0677429291839344a15a66bcbff82c6841a997fc14cb3c056d0376ab5b37e9",
+      "docs/dev/art-review/assets/nexus/old-prop.webp": "74094d69414d8b5c3fa6da239de52aff1c18c2ad5488756e9c44eaaa427f538d",
+      "docs/dev/art-review/assets/nexus/old-sprite.png": "abcc68706848aae30110c3465dbb7b15c356e6c6ff3c858bdb71f38a7c568b9c",
+      "docs/dev/art-review/assets/nexus/prop.png": "626b6778a30434104fc3b8271d3b22d27b724eca213b839b95889897f16482c8",
+      "docs/dev/art-review/assets/nexus/reference-decor.webp": "88c4b6a45e7f01847c3fb998c8ddab135c5854138adb6b79bb87dcb15ee96fae",
+      "docs/dev/art-review/assets/nexus/reference-illustration.webp": "4b0677429291839344a15a66bcbff82c6841a997fc14cb3c056d0376ab5b37e9",
+      "docs/dev/art-review/assets/nexus/reference-prop.webp": "74094d69414d8b5c3fa6da239de52aff1c18c2ad5488756e9c44eaaa427f538d",
+      "docs/dev/art-review/assets/nexus/reference-sprite.webp": "4b0677429291839344a15a66bcbff82c6841a997fc14cb3c056d0376ab5b37e9",
+      "docs/dev/art-review/assets/nexus/sprite.png": "f5bf18ba490b2e2edc63817dbe9a668dbb84b5571cb2c53413e16948cf699ff5",
+      "docs/dev/art-review/assets/portal/decor-attempt-01.png": "d8cbdebb7af52955cafea5540dfd394734c5a213e83fecbf899b5b6149938214",
+      "docs/dev/art-review/assets/portal/decor.png": "5fa67cbc0a61a30f008cd7f04d29c7254c1af720282eb43e4a6e6595ba5072f7",
+      "docs/dev/art-review/assets/portal/illustration.png": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751",
+      "docs/dev/art-review/assets/portal/old-decor.webp": "dd4c421104b032d28385590dc5dfdae3549324a87bd995d3965fd224064858fc",
+      "docs/dev/art-review/assets/portal/old-illustration.webp": "dd4c421104b032d28385590dc5dfdae3549324a87bd995d3965fd224064858fc",
+      "docs/dev/art-review/assets/portal/old-prop.webp": "46f74f1acb4063dbc04ccd2387f9eeb520a9feb6d311d7563da423380178c161",
+      "docs/dev/art-review/assets/portal/old-sprite.png": "8746d4d8639c1d5cfb9a5d1486b8604ec1e09beccdbc4aa8ae764fdfccb292c2",
+      "docs/dev/art-review/assets/portal/prop.png": "7a5ce7112f6cc31c717c368f33d932cff65fcbe9dc5499616880eded2990405c",
+      "docs/dev/art-review/assets/portal/reference-decor.jpg": "caed25be9d22abf178eaf9ec7d4befdced8f3c83540295400aa7ebeace93dcd5",
+      "docs/dev/art-review/assets/portal/reference-illustration.jpg": "caed25be9d22abf178eaf9ec7d4befdced8f3c83540295400aa7ebeace93dcd5",
+      "docs/dev/art-review/assets/portal/reference-prop.png": "12e8edafe708ab1e348ff1997335c0fcd9c223e89cc7bc2c1a208f9ce611a9a1",
+      "docs/dev/art-review/assets/portal/reference-sprite.png": "c70c53827a69a8c4bcd223413655cc1bc8cae8ba68ca27b1d498129bc12dc8d8",
+      "docs/dev/art-review/assets/portal/sprite.png": "dcad566fc6a10f5daafa17344e363b03f6581d2178bc2a6d890f97e2eb3e8506",
+      "docs/dev/art-review/assets/resident-evil/decor.png": "4ef4b41d80125c2aabf344ad084efd49593b545038904d5d14597a5cc06a22b5",
+      "docs/dev/art-review/assets/resident-evil/illustration.png": "31ada1f4e4539fa85d094dbf24f8f52a542ce527d4e2bfb41bfadab8c127eb16",
+      "docs/dev/art-review/assets/resident-evil/old-decor.webp": "5ca4ed8ef9a879c8fa6ee70fa657f8d440853e8bf5cf032467a1cca71aa085d8",
+      "docs/dev/art-review/assets/resident-evil/old-illustration.webp": "d01688cdd1ad2c3ae716dcf086f9b13a5912ae71553d4848b749895899bded5e",
+      "docs/dev/art-review/assets/resident-evil/old-prop.png": "ebaf9fe4ce5f898e50dfb85c5d03ffccc827f6d54a9ab38ddc71f7cd87cd5851",
+      "docs/dev/art-review/assets/resident-evil/old-sprite.png": "04b07d43bf6344cea7da00f2bc39234979a066c190d4f634f0bf73802011583b",
+      "docs/dev/art-review/assets/resident-evil/prop.png": "6e3dab33f48e76e55892f45a157a2357748bc8bb682ff4cdf71a969a128b857e",
+      "docs/dev/art-review/assets/resident-evil/reference-decor.webp": "5ca4ed8ef9a879c8fa6ee70fa657f8d440853e8bf5cf032467a1cca71aa085d8",
+      "docs/dev/art-review/assets/resident-evil/reference-illustration.webp": "d01688cdd1ad2c3ae716dcf086f9b13a5912ae71553d4848b749895899bded5e",
+      "docs/dev/art-review/assets/resident-evil/reference-prop.png": "ebaf9fe4ce5f898e50dfb85c5d03ffccc827f6d54a9ab38ddc71f7cd87cd5851",
+      "docs/dev/art-review/assets/resident-evil/reference-sprite.webp": "d01688cdd1ad2c3ae716dcf086f9b13a5912ae71553d4848b749895899bded5e",
+      "docs/dev/art-review/assets/resident-evil/sprite.png": "e042e0d0afb45285e59b24f5de6d416147e923c20cedaea57e17d2700a36f6b4",
+      "docs/dev/art-review/assets/sonic/decor.png": "ecb6ae57a089fce1afbe0d0fd19804918b33a4e8db6cc9c7653ef180774b27c4",
+      "docs/dev/art-review/assets/sonic/historical-character-illustration.webp": "6be97d882d315a9f7d1afe509b6ce5df114bd591ffe56ccd67636524581c9e38",
+      "docs/dev/art-review/assets/sonic/illustration.png": "05e3318736ed8a5410db3c58d7cdaf531513d8a2745828dee0c5b71e69493613",
+      "docs/dev/art-review/assets/sonic/old-decor.webp": "e432b780e32db0d599ca758c87dfd3b3e3aaec2828577af4c6ce97f2ac26b57d",
+      "docs/dev/art-review/assets/sonic/old-illustration.webp": "e432b780e32db0d599ca758c87dfd3b3e3aaec2828577af4c6ce97f2ac26b57d",
+      "docs/dev/art-review/assets/sonic/old-prop.webp": "7f8349027faf915f1222aee619ccb8e8981cbcb9df3176cabf97286bc18f175e",
+      "docs/dev/art-review/assets/sonic/old-sprite.png": "b0632fbff4b8a7d9868aa40793079df88155c40b621ac7f003b33b8d14048108",
+      "docs/dev/art-review/assets/sonic/prop.png": "85d6ea5364e7d08378049ec65dd6985b717c82f6d409e952c139b1cc13515ecb",
+      "docs/dev/art-review/assets/sonic/reference-decor.webp": "e432b780e32db0d599ca758c87dfd3b3e3aaec2828577af4c6ce97f2ac26b57d",
+      "docs/dev/art-review/assets/sonic/reference-illustration.webp": "e432b780e32db0d599ca758c87dfd3b3e3aaec2828577af4c6ce97f2ac26b57d",
+      "docs/dev/art-review/assets/sonic/reference-prop.webp": "7f8349027faf915f1222aee619ccb8e8981cbcb9df3176cabf97286bc18f175e",
+      "docs/dev/art-review/assets/sonic/reference-sprite.jpg": "e8fbfe1530684d67aabb0ccaeeee9aae28c1a85c11ace76f0c9a906b7d235ed8",
+      "docs/dev/art-review/assets/sonic/sprite.png": "c9d0998941189949843af8f8c0b94a23d2c45e1694297fede4c08b0e6f3f149e",
+      "docs/dev/art-review/assets/spyro/decor.png": "84a12a447621444c14c225e63ca846b6547a47795a820e0f60af0e4dc3cded0f",
+      "docs/dev/art-review/assets/spyro/illustration.png": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27",
+      "docs/dev/art-review/assets/spyro/old-decor.webp": "0fe4f3e44264d543905e1ec3ea5037b50fae6c9f7879cdc7d5790d346adb4077",
+      "docs/dev/art-review/assets/spyro/old-illustration.webp": "0fe4f3e44264d543905e1ec3ea5037b50fae6c9f7879cdc7d5790d346adb4077",
+      "docs/dev/art-review/assets/spyro/old-prop.webp": "6d842d95694ee0afd08893c8b0e8c3ff6af1fa48661c821d0dd50bf4c444602d",
+      "docs/dev/art-review/assets/spyro/old-sprite.png": "89eb751e99d5e0f4cc34286b9405be86c96e8156444768bce208b70b730578d9",
+      "docs/dev/art-review/assets/spyro/prop.png": "b7812d414a70460aa2e683cb53771196213171f02c6a5a5a7ec76a77f77595f7",
+      "docs/dev/art-review/assets/spyro/reference-decor.jpg": "fc9762cabb87396c1e31de6329dfc77f66c21df5488c8cd436c943fbede8d930",
+      "docs/dev/art-review/assets/spyro/reference-illustration.jpg": "fc9762cabb87396c1e31de6329dfc77f66c21df5488c8cd436c943fbede8d930",
+      "docs/dev/art-review/assets/spyro/reference-prop.jpg": "c44742948d5594f99ac1a681ea14a25fcd4661c77f032fa05f787438e9e70e30",
+      "docs/dev/art-review/assets/spyro/reference-sprite.jpg": "ff1484940ec528779ff1d69149aca9be7bf0323d65a1aed8402e5c857a700a6a",
+      "docs/dev/art-review/assets/star-wars/decor.png": "58c04aceffa9c756f5dcce26a0c5f4a43a24b017aad5757089bfdedfc3cd1a5f",
+      "docs/dev/art-review/assets/star-wars/illustration.png": "469fb98471a5c6c41a395056a114931b77f28bde0f8981d7cb051ee78c1101ab",
+      "docs/dev/art-review/assets/star-wars/old-decor.webp": "7e810eafc8849a7357b46e04c93105e08786b909f1f65b130eeff99261d6ddaf",
+      "docs/dev/art-review/assets/star-wars/old-illustration.webp": "7e810eafc8849a7357b46e04c93105e08786b909f1f65b130eeff99261d6ddaf",
+      "docs/dev/art-review/assets/star-wars/old-prop.webp": "5699bd87ac814201f435b0754ea1bd9b38b01c6aa0789a83faed44855990f46a",
+      "docs/dev/art-review/assets/star-wars/old-sprite.png": "0a234abe4276eae8bdfaa1ff200528dd2673ec1ce09560c6076e1a547dd99464",
+      "docs/dev/art-review/assets/star-wars/prop-attempt-01.png": "c48859a9217e09f45197fe60350055badf2b28cb698632c7b4c711d615274b17",
+      "docs/dev/art-review/assets/star-wars/prop-attempt-02.png": "f78ddd6ac3621130d80e099d66eea35ed297b51bdc0941a7e19dab4781d48725",
+      "docs/dev/art-review/assets/star-wars/prop.png": "5e1db732b9401098135e5c66b011cd2e16b8b0b78ca503079813113e103b80ff",
+      "docs/dev/art-review/assets/star-wars/reference-decor.jpg": "aa817357e8261cca9b4c80efb3457c1505a26657f42ca5f6e9bf37e73e088d19",
+      "docs/dev/art-review/assets/star-wars/reference-illustration.webp": "7e810eafc8849a7357b46e04c93105e08786b909f1f65b130eeff99261d6ddaf",
+      "docs/dev/art-review/assets/star-wars/reference-prop.jpg": "2a93c04c632ae7b0aee43d3411d2216c9e5d3caa6fd0287f154c6a4998157ab8",
+      "docs/dev/art-review/assets/star-wars/reference-sprite.jpg": "ad580406d07ecfde22f39083fccf4a8efc476c22732343bae15d50756770032a",
+      "docs/dev/art-review/review-captures/halo.png": "dccc71524378c2247652b98f78949c1fbdf0f9f4837c3c3e802320a020721485",
+      "docs/dev/art-review/review-captures/naruto.png": "15fc677b76a846db7ab9bed869f707ad09dc6939daf975ab0470fadfbde4af2c",
+      "docs/dev/art-review/review-captures/nexus.png": "7be53628839904eaeabc9a0e8fec8e87d354a6d1675827cd31a63d26fcaa3e0a",
+      "docs/dev/art-review/review-captures/resident-evil.png": "686d1dab03963ec5e64cddad466f67c6e878e61cdf8754985d6638ef88ba9ef9",
+      "docs/dev/art-review/review-captures/scales.png": "d42367f63450387f7af171b45ce46843d0062aecda411b305cf905120f6b5407",
+      "docs/dev/art-review/reviews/wave-02-captures/doom.png": "9cf3cd59698d58af35aae8a2018ec53802a824bf44403eead3c452a4960f7c4a",
+      "docs/dev/art-review/reviews/wave-02-captures/dragon-ball-z.png": "6f9c86ebcf5c2d486086d57a3c6a62bcc4b0b90e7b61249089d0080a613e92ed",
+      "docs/dev/art-review/reviews/wave-02-captures/scales.png": "ffd07604a11f1a0daf6e25efd6002e6f10834defe1e43ed706b1569fd403df39",
+      "docs/dev/art-review/reviews/wave-02-captures/sonic.png": "ae8d557e15e6bd6fcba29a733e13f62d0321ae5239b48609b0c3a697a95d37d5",
+      "docs/dev/art-review/reviews/wave-02-captures/star-wars-prop-attempt-01.png": "8d35cc72758c6051fae3da8c193ee1793c9a01fb369256f55d207c1c16caee5c",
+      "docs/dev/art-review/reviews/wave-02-captures/star-wars.png": "0350ce454bcd4a5a31c2e8427811b2d6666aa1e7a8220c2615ebd8f92ec13b56",
+      "docs/dev/art-review/reviews/wave-03-captures/crash-bandicoot.png": "a7a99b676bd9167fa41206750f6592462a897d486bc86f60e4fc5f2e9a734a64",
+      "docs/dev/art-review/reviews/wave-03-captures/final-fantasy-vii.png": "5d061670cf68a82be21c917be272f655b9c6df5b1c79090a9d252b57fa1f45c0",
+      "docs/dev/art-review/reviews/wave-03-captures/portal.png": "ca0e3ffc9a433cbd3de13f1b902f406b905e7276467ab255756f82e3d0ec4a4e",
+      "docs/dev/art-review/reviews/wave-03-captures/scales.png": "9c0ec92088b023edf7cea5231de105fc22a772f9999e23a793c81b3ff720106c",
+      "docs/dev/art-review/reviews/wave-03-captures/spyro.png": "741358860ecf70de6e7f9455fc8656c7d64efb9de9ca98ea1388fd024061d807",
+      "docs/dev/art-review/verification/comparaison-sprite.png": "e87ea1532c47b0fc30d01ebc094b6608eccec4b9d4f834a5eff7ea32526e9ca6",
+      "docs/dev/art-review/verification/galerie-wave-02-mobile.png": "1f532a3a43eec41220831ee119268c3809eef636f18d0f90ca25d9f7e72425b1",
+      "docs/dev/art-review/verification/galerie-wave-02.png": "bbea0c80537ca81d9ed15e30fd03fe2ad26cab8159365c0253e8fa15d37bac8c",
+      "docs/dev/art-review/verification/galerie-wave-03-mobile.png": "306cda94e010e2e8f1272730eb361300f1b8a4f59f7e1056ff14659a364040d3",
+      "docs/dev/art-review/verification/galerie-wave-03.png": "eb3804f71cbf1019f068c9c6d987e9491ef1f82fad2206cf4dfe62ff46a7bdc4",
+      "docs/dev/art-review/verification/references-wave-03-mobile.png": "6521102c643c400e93cdf687868366cdf7403ece4902421cd705ce4a7e1f85be",
+      "docs/dev/art-review/verification/references-wave-03.png": "9bd373f6f8b68ce08ab69f0fba0f939974089185c5cda82ad9d9a2ebd5d3f0fa"
+    },
+    "reports": {
+      "docs/dev/art-review/reviews/wave-02.json": "ed7d7ab6c4e343bdb7e93ff35cd29749159ff1ea0d139dbf350b6c6226611446",
+      "docs/dev/art-review/reviews/wave-02.md": "3192e84df84828ab57c9237c109747d104ede493a5b32a7f2b13841af191322f",
+      "docs/dev/art-review/reviews/wave-03.json": "50c03cf813b696d85943692526ceb14dec3989cac4be1d4133032a17dc085fdf",
+      "docs/dev/art-review/reviews/wave-03.md": "0398ab914a2d430d9c02c284a725aca141177f59eb1ad19e8d1fea7c10f6e343",
+      "docs/dev/art-review/verification/autonomous.json": "0ae0ca419d0ae38764a6209f63fed351c3ab621fdb04f8f36f6deb6304432cbc",
+      "docs/dev/art-review/verification/browser-wave-02-final.json": "69cdc6b2d4c64e40f9134d25ff37739ded78ab0b18876ccea6de0990f3b5d57c",
+      "docs/dev/art-review/verification/browser-wave-02.json": "dc57745b5e40b15145b57d0d9c7cdeb6a99a64f6c4bcac3b85a9528a0f6f6534",
+      "docs/dev/art-review/verification/browser-wave-03.json": "088df06c402bf133f5c236f2d719d56c935b93fc0ad1821a0d61e40c91915d0e",
+      "docs/dev/art-review/verification/browser.json": "7fbe666f98d3b8756a1e528846a7b5cbcbc0bd4fb207226a8c139585c76982f6",
+      "docs/dev/art-review/verification/developer-workspace.json": "628dab6ca6d9a022cdbf656f59e07a42d6435f5c6d8196c681e71f6659cb028e",
+      "docs/dev/art-review/verification/references-wave-03.json": "dae3ecc5ae652af059dbff395a711483fc1269b6633a2ab8c7baade0dcd299a6",
+      "docs/dev/art-review/visual-review.json": "8164d27cafa8d02b0cd5fee02bdbb852e28e3597b9fdf93859fa10ac4cddac20",
+      "docs/dev/art-review/visual-review.md": "7a6230229d4a4ef3d07fa3bd13914ee1e0eedbfd2b893669433a89446b15d58b"
+    },
+    "candidates": {
+      "naruto-illustration": {
+        "src": "assets/naruto/illustration.png",
+        "sha256": "8db7b8cc0fdbe76f00aedddf74ad6471f27ff0cef184b5ee33713b1538b491e0"
+      },
+      "naruto-sprite": {
+        "src": "assets/naruto/sprite.png",
+        "sha256": "cd5aeff8d962f694f090b648a6d64ca5bf7db074347c4f3321e7415a268bc352"
+      },
+      "naruto-decor": {
+        "src": "assets/naruto/decor.png",
+        "sha256": "724faa82093faa291115aea86ba34d29c3893bedce74c3b35f2246a4f8339416"
+      },
+      "naruto-prop": {
+        "src": "assets/naruto/prop.png",
+        "sha256": "ad95152628ffb2e42751a8c906ecb2076f689845860ef1f45ab2b540980dbd94"
+      },
+      "halo-illustration": {
+        "src": "assets/halo/illustration.png",
+        "sha256": "c74b0ee89fa2f479e1b25786599bc51604e78ce486df87e10759fda09227d329"
+      },
+      "halo-decor": {
+        "src": "assets/halo/decor.png",
+        "sha256": "c4a1ee08667bf8f9ceab57b8158e0918a690f6547e825650c1437e49e66cc13a"
+      },
+      "halo-prop": {
+        "src": "assets/halo/prop.png",
+        "sha256": "9bf83ffcd3766fbcd4fbfe14efacb94f890e1544c02a2dc9d9f7d1e3fe212273"
+      },
+      "resident-evil-illustration": {
+        "src": "assets/resident-evil/illustration.png",
+        "sha256": "31ada1f4e4539fa85d094dbf24f8f52a542ce527d4e2bfb41bfadab8c127eb16"
+      },
+      "resident-evil-sprite": {
+        "src": "assets/resident-evil/sprite.png",
+        "sha256": "e042e0d0afb45285e59b24f5de6d416147e923c20cedaea57e17d2700a36f6b4"
+      },
+      "resident-evil-decor": {
+        "src": "assets/resident-evil/decor.png",
+        "sha256": "4ef4b41d80125c2aabf344ad084efd49593b545038904d5d14597a5cc06a22b5"
+      },
+      "resident-evil-prop": {
+        "src": "assets/resident-evil/prop.png",
+        "sha256": "6e3dab33f48e76e55892f45a157a2357748bc8bb682ff4cdf71a969a128b857e"
+      },
+      "nexus-illustration": {
+        "src": "assets/nexus/illustration.png",
+        "sha256": "eb92dbf3ce7a640f704b71645bdeba72046085251dc7ede9fba9b6e8250a78b9"
+      },
+      "nexus-sprite": {
+        "src": "assets/nexus/sprite.png",
+        "sha256": "f5bf18ba490b2e2edc63817dbe9a668dbb84b5571cb2c53413e16948cf699ff5"
+      },
+      "nexus-decor": {
+        "src": "assets/nexus/decor.png",
+        "sha256": "acad8c80e9a0239c72811de6388798420d8cfd15999013a45b19c10e40a96bba"
+      },
+      "nexus-prop": {
+        "src": "assets/nexus/prop.png",
+        "sha256": "626b6778a30434104fc3b8271d3b22d27b724eca213b839b95889897f16482c8"
+      },
+      "star-wars-illustration": {
+        "src": "assets/star-wars/illustration.png",
+        "sha256": "469fb98471a5c6c41a395056a114931b77f28bde0f8981d7cb051ee78c1101ab"
+      },
+      "star-wars-decor": {
+        "src": "assets/star-wars/decor.png",
+        "sha256": "58c04aceffa9c756f5dcce26a0c5f4a43a24b017aad5757089bfdedfc3cd1a5f"
+      },
+      "star-wars-prop": {
+        "src": "assets/star-wars/prop.png",
+        "sha256": "5e1db732b9401098135e5c66b011cd2e16b8b0b78ca503079813113e103b80ff"
+      },
+      "sonic-illustration": {
+        "src": "assets/sonic/illustration.png",
+        "sha256": "05e3318736ed8a5410db3c58d7cdaf531513d8a2745828dee0c5b71e69493613"
+      },
+      "sonic-sprite": {
+        "src": "assets/sonic/sprite.png",
+        "sha256": "c9d0998941189949843af8f8c0b94a23d2c45e1694297fede4c08b0e6f3f149e"
+      },
+      "sonic-decor": {
+        "src": "assets/sonic/decor.png",
+        "sha256": "ecb6ae57a089fce1afbe0d0fd19804918b33a4e8db6cc9c7653ef180774b27c4"
+      },
+      "sonic-prop": {
+        "src": "assets/sonic/prop.png",
+        "sha256": "85d6ea5364e7d08378049ec65dd6985b717c82f6d409e952c139b1cc13515ecb"
+      },
+      "dragon-ball-z-illustration": {
+        "src": "assets/dragon-ball-z/illustration.png",
+        "sha256": "402e194811f6aaeba2f406efb3f463ecc85e703c9634d099b9dc9d32de4c49a1"
+      },
+      "dragon-ball-z-sprite": {
+        "src": "assets/dragon-ball-z/sprite.png",
+        "sha256": "c2c1ae104bb99d77610f7f7e591257211b53213034e2870ef9b90678d0d08037"
+      },
+      "dragon-ball-z-decor": {
+        "src": "assets/dragon-ball-z/decor.png",
+        "sha256": "81556ba60a5c98153ec3e5b92f2b54dba874dc20df3bc32447226416c8a04f4c"
+      },
+      "dragon-ball-z-prop": {
+        "src": "assets/dragon-ball-z/prop.png",
+        "sha256": "99605fc46e2152fe0de25a3dc708e610dba965dac33df876700da4cee4eac7cd"
+      },
+      "doom-illustration": {
+        "src": "assets/doom/illustration.png",
+        "sha256": "db78f7a282d07c2c9aa237fa8322b5e94f4de3564461adb56d86f684b739f78b"
+      },
+      "doom-sprite": {
+        "src": "assets/doom/sprite.png",
+        "sha256": "a792e0d47d3640ec7d7c2d093459b8503675ba5a739149f7830d40922415c54c"
+      },
+      "doom-decor": {
+        "src": "assets/doom/decor.png",
+        "sha256": "22c49953c131ec1fd454ae0434c1be003a0672a083be6425996271d56a2e5dd2"
+      },
+      "doom-prop": {
+        "src": "assets/doom/prop.png",
+        "sha256": "babe8134b54cf1d421051d1f66df59271814bfbf037e4513609c543963e91649"
+      },
+      "final-fantasy-vii-illustration": {
+        "src": "assets/final-fantasy-vii/illustration.png",
+        "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05"
+      },
+      "final-fantasy-vii-decor": {
+        "src": "assets/final-fantasy-vii/decor.png",
+        "sha256": "2af15e876d6457b72b4dfaa1548cc7a763efbc31d742b9df7bb3369b123a7548"
+      },
+      "final-fantasy-vii-prop": {
+        "src": "assets/final-fantasy-vii/prop.png",
+        "sha256": "d314b0b6933fef8a92ff8bb090c7df68e1ee5d53dd114bd560bf632bf2c2aebc"
+      },
+      "crash-bandicoot-illustration": {
+        "src": "assets/crash-bandicoot/illustration.png",
+        "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920"
+      },
+      "crash-bandicoot-decor": {
+        "src": "assets/crash-bandicoot/decor.png",
+        "sha256": "7acef87f94bf62b4018635f4e25fd1de5f47cd001d27d04e0e80bcdff7b10057"
+      },
+      "crash-bandicoot-prop": {
+        "src": "assets/crash-bandicoot/prop.png",
+        "sha256": "b04670fb40946f8cd6ed28d620994a37258b1f9fb4d6069cd74b2bb604b78e13"
+      },
+      "spyro-illustration": {
+        "src": "assets/spyro/illustration.png",
+        "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27"
+      },
+      "spyro-decor": {
+        "src": "assets/spyro/decor.png",
+        "sha256": "84a12a447621444c14c225e63ca846b6547a47795a820e0f60af0e4dc3cded0f"
+      },
+      "spyro-prop": {
+        "src": "assets/spyro/prop.png",
+        "sha256": "b7812d414a70460aa2e683cb53771196213171f02c6a5a5a7ec76a77f77595f7"
+      },
+      "portal-illustration": {
+        "src": "assets/portal/illustration.png",
+        "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751"
+      },
+      "portal-sprite": {
+        "src": "assets/portal/sprite.png",
+        "sha256": "dcad566fc6a10f5daafa17344e363b03f6581d2178bc2a6d890f97e2eb3e8506"
+      },
+      "portal-decor": {
+        "src": "assets/portal/decor.png",
+        "sha256": "5fa67cbc0a61a30f008cd7f04d29c7254c1af720282eb43e4a6e6595ba5072f7"
+      },
+      "portal-prop": {
+        "src": "assets/portal/prop.png",
+        "sha256": "7a5ce7112f6cc31c717c368f33d932cff65fcbe9dc5499616880eded2990405c"
+      }
+    },
+    "recordSha256": "46afd16c82167be8ec0769c52a2dcfcefc8444bdb0c184a5b032a97c43ab2107",
+    "scope": "Fichiers suivis antérieurs au lot, mesurés avant les nouvelles générations. Les comparaisons finales utilisent leurs octets bruts ; les nouveaux fichiers et captures ne sont pas inclus."
+  },
+  "manifestAnnotationFreeze": {
+    "manifestSha256": "4af612b4d34db0a38cbec76d1b78c744f3118635bd83bed28f9199ccf57360ba",
+    "previousManifestSha256": "1f0ad276aef281f45334372c1d8cda79ff986edd6f8395362ee92640caaa7edd",
+    "changedFieldsOnly": [
+      "artisticReview",
+      "visualReview"
+    ],
+    "allOtherFieldsIdentical": true
+  },
+  "verification": {
+    "nodeSyntax": {
+      "command": "node --check scripts/artReview/buildWorkshopAssets.mjs",
+      "passed": true
+    },
+    "reproducibleMetadata": {
+      "command": "node scripts/artReview/buildWorkshopAssets.mjs --check",
+      "passed": true,
+      "generated": 17,
+      "technicalReady": 16,
+      "runtimePreviewAllowed": 16
+    },
+    "assetAudit": {
+      "command": "node scripts/artReview/auditWorkshopAssets.mjs",
+      "passed": true,
+      "families": 4,
+      "entries": 17,
+      "blockedCorrections": 1,
+      "executionEvents": 19,
+      "engineContracts": 2,
+      "failures": []
+    },
+    "whitespace": {
+      "command": "git diff --check",
+      "passed": true
+    },
+    "finalPreservation": {
+      "images": 173,
+      "reports": 13,
+      "candidates": 43,
+      "currentMainImages": 17,
+      "captures": 10,
+      "allHashesUnchanged": true
+    }
+  }
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Atelier jouable · Multiverse Breach</title>
+  <link rel="stylesheet" href="./workshop.css">
+</head>
+<body>
+  <header class="workshop-header">
+    <a class="back-link" href="./index.html">← Galerie des visuels</a>
+    <span class="environment-tag">ATELIER DE DÉVELOPPEMENT</span>
+    <a href="./README.md">Guide de consultation ↗</a>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div><p class="eyebrow">04 / ASSEMBLER ET PARCOURIR</p><h1 id="page-title">Les images prennent place.</h1></div>
+      <p>Quatre parcours de laboratoire pour examiner les plans, les silhouettes et les appuis. Géométrie créée pour ces essais. Fidélité canonique et intégration au jeu à valider.</p>
+    </section>
+    <nav id="scene-tabs" class="scene-tabs" aria-label="Choisir un univers"></nav>
+    <section class="theatre" id="theatre" aria-labelledby="scene-title">
+      <div class="scene-toolbar">
+        <div><h2 id="scene-title">Chargement du laboratoire</h2><p id="scene-subtitle"></p></div>
+        <div class="toolbar-actions"><button id="pause-button" type="button">Pause</button><button id="reset-button" type="button">Recommencer</button><button id="fullscreen-button" type="button">Agrandir</button></div>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="scene-canvas" tabindex="0" aria-label="Parcours jouable. Flèches ou A et D pour marcher, Espace pour sauter, P ou Échap pour la pause."></canvas>
+        <div class="stage-hud" aria-hidden="true"><span id="checkpoint-counter">0 / 3 points</span><span id="distance-counter">0 % du parcours</span></div>
+        <div id="pause-layer" class="pause-layer" role="dialog" aria-modal="false" aria-labelledby="pause-title" hidden>
+          <div class="pause-card"><p class="eyebrow" id="pause-eyebrow">PAUSE</p><h3 id="pause-title">Le parcours vous attend.</h3><p id="pause-copy">La simulation est arrêtée. Un nouvel appui relance le déplacement.</p><button id="resume-button" type="button">Reprendre le parcours</button></div>
+        </div>
+        <div class="touch-controls" aria-label="Commandes tactiles">
+          <div><button type="button" data-action="left" aria-label="Marcher à gauche">←</button><button type="button" data-action="right" aria-label="Marcher à droite">→</button></div>
+          <button type="button" data-action="jump" aria-label="Sauter">Sauter ↑</button>
+        </div>
+      </div>
+      <div class="scene-bottom"><span id="objective">Activer les trois points de mesure puis rejoindre la sortie.</span><span id="scene-live" role="status" aria-live="polite"></span></div>
+    </section>
+    <section class="assembly-options" aria-label="Options du laboratoire">
+      <label><input id="parallax-option" type="checkbox" checked> Plans en parallaxe</label>
+      <label><input id="animation-option" type="checkbox" checked> Animation disponible</label>
+      <label><input id="collision-option" type="checkbox"> Montrer les collisions</label>
+      <span class="key-help">← → / A D · Espace · P / Échap</span>
+    </section>
+    <section class="provenance-grid" aria-label="État de l’assemblage">
+      <div><p class="eyebrow">LE PARCOURS</p><p id="route-description"></p><p id="respawn-counter">Aucune réapparition.</p></div>
+      <div><p class="eyebrow">LES SOURCES AFFICHÉES</p><p id="asset-status">Lecture du manifeste local…</p><p id="actor-status"></p></div>
+    </section>
+    <details class="palette-panel" id="palette-panel"><summary>Palettes et équipements indépendants</summary><div id="palette-editor"></div></details>
+    <p class="scope-note">Les sources restent conservées. Les variantes de palette sont des essais locaux. Ce laboratoire ne modifie aucune sauvegarde, récompense ou collection. Aucun son n’est chargé.</p>
+    <p id="load-error" class="load-error" role="alert" hidden></p>
+    <noscript>Ce laboratoire Canvas nécessite JavaScript. Les sources et les rapports restent consultables dans la galerie.</noscript>
+  </main>
+  <script type="module" src="./workshop.js"></script>
+</body>
+</html>
