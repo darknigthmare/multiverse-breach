@@ -88,10 +88,14 @@ async function select(row) {
   version.onchange = async () => { priorAttempt = version.value === '' ? null : versions[Number(version.value)]; suspend(); frame = 0; if (priorAttempt) await readyImage(priorAttempt.candidate.src); updatePlayback(); draw(); };
   layers = []; surfaces = []; obstacles = []; stageNotice = 'Chargement des couches…';
   $('bench-name').textContent = `${row.title || row.id} · ${row.universe || ''}`;
-  $('bench-details').textContent = JSON.stringify({ continuity: row.continuity, state: row.state, animation: row.animation, generation: row.generation, attempts: row.attempts, candidateHistory: row.candidateHistory, references: row.references, review: row.review, technical: row.technical, renderContract: row.renderContract, geometry: row.candidateGeometry }, null, 2);
+  $('bench-details').textContent = JSON.stringify({ continuity: row.continuity, state: row.state, animation: row.animation, generation: row.generation, attempts: row.attempts, candidateHistory: row.candidateHistory, references: row.references, review: row.review, technical: row.technical, renderContract: row.renderContract, geometry: row.candidateGeometry, canonicalFidelityApproved: row.canonicalFidelityApproved === true, runtimeIntegrated: row.runtimeIntegrated === true, runtimeIntegration: row.runtimeIntegration }, null, 2);
   const links = $('bench-links'); links.replaceChildren();
   for (const [asset, label] of [[row.candidate, 'PNG natif proposé'], [row.old, 'Ancien fichier natif']]) if (asset?.src) links.append(link(asset.src, label, true));
   versions.forEach((e, i) => links.append(link(e.candidate.src, `PNG de tentative ${i + 1}`, true)));
+  if (row.runtimeIntegrated && row.runtimeIntegration?.rendererVerification?.src) {
+    const proof = link(row.runtimeIntegration.rendererVerification.src, 'Contrôle du moteur d’objets');
+    proof.dataset.runtimeProof = row.id; links.append(proof);
+  }
   for (const [i, ref] of (row.references || []).entries()) { if (ref.src) links.append(link(ref.src, `Référence ${i + 1}`)); if (ref.url) links.append(link(ref.url, `Source publiée ${i + 1}`)); }
   try {
     if (row.lane === 'stages') {
@@ -186,7 +190,7 @@ function cards() {
   $('page').textContent = `${page + 1} / ${pages}`; $('previous').disabled = page === 0; $('next').disabled = page >= pages - 1;
 }
 function renderMetrics() {
-  const t = manifest.totals || {}, metrics = [['Propositions produites', t.currentCandidates, t.plannedOutputs], ['PNG bruts archivés', t.distinctRawOutputs], ['Appels en cours', t.inFlightCalls], ['Refus clos', t.refusedTargets], ['Animations / fidélité approuvées', t.canonicalApproved], ['Intégrations runtime', t.runtimeIntegrated]];
+  const t = manifest.totals || {}, metrics = [['Propositions produites', t.currentCandidates, t.plannedOutputs], ['PNG bruts archivés', t.distinctRawOutputs], ['Appels en cours', t.inFlightCalls], ['Sujets fermés après refus', t.refusedSubjects ?? t.refusedTargets], ['Erreurs techniques', t.technicalFailedCalls || 0], ['Animations / fidélité approuvées', t.canonicalApproved], ['Intégrations runtime', t.runtimeIntegrated]];
   $('metrics').replaceChildren(...metrics.map(([label, count = 0, total]) => { const m = node('div', null, 'metric'); m.append(node('strong', total ? `${count}/${total}` : String(count)), node('span', label)); if (total) m.append(node('small', `${(100 * count / total).toFixed(2)} % de cette file, pas du jeu entier`)); return m; }));
   $('scope').textContent = `${manifest.coverage?.totals?.actors || 4937} acteurs runtime et ${manifest.coverage?.totals?.districts || 525} quartiers suivis. Une proposition produite reste distincte d’une fidélité ou animation approuvée.`;
   $('checkpoint').textContent = `${manifest.checkpoint} · source ${manifest.sourceCommit?.slice(0, 12)} · originaux et historiques conservés.`;

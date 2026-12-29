@@ -80,11 +80,20 @@ def totals(rows):
     outputs = {asset['sha256'] for event in receipts if (asset := event.get('candidate'))}
     calls = sum(row['generation'].get('attempts', 0) for row in rows)
     success = sum(generation(event).get('status') == 'generated' for event in receipts)
-    blocked = sum(generation(event).get('status') == 'blocked' for event in receipts)
+    # A refused body can close an uncalled prop. That closure is not another call.
+    def attempted(row, event):
+        return generation(event).get('attempts', row['generation'].get('attempts', 0)) > 0
+    def refused(row, event):
+        return generation(event).get('status') == 'blocked' and attempted(row, event)
+    blocked = sum(refused(row, event) for row in rows for event in events(row))
+    failed = sum(generation(event).get('status') == 'technical-failure' and attempted(row, event) for row in rows for event in events(row))
+    refused_rows = [row for row in rows if any(refused(row, event) for event in events(row))]
     return {'plannedOutputs': len(rows), 'currentCandidates': sum(bool(row.get('candidate')) for row in rows),
             'callsStarted': calls, 'successfulCalls': success, 'distinctRawOutputs': len(outputs),
-            'refusedCalls': blocked, 'inFlightCalls': max(0, calls - success - blocked),
-            'refusedTargets': sum(row['generation']['status'] == 'blocked' for row in rows),
+            'refusedCalls': blocked, 'technicalFailedCalls': failed, 'inFlightCalls': max(0, calls - success - blocked - failed),
+            'refusedTargets': len(refused_rows),
+            'refusedSubjects': len({row.get('actorKey') or row.get('id') or 'row:'+str(index) for index,row in enumerate(refused_rows)}),
+            'closedTargetsWithoutCall': sum(row['generation'].get('attempts', 0) == 0 and row['generation']['status'] in ('blocked', 'deferred-subject-closure') for row in rows),
             'visualFailures': sum(str(row.get('review', {}).get('visualFit', '')).startswith('failed') or 'correction-required' in row.get('review', {}).get('status', '') for row in rows),
             'technicalFailures': sum(row.get('technical', {}).get('trueAlphaPassed') is False for row in rows),
             'sourceReviewedCandidates': sum(bool(row.get('candidate')) and row.get('review', {}).get('status') == 'reviewed-with-limits' for row in rows),

@@ -34,6 +34,9 @@ for identity in args.ids:
     row['old']=source;row['references']=[{**source,'role':'exact-original-project-V2-source-authority'}]
     prompt='Create ONE isolated2D game pickup/equipment sprite of '+item['name']+' from '+item['universe']+'. The supplied exact projectV2 illustration is the authority for this existing object. '+notes.get(identity,'Preserve the exact object geometry, visible view, materials, integral fittings and palette shown in the reference.')+' Keep the original crisp pixel-art clusters, thin dark contours, palette and near-orthographic source angle. Remove all background, display pedestal, cyan ring, floor, scenery and cast shadow. Render ONLY the named complete object; do not remove integral handles, cables, glass or connectors. Do not copy scenery or invent hidden back surfaces. No wearer, hand, mannequin, character, duplicate, text, label, border or UI. Whole object in central68percent,16percent truly empty zero-alpha margin on each side. Genuine transparentPNG1024x1024. This is a separate prop proposal, not a new character, new illustration scene or functional engineering diagram.'
     row['generation'].update(prompt=prompt,promptSha256=sha(prompt.encode()),transparentBackgroundRequested=True,toolInput={'prompt':prompt,'referenced_image_paths':[str(dest)],'transparent_background':True},inputReferenceHashes=[source['sha256']])
-    row['review']={'status':'source-qualified-view-bounded','notes':['Exact original V2 source inspected before call. External geometry only; no1:1 approval, attachment or main-game integration. Original opaque illustration retained.']}
-JOURNAL.parent.mkdir(exist_ok=True);JOURNAL.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+    row['review']={'status':'source-copy-awaiting-native-view','nativeViewed':False,'notes':['Exact original V2 source copied and hash-checked; visual inspection is still required before call. External geometry only; no1:1 approval, attachment or main-game integration. Original opaque illustration retained.']}
+JOURNAL.parent.mkdir(exist_ok=True)
+import os,tempfile
+with tempfile.NamedTemporaryFile(dir=JOURNAL.parent,delete=False) as f:f.write((json.dumps(data,ensure_ascii=False,indent=2)+'\n').encode());temporary=f.name
+os.replace(temporary,JOURNAL)
 print(json.dumps({'plannedPhysicalProps':len(data['entries']),'prepared':args.ids}))

@@ -39,6 +39,7 @@ def run(args):
                 check_roster(page)
                 check_frames(page,data['entries'])
                 check_history(page,data['entries'])
+                check_runtime_receipt(page,data['entries'])
                 check_floor(page,data['entries'])
                 page.screenshot(path=str(args.output/f'floor-{width}.png'))
                 assets = sorted({r['candidate']['src'] for r in data['entries'] if r.get('candidate')})
@@ -47,7 +48,7 @@ def run(args):
                 assert not errors,errors
                 assert not bad,bad
                 assert not external,external
-                results.append({'viewport':[width,height],'decodedImages':len(decoded),'realFrames':True,'oldVersionPersistent':True,'measuredMovement':True,'inputReset':True,'passed':True})
+                results.append({'viewport':[width,height],'decodedImages':len(decoded),'realFrames':True,'oldVersionPersistent':True,'measuredMovement':True,'inputReset':True,'runtimeReceipts':True,'passed':True})
                 context.close()
             browser.close()
         assert raw == (gallery/'continuous-production.json').read_bytes()
@@ -146,6 +147,23 @@ def check_floor(page,rows):
     page.wait_for_timeout(100)
     assert abs(float(bench.get_attribute('data-foot-x'))-stopped)<.001,'repeat relatched input'
     page.keyboard.up('ArrowRight')
+
+def check_runtime_receipt(page,rows):
+    integrated=next((r for r in rows if r.get('runtimeIntegrated')),None)
+    if not integrated:return
+    page.locator('#search').fill(integrated['id'])
+    page.locator('.card button').click()
+    details=json.loads(page.locator('#bench-details').text_content())
+    assert details['runtimeIntegrated'] is True
+    assert details['canonicalFidelityApproved'] is False
+    proof=page.locator('[data-runtime-proof]')
+    expect(proof).to_have_attribute('data-runtime-proof',integrated['id'])
+    response=page.request.get(proof.get_attribute('href'))
+    assert response.ok and response.json()['complete']
+    pending=next(r for r in rows if r.get('candidate') and not r.get('runtimeIntegrated') and r['category']=='sprite')
+    page.locator('#search').fill(pending['id']);page.locator('.card button').click()
+    expect(page.locator('[data-runtime-proof]')).to_have_count(0)
+    assert json.loads(page.locator('#bench-details').text_content())['runtimeIntegrated'] is False
 
 def check_history(page,rows):
     def versions(row):return [e for e in [*(row.get('attempts') or row.get('generationEvents') or []),*row.get('candidateHistory',[])] if e.get('candidate') and e['candidate']['sha256']!=row.get('candidate',{}).get('sha256')]

@@ -29,7 +29,7 @@ def update(identity,action,path=None):
         if not history:
             previous={k:deepcopy(r.get(k)) for k in ['generation','candidate','references','review','frameRegistration','qa']}
             previous['generation']['attempts']=1
-            previous['review']['contactSheet']=deepcopy(d.get('qaContact'))
+            previous['review']['contactSheet']=deepcopy(d.get('qaContact') or d.get('qa'))
             history.append(previous)
         correction=json.loads(Path(path).read_text());count=g['attempts']+1
         r['references']=correction['references'];r['generation']={'status':'not-started','attempts':count,'tool':'image_gen.imagegen','prompt':correction['prompt'],'promptSha256':sha(correction['prompt'].encode()),'transparentBackgroundRequested':True,'startedAtUtc':now()}
@@ -38,22 +38,40 @@ def update(identity,action,path=None):
     elif action=='start':
         if g['attempts'] or g['status']=='blocked':raise ValueError('Already attempted; review history before any correction')
         g.update(attempts=1,startedAtUtc=now())
-    elif action=='success':
+    elif action in ('success','recover'):
         if not g['attempts'] or g['status']=='blocked':raise ValueError('No active allowed call')
         suffix=f'-attempt{g["attempts"]:02d}' if g['attempts']>1 else ''
         raw=Path(path).read_bytes();dest=GALLERY/f'assets/continuous/{ASSET_SUBDIR}'/f'{identity}{suffix}-candidate.png'
-        if dest.exists():raise ValueError('Never overwrite native output')
-        dest.write_bytes(raw)
+        if dest.exists():
+            if action!='recover':raise ValueError('Never overwrite native output')
+            previous=dest.read_bytes()
+            if previous!=raw:
+                try:
+                    with Image.open(dest) as prior:prior.load()
+                except Exception:
+                    partial=dest.with_suffix('.partial-'+sha(previous)[:12]+'.bin')
+                    if partial.exists():raise ValueError('Partial transfer archive already exists')
+                    dest.rename(partial)
+                    r.setdefault('transferRecovery',[]).append({'classification':'incomplete-disk-transfer-not-a-generation-result','partial':{'src':str(partial.relative_to(GALLERY)),'sha256':sha(previous),'bytes':len(previous)},'reason':'ENOSPC during native byte transfer; original tool result retained and restored without another image call.'})
+                else:raise ValueError('Different complete native PNG already exists; manual review required')
+        if not dest.exists():
+            with tempfile.NamedTemporaryFile(dir=dest.parent,delete=False) as f:f.write(raw);temporary=f.name
+            os.replace(temporary,dest)
         with Image.open(dest) as im:
             im.load();assert im.format=='PNG';a=im.convert('RGBA').getchannel('A')
             r['candidate']={'src':str(dest.relative_to(GALLERY)),'sha256':sha(raw),'bytes':len(raw),'width':im.width,'height':im.height,'alphaExtrema':list(a.getextrema()),'transparentPixels':a.histogram()[0],'originalToolPngPreserved':True}
         g.update(status='generated',completedAtUtc=now(),originalToolPngPreserved=True)
         if r.get('attempts'):
             r['attempts'][-1].update(generation={**deepcopy(g),'attempts':1},candidate=deepcopy(r['candidate']))
-    elif action=='refused':g.update(status='blocked',completedAtUtc=now(),closure='Provider refusal; no retry or variant request permitted.')
+    elif action=='refused':
+        g.update(status='blocked',completedAtUtc=now(),closure='Provider refusal; no retry or variant request permitted.')
+        if path:
+            receipt=Path(path);raw=receipt.read_bytes();payload=json.loads(raw)
+            r['refusalReceipt']={'src':str(receipt.resolve().relative_to(GALLERY)),'sha256':sha(raw)}
+            g['providerResponse']=payload
     save(d);print(json.dumps({'id':identity,'status':g['status']}))
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['init','start','success','refused','correct']);p.add_argument('identity',nargs='?');p.add_argument('path',nargs='?');p.add_argument('--lane',choices=['procedural-actors','oc-props'],default='procedural-actors');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['init','start','success','recover','refused','correct']);p.add_argument('identity',nargs='?');p.add_argument('path',nargs='?');p.add_argument('--lane',choices=['procedural-actors','oc-props'],default='procedural-actors');a=p.parse_args()
     JOURNAL=GALLERY/f'continuous/{a.lane}.json'
     ASSET_SUBDIR='oc-props' if a.lane=='oc-props' else 'procedural'
     if a.action=='init' and a.lane=='oc-props':raise ValueError('Prepare this lane from its original item inventory, not from creature captures.')
