@@ -1,5 +1,7 @@
 # Multiverse Breach · Guide des Trames
 
+**Production visuelle continue** · [État précis des sprites et décors](PRODUCTION_VISUELLE_CONTINUE.md) · [Banc de revue](../dev/art-review/production.html). Les anciens compteurs de ce guide gardent leur périmètre et leur date de relevé.
+
 **28 décembre 2026** · Relevé initial du jeu `de4b559f6` · Référence précédente des terrains `fe616028b`
 
 [Ouvrir la bible interactive](index.html) · [Atlas de Mêlée](plateformes.html) · [Atelier des costumes](costumes.html) · [Cartes de la Cité](cite.html) · [Ronde des vigies en 3D](vigies.html) · [525 intérieurs jouables](interieurs.html) · [Atlas des terrains](terrains.html) · [Guide des six modes](TERRAINS.md) · [Les Veilleurs](veilleurs.html) · [Essai du sanctuaire](interieurs.html?world=Halo&sanctum=1) · [Garage des karts](garage.html) · [Guide de visite](CITE.md) · [Carnet de captures](index.html#carnet) · [Relevé des palettes](palettes.json)

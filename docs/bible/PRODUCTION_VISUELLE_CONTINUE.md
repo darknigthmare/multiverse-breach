@@ -1,0 +1,28 @@
+# Production visuelle continue
+
+Les mesures ci-dessous portent sur ce chantier et son commit source épinglé. Elles ne remplacent pas les relevés historiques de la Cité, du gameplay ou les validations d’assets antérieures. Le registre distingue un acteur, une forme, un équipement et une couche de décor.
+
+[Banc de revue](../dev/art-review/production.html) · [Journal détaillé de ce checkpoint](../dev/art-review/continuous/checkpoints/checkpoint-0005/progress.md) · [Prompts et références des décors](../dev/art-review/continuous/checkpoints/checkpoint-0005/stages.json) · [Couverture de tous les acteurs](../dev/art-review/continuous/checkpoints/checkpoint-0005/coverage.json)
+
+| Périmètre | Production mesurée |
+| --- | --- |
+| Registre des acteurs runtime | 4937/4937 — 100.00 % |
+| Registre des quartiers | 525/525 — 100.00 % |
+| Gardes candidates pour les rasters absents | 15/1469 — 1.02 % |
+| Menaces originales avec nouvelle garde | 52/180 — 28.89 % |
+| Héros originaux avec séquence primaire candidate | 44/60 — 73.33 % |
+| Héros originaux avec planche et équipement primaire | 39/60 — 65.00 % |
+| Équipements séparés produits | 40/61 — 65.57 % |
+| Couches candidates des familles en file | 76/428 — 17.76 % |
+| Quartiers entiers approuvés dans ce chantier | 0/525 — 0.00 % |
+| Formes des11 modèles procéduraux Nexus | 29/29 — 100.00 % |
+
+Checkpoint `checkpoint-0005` ; source `35f844eef91e562e0f9024e00399cb492e081e6f`. Les copies figées conservent les PNG natifs, consignes exactes, sources et tentatives. Une correction reste liée à la même cible. La file peut grandir quand de nouveaux lieux sont qualifiés ; son dénominateur est affiché explicitement.
+
+Les gardes conservent la morphologie de leur source : quadrupèdes, volants, essaims, objets et machines ne reçoivent pas arbitrairement un corps humain. Les incarnations ambiguës ou références insuffisantes restent en recherche. Un refus ferme le sujet concerné sans relance ni variante de contournement.
+
+Les quatre phases natives d’une séquence sont garde, anticipation, action et récupération. Leur cadence et leurs appuis se testent au banc ; ils ne constituent pas un moveset entier validé. Les armes et accessoires possèdent leurs PNG indépendants.
+
+Chaque famille de décor possède ses plans séparés, son prompt exact et ses vues de référence dans le journal. Le sol mesuré est lié à l’empreinte de sa PNG actuelle. Les placements de prototype, espaces masqués et topologie hors champ ne sont pas déclarés canoniques. Les anciennes tentatives se comparent sans leur attribuer les collisions du nouveau sol.
+
+Aucun de ces compteurs de production ne vaut approbation automatique en fidélité1:1 ni intégration dans le jeu principal.

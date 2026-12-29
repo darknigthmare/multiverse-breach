@@ -1,9 +1,16 @@
 import json
 from pathlib import Path
 import unittest
-from buildContinuous import events,totals
+from buildContinuous import events,totals,assert_refusal_closures
 
 class ProductionLedger(unittest.TestCase):
+    def test_refused_equipment_closes_later_body_variant_of_same_actor(self):
+        prop={'id':'equipment','actorKey':'same-actor','generation':{'status':'blocked','startedAt':'2026-01-01T10:00:00Z','completedAt':'2026-01-01T10:01:00Z'}}
+        body={'id':'body','actorKey':'same-actor','generation':{'status':'generated','startedAt':'2026-01-01T09:00:00Z'}}
+        assert_refusal_closures([prop,body])
+        body['generation']['startedAt']='2026-01-01T10:02:00Z'
+        with self.assertRaises(ValueError):assert_refusal_closures([prop,body])
+
     def test_real_archived_airlock_counts_both_native_attempts(self):
         p=Path(__file__).resolve().parents[2]/'docs/dev/art-review/continuous/checkpoints/checkpoint-0003/stages.json'
         row=next(r for r in json.loads(p.read_text())['entries'] if r['id']=='continuous-stage-spacesuit-airlock-ground')

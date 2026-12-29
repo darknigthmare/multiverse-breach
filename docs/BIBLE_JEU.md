@@ -1,5 +1,7 @@
 # Multiverse Breach — Bible du jeu
 
+**Production visuelle continue** · [Registre et pourcentages](bible/PRODUCTION_VISUELLE_CONTINUE.md) · [Banc de combat et comparaisons](dev/art-review/production.html) · [Sources, prompts et checkpoints](dev/art-review/README.md)
+
 **Version documentaire 1.0 — 13 décembre 2026**  
 **Dépôt :** `darknigthmare/multiverse-breach` — branche de référence : `master`.
 

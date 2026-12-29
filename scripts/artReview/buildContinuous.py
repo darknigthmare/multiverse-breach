@@ -9,6 +9,7 @@ import re
 import subprocess
 import tempfile
 import time
+from datetime import datetime
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -54,6 +55,24 @@ def events(row):
 
 def generation(event):
     return event.get('generation') or event
+
+def assert_refusal_closures(rows):
+    def timestamp(value):
+        return datetime.fromisoformat(value.replace('Z','+00:00')).timestamp() if value else None
+    closures={}
+    for row in rows:
+        for event in events(row):
+            g=generation(event)
+            if g.get('status')=='blocked' and row.get('actorKey'):
+                ended=timestamp(g.get('completedAtUtc') or g.get('completedAt'))
+                if ended is not None:closures[row['actorKey']]=min(closures.get(row['actorKey'],ended),ended)
+    for row in rows:
+        closed=closures.get(row.get('actorKey'))
+        if closed is None:continue
+        for event in events(row):
+            g=generation(event);started=timestamp(g.get('startedAtUtc') or g.get('startedAt'))
+            if started is not None and started>=closed:
+                raise ValueError('A further subject call followed a provider refusal: '+row['id'])
 
 
 def totals(rows):
@@ -185,6 +204,7 @@ def build(identity):
                           'registrySha256': sha(raw), 'totals': totals(compiled_lane)})
     if len({row['id'] for row in rows}) != len(rows):
         raise ValueError('Duplicate production ID')
+    assert_refusal_closures(rows)
     source_file = GALLERY / 'continuous/source/actors.json'
     actors = json.loads(source_file.read_text())
     by_actor = {}
