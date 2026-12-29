@@ -19,14 +19,15 @@ for (const stage of districtMissions(worlds)) {
 for (const world of worlds) {
   const stage = huntStage(world); if (!stage) continue;
   const plan = huntPlan(stage); if (!plan) continue;
-  for (let phase = 0; phase < 3; phase++) {
+  // DistrictHunt starts at phase1 and advances through phase3.
+  for (let phase = 1; phase <= 3; phase++) {
     const actor = huntEnemy(plan, phase, 'fr').bosses[0], designKey = `nexus-hunt-${plan.site.mode}`;
     encounters.push({ id: actor.id, stageId: stage.id, districtUniverse: world, kind: 'boss', phase, designKey, actor });
     if (!designs.has(designKey)) designs.set(designKey, { id: designKey, kind: 'boss', name: actor.name, universe: 'Nexus de Convergence', sourceScope: 'ORIGINAL_GAME_PROCEDURAL_ARCHETYPE', sourcePath: 'src/game/districtHunts.js', visualContract: 'Shared species; district color, tier and phase are not independent character identities. Body model needs authored visual reference.', status: 'design-reference-needed' });
   }
 }
 const sceneMentions = SOURCE_SCENE_STAGES.map(scene => ({ stageId: scene.id, id: scene.sourceSceneId, universe: scene.universe, continuity: scene.incarnation, referenceUrl: scene.referenceUrl, visualAnchor: scene.visualAnchor, lead: scene.sceneLead, threat: scene.threatName, enemyRoster: scene.enemyRoster, props: scene.field.props, status: 'art-and-renderer-review-pending' }));
-const sources = ['src/game/districtRoutes.json', 'src/game/districtRpgMissions.js', 'src/game/districtHunts.js', 'src/game/sourceSceneStages.js'].map(path => { const raw = fs.readFileSync(path), pinned = execFileSync('git', ['show', `${pin}:${path}`]); if (!raw.equals(pinned)) throw Error('Source changed: ' + path); return { path, sha256: crypto.createHash('sha256').update(raw).digest('hex') }; });
+const sources = ['src/game/districtRoutes.json', 'src/game/districtRpgMissions.js', 'src/game/districtHunts.js', 'src/game/huntArt.js', 'src/game/sutureArt.js', 'src/game/sourceSceneStages.js'].map(path => { const raw = fs.readFileSync(path), pinned = execFileSync('git', ['show', `${pin}:${path}`]); if (!raw.equals(pinned)) throw Error('Source changed: ' + path); return { path, sha256: crypto.createHash('sha256').update(raw).digest('hex') }; });
 const result = { sourceCommit: pin, scope: 'Additional generated encounter instances and source-scene mentions outside the static actor export. Instances are grouped into shared designs; no invented count of unique characters or completed art.', counts: { encounterInstances: encounters.length, sharedDesignArchetypes: designs.size, sourceSceneStages: sceneMentions.length }, designs: [...designs.values()], sceneMentions, encounters, sources, canonicalApproved: 0, runtimeChanges: 0 };
 fs.writeFileSync('docs/dev/art-review/continuous/source/additional-mentions.json', JSON.stringify(result, null, 2) + '\n');
 console.log(JSON.stringify(result.counts));

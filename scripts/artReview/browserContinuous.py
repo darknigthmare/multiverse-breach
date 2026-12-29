@@ -74,7 +74,7 @@ def check_roster(page):
     page.locator('#coverage-panel > summary').click()
 
 def check_frames(page, rows):
-    for lane in ['missing-actors','combat-families','stages']:
+    for lane in sorted({r['lane'] for r in rows}):
         page.locator('#lane').select_option(lane)
         count=sum(r['lane']==lane and bool(r.get('candidate')) for r in rows)
         expect(page.locator('.card')).to_have_count(min(12,count))
@@ -131,7 +131,11 @@ def check_floor(page,rows):
     expect(bench).to_have_attribute('data-paused','false')
     end=float(bench.get_attribute('data-foot-x'))
     assert end>start+.005,(start,end,'movement did not advance')
+    bench.focus()
+    before_hold=float(bench.get_attribute('data-foot-x'))
     page.keyboard.down('ArrowRight')
+    page.wait_for_timeout(80)
+    assert float(bench.get_attribute('data-foot-x'))>before_hold+.003,'held key never latched'
     page.locator('#search').focus()
     stopped=float(bench.get_attribute('data-foot-x'))
     page.wait_for_timeout(100)

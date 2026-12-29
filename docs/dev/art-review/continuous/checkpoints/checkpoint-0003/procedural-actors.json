@@ -1,0 +1,1526 @@
+{
+  "lane": "procedural-actors",
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "scope": "Read-only captures of exact project Canvas renderers. 11 shared body models, 29 form examples; district palettes are fixtures, not unique franchise characters.",
+  "sources": [
+    {
+      "src": "assets/continuous/procedural/source/huntArt.js",
+      "sha256": "20779ae9ce12e624ebf41460b0d3da358bb81a1bf73f6206cf74c4d90ec29574",
+      "sourcePath": "src/game/huntArt.js",
+      "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f"
+    },
+    {
+      "src": "assets/continuous/procedural/source/sutureArt.js",
+      "sha256": "f822613bacadf8d82561ec3c9339eb6cb922798e9a17d99d0a0ee83acd443115",
+      "sourcePath": "src/game/sutureArt.js",
+      "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f"
+    },
+    {
+      "src": "assets/continuous/procedural/source/districtHunts.js",
+      "sha256": "08b0ba43863138bfdd5d762e611335826624aa758c09d8d65f1b74716ba4baa1",
+      "sourcePath": "src/game/districtHunts.js",
+      "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f"
+    },
+    {
+      "src": "assets/continuous/procedural/source/districtRpgSites.js",
+      "sha256": "e2db78e82b007f82cbc832c2065910b1663cafe0cd62502f9b0e7e283cf643d8",
+      "sourcePath": "src/game/districtRpgSites.js",
+      "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f"
+    },
+    {
+      "src": "assets/continuous/procedural/source/districtRoutes.json",
+      "sha256": "b431d4bf53f1a509a865a8a67e09954c7dee8a1f1f2ffa73e99b5a1778dabc06",
+      "sourcePath": "src/game/districtRoutes.json",
+      "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f"
+    },
+    {
+      "src": "assets/continuous/procedural/source/mosaicInterior.js",
+      "sha256": "3baa5881874327489adeffad1d15d1ad2a9c430ac4c71ec8e396f3ede77a5c4d",
+      "sourcePath": "src/game/mosaicInterior.js",
+      "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f"
+    }
+  ],
+  "entries": [
+    {
+      "id": "procedural-hunt-outage-phase1",
+      "actorKey": "nexus-hunt-outage",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Lanterne des puits — forme 1",
+      "phase": 1,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-outage-phase1-renderer-reference.png",
+        "sha256": "036249e1e82ac45ae3b33a68e7e0b916c0726ed0c35253a2925e0941a5c7e78e",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-outage-phase1-renderer-reference.png",
+          "sha256": "036249e1e82ac45ae3b33a68e7e0b916c0726ed0c35253a2925e0941a5c7e78e",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Lanterne des puits — forme 1, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 1, representative district palette 28 Days Later. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "5e374bf476d31fd86660c225c04b4dada17f65726000f1171b3cb7731d05904b",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-outage-phase2",
+      "actorKey": "nexus-hunt-outage",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Lanterne des puits — forme 2",
+      "phase": 2,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-outage-phase2-renderer-reference.png",
+        "sha256": "fa4ffe40f4f5147056ec026f6425d4ed2dec4424435a2a04950ccde6bdf19878",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-outage-phase2-renderer-reference.png",
+          "sha256": "fa4ffe40f4f5147056ec026f6425d4ed2dec4424435a2a04950ccde6bdf19878",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Lanterne des puits — forme 2, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 2, representative district palette 28 Days Later. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "e25df54982a3d3f6c8d01615c060aefdbf9bb3738293335d460b1fb2a83e3fd7",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-outage-phase3",
+      "actorKey": "nexus-hunt-outage",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Lanterne des puits — forme 3",
+      "phase": 3,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-outage-phase3-renderer-reference.png",
+        "sha256": "eb6d75c45f935bfdd6b179eae678ba262b125031e1f4f7b4444726c633a55625",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-outage-phase3-renderer-reference.png",
+          "sha256": "eb6d75c45f935bfdd6b179eae678ba262b125031e1f4f7b4444726c633a55625",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Lanterne des puits — forme 3, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 3, representative district palette 28 Days Later. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "3e828786e3354cae0bc95614bc37050f15a884742d773f49786b1ce8163e0b7a",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-signal-phase1",
+      "actorKey": "nexus-hunt-signal",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Cigale de verre — forme 1",
+      "phase": 1,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-signal-phase1-renderer-reference.png",
+        "sha256": "5ed43ecdde7e563b4f2f9dd735a678d9e5d2029237cea938c20f356cc5418373",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-signal-phase1-renderer-reference.png",
+          "sha256": "5ed43ecdde7e563b4f2f9dd735a678d9e5d2029237cea938c20f356cc5418373",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": {
+        "src": "assets/continuous/procedural/procedural-hunt-signal-phase1-candidate.png",
+        "sha256": "39de58dddcb59e1936c9cd5d693255e492cacfbebfc2184a0558de0db9f7a2fc",
+        "bytes": 652479,
+        "width": 1254,
+        "height": 1254,
+        "alphaExtrema": [
+          0,
+          255
+        ],
+        "transparentPixels": 1287079,
+        "originalToolPngPreserved": true
+      },
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Cigale de verre — forme 1, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 1, representative district palette ASMRZ. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "8baa529c04065694fc472649d1bdb120145839d1d9ee13c2416f959b156f5ab4",
+        "transparentBackgroundRequested": true,
+        "startedAtUtc": "2026-12-29T14:02:11.533156+00:00",
+        "completedAtUtc": "2026-12-29T14:05:52.775927+00:00",
+        "originalToolPngPreserved": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-signal-phase2",
+      "actorKey": "nexus-hunt-signal",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Cigale de verre — forme 2",
+      "phase": 2,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-signal-phase2-renderer-reference.png",
+        "sha256": "a4e10092364d26f598dc737553d8ae405ab94017e4e969d510feadb353adc01d",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-signal-phase2-renderer-reference.png",
+          "sha256": "a4e10092364d26f598dc737553d8ae405ab94017e4e969d510feadb353adc01d",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Cigale de verre — forme 2, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 2, representative district palette ASMRZ. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "42dcaa306206cefc749c8c84f47b0c535883c3c8b0d1c9b8ea709695ce815a67",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-signal-phase3",
+      "actorKey": "nexus-hunt-signal",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Cigale de verre — forme 3",
+      "phase": 3,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-signal-phase3-renderer-reference.png",
+        "sha256": "fdb301608451b840e96e5d8eb5c62c3e9216c7a5b79bf56b88c58c29f17d665e",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-signal-phase3-renderer-reference.png",
+          "sha256": "fdb301608451b840e96e5d8eb5c62c3e9216c7a5b79bf56b88c58c29f17d665e",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Cigale de verre — forme 3, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 3, representative district palette ASMRZ. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "f3e76cd87f4d6e7e767f7155d8ec8fdbca134b7477dfb9892f94c641ca82a149",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-defense-phase1",
+      "actorKey": "nexus-hunt-defense",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Scarabée des remparts — forme 1",
+      "phase": 1,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-defense-phase1-renderer-reference.png",
+        "sha256": "85eef2c777347b1d1f87ee4822c743b65fd6e157c3894391640cc2aaa99b1d32",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-defense-phase1-renderer-reference.png",
+          "sha256": "85eef2c777347b1d1f87ee4822c743b65fd6e157c3894391640cc2aaa99b1d32",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": {
+        "src": "assets/continuous/procedural/procedural-hunt-defense-phase1-candidate.png",
+        "sha256": "f3f8bd40b63899eee225d651b479fb3e006ec69d110cb311690274613dd0f188",
+        "bytes": 560030,
+        "width": 1254,
+        "height": 1254,
+        "alphaExtrema": [
+          0,
+          255
+        ],
+        "transparentPixels": 1269358,
+        "originalToolPngPreserved": true
+      },
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Scarabée des remparts — forme 1, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 1, representative district palette Adoprixtoxis. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "7730a9d0cba5dd9b9b21335e203f990b9dc4d16e8d0381bdd954989bd9c26bf3",
+        "transparentBackgroundRequested": true,
+        "startedAtUtc": "2026-12-29T14:02:11.451072+00:00",
+        "completedAtUtc": "2026-12-29T14:05:48.895845+00:00",
+        "originalToolPngPreserved": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-defense-phase2",
+      "actorKey": "nexus-hunt-defense",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Scarabée des remparts — forme 2",
+      "phase": 2,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-defense-phase2-renderer-reference.png",
+        "sha256": "2e51b11ae1d7c442a15e7019a4bfe556373eb3b6bc9b2c178c97576528ec2c29",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-defense-phase2-renderer-reference.png",
+          "sha256": "2e51b11ae1d7c442a15e7019a4bfe556373eb3b6bc9b2c178c97576528ec2c29",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Scarabée des remparts — forme 2, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 2, representative district palette Adoprixtoxis. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "458168da8a33975f4812be376636e54fa52a0f3b433af5c5409133242a6b8d0d",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-defense-phase3",
+      "actorKey": "nexus-hunt-defense",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Scarabée des remparts — forme 3",
+      "phase": 3,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-defense-phase3-renderer-reference.png",
+        "sha256": "ce4a2aebe68153e2e103b06987d08671938be040fd4824a854dc5bf0888a38ec",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-defense-phase3-renderer-reference.png",
+          "sha256": "ce4a2aebe68153e2e103b06987d08671938be040fd4824a854dc5bf0888a38ec",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Scarabée des remparts — forme 3, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 3, representative district palette Adoprixtoxis. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "39e87e959bf6a7c1485aa26bc6242dbabc6e50b2ff1b1604b48b66823a72f0a7",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-freight-phase1",
+      "actorKey": "nexus-hunt-freight",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Crabe des treuils — forme 1",
+      "phase": 1,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-freight-phase1-renderer-reference.png",
+        "sha256": "e7615fcbfe9a068490db8233817c88dbbf0d3e0a4f08783f4bac44e27b78e8fd",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-freight-phase1-renderer-reference.png",
+          "sha256": "e7615fcbfe9a068490db8233817c88dbbf0d3e0a4f08783f4bac44e27b78e8fd",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Crabe des treuils — forme 1, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 1, representative district palette Aegea: War of the Moirai. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "9cc1d3147ce46a10ef1e5d9ac8de86abf6d25cf6cc47c1458fcb0a4f7ea19880",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-freight-phase2",
+      "actorKey": "nexus-hunt-freight",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Crabe des treuils — forme 2",
+      "phase": 2,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-freight-phase2-renderer-reference.png",
+        "sha256": "8bfd9939949e4fefafea9ff8b74c6c73f50c20664056fb8db1d634c4ce55a317",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-freight-phase2-renderer-reference.png",
+          "sha256": "8bfd9939949e4fefafea9ff8b74c6c73f50c20664056fb8db1d634c4ce55a317",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Crabe des treuils — forme 2, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 2, representative district palette Aegea: War of the Moirai. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "2c3ffe7f81c95d7c2e7a589cf50dc22ce2551babc658785b094dd7c0e52a1932",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-freight-phase3",
+      "actorKey": "nexus-hunt-freight",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Crabe des treuils — forme 3",
+      "phase": 3,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-freight-phase3-renderer-reference.png",
+        "sha256": "00f3e2e7d1139f03d34c1a4d76b140e32e1d277296e77073d3f24e8d205caa4b",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-freight-phase3-renderer-reference.png",
+          "sha256": "00f3e2e7d1139f03d34c1a4d76b140e32e1d277296e77073d3f24e8d205caa4b",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Crabe des treuils — forme 3, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 3, representative district palette Aegea: War of the Moirai. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "14c9898bb71f8cda6a15710b6b31fa05676642a0b8963f1b909b2b0e0bd038d6",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-stealth-phase1",
+      "actorKey": "nexus-hunt-stealth",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Noctule de suie — forme 1",
+      "phase": 1,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-stealth-phase1-renderer-reference.png",
+        "sha256": "4b94f079b108382af4d2f1cdf0c1001f9956aa285c3172977c171f9ae69f7319",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-stealth-phase1-renderer-reference.png",
+          "sha256": "4b94f079b108382af4d2f1cdf0c1001f9956aa285c3172977c171f9ae69f7319",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": {
+        "src": "assets/continuous/procedural/procedural-hunt-stealth-phase1-candidate.png",
+        "sha256": "744900c6f64cf5d22a7a8e6501c643df895278c530ff8f54ed2ccc7d2a6b05df",
+        "bytes": 442456,
+        "width": 1254,
+        "height": 1254,
+        "alphaExtrema": [
+          0,
+          255
+        ],
+        "transparentPixels": 1380477,
+        "originalToolPngPreserved": true
+      },
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Noctule de suie — forme 1, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 1, representative district palette Aetherion: Seven Laws of Magic. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "e92784a51dc7f658c4c6c617c99aab2635c4709febd04ee7c26d3f62ae423c2e",
+        "transparentBackgroundRequested": true,
+        "startedAtUtc": "2026-12-29T14:02:10.983479+00:00",
+        "completedAtUtc": "2026-12-29T14:05:36.677249+00:00",
+        "originalToolPngPreserved": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-stealth-phase2",
+      "actorKey": "nexus-hunt-stealth",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Noctule de suie — forme 2",
+      "phase": 2,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-stealth-phase2-renderer-reference.png",
+        "sha256": "9e2ec9f56a277fce8ac6738a720e302997da9625e45e0794481e202893b1cfc4",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-stealth-phase2-renderer-reference.png",
+          "sha256": "9e2ec9f56a277fce8ac6738a720e302997da9625e45e0794481e202893b1cfc4",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Noctule de suie — forme 2, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 2, representative district palette Aetherion: Seven Laws of Magic. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "14ecdedc39cded885ab57ffc969c54007a700e9aa5559a5add0d4aac2ce02d29",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-stealth-phase3",
+      "actorKey": "nexus-hunt-stealth",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Noctule de suie — forme 3",
+      "phase": 3,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-stealth-phase3-renderer-reference.png",
+        "sha256": "4e311437fc278b3ae5e51458ffff31981cd832c78a395c96553de202a0b81afb",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-stealth-phase3-renderer-reference.png",
+          "sha256": "4e311437fc278b3ae5e51458ffff31981cd832c78a395c96553de202a0b81afb",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Noctule de suie — forme 3, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 3, representative district palette Aetherion: Seven Laws of Magic. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "8d3b34b027d9126c41ac08ef3211c9a581a0ca0635acb3a05ecf744ff3770a67",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-duel-phase1",
+      "actorKey": "nexus-hunt-duel",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Mante du miroir — forme 1",
+      "phase": 1,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-duel-phase1-renderer-reference.png",
+        "sha256": "2d9da31a268842d5c1fc2efcaa1c0336edd920c355fddc27484cd07bcb7733e8",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-duel-phase1-renderer-reference.png",
+          "sha256": "2d9da31a268842d5c1fc2efcaa1c0336edd920c355fddc27484cd07bcb7733e8",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Mante du miroir — forme 1, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 1, representative district palette Alien 3. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "67371e8e041c4b11447bc89a1f77e49b011cf6e23a739a3ecb4c39adcfb8a3d7",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-duel-phase2",
+      "actorKey": "nexus-hunt-duel",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Mante du miroir — forme 2",
+      "phase": 2,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-duel-phase2-renderer-reference.png",
+        "sha256": "cc54c3610c82c2ca4b57b13eb23b850f76e342e1beb94a0a977318da9f7aaf92",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-duel-phase2-renderer-reference.png",
+          "sha256": "cc54c3610c82c2ca4b57b13eb23b850f76e342e1beb94a0a977318da9f7aaf92",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Mante du miroir — forme 2, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 2, representative district palette Alien 3. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "f3a4d84b8c839fff4e9ea81e443c22cfb79d12cf2a84f31d7132064c4cf1b718",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-duel-phase3",
+      "actorKey": "nexus-hunt-duel",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Mante du miroir — forme 3",
+      "phase": 3,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-duel-phase3-renderer-reference.png",
+        "sha256": "ed768f61fca364c1f63d9b71b36b37eafe0a2fcd8bcb67eec4a6396c0e7d5d8e",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-duel-phase3-renderer-reference.png",
+          "sha256": "ed768f61fca364c1f63d9b71b36b37eafe0a2fcd8bcb67eec4a6396c0e7d5d8e",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Mante du miroir — forme 3, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 3, representative district palette Alien 3. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "ab7502002b333e30d87355ee746ad6972122431ccaf77a78f1c260e62417352f",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-glide-phase1",
+      "actorKey": "nexus-hunt-glide",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Raie des courants — forme 1",
+      "phase": 1,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-glide-phase1-renderer-reference.png",
+        "sha256": "f55bdf0881284dffcaf283c1e6fdb64941991e21c1da386654884e06bef511d9",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-glide-phase1-renderer-reference.png",
+          "sha256": "f55bdf0881284dffcaf283c1e6fdb64941991e21c1da386654884e06bef511d9",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Raie des courants — forme 1, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 1, representative district palette Alien Resurrection. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "4d483c8d557ff83504779e6d83ae8a9f38afd821f02fe04a1ba40de11bc525b8",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-glide-phase2",
+      "actorKey": "nexus-hunt-glide",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Raie des courants — forme 2",
+      "phase": 2,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-glide-phase2-renderer-reference.png",
+        "sha256": "f0fd8953ade8a02c9e6e13cb85d41a5941cf0936768f756557bd5e5dd0b445f6",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-glide-phase2-renderer-reference.png",
+          "sha256": "f0fd8953ade8a02c9e6e13cb85d41a5941cf0936768f756557bd5e5dd0b445f6",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Raie des courants — forme 2, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 2, representative district palette Alien Resurrection. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "0a4b0003590b7b653aa0c02591c08fd8f5c55c291c23cc9347b0a939f015b2b8",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-glide-phase3",
+      "actorKey": "nexus-hunt-glide",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Raie des courants — forme 3",
+      "phase": 3,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-glide-phase3-renderer-reference.png",
+        "sha256": "99d85c8a9da231d293ad254beaa167c79ff52afeeaa87cd3c5d7275fbbc06fcb",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-glide-phase3-renderer-reference.png",
+          "sha256": "99d85c8a9da231d293ad254beaa167c79ff52afeeaa87cd3c5d7275fbbc06fcb",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Raie des courants — forme 3, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 3, representative district palette Alien Resurrection. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "b8b62e85c24c9c7e4539f59c5b8690716ddbbd57dc247c88e01e2537fa6cecf8",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-ascent-phase1",
+      "actorKey": "nexus-hunt-ascent",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Grand-duc des cimes — forme 1",
+      "phase": 1,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-ascent-phase1-renderer-reference.png",
+        "sha256": "3b441acc07ee74153f0e870630971304b6fb9588612dd7c7e67291de6e9dbb04",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-ascent-phase1-renderer-reference.png",
+          "sha256": "3b441acc07ee74153f0e870630971304b6fb9588612dd7c7e67291de6e9dbb04",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Grand-duc des cimes — forme 1, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 1, representative district palette Alien: Covenant. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "0ae2b8229fa3e5347eb5c684aa943dd5e18042fbd166acaf107cbf479615501b",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-ascent-phase2",
+      "actorKey": "nexus-hunt-ascent",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Grand-duc des cimes — forme 2",
+      "phase": 2,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-ascent-phase2-renderer-reference.png",
+        "sha256": "5a0980d0039f0b46743ac335025553ebe1f13748860e714edecf8799a163a5e2",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-ascent-phase2-renderer-reference.png",
+          "sha256": "5a0980d0039f0b46743ac335025553ebe1f13748860e714edecf8799a163a5e2",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Grand-duc des cimes — forme 2, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 2, representative district palette Alien: Covenant. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "4811db97657ed4c6d7e81943427513ebb58476ff10aa17052ca913ba32b92cc1",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-ascent-phase3",
+      "actorKey": "nexus-hunt-ascent",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Grand-duc des cimes — forme 3",
+      "phase": 3,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-ascent-phase3-renderer-reference.png",
+        "sha256": "070123dc972ab4a06f80f8c5a2d23cb73414cd2f2c0686269f4e9a9065d0a59d",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-ascent-phase3-renderer-reference.png",
+          "sha256": "070123dc972ab4a06f80f8c5a2d23cb73414cd2f2c0686269f4e9a9065d0a59d",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Grand-duc des cimes — forme 3, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 3, representative district palette Alien: Covenant. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "c32f0ce8e4ea01493bd5fdf725005afcbd9b8a7e87a3bbfef84a00f74f731620",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-surge-phase1",
+      "actorKey": "nexus-hunt-surge",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Méduse des crues — forme 1",
+      "phase": 1,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-surge-phase1-renderer-reference.png",
+        "sha256": "994a7803ac453453ae79796355281cb43acb37095893956286a3e840530dabab",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-surge-phase1-renderer-reference.png",
+          "sha256": "994a7803ac453453ae79796355281cb43acb37095893956286a3e840530dabab",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Méduse des crues — forme 1, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 1, representative district palette BRINK. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "e8c0230d8e979ae91d49bfdaa4b3698353e6ce27bfc9450a952a3c10428a81c4",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-surge-phase2",
+      "actorKey": "nexus-hunt-surge",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Méduse des crues — forme 2",
+      "phase": 2,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-surge-phase2-renderer-reference.png",
+        "sha256": "06d3746f435071d538d7e1f341493c8b1aa67156cdcdf8d9c8c9dd973f85ff35",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-surge-phase2-renderer-reference.png",
+          "sha256": "06d3746f435071d538d7e1f341493c8b1aa67156cdcdf8d9c8c9dd973f85ff35",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Méduse des crues — forme 2, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 2, representative district palette BRINK. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "691ca31c053d9aee3cd4d84bb9aec2959fed9cf2cd42c40a83fdfdfe465cc00b",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-hunt-surge-phase3",
+      "actorKey": "nexus-hunt-surge",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Méduse des crues — forme 3",
+      "phase": 3,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/hunt-surge-phase3-renderer-reference.png",
+        "sha256": "1b05b2f6e5687f58ab7871ecbd0d876daa3800ac242af0b7b6537b08f4aa2170",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/hunt-surge-phase3-renderer-reference.png",
+          "sha256": "1b05b2f6e5687f58ab7871ecbd0d876daa3800ac242af0b7b6537b08f4aa2170",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Méduse des crues — forme 3, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode hunt, form 3, representative district palette BRINK. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "f0705db8ca09d10f0d9e4d854ea7645faee60046245cdfbf274031e8f5381137",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-suture-shard",
+      "actorKey": "nexus-rift-shard",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Éclat",
+      "phase": null,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/suture-shard-renderer-reference.png",
+        "sha256": "1a2be94f7bc01eef2d8d6d02c593b34bc3c8a30b4b50c194faa7d06dc866f947",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/suture-shard-renderer-reference.png",
+          "sha256": "1a2be94f7bc01eef2d8d6d02c593b34bc3c8a30b4b50c194faa7d06dc866f947",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": {
+        "src": "assets/continuous/procedural/procedural-suture-shard-candidate.png",
+        "sha256": "6b9471da54d04e1def5fe7b3a031022ff2edb910ee8b31461f22bd5a93e808fa",
+        "bytes": 376258,
+        "width": 1254,
+        "height": 1254,
+        "alphaExtrema": [
+          0,
+          255
+        ],
+        "transparentPixels": 1399687,
+        "originalToolPngPreserved": true
+      },
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Éclat, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode suture, form neutral, representative district palette ASMRZ. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "81112342c19050d14951516eaaf8f8c99c63a07774291dcb3b65a765efc96434",
+        "transparentBackgroundRequested": true,
+        "startedAtUtc": "2026-12-29T14:02:11.620684+00:00",
+        "completedAtUtc": "2026-12-29T14:05:55.073131+00:00",
+        "originalToolPngPreserved": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "procedural-suture-core",
+      "actorKey": "nexus-rift-core",
+      "rosterScope": "additional-procedural",
+      "universe": "Nexus de Convergence",
+      "category": "sprite",
+      "title": "Cœur",
+      "phase": null,
+      "classification": "original-procedural-combat-phase-study",
+      "continuity": "Exact existing project Canvas model, pinned source; material translation candidate",
+      "old": {
+        "src": "assets/continuous/procedural/suture-core-renderer-reference.png",
+        "sha256": "16c254169fcfc72991fdb76456c6c5b3fb1afa069d7087d423df1e2a086c475a",
+        "width": 1024,
+        "height": 1024,
+        "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+      },
+      "references": [
+        {
+          "src": "assets/continuous/procedural/suture-core-renderer-reference.png",
+          "sha256": "16c254169fcfc72991fdb76456c6c5b3fb1afa069d7087d423df1e2a086c475a",
+          "width": 1024,
+          "height": 1024,
+          "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only."
+        }
+      ],
+      "candidate": null,
+      "layout": {
+        "columns": 1,
+        "rows": 1,
+        "frames": 1
+      },
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Produce ONE isolated2D combat game sprite: Cœur, the ORIGINAL project Nexus procedural model in the supplied exact engine capture. This is not a licensed franchise character. The reference is the authority for silhouette, symmetry, appendage count, shape of plates, eye placement and palette. Preserve that exact model; improve material readability with crisp restrained hand-painted pixel-art shading and thin dark contours, not a redesign. Model mode suture, form neutral, representative district palette ASMRZ. District palette is a fixture of the original Nexus creature, never an official creature from that franchise. Keep the same near-orthographic view, with a natural prepared articulation of the existing appendages. No invented torso, face, human hands, arms, boots, legs or held weapons. Preserve flying/hovering morphology and actual ground legs where shown. Phase2 has the source crest additions; phase3 has the source eight-part gold halo. Add neither to phase1. For a suture keep faceted floating double-pyramid core, central diamond aperture, orbiting diamonds and source boss sidefins only if present. No creature parts on a suture. Entire silhouette plus all tips centrally framed with16percent empty zero-alpha margin on all4sides. True transparent background. No floor ellipse, ground, shadow plane, scenery, spray, UI, text, frame, duplicate or attack effects. One static combat-ready sprite, not animation. Do not copy the QA canvas background. Request1024x1024PNG.",
+        "promptSha256": "757172604e1df7f1ffcafb20c41ae2f05b98c1427d3123f49da5c501073e6bba",
+        "transparentBackgroundRequested": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "11 shared body models,29 form examples. These are not29 unique characters. Articulation and material translation require comparison against the exact renderer capture."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    }
+  ]
+}

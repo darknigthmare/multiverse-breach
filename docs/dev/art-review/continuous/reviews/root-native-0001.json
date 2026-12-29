@@ -1,0 +1,26 @@
+{
+  "scope": "Root visual review of actual QA images, not approval of generated artwork.",
+  "observations": [
+    {
+      "src": "assets/continuous/missing/qa/source-combat-72px-0026.png",
+      "sha256": "a031ff9d9486c13f314692dd2bb57e0bb4c522de2e38001c5d05a1ea7a5da6c7",
+      "finding": "Source/candidate contact inspected: distinct OC morphologies remain readable at72px; Choir mirror count/grouping differs and remains unapproved. No exact geometry or full movement validation.",
+      "canonicalApproved": false,
+      "animationApproved": false
+    },
+    {
+      "src": "assets/continuous/stages/geometry-native-0028-a15e236d5558-contact.jpg",
+      "sha256": "6238112e251ab38c881f59a082d90dbd5cc24336ce0a26412f14781a92ecea57",
+      "finding": "Candidate support polygons follow conservative visible surfaces. The first airlock floor has baked equipment; its later correction is a separate file. Topology outside these surface fragments remains unknown.",
+      "canonicalApproved": false,
+      "animationApproved": false
+    },
+    {
+      "src": "assets/continuous/combat-families/_qa/ccf-lyra_hexwind-primary-sequence-29197e9f-contact.png",
+      "sha256": "c6dda7f6350cd9048bbe445a96fd7b3050bf006739d30e644f9e65f6d378e8ce",
+      "finding": "Guard and anticipation appear nearly identical; active hand extends then recovery returns. Keep static stance candidate; do not approve full primary animation. Body/weapon fidelity still needs canonical portrait comparison.",
+      "canonicalApproved": false,
+      "animationApproved": false
+    }
+  ]
+}

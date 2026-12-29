@@ -13,7 +13,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 GALLERY = ROOT / 'docs/dev/art-review'
-LANES = ('missing-actors', 'combat-families', 'stages')
+LANES = ('missing-actors', 'combat-families', 'stages', 'procedural-actors')
 
 
 def sha(raw):
@@ -63,7 +63,8 @@ def totals(rows):
             'callsStarted': calls, 'successfulCalls': success, 'distinctRawOutputs': len(outputs),
             'refusedCalls': blocked, 'inFlightCalls': max(0, calls - success - blocked),
             'refusedTargets': sum(row['generation']['status'] == 'blocked' for row in rows),
-            'visualFailures': sum(str(row.get('review', {}).get('visualFit', '')).startswith('failed') for row in rows),
+            'visualFailures': sum(str(row.get('review', {}).get('visualFit', '')).startswith('failed') or 'correction-required' in row.get('review', {}).get('status', '') for row in rows),
+            'technicalFailures': sum(row.get('technical', {}).get('trueAlphaPassed') is False for row in rows),
             'sourceReviewedCandidates': sum(bool(row.get('candidate')) and row.get('review', {}).get('status') == 'reviewed-with-limits' for row in rows),
             'canonicalApproved': sum(row.get('canonicalFidelityApproved') is True for row in rows),
             'runtimeIntegrated': sum(row.get('runtimeIntegrated') is True for row in rows)}
@@ -75,7 +76,8 @@ def build(identity):
     destination = GALLERY / 'continuous/checkpoints' / identity
     if destination.exists():
         raise ValueError('A checkpoint is immutable; choose the next number.')
-    journals = {lane: read_live(GALLERY / 'continuous' / (lane + '.json')) for lane in LANES}
+    journals = {lane: read_live(GALLERY / 'continuous' / (lane + '.json')) for lane in LANES
+                if lane != 'procedural-actors' or (GALLERY / 'continuous' / (lane + '.json')).exists()}
     source_commits = {doc['sourceCommit'] for _, doc in journals.values()}
     if len(source_commits) != 1:
         raise ValueError('Worker source commits disagree.')
@@ -138,6 +140,7 @@ def build(identity):
     for lane, (raw, document) in journals.items():
         walk(document)
         lane_rows = document['entries']
+        compiled_lane = []
         for original in lane_rows:
             row = {**original, 'lane': lane}
             if row.get('candidate'):
@@ -173,16 +176,17 @@ def build(identity):
             if row.get('canonicalFidelityApproved') is not False or row.get('runtimeIntegrated') is not False:
                 raise ValueError('No automatic canonical or main-game approval in this production queue.')
             rows.append(row)
+            compiled_lane.append(row)
         families.extend(document.get('families', []))
         lane_info.append({'id': lane, 'registry': f'continuous/checkpoints/{identity}/{lane}.json',
-                          'registrySha256': sha(raw), 'totals': totals(lane_rows)})
+                          'registrySha256': sha(raw), 'totals': totals(compiled_lane)})
     if len({row['id'] for row in rows}) != len(rows):
         raise ValueError('Duplicate production ID')
     source_file = GALLERY / 'continuous/source/actors.json'
     actors = json.loads(source_file.read_text())
     by_actor = {}
     for row in rows:
-        if row.get('category') == 'sprite':
+        if row.get('category') == 'sprite' and row.get('rosterScope') != 'additional-procedural':
             by_actor.setdefault(row.get('actorKey'), []).append(row)
     historical = json.loads((GALLERY / 'bulk-production.json').read_text())
     blocked_keys = {row.get('actorKey') or row.get('actorId') for row in historical['entries']
@@ -190,6 +194,12 @@ def build(identity):
     for row in rows:
         if row.get('actorKey') in blocked_keys and row['generation'].get('attempts', 0):
             raise ValueError('Closed provider refusal re-entered production: ' + row['id'])
+        closed = False
+        for event in events(row):
+            status = generation(event).get('status')
+            if closed and status in ('generated', 'blocked'):
+                raise ValueError('A further call followed a provider refusal: ' + row['id'])
+            closed = closed or status == 'blocked'
     # Current refusals close the same identity across subsequent checkpoints.
     current_blocked_keys = {row.get('actorKey') for row in rows
                             if any(generation(event).get('status') == 'blocked' for event in events(row))}
@@ -208,7 +218,11 @@ def build(identity):
     if unknown:
         raise ValueError('Production actor not in pinned runtime roster: ' + str(unknown))
     stages = journals['stages'][1]
+    procedural = [row for row in rows if row.get('rosterScope') == 'additional-procedural']
     coverage_doc = {'sourceCommit': next(iter(source_commits)), 'actors': coverage, 'districts': stages.get('queue', []),
+                    'additionalProcedural': [{'designKey': key, 'formCandidateIds': [row['id'] for row in procedural if row['actorKey'] == key and row.get('candidate')],
+                                               'canonicalFidelityApproved': False, 'runtimeIntegrated': False}
+                                              for key in sorted({row['actorKey'] for row in procedural})],
                     'totals': {'actors': len(actors), 'missingRasterActors': sum(row['missingRaster'] for row in coverage),
                                'combatCandidateActors': sum(bool(row['candidateIds']) for row in coverage),
                                'missingActorsWithCandidate': sum(row['missingRaster'] and bool(row['candidateIds']) for row in coverage),
