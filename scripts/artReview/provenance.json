@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "sourceCommit": "0a6a0986f",
+  "scope": "Études graphiques de développement. Aucun remplacement automatique des images du jeu.",
+  "families": [
+    {
+      "id": "naruto",
+      "universe": "Naruto",
+      "continuity": "Naruto, première partie, avant l’ellipse de Shippuden et avant la destruction de Konoha. Quatre visages des Hokage.",
+      "referenceUrl": "https://naruto-official.com/en/anime/naruto",
+      "sources": {
+        "illustration": "DLC/Naruto/assets/backgrounds/lore-stages/naruto/rpg.webp",
+        "decor": "DLC/Naruto/assets/backgrounds/lore-stages/naruto/combat.webp",
+        "sprite": "DLC/Naruto/assets/sprites/generated/heroes/naruto/naruto-uzumaki-young.png",
+        "prop": "DLC/Naruto/assets/sprites/generated/items/naruto/shinobi-kunai.png"
+      },
+      "referenceSources": {
+        "illustration": "DLC/Naruto/assets/backgrounds/lore-stages/naruto/rpg.webp",
+        "decor": "DLC/Naruto/assets/backgrounds/lore-stages/naruto/rpg.webp",
+        "sprite": "DLC/Naruto/assets/sprites/generated/heroes/naruto/naruto-uzumaki-young.png",
+        "prop": "DLC/Naruto/assets/sprites/generated/items/naruto/shinobi-kunai.png"
+      },
+      "oldFileNames": {"illustration": "old-illustration-rpg.webp"},
+      "historicalSources": {"illustration": [{"sourcePath": "DLC/Naruto/assets/boosters/naruto.webp", "file": "old-illustration.webp", "label": "Ancienne illustration de booster également conservée"}]},
+      "titles": {"illustration": "Konoha · vue d’ensemble", "decor": "Ichiraku · échoppe indépendante", "sprite": "Naruto · tenue de la première partie", "prop": "Kunai de shinobi"},
+      "briefs": {
+        "illustration": "Respecter le village de Konoha de la première partie, les quatre Hokage et la tour administrative. Conserver une géographie lisible entre rues, toits et falaise.",
+        "decor": "Module architectural indépendant du restaurant Ichiraku de la première partie. Comptoir, tabourets, tenture et auvent, construction en bois et enduit clair. Échoppe entière sur fond transparent.",
+        "sprite": "Naruto enfant de la première partie, cheveux jaunes hérissés, trois marques à chaque joue, bandeau bleu et tenue orange avec épaules bleues. Une pose entière isolée.",
+        "prop": "Un kunai de shinobi entier, lame courte sombre, poignée bandée et anneau terminal. Objet isolé avec transparence réelle et silhouette lisible."
+      },
+      "spriteLayout": {"columns": 4, "rows": 4, "frames": 16, "source": "src/game/spriteAssets.js, disposition de base et atlas historique"}
+    },
+    {
+      "id": "halo",
+      "universe": "Halo",
+      "continuity": "Halo Infinite, John-117 en MJOLNIR Mark VI GEN3. Aucun mélange avec les tenues GEN2, Mark V ou la série télévisée.",
+      "referenceUrl": "https://www.halowaypoint.com/news/master-class",
+      "sources": {
+        "illustration": "DLC/Halo/assets/cg/halo/masterchief/decor-fidelity-2026-10-18.webp",
+        "decor": "DLC/Halo/assets/cg/halo/masterchief/decor-fidelity-2026-10-18.webp",
+        "sprite": "DLC/Halo/assets/sprites/generated/heroes/halo/master-chief-complete/master-chief-universal.png",
+        "prop": "DLC/Halo/assets/sprites/generated/items/halo/cortana-chip.png"
+      },
+      "referenceSources": {
+        "illustration": "DLC/Halo/assets/cg/halo/masterchief/character-solo-fidelity-2026-10-18.webp",
+        "decor": "DLC/Halo/assets/cg/halo/masterchief/decor-fidelity-2026-10-18.webp",
+        "sprite": "DLC/Halo/assets/cg/halo/masterchief/character-solo-fidelity-2026-10-18.webp",
+        "prop": "DLC/Halo/assets/sprites/generated/items/halo/cortana-chip.png"
+      },
+      "oldFileNames": {"illustration": "old-illustration-landscape.webp"},
+      "historicalSources": {"illustration": [{"sourcePath": "DLC/Halo/assets/cg/halo/masterchief/character-solo-fidelity-2026-10-18.webp", "file": "old-illustration.webp", "label": "Ancienne illustration de John-117 également conservée"}]},
+      "generation": {"sprite": {"status": "blocked", "attempts": 2, "recordedAt": "2026-12-29", "stage": "image-generation", "code": "moderation_blocked", "reason": "Deux tentatives ont été refusées par l’outil de génération. Le résultat ne précise pas le motif. Aucun nouveau sprite n’a été produit."}},
+      "titles": {"illustration": "Zeta Halo · vallée et anneau", "decor": "Forerunner · portail indépendant", "sprite": "John-117 · pose de combat", "prop": "Puce d’interface IA"},
+      "briefs": {
+        "illustration": "Paysage sans personnage de Zeta Halo dans Halo Infinite. Vallée de conifères, roche et architecture hexagonale Forerunner, plateforme UNSC et courbure de l’anneau au ciel. Sol et cheminement lisibles.",
+        "decor": "Module architectural Forerunner indépendant, grand portail anguleux gris argent, faces biseautées et faibles accents cyan. Construction entière sur fond transparent, proportions et matériaux à comparer aux références Halo Infinite.",
+        "sprite": "Une pose entière isolée de John-117 GEN3, casque fermé et MA40. Conserver des articulations plausibles, la semelle visible et de l’espace autour du canon.",
+        "prop": "Une puce d’interface IA entière, compacte, avec connecteurs et détails techniques cohérents avec la référence du projet. Isoler l’objet et garder ses bords lisibles."
+      },
+      "spriteLayout": {"columns": 4, "rows": 8, "frames": 32, "source": "src/game/spriteAssets.js#HALO_COMPLETE_SPRITES.masterchief"}
+    },
+    {
+      "id": "resident-evil",
+      "universe": "Resident Evil",
+      "continuity": "Resident Evil 2 (1998), Leon S. Kennedy jeune policier, premier jour à Raccoon City. Aucun mélange avec RE4 ou le remake de 2019.",
+      "referenceUrl": "https://game.capcom.com/residentevil/uk/exfile-2-5.html",
+      "sources": {
+        "illustration": "DLC/ResidentEvil/assets/cg/resident-evil/leon/character-solo-fidelity-2026-10-18.webp",
+        "decor": "DLC/ResidentEvil/assets/cg/resident-evil/leon/decor-fidelity-2026-10-18.webp",
+        "sprite": "public/sprites/generated/combat-character-corrections-wave5/leon.png",
+        "prop": "DLC/ResidentEvil/assets/sprites/generated/items/resident-evil/green-herb.png"
+      },
+      "referenceSources": {
+        "illustration": "DLC/ResidentEvil/assets/cg/resident-evil/leon/character-solo-fidelity-2026-10-18.webp",
+        "decor": "DLC/ResidentEvil/assets/cg/resident-evil/leon/decor-fidelity-2026-10-18.webp",
+        "sprite": "DLC/ResidentEvil/assets/cg/resident-evil/leon/character-solo-fidelity-2026-10-18.webp",
+        "prop": "DLC/ResidentEvil/assets/sprites/generated/items/resident-evil/green-herb.png"
+      },
+      "titles": {"illustration": "Leon · rookie de 1998", "decor": "RPD · entrée indépendante", "sprite": "Leon · uniforme de RE2 1998", "prop": "Herbe verte"},
+      "briefs": {
+        "illustration": "Leon jeune policier de RE2 1998, cheveux blond cendré avec raie, uniforme tactique marine, sous-haut gris et protections. Pistolet de service d’époque, ambiance de Raccoon City.",
+        "decor": "Module architectural indépendant de l’entrée centrale du commissariat de Raccoon City, RE2 1998. Maçonnerie, arche, portes et emmarchement entiers sur fond transparent. Contrôler les différences avec la façade du remake.",
+        "sprite": "Une pose entière isolée de Leon rookie, uniforme de RE2 1998 et pistolet de service. Préserver la silhouette, les deux mains et les pieds sans cadrage coupé.",
+        "prop": "Une herbe verte entière en pot de l’univers Resident Evil. Feuillage distinct, récipient simple, objet isolé. Aucun décor ni texte dans le sprite."
+      },
+      "spriteLayout": {"columns": 4, "rows": 4, "frames": 16, "baseline": 244, "source": "src/game/combat/characterSpriteCorrectionsWave5.generated.json#leon"}
+    },
+    {
+      "id": "nexus",
+      "universe": "Nexus de Convergence",
+      "continuity": "Canon original de Multiverse Breach. Ancre anonyme, armure charbon et gantelet cyan gauche d’après la référence révisée du 18 octobre 2026.",
+      "referenceUrl": "https://github.com/darknigthmare/multiverse-breach/blob/gameplay-continuation/docs/cg/anchor-fidelity-2026-10-18.json",
+      "sources": {
+        "illustration": "public/cg/nexus-de-convergence/player-anchor/character-solo-fidelity-2026-10-18.webp",
+        "decor": "public/cg/nexus-de-convergence/player-anchor/decor-fidelity-2026-10-18.webp",
+        "sprite": "public/sprites/generated/heroes/nexus-de-convergence/player-anchor.png",
+        "prop": "public/cg/nexus-de-convergence/player-anchor/signature-weapon-fidelity-2026-10-18.webp"
+      },
+      "referenceSources": {
+        "illustration": "public/cg/nexus-de-convergence/player-anchor/character-solo-fidelity-2026-10-18.webp",
+        "decor": "public/cg/nexus-de-convergence/player-anchor/decor-fidelity-2026-10-18.webp",
+        "sprite": "public/cg/nexus-de-convergence/player-anchor/character-solo-fidelity-2026-10-18.webp",
+        "prop": "public/cg/nexus-de-convergence/player-anchor/signature-weapon-fidelity-2026-10-18.webp"
+      },
+      "titles": {"illustration": "Ancre · observatoire du Nexus", "decor": "Nexus · arche armillaire indépendante", "sprite": "Ancre · silhouette complète", "prop": "Gantelet cyan de l’Ancre"},
+      "briefs": {
+        "illustration": "Ancre en armure segmentée charbon, casque intégral à fine visière jaune, longs pans fendus et gantelet gauche cyan. Terrasse d’observatoire ivoire et laiton au-dessus des nuages.",
+        "decor": "Module architectural indépendant d’observatoire du Nexus. Arche armillaire en ivoire, laiton, verre et énergie cyan. Construction entière sur fond transparent, vocabulaire du décor de référence conservé.",
+        "sprite": "Une pose entière isolée de l’Ancre, casque fermé, armure charbon, pans fendus et gantelet gauche cyan. Aucun visage ni arme supplémentaire.",
+        "prop": "Le gantelet mécanique cyan complet de l’Ancre, cinq doigts articulés, plaques charbon, détails ivoire et laiton. Objet entier isolé avec transparence réelle."
+      },
+      "spriteLayout": {"columns": 4, "rows": 4, "frames": 16, "source": "src/game/spriteAssets.js, disposition de base et atlas historique"}
+    }
+  ]
+}

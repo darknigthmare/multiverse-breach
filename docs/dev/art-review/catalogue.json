@@ -1,0 +1,1775 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "scope": "Études graphiques de développement. Aucun remplacement automatique des images du jeu.",
+  "sourceCommit": "0a6a0986f",
+  "inventory": {
+    "universes": 525,
+    "declaredReviewSlots": 2100,
+    "candidateTarget": 16,
+    "generatedCandidates": 15,
+    "blockedCandidates": 1,
+    "visuallyApprovedCandidates": 0,
+    "sources": [
+      {
+        "path": "DLC/Halo/assets.json",
+        "sha256": "ad3db46c0be3c83e5b56de38a1a2ce37a15506e0775f3dfe0883be3eb9888403",
+        "declaredPaths": 221,
+        "interpretation": "Chemins déclarés dans le manifeste, sans approbation visuelle."
+      },
+      {
+        "path": "DLC/ResidentEvil/assets.json",
+        "sha256": "07321b8e32fb04fe620e7b22bc682452af184d208ac4b446fcb722f925d572b5",
+        "declaredPaths": 387,
+        "interpretation": "Chemins déclarés dans le manifeste, sans approbation visuelle."
+      },
+      {
+        "path": "DLC/Naruto/assets.json",
+        "sha256": "241973b3b42c8fa625162d9bfc1a5eecb0a1fac438f2df2cca47c2b1ca2fccf9",
+        "declaredPaths": 26,
+        "interpretation": "Chemins déclarés dans le manifeste, sans approbation visuelle."
+      },
+      {
+        "path": "public/sprites/generated/sprite-availability.json",
+        "sha256": "6fbc8b575fbe2b0a0cb59eea6c6136cf591ec210f3bf058b6b4afa8cafe71b00",
+        "declaredPaths": 5521,
+        "interpretation": "Chemins déclarés dans le manifeste, sans approbation visuelle."
+      },
+      {
+        "path": "public/cg/cg-manifest.json",
+        "sha256": "d1432abdcaa07edfb654cfd1ef7b2f837a7ec35c6f05da57f2103f11fd236bee",
+        "declaredPaths": 83,
+        "interpretation": "Chemins déclarés dans le manifeste, sans approbation visuelle."
+      }
+    ],
+    "note": "Les inventaires mesurent les chemins déclarés. Le registre de revue ne prouve ni absence de fichier ni fidélité artistique."
+  },
+  "entries": [
+    {
+      "id": "naruto-illustration",
+      "universe": "Naruto",
+      "universeId": "naruto",
+      "category": "illustration",
+      "title": "Konoha · vue d’ensemble",
+      "continuity": "Naruto, première partie, avant l’ellipse de Shippuden et avant la destruction de Konoha. Quatre visages des Hokage.",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/naruto/old-illustration-rpg.webp",
+        "sourcePath": "DLC/Naruto/assets/backgrounds/lore-stages/naruto/rpg.webp",
+        "sourceSha256": "eaebd24c658dc0ba7ea7218ae6fc8801f7cf85642ba4a4953ab11e4fa8dc3fac",
+        "sourceGitBlob": "6fd2cd429ebddc27bf3b55adeee8aaefe300b358",
+        "sha256": "eaebd24c658dc0ba7ea7218ae6fc8801f7cf85642ba4a4953ab11e4fa8dc3fac",
+        "bytes": 314304,
+        "width": 1672,
+        "height": 941,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "historical": [
+        {
+          "src": "assets/naruto/old-illustration.webp",
+          "sourcePath": "DLC/Naruto/assets/boosters/naruto.webp",
+          "sourceSha256": "852bf9e5b1e1225e280cb18eb3cd8ab31ff207d4e32b4eb56e716257aca4b2e0",
+          "sourceGitBlob": "5009eb672cb31a4965ce299c4243e5da74683b94",
+          "sha256": "852bf9e5b1e1225e280cb18eb3cd8ab31ff207d4e32b4eb56e716257aca4b2e0",
+          "bytes": 181538,
+          "width": 640,
+          "height": 960,
+          "alpha": false,
+          "label": "Ancienne illustration de booster également conservée"
+        }
+      ],
+      "candidate": {
+        "src": "assets/naruto/illustration.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "8db7b8cc0fdbe76f00aedddf74ad6471f27ff0cef184b5ee33713b1538b491e0",
+        "bytes": 3356107,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "visiblePixels": 1572864,
+        "transparentPixels": 0,
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        },
+        "margins": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "reference": {
+        "src": "assets/naruto/reference-illustration.webp",
+        "sourcePath": "DLC/Naruto/assets/backgrounds/lore-stages/naruto/rpg.webp",
+        "sourceSha256": "eaebd24c658dc0ba7ea7218ae6fc8801f7cf85642ba4a4953ab11e4fa8dc3fac",
+        "sourceGitBlob": "6fd2cd429ebddc27bf3b55adeee8aaefe300b358",
+        "sha256": "eaebd24c658dc0ba7ea7218ae6fc8801f7cf85642ba4a4953ab11e4fa8dc3fac",
+        "bytes": 314304,
+        "width": 1672,
+        "height": 941,
+        "alpha": false,
+        "url": "https://naruto-official.com/en/anime/naruto",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Respecter le village de Konoha de la première partie, les quatre Hokage et la tour administrative. Conserver une géographie lisible entre rues, toits et falaise.",
+      "prompt": "Create a high quality art-directed game environment illustration of Konoha, the Hidden Leaf Village from Naruto, with faithful canonical architecture from the early Naruto/Shippuden village, avoiding invented generic cyberpunk or fantasy architecture. Landscape 1536x1024. Eye-level wide view from a street opening into a broad playable village crossroads. Warm ochre plaster and timber shop fronts, stepped orange terracotta rooftops, cylindrical pale buildings with teal details, utility poles and hanging wires, trees and banners. In the background the Hokage residence with its red cylindrical upper volume and green roof stands in front of the famous cliff with four monumental carved Hokage heads. Clearly readable solid continuous sunlit sandy street ground occupies the entire lower third, side alleys branch naturally left and right, foreground covered shopfront on the left gives depth, dense village layering in middle distance. Landscape readable for video-game level design, clear pedestrian entrances, actual traversable route visible all the way to middle distance. Faithful clean hand-painted anime background aesthetic with crisp architectural construction, nuanced light and atmospheric depth, detailed believable materials. Early afternoon blue sky, warm sunlight, cool cel shadows, lively but no people or moving characters so it can be a reusable background. No UI, captions, labels, frame, watermark, comparison split or collaged panels. One finished coherent composition.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "La référence antérieure et la nouvelle composition sont des vues de paysage distinctes. Comparaison de direction artistique, sans correspondance pixel par pixel.",
+        "La falaise porte quatre visages, la tour rouge centrale, les toits orange et les rues au sol dégagé restent lisibles.",
+        "La composition et les distances entre repères sont nouvelles. Le tracé canonique de Konoha ne peut pas être validé à partir de cette image."
+      ],
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "8db7b8cc0fdbe76f00aedddf74ad6471f27ff0cef184b5ee33713b1538b491e0",
+        "status": "recognizable-study",
+        "report": "visual-review.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "naruto-sprite",
+      "universe": "Naruto",
+      "universeId": "naruto",
+      "category": "sprite",
+      "title": "Naruto · tenue de la première partie",
+      "continuity": "Naruto, première partie, avant l’ellipse de Shippuden et avant la destruction de Konoha. Quatre visages des Hokage.",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/naruto/old-sprite.png",
+        "sourcePath": "DLC/Naruto/assets/sprites/generated/heroes/naruto/naruto-uzumaki-young.png",
+        "sourceSha256": "fa80e728539273e0731c3b35934acba41fef36a795c6470e5c307c2c0e612bd0",
+        "sourceGitBlob": "f3cf46e3434ffbfc42ae831bf2e3c6a66030a6ea",
+        "sha256": "fa80e728539273e0731c3b35934acba41fef36a795c6470e5c307c2c0e612bd0",
+        "bytes": 855553,
+        "width": 1024,
+        "height": 1024,
+        "alpha": true,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/naruto/sprite.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "cd5aeff8d962f694f090b648a6d64ca5bf7db074347c4f3321e7415a268bc352",
+        "bytes": 757004,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 351954,
+        "transparentPixels": 1202828,
+        "bbox": {
+          "x": 312,
+          "y": 53,
+          "width": 609,
+          "height": 1162
+        },
+        "margins": {
+          "left": 312,
+          "top": 53,
+          "right": 333,
+          "bottom": 39
+        },
+        "animationFrames": 1,
+        "classification": "single-pose-study",
+        "runtimeAtlasReady": false
+      },
+      "reference": {
+        "src": "assets/naruto/reference-sprite.png",
+        "sourcePath": "DLC/Naruto/assets/sprites/generated/heroes/naruto/naruto-uzumaki-young.png",
+        "sourceSha256": "fa80e728539273e0731c3b35934acba41fef36a795c6470e5c307c2c0e612bd0",
+        "sourceGitBlob": "f3cf46e3434ffbfc42ae831bf2e3c6a66030a6ea",
+        "sha256": "fa80e728539273e0731c3b35934acba41fef36a795c6470e5c307c2c0e612bd0",
+        "bytes": 855553,
+        "width": 1024,
+        "height": 1024,
+        "alpha": true,
+        "url": "https://naruto-official.com/en/anime/naruto",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Naruto enfant de la première partie, cheveux jaunes hérissés, trois marques à chaque joue, bandeau bleu et tenue orange avec épaules bleues. Une pose entière isolée.",
+      "prompt": "Use the attached local Naruto sprite sheet as identity and costume reference, specifically Naruto Uzumaki young from Part I, retain the orange jacket and trousers, dark blue upper shoulders, cream thick ribbed collar, blue ninja forehead protector with metal Hidden Leaf plate, spiky yellow hair, blue eyes, three whisker marks on each cheek, open-toed dark blue shinobi sandals, white bandage around right thigh, small brown utility pouch. Generate ONE new full-body isolated refined hand-drawn 2D game character sprite with the entire body and sandals visible. Standing in a neutral alert idle pose, facing three-quarter towards screen right, knees lightly flexed, both empty hands naturally ready at waist, believable child's proportions consistent with Part I source. Clean anime cel shading, sharp controlled contours, restrained textured highlights, high fidelity costume construction and face, readable at128x192 display. Square1024x1024 with REAL transparent background. Center horizontally, sandals on baseline90percent image height and at least8percent empty margins. One character and ONE pose only. No scroll on back, cape, weapons, red Sage coat, black Shippuden jumpsuit, ground, shadow disk, scenery, lettering, label, reference grid, UI or watermark. Preserve fictional anime identity, do not redesign as generic ninja.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Nouvelle étude en pose unique. L’ancien atlas animé reste conservé. Cette image ne remplace pas ses animations.",
+        "Atlas antérieur documenté 4 × 4 (16 poses).",
+        "Étude native 1254 × 1254 en pose fixe. L’export de contrôle à 256 pixels est réservé au développement.",
+        "La tenue orange avec épaules bleues, le col clair, le bandeau, les cheveux et les sandales suivent la référence locale de la première partie. Le corps et les deux pieds sont entiers.",
+        "Une seule pose est fournie. Les animations, le pivot de moteur et la stabilité entre images restent à produire et à vérifier."
+      ],
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "cd5aeff8d962f694f090b648a6d64ca5bf7db074347c4f3321e7415a268bc352",
+        "status": "single-pose-study",
+        "report": "visual-review.json"
+      },
+      "oldLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "source": "src/game/spriteAssets.js, disposition de base et atlas historique"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "naruto-decor",
+      "universe": "Naruto",
+      "universeId": "naruto",
+      "category": "decor",
+      "title": "Ichiraku · échoppe indépendante",
+      "continuity": "Naruto, première partie, avant l’ellipse de Shippuden et avant la destruction de Konoha. Quatre visages des Hokage.",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/naruto/old-decor.webp",
+        "sourcePath": "DLC/Naruto/assets/backgrounds/lore-stages/naruto/combat.webp",
+        "sourceSha256": "014c616755db32154b8cb88056a86e26063121a308d6977f2d81836ba844ccdd",
+        "sourceGitBlob": "ef26382855e66696d0637383cba58cd3a87c216c",
+        "sha256": "014c616755db32154b8cb88056a86e26063121a308d6977f2d81836ba844ccdd",
+        "bytes": 500988,
+        "width": 1672,
+        "height": 941,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/naruto/decor.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "724faa82093faa291115aea86ba34d29c3893bedce74c3b35f2246a4f8339416",
+        "bytes": 1748809,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 863911,
+        "transparentPixels": 688884,
+        "bbox": {
+          "x": 16,
+          "y": 224,
+          "width": 1223,
+          "height": 895
+        },
+        "margins": {
+          "left": 16,
+          "top": 224,
+          "right": 15,
+          "bottom": 135
+        }
+      },
+      "reference": {
+        "src": "assets/naruto/reference-decor.webp",
+        "sourcePath": "DLC/Naruto/assets/backgrounds/lore-stages/naruto/rpg.webp",
+        "sourceSha256": "eaebd24c658dc0ba7ea7218ae6fc8801f7cf85642ba4a4953ab11e4fa8dc3fac",
+        "sourceGitBlob": "6fd2cd429ebddc27bf3b55adeee8aaefe300b358",
+        "sha256": "eaebd24c658dc0ba7ea7218ae6fc8801f7cf85642ba4a4953ab11e4fa8dc3fac",
+        "bytes": 314304,
+        "width": 1672,
+        "height": 941,
+        "alpha": false,
+        "url": "https://naruto-official.com/en/anime/naruto",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Module architectural indépendant du restaurant Ichiraku de la première partie. Comptoir, tabourets, tenture et auvent, construction en bois et enduit clair. Échoppe entière sur fond transparent.",
+      "prompt": "Create a single independently reusable game environment sprite of the classic Ichiraku ramen stall from Naruto PartI Konoha. A small full-width wooden street shop with simple orange terracotta tiled shed roof, teal-blue narrow fascia, warm pale plaster on the sides, red short noren curtain strips, an open ramen serving counter with five round wooden stools and a few bowls and jars visible inside, two small red cylindrical paper lanterns under the awning. Faithful humble Konoha shop architecture rather than grand Japanese temple. View at slight three-quarter angle from front left at near eye level, roof and all five stools complete, flat-bottom built base. Clean refined handpainted anime game art, warm sun from upper left, clear silhouette, richly constructed timber and roof tiles. SINGLE isolated facade asset, transparent background, entire asset inside central75percent canvas with empty padding all sides. Square1280x1280. No ground plane outside the built shop foundation, no pedestrians, landscape, labels, UI, watermark, extra isolated pieces or generated lettering. Curtain cloth can be plain since readable text will be added by game code.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Le nouveau décor est un module architectural détouré. La référence antérieure montre une vue complète. Comparer les matériaux et les formes, sans remplacement direct de cette vue.",
+        "La façade ouverte, les cinq tabourets, le rideau et les matériaux se lisent à petite échelle.",
+        "L’architecture détaillée est une reconstruction du stand. Les dimensions, la toiture, la signalétique et la géométrie exacte d’Ichiraku restent à comparer à des vues canoniques."
+      ],
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "724faa82093faa291115aea86ba34d29c3893bedce74c3b35f2246a4f8339416",
+        "status": "reinterpretation",
+        "report": "visual-review.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "naruto-prop",
+      "universe": "Naruto",
+      "universeId": "naruto",
+      "category": "prop",
+      "title": "Kunai de shinobi",
+      "continuity": "Naruto, première partie, avant l’ellipse de Shippuden et avant la destruction de Konoha. Quatre visages des Hokage.",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/naruto/old-prop.png",
+        "sourcePath": "DLC/Naruto/assets/sprites/generated/items/naruto/shinobi-kunai.png",
+        "sourceSha256": "f2e5f2d91b632eb2790525d009aa8aba3d0536b9c7d8f3bbca78a23ac0ccd244",
+        "sourceGitBlob": "453ad6840a2b4c439a288cf3a24d6847a60e8670",
+        "sha256": "f2e5f2d91b632eb2790525d009aa8aba3d0536b9c7d8f3bbca78a23ac0ccd244",
+        "bytes": 83571,
+        "width": 512,
+        "height": 512,
+        "alpha": true,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/naruto/prop.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "ad95152628ffb2e42751a8c906ecb2076f689845860ef1f45ab2b540980dbd94",
+        "bytes": 423218,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 173482,
+        "transparentPixels": 1386619,
+        "bbox": {
+          "x": 140,
+          "y": 162,
+          "width": 925,
+          "height": 975
+        },
+        "margins": {
+          "left": 140,
+          "top": 162,
+          "right": 189,
+          "bottom": 117
+        }
+      },
+      "reference": {
+        "src": "assets/naruto/reference-prop.png",
+        "sourcePath": "DLC/Naruto/assets/sprites/generated/items/naruto/shinobi-kunai.png",
+        "sourceSha256": "f2e5f2d91b632eb2790525d009aa8aba3d0536b9c7d8f3bbca78a23ac0ccd244",
+        "sourceGitBlob": "453ad6840a2b4c439a288cf3a24d6847a60e8670",
+        "sha256": "f2e5f2d91b632eb2790525d009aa8aba3d0536b9c7d8f3bbca78a23ac0ccd244",
+        "bytes": 83571,
+        "width": 512,
+        "height": 512,
+        "alpha": true,
+        "url": "https://naruto-official.com/en/anime/naruto",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Un kunai de shinobi entier, lame courte sombre, poignée bandée et anneau terminal. Objet isolé avec transparence réelle et silhouette lisible.",
+      "prompt": "Create ONE isolated shinobi kunai as a reusable 2D game inventory prop faithfully matching Naruto PartI. Short dark gunmetal triangular dagger blade with two cutting edges and pointed tip, straight dark grip tightly wrapped in cream bandage cord, a single simple circular black pommel ring at the end. Exact classic plain kunai silhouette, no ornate fantasy decoration, no second blade, no throwing star. Three-quarter oblique view laid diagonally from bottom-left ring to upper-right blade, one object fully in frame, upper-left diffuse light, crisp handpainted anime shading with believable metal edge highlights and individually readable bandage wraps. Square1024x1024 true transparent background, entire object within central70percent with15percent clear margins. No hand, backdrop, shadow disk, scenery, lettering, label, frame, extra items or detached parts. Reference local kunai for identity, improve material rendering and silhouette clarity.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Le kunai entier possède une pointe, une poignée bandée et un anneau lisibles à 96 pixels.",
+        "La silhouette et la longueur relative de la lame doivent encore être comparées à une vue précise de l’accessoire canonique."
+      ],
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "ad95152628ffb2e42751a8c906ecb2076f689845860ef1f45ab2b540980dbd94",
+        "status": "recognizable-study",
+        "report": "visual-review.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "halo-illustration",
+      "universe": "Halo",
+      "universeId": "halo",
+      "category": "illustration",
+      "title": "Zeta Halo · vallée et anneau",
+      "continuity": "Halo Infinite, John-117 en MJOLNIR Mark VI GEN3. Aucun mélange avec les tenues GEN2, Mark V ou la série télévisée.",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/halo/old-illustration-landscape.webp",
+        "sourcePath": "DLC/Halo/assets/cg/halo/masterchief/decor-fidelity-2026-10-18.webp",
+        "sourceSha256": "2c65ff2229ff2c78c7704d90c41c869eb8d09d6bf897f048765d7b7c11571f26",
+        "sourceGitBlob": "c82df3e901479026feaf941ed8c2c02d75a2e5da",
+        "sha256": "2c65ff2229ff2c78c7704d90c41c869eb8d09d6bf897f048765d7b7c11571f26",
+        "bytes": 905590,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "historical": [
+        {
+          "src": "assets/halo/old-illustration.webp",
+          "sourcePath": "DLC/Halo/assets/cg/halo/masterchief/character-solo-fidelity-2026-10-18.webp",
+          "sourceSha256": "abdcff497d63481b56ab9d3592fffba0608d5c47342fbd0828b6cbd256853548",
+          "sourceGitBlob": "e7028c1675b99c470ada71c68c69577f659549da",
+          "sha256": "abdcff497d63481b56ab9d3592fffba0608d5c47342fbd0828b6cbd256853548",
+          "bytes": 846142,
+          "width": 1536,
+          "height": 2048,
+          "alpha": false,
+          "label": "Ancienne illustration de John-117 également conservée"
+        }
+      ],
+      "candidate": {
+        "src": "assets/halo/illustration.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "c74b0ee89fa2f479e1b25786599bc51604e78ce486df87e10759fda09227d329",
+        "bytes": 3263064,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "visiblePixels": 1572864,
+        "transparentPixels": 0,
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        },
+        "margins": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "reference": {
+        "src": "assets/halo/reference-illustration.webp",
+        "sourcePath": "DLC/Halo/assets/cg/halo/masterchief/character-solo-fidelity-2026-10-18.webp",
+        "sourceSha256": "abdcff497d63481b56ab9d3592fffba0608d5c47342fbd0828b6cbd256853548",
+        "sourceGitBlob": "e7028c1675b99c470ada71c68c69577f659549da",
+        "sha256": "abdcff497d63481b56ab9d3592fffba0608d5c47342fbd0828b6cbd256853548",
+        "bytes": 846142,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "url": "https://www.halowaypoint.com/news/master-class",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Paysage sans personnage de Zeta Halo dans Halo Infinite. Vallée de conifères, roche et architecture hexagonale Forerunner, plateforme UNSC et courbure de l’anneau au ciel. Sol et cheminement lisibles.",
+      "prompt": "Create a high quality game environment illustration, landscape 1536x1024, Halo Infinite's Installation 07 Zeta Halo, canonical visual identity, one original composition. Wide playable valley with clear solid natural ground filling the foreground lower third: pine needle dirt and worn grey angular Forerunner paving transition. Broad passage bends to right around a tall massive silver-grey Forerunner hexagonal cliff extrusion, with distinctly precise bevelled metal and stone panel seams, subtle cyan strips, vertical hexagonal column formations, cold mountains and dark green conifers. Beyond in the distant blue sky, the immense Halo ring rises and curves overhead, its inner surface faint green and ocean blue with broken section clearly distant. A modest olive UNSC forward operations base platform at midground left, portable olive crates and a low utilitarian communications mast, no vehicles or characters. Clear identifiable Halo Infinite terrain architecture and scale, restrained teal lights and olive utilitarian details, outdoor soft early afternoon light, atmospheric depth, beautiful realistic painted game concept art with sharp physically plausible materials and architecture, clear camera sightlines, 3 playable branches at different heights and a navigable shallow ramp rather than impossible stairs. Do not mix Covenant purple architecture or other sci-fi universes. No UI, text, readable logos, frames, watermark, comparison, or collage. A single highly polished reusable location illustration.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "La référence antérieure et la nouvelle composition sont des vues de paysage distinctes. Comparaison de direction artistique, sans correspondance pixel par pixel.",
+        "Les conifères, les plates-formes, les murs angulaires, le ciel et le sol continu construisent une vallée clairement traversable visuellement.",
+        "L’anneau et les ouvrages forment une nouvelle composition. Aucun relevé de terrain ni plan de niveau canonique ne prouve une correspondance géométrique 1:1."
+      ],
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "c74b0ee89fa2f479e1b25786599bc51604e78ce486df87e10759fda09227d329",
+        "status": "recognizable-study",
+        "report": "visual-review.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "halo-sprite",
+      "universe": "Halo",
+      "universeId": "halo",
+      "category": "sprite",
+      "title": "John-117 · pose de combat",
+      "continuity": "Halo Infinite, John-117 en MJOLNIR Mark VI GEN3. Aucun mélange avec les tenues GEN2, Mark V ou la série télévisée.",
+      "status": "blocked",
+      "generation": {
+        "status": "blocked",
+        "attempts": 2,
+        "recordedAt": "2026-12-29",
+        "stage": "image-generation",
+        "code": "moderation_blocked",
+        "reason": "Deux tentatives ont été refusées par l’outil de génération. Le résultat ne précise pas le motif. Aucun nouveau sprite n’a été produit."
+      },
+      "old": {
+        "src": "assets/halo/old-sprite.png",
+        "sourcePath": "DLC/Halo/assets/sprites/generated/heroes/halo/master-chief-complete/master-chief-universal.png",
+        "sourceSha256": "c18f5cea056c9d1cca25c96ece82d4ab661a682c1cf5aa9771bc1d11c52f3311",
+        "sourceGitBlob": "1a70f73ec4e663077fc3e31846c21792e834b7ef",
+        "sha256": "c18f5cea056c9d1cca25c96ece82d4ab661a682c1cf5aa9771bc1d11c52f3311",
+        "bytes": 1056152,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/halo/sprite.png",
+        "label": "Nouvelle étude à revoir",
+        "animationFrames": 1,
+        "classification": "single-pose-study",
+        "runtimeAtlasReady": false
+      },
+      "reference": {
+        "src": "assets/halo/reference-sprite.webp",
+        "sourcePath": "DLC/Halo/assets/cg/halo/masterchief/character-solo-fidelity-2026-10-18.webp",
+        "sourceSha256": "abdcff497d63481b56ab9d3592fffba0608d5c47342fbd0828b6cbd256853548",
+        "sourceGitBlob": "e7028c1675b99c470ada71c68c69577f659549da",
+        "sha256": "abdcff497d63481b56ab9d3592fffba0608d5c47342fbd0828b6cbd256853548",
+        "bytes": 846142,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "url": "https://www.halowaypoint.com/news/master-class",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Une pose entière isolée de John-117 GEN3, casque fermé et MA40. Conserver des articulations plausibles, la semelle visible et de l’espace autour du canon.",
+      "prompt": "Create one full body isolated 2D game sprite of Master Chief John-117 from Halo Infinite. Use attached project reference for his exact closed helmet with gold visor, olive Mark VI GEN3 armor, dark undersuit, broad shoulders and Spartan proportions. New unarmed standing idle pose, facing three-quarter towards screen right, empty hands relaxed at his sides, both whole boots fully visible and feet firmly planted, helmet closed. Match the reference olive material and armor plates closely. High quality crisp hand painted 2D game illustration with clean silhouette and controlled fine shading. Single character in a square canvas, true transparent background. Entire figure contained within the central 70percent of canvas, leaving15percent empty padding on all four sides. No scenery, ground disk, cast shadow, writing, labels, frame, props or additional poses.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": false
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": false
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": false
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": false
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Nouvelle étude en pose unique. L’ancien atlas animé reste conservé. Cette image ne remplace pas ses animations.",
+        "Atlas antérieur documenté 4 × 8 (32 poses).",
+        "Deux tentatives ont été refusées par l’outil de génération. Le résultat ne précise pas le motif. Aucun nouveau sprite n’a été produit."
+      ],
+      "oldLayout": {
+        "columns": 4,
+        "rows": 8,
+        "frames": 32,
+        "source": "src/game/spriteAssets.js#HALO_COMPLETE_SPRITES.masterchief"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "halo-decor",
+      "universe": "Halo",
+      "universeId": "halo",
+      "category": "decor",
+      "title": "Forerunner · portail indépendant",
+      "continuity": "Halo Infinite, John-117 en MJOLNIR Mark VI GEN3. Aucun mélange avec les tenues GEN2, Mark V ou la série télévisée.",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/halo/old-decor.webp",
+        "sourcePath": "DLC/Halo/assets/cg/halo/masterchief/decor-fidelity-2026-10-18.webp",
+        "sourceSha256": "2c65ff2229ff2c78c7704d90c41c869eb8d09d6bf897f048765d7b7c11571f26",
+        "sourceGitBlob": "c82df3e901479026feaf941ed8c2c02d75a2e5da",
+        "sha256": "2c65ff2229ff2c78c7704d90c41c869eb8d09d6bf897f048765d7b7c11571f26",
+        "bytes": 905590,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/halo/decor.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "c4a1ee08667bf8f9ceab57b8158e0918a690f6547e825650c1437e49e66cc13a",
+        "bytes": 1409109,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 626008,
+        "transparentPixels": 899545,
+        "bbox": {
+          "x": 20,
+          "y": 112,
+          "width": 1213,
+          "height": 976
+        },
+        "margins": {
+          "left": 20,
+          "top": 112,
+          "right": 21,
+          "bottom": 166
+        }
+      },
+      "reference": {
+        "src": "assets/halo/reference-decor.webp",
+        "sourcePath": "DLC/Halo/assets/cg/halo/masterchief/decor-fidelity-2026-10-18.webp",
+        "sourceSha256": "2c65ff2229ff2c78c7704d90c41c869eb8d09d6bf897f048765d7b7c11571f26",
+        "sourceGitBlob": "c82df3e901479026feaf941ed8c2c02d75a2e5da",
+        "sha256": "2c65ff2229ff2c78c7704d90c41c869eb8d09d6bf897f048765d7b7c11571f26",
+        "bytes": 905590,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "url": "https://www.halowaypoint.com/news/master-class",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Module architectural Forerunner indépendant, grand portail anguleux gris argent, faces biseautées et faibles accents cyan. Construction entière sur fond transparent, proportions et matériaux à comparer aux références Halo Infinite.",
+      "prompt": "Create a single independently reusable environment sprite of a complete Forerunner gateway architectural module as seen in Halo Infinite on Zeta Halo. Freestanding monumental squared inverted-U doorway, four beveled silver-grey alloy support facets, precise recessed dark geometric panel seams, subtle narrow cyan emissive strips at both jambs, broad stepped integrated base and shallow ramp through doorway. Accurate angular Halo Infinite Forerunner design with slight hexagonal chamfered sections, clean industrial construction. The opening is EMPTY TRANSPARENT so another background can be placed behind it. Three-quarter front left view with restrained perspective, whole doorway and base fully in frame, upper-left diffuse daylight, realistic painted game art with excellent hard-surface bevels, scale readable and minimal weathering. Square1280x1280 TRUE transparent background. Shape fits central75percent width and height with generous clear margins. No terrain, rocks, trees, sky, characters, weapons, text, logo, interface, scenery through the opening, detached pieces, multiple views or turntable. One connected isolated architecture module.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Le nouveau décor est un module architectural détouré. La référence antérieure montre une vue complète. Comparer les matériaux et les formes, sans remplacement direct de cette vue.",
+        "Les facettes grises, la faible émission cyan et l’ouverture réellement transparente se lisent sur les trois fonds.",
+        "Ce module est une proposition Forerunner. Son dessin précis et son implantation ne correspondent pas à un élément canonique identifié et mesuré."
+      ],
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "c4a1ee08667bf8f9ceab57b8158e0918a690f6547e825650c1437e49e66cc13a",
+        "status": "reinterpretation",
+        "report": "visual-review.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "halo-prop",
+      "universe": "Halo",
+      "universeId": "halo",
+      "category": "prop",
+      "title": "Puce d’interface IA",
+      "continuity": "Halo Infinite, John-117 en MJOLNIR Mark VI GEN3. Aucun mélange avec les tenues GEN2, Mark V ou la série télévisée.",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/halo/old-prop.png",
+        "sourcePath": "DLC/Halo/assets/sprites/generated/items/halo/cortana-chip.png",
+        "sourceSha256": "1cb899915bf88ee4c673e133f0d180c905d0475a1d7cb63807339a8ed4578d1d",
+        "sourceGitBlob": "9658531131adb4e2eff5c86a46e04ce7978c11bf",
+        "sha256": "1cb899915bf88ee4c673e133f0d180c905d0475a1d7cb63807339a8ed4578d1d",
+        "bytes": 264615,
+        "width": 512,
+        "height": 512,
+        "alpha": true,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/halo/prop.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "9bf83ffcd3766fbcd4fbfe14efacb94f890e1544c02a2dc9d9f7d1e3fe212273",
+        "bytes": 882508,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 396580,
+        "transparentPixels": 1169212,
+        "bbox": {
+          "x": 126,
+          "y": 269,
+          "width": 1005,
+          "height": 759
+        },
+        "margins": {
+          "left": 126,
+          "top": 269,
+          "right": 123,
+          "bottom": 226
+        }
+      },
+      "reference": {
+        "src": "assets/halo/reference-prop.png",
+        "sourcePath": "DLC/Halo/assets/sprites/generated/items/halo/cortana-chip.png",
+        "sourceSha256": "1cb899915bf88ee4c673e133f0d180c905d0475a1d7cb63807339a8ed4578d1d",
+        "sourceGitBlob": "9658531131adb4e2eff5c86a46e04ce7978c11bf",
+        "sha256": "1cb899915bf88ee4c673e133f0d180c905d0475a1d7cb63807339a8ed4578d1d",
+        "bytes": 264615,
+        "width": 512,
+        "height": 512,
+        "alpha": true,
+        "url": "https://www.halowaypoint.com/news/master-class",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Une puce d’interface IA entière, compacte, avec connecteurs et détails techniques cohérents avec la référence du projet. Isoler l’objet et garder ses bords lisibles.",
+      "prompt": "Create ONE isolated Cortana AI data chip for a Halo Infinite-compatible game inventory prop. A compact solid physical thin rectangular dark grey chip with clipped corners, small amber-gold contact edge tabs, beveled metal housing, recessed geometric circuitry and a few tiny cyan status lines. Show the real tangible chip at a three-quarter view with all edges visible and about a palm-length footprint. Faithful UNSC utilitarian technology rather than fantasy magical crystal, no miniature person, holographic woman, projection pedestal, floating holographic panels or generic motherboard. New original handpainted hard-surface game illustration, restrained metal wear and clear materials readable at96x96. Square1024x1024 real transparent background, object central60percent leaving20percent padding. No text, logo, label, UI, shadow disk, background, duplicated object, diagram or annotations.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "La nouvelle puce physique diffère de la représentation holographique antérieure. La forme exacte et sa continuité restent à revoir.",
+        "La carte physique et ses contacts restent lisibles à 96 pixels.",
+        "La référence locale montre une projection holographique sur un socle. Le candidat présente une carte physique seule. Les deux objets sont à distinguer et la forme canonique de la puce reste à vérifier."
+      ],
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "9bf83ffcd3766fbcd4fbfe14efacb94f890e1544c02a2dc9d9f7d1e3fe212273",
+        "status": "reference-difference",
+        "report": "visual-review.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "resident-evil-illustration",
+      "universe": "Resident Evil",
+      "universeId": "resident-evil",
+      "category": "illustration",
+      "title": "Leon · rookie de 1998",
+      "continuity": "Resident Evil 2 (1998), Leon S. Kennedy jeune policier, premier jour à Raccoon City. Aucun mélange avec RE4 ou le remake de 2019.",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/resident-evil/old-illustration.webp",
+        "sourcePath": "DLC/ResidentEvil/assets/cg/resident-evil/leon/character-solo-fidelity-2026-10-18.webp",
+        "sourceSha256": "d01688cdd1ad2c3ae716dcf086f9b13a5912ae71553d4848b749895899bded5e",
+        "sourceGitBlob": "773040cc5a08fcc7ef0325e5d7a1b2d47032c9de",
+        "sha256": "d01688cdd1ad2c3ae716dcf086f9b13a5912ae71553d4848b749895899bded5e",
+        "bytes": 722978,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/resident-evil/illustration.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "31ada1f4e4539fa85d094dbf24f8f52a542ce527d4e2bfb41bfadab8c127eb16",
+        "bytes": 3182969,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "visiblePixels": 1572864,
+        "transparentPixels": 0,
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        },
+        "margins": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "reference": {
+        "src": "assets/resident-evil/reference-illustration.webp",
+        "sourcePath": "DLC/ResidentEvil/assets/cg/resident-evil/leon/character-solo-fidelity-2026-10-18.webp",
+        "sourceSha256": "d01688cdd1ad2c3ae716dcf086f9b13a5912ae71553d4848b749895899bded5e",
+        "sourceGitBlob": "773040cc5a08fcc7ef0325e5d7a1b2d47032c9de",
+        "sha256": "d01688cdd1ad2c3ae716dcf086f9b13a5912ae71553d4848b749895899bded5e",
+        "bytes": 722978,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "url": "https://game.capcom.com/residentevil/uk/exfile-2-5.html",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Leon jeune policier de RE2 1998, cheveux blond cendré avec raie, uniforme tactique marine, sous-haut gris et protections. Pistolet de service d’époque, ambiance de Raccoon City.",
+      "prompt": "Make a polished landscape 1536x1024 game character illustration, new composition using attached project reference ONLY for Leon's outfit and fictional game face. Resident Evil 2 original1998 continuity, young rookie Leon S.Kennedy ash blond parted hair, blue padded police uniform over grey long sleeves, black gloves and boots. He stands full figure at the left third of the entrance forecourt outside the Raccoon City Police Department, holding one service pistol safely lowered, looking towards the entrance. Establish the recognizable red brick and cream stone former museum police station exterior with central gable, tall arched central window, white round clock on the pediment, short central steps and iron gates. Empty 1998 American city street in foreground shows worn asphalt, white crosswalk, rainwater and autumn leaves, parked boxy period police sedan partly at far right edge. Nightfall, cool blue rain reflections and warm entrance lanterns, cinematic hand-painted realistic game concept art with readable architectural detail and elegant restrained contrast. Clear continuous street ground and physical paths toward entrance and side alley, deep environment readable behind full character. No zombies, gore, extra characters, giant weapons, futuristic city, remake2019 character outfit, UI, captions, labels, frame or watermark. Original composition preserving source identity.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Le jeune policier en uniforme marine et manches grises, la façade de briques, les marches et la rue humide restent lisibles. Les bottes sont entièrement cadrées.",
+        "La façade et son cadrage constituent une reconstruction. La géométrie et les ornements du commissariat de la version 1998 restent à confronter à ses vues canoniques."
+      ],
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "31ada1f4e4539fa85d094dbf24f8f52a542ce527d4e2bfb41bfadab8c127eb16",
+        "status": "recognizable-study",
+        "report": "visual-review.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "resident-evil-sprite",
+      "universe": "Resident Evil",
+      "universeId": "resident-evil",
+      "category": "sprite",
+      "title": "Leon · uniforme de RE2 1998",
+      "continuity": "Resident Evil 2 (1998), Leon S. Kennedy jeune policier, premier jour à Raccoon City. Aucun mélange avec RE4 ou le remake de 2019.",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/resident-evil/old-sprite.png",
+        "sourcePath": "public/sprites/generated/combat-character-corrections-wave5/leon.png",
+        "sourceSha256": "04b07d43bf6344cea7da00f2bc39234979a066c190d4f634f0bf73802011583b",
+        "sourceGitBlob": "3883325eefbc389abba29713539fa8007afaf2ac",
+        "sha256": "04b07d43bf6344cea7da00f2bc39234979a066c190d4f634f0bf73802011583b",
+        "bytes": 925609,
+        "width": 1024,
+        "height": 1024,
+        "alpha": true,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/resident-evil/sprite.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "e042e0d0afb45285e59b24f5de6d416147e923c20cedaea57e17d2700a36f6b4",
+        "bytes": 683930,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 266079,
+        "transparentPixels": 1292850,
+        "bbox": {
+          "x": 344,
+          "y": 31,
+          "width": 533,
+          "height": 1178
+        },
+        "margins": {
+          "left": 344,
+          "top": 31,
+          "right": 377,
+          "bottom": 45
+        },
+        "animationFrames": 1,
+        "classification": "single-pose-study",
+        "runtimeAtlasReady": false
+      },
+      "reference": {
+        "src": "assets/resident-evil/reference-sprite.webp",
+        "sourcePath": "DLC/ResidentEvil/assets/cg/resident-evil/leon/character-solo-fidelity-2026-10-18.webp",
+        "sourceSha256": "d01688cdd1ad2c3ae716dcf086f9b13a5912ae71553d4848b749895899bded5e",
+        "sourceGitBlob": "773040cc5a08fcc7ef0325e5d7a1b2d47032c9de",
+        "sha256": "d01688cdd1ad2c3ae716dcf086f9b13a5912ae71553d4848b749895899bded5e",
+        "bytes": 722978,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "url": "https://game.capcom.com/residentevil/uk/exfile-2-5.html",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Une pose entière isolée de Leon rookie, uniforme de RE2 1998 et pistolet de service. Préserver la silhouette, les deux mains et les pieds sans cadrage coupé.",
+      "prompt": "Use the provided project character illustration as the appearance reference. Make ONE full body isolated 2D game character sprite of Leon S. Kennedy as the young rookie in the original Resident Evil 2 (1998), preserve ash-blond parted medium hair and youthful stylized fictional game face, marine blue padded police vest and blue trousers, grey long sleeves under short blue uniform sleeves, black fingerless gloves, holster and utility belt, black lace-up boots, reference knee protection. No RE4 brown jacket, no remake costume redesign. New three-quarter view facing screen right, alert idle stance with two hands holding his one complete late-1990s service pistol down at low ready, finger safely along frame. All limbs and boots fully visible, faithful anatomy and outfit. Crisp detailed hand-painted 2D survival-horror game sprite with clear silhouette, blue-grey palette, readable at 128x192. Square 1024x1024, true transparent background, feet on baseline at 90 percent height, at least 8 percent empty margins around entire silhouette. No ground plane, shadow, rain, scenery, lettering or readable police text, labels, frame, extra poses, gore, extra weapons. One static full figure.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Nouvelle étude en pose unique. L’ancien atlas animé reste conservé. Cette image ne remplace pas ses animations.",
+        "Atlas antérieur documenté 4 × 4 (16 poses).",
+        "Étude native 1254 × 1254 en pose fixe. L’export de contrôle à 256 pixels est réservé au développement.",
+        "La tenue marine, les manches grises, les protections, le holster et la coiffure suivent la référence locale. Les mains et les deux bottes sont cadrées.",
+        "Une seule pose est fournie. La prise du pistolet devra aussi être revue sur les futures images animées et à la taille du moteur."
+      ],
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "e042e0d0afb45285e59b24f5de6d416147e923c20cedaea57e17d2700a36f6b4",
+        "status": "single-pose-study",
+        "report": "visual-review.json"
+      },
+      "oldLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "baseline": 244,
+        "source": "src/game/combat/characterSpriteCorrectionsWave5.generated.json#leon"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "resident-evil-decor",
+      "universe": "Resident Evil",
+      "universeId": "resident-evil",
+      "category": "decor",
+      "title": "RPD · entrée indépendante",
+      "continuity": "Resident Evil 2 (1998), Leon S. Kennedy jeune policier, premier jour à Raccoon City. Aucun mélange avec RE4 ou le remake de 2019.",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/resident-evil/old-decor.webp",
+        "sourcePath": "DLC/ResidentEvil/assets/cg/resident-evil/leon/decor-fidelity-2026-10-18.webp",
+        "sourceSha256": "5ca4ed8ef9a879c8fa6ee70fa657f8d440853e8bf5cf032467a1cca71aa085d8",
+        "sourceGitBlob": "8a3b82f58e94edc9c236bc4cbec76a330f6c55f3",
+        "sha256": "5ca4ed8ef9a879c8fa6ee70fa657f8d440853e8bf5cf032467a1cca71aa085d8",
+        "bytes": 608232,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/resident-evil/decor.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "4ef4b41d80125c2aabf344ad084efd49593b545038904d5d14597a5cc06a22b5",
+        "bytes": 2389565,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 1089205,
+        "transparentPixels": 470893,
+        "bbox": {
+          "x": 62,
+          "y": 34,
+          "width": 1121,
+          "height": 1192
+        },
+        "margins": {
+          "left": 62,
+          "top": 34,
+          "right": 71,
+          "bottom": 28
+        }
+      },
+      "reference": {
+        "src": "assets/resident-evil/reference-decor.webp",
+        "sourcePath": "DLC/ResidentEvil/assets/cg/resident-evil/leon/decor-fidelity-2026-10-18.webp",
+        "sourceSha256": "5ca4ed8ef9a879c8fa6ee70fa657f8d440853e8bf5cf032467a1cca71aa085d8",
+        "sourceGitBlob": "8a3b82f58e94edc9c236bc4cbec76a330f6c55f3",
+        "sha256": "5ca4ed8ef9a879c8fa6ee70fa657f8d440853e8bf5cf032467a1cca71aa085d8",
+        "bytes": 608232,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "url": "https://game.capcom.com/residentevil/uk/exfile-2-5.html",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Module architectural indépendant de l’entrée centrale du commissariat de Raccoon City, RE2 1998. Maçonnerie, arche, portes et emmarchement entiers sur fond transparent. Contrôler les différences avec la façade du remake.",
+      "prompt": "Generate ONE full freestanding environment sprite showing the entrance facade module of the Raccoon City Police Department as seen in the original Resident Evil 2 from1998. Former museum red-brick building with cream pale stone central bay, paired tall entrance doors recessed under a deep arch, a large arched second-storey window above, simple triangular gable with an inset small white round analog clock, rain-darkened brick and stone, short broad integrated front stair with stone balustrades, subtle old-fashioned warm lamps either side of doors. Focus on the central entrance and two narrow adjoining brick window bays rather than entire sprawling compound. Faithful late19th-century American municipal museum architecture and survival-horror mood, no futuristic neon or fantasy, no letters or police logos (will be added by code). Three-quarter front-left at eye level, consistent realistic hand-painted game sprite, fine materials, readable silhouette. Square1280x1280 true transparent background, complete architecture fits central75percent canvas with all roof and stair visible and15percent empty padding. No ground beyond built stairs, sky, characters, vehicles, surroundings, labels, frame, extra pieces or multiple views.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Le nouveau décor est un module architectural détouré. La référence antérieure montre une vue complète. Comparer les matériaux et les formes, sans remplacement direct de cette vue.",
+        "La façade possède une base complète, des marches, une grande baie et des fenêtres lisibles sur fond clair comme sombre.",
+        "Le dessin du pignon, de l’horloge, de la grande baie et des ailes n’est pas validé face au bâtiment canonique de 1998. Une façade complète et un module partiel ne peuvent pas être comparés comme des remplacements équivalents."
+      ],
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "4ef4b41d80125c2aabf344ad084efd49593b545038904d5d14597a5cc06a22b5",
+        "status": "reinterpretation",
+        "report": "visual-review.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "resident-evil-prop",
+      "universe": "Resident Evil",
+      "universeId": "resident-evil",
+      "category": "prop",
+      "title": "Herbe verte",
+      "continuity": "Resident Evil 2 (1998), Leon S. Kennedy jeune policier, premier jour à Raccoon City. Aucun mélange avec RE4 ou le remake de 2019.",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/resident-evil/old-prop.png",
+        "sourcePath": "DLC/ResidentEvil/assets/sprites/generated/items/resident-evil/green-herb.png",
+        "sourceSha256": "ebaf9fe4ce5f898e50dfb85c5d03ffccc827f6d54a9ab38ddc71f7cd87cd5851",
+        "sourceGitBlob": "687a50c1d21034c9c7ec327629cbbe88f7084494",
+        "sha256": "ebaf9fe4ce5f898e50dfb85c5d03ffccc827f6d54a9ab38ddc71f7cd87cd5851",
+        "bytes": 310657,
+        "width": 512,
+        "height": 512,
+        "alpha": true,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/resident-evil/prop.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "6e3dab33f48e76e55892f45a157a2357748bc8bb682ff4cdf71a969a128b857e",
+        "bytes": 887341,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 252332,
+        "transparentPixels": 1242120,
+        "bbox": {
+          "x": 259,
+          "y": 135,
+          "width": 750,
+          "height": 959
+        },
+        "margins": {
+          "left": 259,
+          "top": 135,
+          "right": 245,
+          "bottom": 160
+        }
+      },
+      "reference": {
+        "src": "assets/resident-evil/reference-prop.png",
+        "sourcePath": "DLC/ResidentEvil/assets/sprites/generated/items/resident-evil/green-herb.png",
+        "sourceSha256": "ebaf9fe4ce5f898e50dfb85c5d03ffccc827f6d54a9ab38ddc71f7cd87cd5851",
+        "sourceGitBlob": "687a50c1d21034c9c7ec327629cbbe88f7084494",
+        "sha256": "ebaf9fe4ce5f898e50dfb85c5d03ffccc827f6d54a9ab38ddc71f7cd87cd5851",
+        "bytes": 310657,
+        "width": 512,
+        "height": 512,
+        "alpha": true,
+        "url": "https://game.capcom.com/residentevil/uk/exfile-2-5.html",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Une herbe verte entière en pot de l’univers Resident Evil. Feuillage distinct, récipient simple, objet isolé. Aucun décor ni texte dans le sprite.",
+      "prompt": "Use attached local project item reference to render ONE isolated green herb item from original Resident Evil2(1998). Small upright delicate vivid-green medicinal plant with several narrow serrated leaflets branching from a few stems, planted in a simple small weathered terracotta pot with rich dark soil and a rolled rim. All leaves and whole pot fully visible. Faithful classic survival-horror inventory herb silhouette, healthy natural foliage, believable botany and material, three-quarter view slightly from above, crisp detailed handpainted2D game art, soft neutral upper-left lighting and controlled highlights. Square1024x1024 true transparent background, item within central70percent with15percent clear margin on all sides. No text, symbols, labels, frame, ground, shadow disk, other herbs, icons, scenery, packaging, blood or character. One single whole potted green herb, usable as independent prop.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Le feuillage et le pot restent identifiables à 96 pixels. Les espaces entre feuilles sont transparents.",
+        "La forme botanique détaillée, le nombre de feuilles et les proportions du pot restent une interprétation visuelle de l’objet du jeu."
+      ],
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "6e3dab33f48e76e55892f45a157a2357748bc8bb682ff4cdf71a969a128b857e",
+        "status": "recognizable-study",
+        "report": "visual-review.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "nexus-illustration",
+      "universe": "Nexus de Convergence",
+      "universeId": "nexus",
+      "category": "illustration",
+      "title": "Ancre · observatoire du Nexus",
+      "continuity": "Canon original de Multiverse Breach. Ancre anonyme, armure charbon et gantelet cyan gauche d’après la référence révisée du 18 octobre 2026.",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/nexus/old-illustration.webp",
+        "sourcePath": "public/cg/nexus-de-convergence/player-anchor/character-solo-fidelity-2026-10-18.webp",
+        "sourceSha256": "4b0677429291839344a15a66bcbff82c6841a997fc14cb3c056d0376ab5b37e9",
+        "sourceGitBlob": "d1c64c8d34d30bbf58e0b751830a02a7663b6a10",
+        "sha256": "4b0677429291839344a15a66bcbff82c6841a997fc14cb3c056d0376ab5b37e9",
+        "bytes": 976652,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/nexus/illustration.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "eb92dbf3ce7a640f704b71645bdeba72046085251dc7ede9fba9b6e8250a78b9",
+        "bytes": 3150025,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "visiblePixels": 1572864,
+        "transparentPixels": 0,
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        },
+        "margins": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "reference": {
+        "src": "assets/nexus/reference-illustration.webp",
+        "sourcePath": "public/cg/nexus-de-convergence/player-anchor/character-solo-fidelity-2026-10-18.webp",
+        "sourceSha256": "4b0677429291839344a15a66bcbff82c6841a997fc14cb3c056d0376ab5b37e9",
+        "sourceGitBlob": "d1c64c8d34d30bbf58e0b751830a02a7663b6a10",
+        "sha256": "4b0677429291839344a15a66bcbff82c6841a997fc14cb3c056d0376ab5b37e9",
+        "bytes": 976652,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "url": "https://github.com/darknigthmare/multiverse-breach/blob/gameplay-continuation/docs/cg/anchor-fidelity-2026-10-18.json",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Ancre en armure segmentée charbon, casque intégral à fine visière jaune, longs pans fendus et gantelet gauche cyan. Terrasse d’observatoire ivoire et laiton au-dessus des nuages.",
+      "prompt": "Create a highly polished landscape1536x1024 game key illustration using attached original-project reference as strict character and art identity. The Anchor of Multiverse Breach: opaque full charcoal helmet with thin angular yellow visor, segmented charcoal armor, split long dark coat tails, heavy armored boots, small amber rectangular lights, one CYAN ENERGY GAUNTLET ON THE LEFT HAND (the wearer's left, viewer-right in a frontal view). Right hand ordinary black armored. No other weapons or exposed face. Show the complete Anchor in the left third of an ivory-and-brass observatory terrace above a sea of clouds at dawn. Left cyan gauntlet raised to examine a small suspended cyan geometric chart, right hand relaxed at waist. Behind them a monumental incomplete circular ivory arch with concentric brass armillary rings and a golden globe, clearly hand-crafted architectural supports; distant slender ivory towers and brass bridges over clouds. Continuous pale stone tiled ground occupies lower third, railings and traversable stair to the right, precise plausible masonry and metal details. Fine hand painted game illustration, warm sunrise rim, cool cyan bounce restrained to glove, crisp elegant silhouette, cinematic depth. Preserve all character clothing colors and asymmetry, coherent game lore. No text, UI, borders, extra persons or logos.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Le casque fermé, la visière jaune, le manteau sombre et le gantelet cyan gauche suivent la référence révisée. Le sol, la rambarde et l’escalier sont continus visuellement.",
+        "Les dimensions des tours, l’armillaire et l’hologramme ont une composition nouvelle. La cohérence avec la référence locale est observable, sans validation exhaustive du canon du projet."
+      ],
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "eb92dbf3ce7a640f704b71645bdeba72046085251dc7ede9fba9b6e8250a78b9",
+        "status": "project-reference-study",
+        "report": "visual-review.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "nexus-sprite",
+      "universe": "Nexus de Convergence",
+      "universeId": "nexus",
+      "category": "sprite",
+      "title": "Ancre · silhouette complète",
+      "continuity": "Canon original de Multiverse Breach. Ancre anonyme, armure charbon et gantelet cyan gauche d’après la référence révisée du 18 octobre 2026.",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/nexus/old-sprite.png",
+        "sourcePath": "public/sprites/generated/heroes/nexus-de-convergence/player-anchor.png",
+        "sourceSha256": "abcc68706848aae30110c3465dbb7b15c356e6c6ff3c858bdb71f38a7c568b9c",
+        "sourceGitBlob": "2d43df0c40a74ba17b640a83c1888b7d4b9fbaeb",
+        "sha256": "abcc68706848aae30110c3465dbb7b15c356e6c6ff3c858bdb71f38a7c568b9c",
+        "bytes": 829771,
+        "width": 1024,
+        "height": 1024,
+        "alpha": true,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/nexus/sprite.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "f5bf18ba490b2e2edc63817dbe9a668dbb84b5571cb2c53413e16948cf699ff5",
+        "bytes": 1015640,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 431008,
+        "transparentPixels": 1122241,
+        "bbox": {
+          "x": 257,
+          "y": 35,
+          "width": 737,
+          "height": 1178
+        },
+        "margins": {
+          "left": 257,
+          "top": 35,
+          "right": 260,
+          "bottom": 41
+        },
+        "animationFrames": 1,
+        "classification": "single-pose-study",
+        "runtimeAtlasReady": false
+      },
+      "reference": {
+        "src": "assets/nexus/reference-sprite.webp",
+        "sourcePath": "public/cg/nexus-de-convergence/player-anchor/character-solo-fidelity-2026-10-18.webp",
+        "sourceSha256": "4b0677429291839344a15a66bcbff82c6841a997fc14cb3c056d0376ab5b37e9",
+        "sourceGitBlob": "d1c64c8d34d30bbf58e0b751830a02a7663b6a10",
+        "sha256": "4b0677429291839344a15a66bcbff82c6841a997fc14cb3c056d0376ab5b37e9",
+        "bytes": 976652,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "url": "https://github.com/darknigthmare/multiverse-breach/blob/gameplay-continuation/docs/cg/anchor-fidelity-2026-10-18.json",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Une pose entière isolée de l’Ancre, casque fermé, armure charbon, pans fendus et gantelet gauche cyan. Aucun visage ni arme supplémentaire.",
+      "prompt": "Create ONE full-body transparent 2D game sprite of the Anchor from the attached original-project reference. Exactly preserve the fully opaque closed charcoal helmet with a thin angular yellow visor slit, charcoal segmented plate armor, high collar, long split dark coat tails, heavy armored boots, small rectangular amber inserts. Exactly ONE cyan energy gauntlet is worn on the character's LEFT forearm and hand (viewer right in front view), with complete ring housing on wrist and segmented glowing fingers. The right hand is black armored, no cyan gauntlet. Do not invent exposed face or hair or carried weapons. New clear idle combat pose facing three-quarter right, shoulders steady, feet planted apart, left cyan gauntlet raised just below chest, right black hand open by waist, every part fully visible. Crisp refined hand-painted 2D fighting-game character art matching reference materials and detail, readable at 128x192. Square1024x1024 with real transparent background, centered, feet at90percent height, at least8percent clear margin around full body and coat. No scenery, ground disk, drop shadow, labels, glow haze reaching canvas edges, text, frame or additional poses. Single complete static character.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Nouvelle étude en pose unique. L’ancien atlas animé reste conservé. Cette image ne remplace pas ses animations.",
+        "Atlas antérieur documenté 4 × 4 (16 poses).",
+        "Étude native 1254 × 1254 en pose fixe. L’export de contrôle à 256 pixels est réservé au développement.",
+        "La silhouette entière, les pans de manteau, les inserts jaunes et l’unique gantelet gauche cyan sont lisibles sur blanc, sombre et damier.",
+        "Une seule pose est fournie. Les nouvelles images animées, la hauteur du personnage et le point d’appui doivent être adaptés au contrat du moteur avant intégration."
+      ],
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "f5bf18ba490b2e2edc63817dbe9a668dbb84b5571cb2c53413e16948cf699ff5",
+        "status": "single-pose-study",
+        "report": "visual-review.json"
+      },
+      "oldLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "source": "src/game/spriteAssets.js, disposition de base et atlas historique"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "nexus-decor",
+      "universe": "Nexus de Convergence",
+      "universeId": "nexus",
+      "category": "decor",
+      "title": "Nexus · arche armillaire indépendante",
+      "continuity": "Canon original de Multiverse Breach. Ancre anonyme, armure charbon et gantelet cyan gauche d’après la référence révisée du 18 octobre 2026.",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/nexus/old-decor.webp",
+        "sourcePath": "public/cg/nexus-de-convergence/player-anchor/decor-fidelity-2026-10-18.webp",
+        "sourceSha256": "88c4b6a45e7f01847c3fb998c8ddab135c5854138adb6b79bb87dcb15ee96fae",
+        "sourceGitBlob": "9179f6c58dae16815b92d930b15ab053c625be74",
+        "sha256": "88c4b6a45e7f01847c3fb998c8ddab135c5854138adb6b79bb87dcb15ee96fae",
+        "bytes": 1423040,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/nexus/decor.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "acad8c80e9a0239c72811de6388798420d8cfd15999013a45b19c10e40a96bba",
+        "bytes": 1786435,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 577944,
+        "transparentPixels": 856709,
+        "bbox": {
+          "x": 119,
+          "y": 8,
+          "width": 1019,
+          "height": 1220
+        },
+        "margins": {
+          "left": 119,
+          "top": 8,
+          "right": 116,
+          "bottom": 26
+        }
+      },
+      "reference": {
+        "src": "assets/nexus/reference-decor.webp",
+        "sourcePath": "public/cg/nexus-de-convergence/player-anchor/decor-fidelity-2026-10-18.webp",
+        "sourceSha256": "88c4b6a45e7f01847c3fb998c8ddab135c5854138adb6b79bb87dcb15ee96fae",
+        "sourceGitBlob": "9179f6c58dae16815b92d930b15ab053c625be74",
+        "sha256": "88c4b6a45e7f01847c3fb998c8ddab135c5854138adb6b79bb87dcb15ee96fae",
+        "bytes": 1423040,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "url": "https://github.com/darknigthmare/multiverse-breach/blob/gameplay-continuation/docs/cg/anchor-fidelity-2026-10-18.json",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Module architectural indépendant d’observatoire du Nexus. Arche armillaire en ivoire, laiton, verre et énergie cyan. Construction entière sur fond transparent, vocabulaire du décor de référence conservé.",
+      "prompt": "Use attached ORIGINAL PROJECT environment reference to produce ONE isolated reusable architecture sprite of an observatory arch from the Nexus de Convergence. Preserve the ivory segmented masonry, slender brass structural members, intricate concentric armillary rings around a small golden globe, and geometric brackets found in source. Create a complete freestanding open circular arch rising from two ivory rectangular pedestals, with brass compass inlay on its own shallow rectangular pale stone plinth. The ring opening and gaps between brass bands must be truly transparent. One full connected architectural prop, three-quarter front-left view, warm morning light from upper left, detailed hand-painted high-end game art with convincing stone grain and worn brass joints, restrained cyan indicator at base. Full arch top and entire base visible, generous15percent clear canvas margins. Square1280x1280, actual transparent background. No sky, clouds, floor extending beyond plinth, background city, characters, text, label, frame, repeated variants or exploded diagram. Match original reference material language exactly.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Le nouveau décor est un module architectural détouré. La référence antérieure montre une vue complète. Comparer les matériaux et les formes, sans remplacement direct de cette vue.",
+        "Les bandes de laiton, l’ivoire, le globe et les espaces ouverts sont cohérents avec les matériaux des références locales. L’intérieur de l’arche laisse voir le fond.",
+        "Le module est une nouvelle construction. Sa marge supérieure utile est de 8 pixels dans le PNG actuel, ce qui demande de conserver du débord de sécurité lors d’une future mise en atlas."
+      ],
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "acad8c80e9a0239c72811de6388798420d8cfd15999013a45b19c10e40a96bba",
+        "status": "project-reference-study",
+        "report": "visual-review.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "nexus-prop",
+      "universe": "Nexus de Convergence",
+      "universeId": "nexus",
+      "category": "prop",
+      "title": "Gantelet cyan de l’Ancre",
+      "continuity": "Canon original de Multiverse Breach. Ancre anonyme, armure charbon et gantelet cyan gauche d’après la référence révisée du 18 octobre 2026.",
+      "status": "generated",
+      "generation": {
+        "status": "generated"
+      },
+      "old": {
+        "src": "assets/nexus/old-prop.webp",
+        "sourcePath": "public/cg/nexus-de-convergence/player-anchor/signature-weapon-fidelity-2026-10-18.webp",
+        "sourceSha256": "74094d69414d8b5c3fa6da239de52aff1c18c2ad5488756e9c44eaaa427f538d",
+        "sourceGitBlob": "a911e354726272b4978bd3326a1dfdd213897948",
+        "sha256": "74094d69414d8b5c3fa6da239de52aff1c18c2ad5488756e9c44eaaa427f538d",
+        "bytes": 801770,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "label": "Version du projet conservée"
+      },
+      "candidate": {
+        "src": "assets/nexus/prop.png",
+        "label": "Nouvelle étude à revoir",
+        "sha256": "626b6778a30434104fc3b8271d3b22d27b724eca213b839b95889897f16482c8",
+        "bytes": 1207531,
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "visiblePixels": 440397,
+        "transparentPixels": 1102770,
+        "bbox": {
+          "x": 147,
+          "y": 80,
+          "width": 987,
+          "height": 1118
+        },
+        "margins": {
+          "left": 147,
+          "top": 80,
+          "right": 120,
+          "bottom": 56
+        }
+      },
+      "reference": {
+        "src": "assets/nexus/reference-prop.webp",
+        "sourcePath": "public/cg/nexus-de-convergence/player-anchor/signature-weapon-fidelity-2026-10-18.webp",
+        "sourceSha256": "74094d69414d8b5c3fa6da239de52aff1c18c2ad5488756e9c44eaaa427f538d",
+        "sourceGitBlob": "a911e354726272b4978bd3326a1dfdd213897948",
+        "sha256": "74094d69414d8b5c3fa6da239de52aff1c18c2ad5488756e9c44eaaa427f538d",
+        "bytes": 801770,
+        "width": 1536,
+        "height": 2048,
+        "alpha": false,
+        "url": "https://github.com/darknigthmare/multiverse-breach/blob/gameplay-continuation/docs/cg/anchor-fidelity-2026-10-18.json",
+        "label": "Référence du projet et source de continuité"
+      },
+      "brief": "Le gantelet mécanique cyan complet de l’Ancre, cinq doigts articulés, plaques charbon, détails ivoire et laiton. Objet entier isolé avec transparence réelle.",
+      "prompt": "Use attached original-project reference and faithfully preserve the Anchor's mechanical cyan LEFT gauntlet design, independently isolated as a game equipment prop. Charcoal segmented plated long forearm housing with inset small amber rectangular indicators, two circular cyan luminous wrist bands, five fully articulated mechanical fingers with dark outer plates and bright cyan luminous joints. Match reference proportions, plate pattern and energy rings, the glove is for a LEFT hand, thumb on the correct inner side. Show one complete glove plus its whole forearm socket, diagonally upper-left open socket to lower-right hand, relaxed open palm slight three-quarter angle. Detailed crisp handpainted2D game equipment art, believable machined joints, controlled luminous cyan accents, readable at128x128. Square1280x1280 TRUE transparent background. Entire object fits central70percent with generous15percent clear margins including all glowing edges. No human arm, other hand, display stand, pedestal, background, environment, text, frame, diagram, labels or extra objects.",
+      "checks": [
+        {
+          "label": "Ancien fichier conservé avec empreinte SHA-256",
+          "passed": true
+        },
+        {
+          "label": "Référence locale disponible et version documentée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate générée",
+          "passed": true
+        },
+        {
+          "label": "Image candidate non vide",
+          "passed": true
+        },
+        {
+          "label": "Prompt exact conservé",
+          "passed": true
+        },
+        {
+          "label": "Transparence réelle",
+          "passed": true
+        },
+        {
+          "label": "Marge transparente sur les quatre côtés",
+          "passed": true
+        }
+      ],
+      "notes": [
+        "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+        "Les plaques sombres, les anneaux cyan, les inserts ambre, le pouce et les quatre doigts sont lisibles. Le support de présentation de l’ancienne image a été retiré du sujet.",
+        "L’objet est une vue d’équipement isolée. Sa connexion au bras, son orientation et son animation restent à vérifier dans le moteur."
+      ],
+      "visualReview": {
+        "reviewedAt": "2026-12-29",
+        "sha256": "626b6778a30434104fc3b8271d3b22d27b724eca213b839b95889897f16482c8",
+        "status": "project-reference-study",
+        "report": "visual-review.json"
+      },
+      "runtimeIntegrated": false,
+      "artisticReview": "pending",
+      "canonicalFidelityApproved": false
+    }
+  ]
+}
