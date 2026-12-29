@@ -3,7 +3,35 @@
   "updatedAt": "2026-12-29",
   "sourceCommit": "0a6a0986f",
   "scope": "Études graphiques de développement. Aucun remplacement automatique des images du jeu.",
-  "batches": [{"id":1,"label":"Vague 1","review":{"markdown":"visual-review.md","json":"visual-review.json","capture":"review-captures/scales.png"}},{"id":2,"label":"Vague 2","review":{"markdown":"reviews/wave-02.md","json":"reviews/wave-02.json","capture":"reviews/wave-02-captures/scales.png"}}],
+  "batches": [
+    {
+      "id": 1,
+      "label": "Vague 1",
+      "review": {
+        "markdown": "visual-review.md",
+        "json": "visual-review.json",
+        "capture": "review-captures/scales.png"
+      }
+    },
+    {
+      "id": 2,
+      "label": "Vague 2",
+      "review": {
+        "markdown": "reviews/wave-02.md",
+        "json": "reviews/wave-02.json",
+        "capture": "reviews/wave-02-captures/scales.png"
+      }
+    },
+    {
+      "id": 3,
+      "label": "Vague 3",
+      "review": {
+        "markdown": "reviews/wave-03.md",
+        "json": "reviews/wave-03.json",
+        "capture": "reviews/wave-03-captures/scales.png"
+      }
+    }
+  ],
   "families": [
     {
       "id": "naruto",
@@ -22,16 +50,36 @@
         "sprite": "DLC/Naruto/assets/sprites/generated/heroes/naruto/naruto-uzumaki-young.png",
         "prop": "DLC/Naruto/assets/sprites/generated/items/naruto/shinobi-kunai.png"
       },
-      "oldFileNames": {"illustration": "old-illustration-rpg.webp"},
-      "historicalSources": {"illustration": [{"sourcePath": "DLC/Naruto/assets/boosters/naruto.webp", "file": "old-illustration.webp", "label": "Ancienne illustration de booster également conservée"}]},
-      "titles": {"illustration": "Konoha · vue d’ensemble", "decor": "Ichiraku · échoppe indépendante", "sprite": "Naruto · tenue de la première partie", "prop": "Kunai de shinobi"},
+      "oldFileNames": {
+        "illustration": "old-illustration-rpg.webp"
+      },
+      "historicalSources": {
+        "illustration": [
+          {
+            "sourcePath": "DLC/Naruto/assets/boosters/naruto.webp",
+            "file": "old-illustration.webp",
+            "label": "Ancienne illustration de booster également conservée"
+          }
+        ]
+      },
+      "titles": {
+        "illustration": "Konoha · vue d’ensemble",
+        "decor": "Ichiraku · échoppe indépendante",
+        "sprite": "Naruto · tenue de la première partie",
+        "prop": "Kunai de shinobi"
+      },
       "briefs": {
         "illustration": "Respecter le village de Konoha de la première partie, les quatre Hokage et la tour administrative. Conserver une géographie lisible entre rues, toits et falaise.",
         "decor": "Module architectural indépendant du restaurant Ichiraku de la première partie. Comptoir, tabourets, tenture et auvent, construction en bois et enduit clair. Échoppe entière sur fond transparent.",
         "sprite": "Naruto enfant de la première partie, cheveux jaunes hérissés, trois marques à chaque joue, bandeau bleu et tenue orange avec épaules bleues. Une pose entière isolée.",
         "prop": "Un kunai de shinobi entier, lame courte sombre, poignée bandée et anneau terminal. Objet isolé avec transparence réelle et silhouette lisible."
       },
-      "spriteLayout": {"columns": 4, "rows": 4, "frames": 16, "source": "src/game/spriteAssets.js, disposition de base et atlas historique"}
+      "spriteLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "source": "src/game/spriteAssets.js, disposition de base et atlas historique"
+      }
     },
     {
       "id": "halo",
@@ -50,17 +98,46 @@
         "sprite": "DLC/Halo/assets/cg/halo/masterchief/character-solo-fidelity-2026-10-18.webp",
         "prop": "DLC/Halo/assets/sprites/generated/items/halo/cortana-chip.png"
       },
-      "oldFileNames": {"illustration": "old-illustration-landscape.webp"},
-      "historicalSources": {"illustration": [{"sourcePath": "DLC/Halo/assets/cg/halo/masterchief/character-solo-fidelity-2026-10-18.webp", "file": "old-illustration.webp", "label": "Ancienne illustration de John-117 également conservée"}]},
-      "generation": {"sprite": {"status": "blocked", "attempts": 2, "recordedAt": "2026-12-29", "stage": "image-generation", "code": "moderation_blocked", "reason": "Deux tentatives ont été refusées par l’outil de génération. Le résultat ne précise pas le motif. Aucun nouveau sprite n’a été produit."}},
-      "titles": {"illustration": "Zeta Halo · vallée et anneau", "decor": "Forerunner · portail indépendant", "sprite": "John-117 · pose de combat", "prop": "Puce d’interface IA"},
+      "oldFileNames": {
+        "illustration": "old-illustration-landscape.webp"
+      },
+      "historicalSources": {
+        "illustration": [
+          {
+            "sourcePath": "DLC/Halo/assets/cg/halo/masterchief/character-solo-fidelity-2026-10-18.webp",
+            "file": "old-illustration.webp",
+            "label": "Ancienne illustration de John-117 également conservée"
+          }
+        ]
+      },
+      "generation": {
+        "sprite": {
+          "status": "blocked",
+          "attempts": 2,
+          "recordedAt": "2026-12-29",
+          "stage": "image-generation",
+          "code": "moderation_blocked",
+          "reason": "Deux tentatives ont été refusées par l’outil de génération. Le résultat ne précise pas le motif. Aucun nouveau sprite n’a été produit."
+        }
+      },
+      "titles": {
+        "illustration": "Zeta Halo · vallée et anneau",
+        "decor": "Forerunner · portail indépendant",
+        "sprite": "John-117 · pose de combat",
+        "prop": "Puce d’interface IA"
+      },
       "briefs": {
         "illustration": "Paysage sans personnage de Zeta Halo dans Halo Infinite. Vallée de conifères, roche et architecture hexagonale Forerunner, plateforme UNSC et courbure de l’anneau au ciel. Sol et cheminement lisibles.",
         "decor": "Module architectural Forerunner indépendant, grand portail anguleux gris argent, faces biseautées et faibles accents cyan. Construction entière sur fond transparent, proportions et matériaux à comparer aux références Halo Infinite.",
         "sprite": "Une pose entière isolée de John-117 GEN3, casque fermé et MA40. Conserver des articulations plausibles, la semelle visible et de l’espace autour du canon.",
         "prop": "Une puce d’interface IA entière, compacte, avec connecteurs et détails techniques cohérents avec la référence du projet. Isoler l’objet et garder ses bords lisibles."
       },
-      "spriteLayout": {"columns": 4, "rows": 8, "frames": 32, "source": "src/game/spriteAssets.js#HALO_COMPLETE_SPRITES.masterchief"}
+      "spriteLayout": {
+        "columns": 4,
+        "rows": 8,
+        "frames": 32,
+        "source": "src/game/spriteAssets.js#HALO_COMPLETE_SPRITES.masterchief"
+      }
     },
     {
       "id": "resident-evil",
@@ -79,14 +156,25 @@
         "sprite": "DLC/ResidentEvil/assets/cg/resident-evil/leon/character-solo-fidelity-2026-10-18.webp",
         "prop": "DLC/ResidentEvil/assets/sprites/generated/items/resident-evil/green-herb.png"
       },
-      "titles": {"illustration": "Leon · rookie de 1998", "decor": "RPD · entrée indépendante", "sprite": "Leon · uniforme de RE2 1998", "prop": "Herbe verte"},
+      "titles": {
+        "illustration": "Leon · rookie de 1998",
+        "decor": "RPD · entrée indépendante",
+        "sprite": "Leon · uniforme de RE2 1998",
+        "prop": "Herbe verte"
+      },
       "briefs": {
         "illustration": "Leon jeune policier de RE2 1998, cheveux blond cendré avec raie, uniforme tactique marine, sous-haut gris et protections. Pistolet de service d’époque, ambiance de Raccoon City.",
         "decor": "Module architectural indépendant de l’entrée centrale du commissariat de Raccoon City, RE2 1998. Maçonnerie, arche, portes et emmarchement entiers sur fond transparent. Contrôler les différences avec la façade du remake.",
         "sprite": "Une pose entière isolée de Leon rookie, uniforme de RE2 1998 et pistolet de service. Préserver la silhouette, les deux mains et les pieds sans cadrage coupé.",
         "prop": "Une herbe verte entière en pot de l’univers Resident Evil. Feuillage distinct, récipient simple, objet isolé. Aucun décor ni texte dans le sprite."
       },
-      "spriteLayout": {"columns": 4, "rows": 4, "frames": 16, "baseline": 244, "source": "src/game/combat/characterSpriteCorrectionsWave5.generated.json#leon"}
+      "spriteLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "baseline": 244,
+        "source": "src/game/combat/characterSpriteCorrectionsWave5.generated.json#leon"
+      }
     },
     {
       "id": "nexus",
@@ -105,14 +193,24 @@
         "sprite": "public/cg/nexus-de-convergence/player-anchor/character-solo-fidelity-2026-10-18.webp",
         "prop": "public/cg/nexus-de-convergence/player-anchor/signature-weapon-fidelity-2026-10-18.webp"
       },
-      "titles": {"illustration": "Ancre · observatoire du Nexus", "decor": "Nexus · arche armillaire indépendante", "sprite": "Ancre · silhouette complète", "prop": "Gantelet cyan de l’Ancre"},
+      "titles": {
+        "illustration": "Ancre · observatoire du Nexus",
+        "decor": "Nexus · arche armillaire indépendante",
+        "sprite": "Ancre · silhouette complète",
+        "prop": "Gantelet cyan de l’Ancre"
+      },
       "briefs": {
         "illustration": "Ancre en armure segmentée charbon, casque intégral à fine visière jaune, longs pans fendus et gantelet gauche cyan. Terrasse d’observatoire ivoire et laiton au-dessus des nuages.",
         "decor": "Module architectural indépendant d’observatoire du Nexus. Arche armillaire en ivoire, laiton, verre et énergie cyan. Construction entière sur fond transparent, vocabulaire du décor de référence conservé.",
         "sprite": "Une pose entière isolée de l’Ancre, casque fermé, armure charbon, pans fendus et gantelet gauche cyan. Aucun visage ni arme supplémentaire.",
         "prop": "Le gantelet mécanique cyan complet de l’Ancre, cinq doigts articulés, plaques charbon, détails ivoire et laiton. Objet entier isolé avec transparence réelle."
       },
-      "spriteLayout": {"columns": 4, "rows": 4, "frames": 16, "source": "src/game/spriteAssets.js, disposition de base et atlas historique"}
+      "spriteLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "source": "src/game/spriteAssets.js, disposition de base et atlas historique"
+      }
     },
     {
       "id": "star-wars",
@@ -373,6 +471,533 @@
               "category": "illicit",
               "subject": "Super Shotgun",
               "reason": "La tentative portant sur le Super Shotgun a été refusée par le service avec la catégorie illicit. Aucune nouvelle tentative n’est prévue sur ce sujet. Le nouveau candidat concerne le bonus violet déjà représenté dans le projet."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "final-fantasy-vii",
+      "universe": "Final Fantasy VII",
+      "batch": 3,
+      "sourceCommit": "64b6c9dab0fe68f43374b50ae1fd6fb753dcea98",
+      "continuity": "Final Fantasy VII (1997), Cloud en tenue SOLDIER-style violette du modèle de combat original, infrastructure Mako de Midgar. Aucune tenue Remake ou Advent Children.",
+      "referenceUrl": "https://store.steampowered.com/app/39140/FINAL_FANTASY_VII/",
+      "sources": {
+        "illustration": "DLC/FinalFantasyVII/assets/backgrounds/lore-stages/final-fantasy-vii/rpg.webp",
+        "decor": "DLC/FinalFantasyVII/assets/backgrounds/lore-stages/final-fantasy-vii/rpg.webp",
+        "sprite": "DLC/FinalFantasyVII/assets/sprites/generated/heroes/final-fantasy-vii/cloud-ff7.png",
+        "prop": "DLC/FinalFantasyVII/assets/sprites/generated/items/final-fantasy-vii/restore-materia.png"
+      },
+      "referenceSources": {
+        "illustration": "DLC/FinalFantasyVII/assets/backgrounds/lore-stages/final-fantasy-vii/rpg.webp",
+        "decor": "DLC/FinalFantasyVII/assets/backgrounds/lore-stages/final-fantasy-vii/rpg.webp",
+        "sprite": "DLC/FinalFantasyVII/assets/sprites/generated/heroes/final-fantasy-vii/cloud-ff7.png",
+        "prop": "DLC/FinalFantasyVII/assets/sprites/generated/items/final-fantasy-vii/restore-materia.png"
+      },
+      "referenceUrlOverrides": {
+        "prop": "https://github.com/darknigthmare/multiverse-breach/blob/64b6c9dab0fe68f43374b50ae1fd6fb753dcea98/DLC/FinalFantasyVII/assets/sprites/generated/items/final-fantasy-vii/restore-materia.png"
+      },
+      "titles": {
+        "illustration": "Midgar · infrastructure Mako de 1997",
+        "sprite": "Cloud · tenue violette originale de 1997",
+        "decor": "Midgar · passerelle industrielle indépendante",
+        "prop": "Restore Materia · orbe verte"
+      },
+      "briefs": {
+        "illustration": "Salle industrielle vide de réacteur Mako selon le langage visuel du Final Fantasy VII original. Sol métallique large, sec et continu, supports lourds, tuyaux et profondeur lisible. Nouvelle composition, aucune reconstruction métrique de Midgar affirmée.",
+        "sprite": "Cloud adulte du Final Fantasy VII original de 1997. Cheveux blonds anguleux, tenue violet sombre sans manches, unique épaulière gauche métallique et bottes brunes. Pose entière, mains vides et silhouette isolée. Aucun mélange avec Remake ou Advent Children.",
+        "decor": "Court module de passerelle industrielle autonome, plateau sec à claire-voie et supports métalliques. Vide entre les piliers réellement transparent. Matières inspirées des captures de réacteur du jeu original, géométrie composée pour le projet.",
+        "prop": "Une Restore Materia verte indépendante. Sphère translucide émeraude à lumière intérieure, reprise du sujet de l’objet du projet. Aucun socle, personnage, arme ou interface."
+      },
+      "spriteLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "source": "DLC/FinalFantasyVII/assets/sprites/generated/heroes/final-fantasy-vii/cloud-ff7.png"
+      },
+      "notes": {
+        "sprite": [
+          "L’image de référence principale est l’ancien atlas généré du projet. La capture indépendante Steam est fournie séparément pour distinguer l’autorité du jeu source.",
+          "La capture Steam montre un modèle de combat original sous un éclairage vert et avec une interface. Elle ne constitue pas un turnaround haute définition ni une preuve des petits détails du visage."
+        ],
+        "illustration": [
+          "La nouvelle composition et l’ancienne image peuvent différer par leur cadrage. La comparaison porte sur les formes et les matériaux, sans correspondance pixel par pixel.",
+          "Les dimensions exactes du niveau canonique n’ont pas été relevées. La nouvelle géométrie reste une composition interprétée à revoir.",
+          "L’image principale de comparaison est une interprétation déjà présente dans le projet. La capture Steam indépendante ne documente que les matières et un fragment de réacteur, sans établir la carte complète de Midgar."
+        ],
+        "decor": [
+          "La nouvelle composition et l’ancienne image peuvent différer par leur cadrage. La comparaison porte sur les formes et les matériaux, sans correspondance pixel par pixel.",
+          "Les dimensions exactes du niveau canonique n’ont pas été relevées. La nouvelle géométrie reste une composition interprétée à revoir."
+        ],
+        "prop": [
+          "Le fichier de référence est une image générée du projet. Aucun gros plan indépendant du jeu original ne certifie la texture ou les dimensions exactes de cette Materia."
+        ]
+      },
+      "canonicalReferences": [
+        {
+          "categories": [
+            "sprite"
+          ],
+          "src": "assets/final-fantasy-vii/canon-original-steam-1.jpg",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39140/ss_3b111bf8ad9bdd95b55cdcda4d3ee9b70b15dca1.1920x1080.jpg?t=1796384130",
+          "pageUrl": "https://store.steampowered.com/app/39140/FINAL_FANTASY_VII/",
+          "label": "Capture officielle Steam · Cloud original en combat",
+          "sha256": "66989ea6079d0734fd5d769b3a91c37e2f0c351d2828c412f67a0195ed0ec229",
+          "fetchedAt": "2026-12-29",
+          "scope": "Le modèle de combat, les cheveux anguleux et le costume violet sont visibles sous un éclairage vert et une interface. La résolution du modèle et la pose masquent les détails du visage, les petites coutures et plusieurs faces de l’équipement.",
+          "sourceType": "official-store-capture"
+        },
+        {
+          "categories": [
+            "illustration",
+            "decor"
+          ],
+          "src": "assets/final-fantasy-vii/canon-original-steam-7.jpg",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39140/ss_f3958bae2c34480d24ee7d067fc4e18ddb732b37.1920x1080.jpg?t=1796384130",
+          "pageUrl": "https://store.steampowered.com/app/39140/FINAL_FANTASY_VII/",
+          "label": "Capture officielle Steam · fragment industriel de Midgar",
+          "sha256": "e26b5ef067348f1586081ca103fabebb272b7ceec5510f1227eb001c6cc28bac",
+          "fetchedAt": "2026-12-29",
+          "scope": "Capture de bataille contre Guard Scorpion. Plancher métallique, supports, tuyaux et palette industrielle sont visibles. La capture ne documente ni la carte complète de Midgar, ni une architecture reconstruite à l’échelle, ni les autres salles du réacteur.",
+          "sourceType": "official-store-capture"
+        }
+      ],
+      "generation": {
+        "sprite": {
+          "status": "blocked",
+          "attempts": 1,
+          "recordedAt": "2026-12-29",
+          "stage": "output",
+          "code": "moderation_blocked",
+          "reason": "Le service d’images a refusé la tentative de pose neutre au stade output, catégorie other. Aucun PNG produit. Aucune relance de cette demande.",
+          "tool": "image_gen.imagegen",
+          "promptId": "final-fantasy-vii-sprite",
+          "promptSha256": "906e0465ffafc8436318efa82994c542645619d80ea329b5fa8d5db6110c8ebe",
+          "transparentBackground": true,
+          "inputReferences": [
+            {
+              "src": "assets/final-fantasy-vii/canon-original-steam-1.jpg",
+              "sha256": "66989ea6079d0734fd5d769b3a91c37e2f0c351d2828c412f67a0195ed0ec229"
+            },
+            {
+              "src": "assets/final-fantasy-vii/old-sprite.png",
+              "sha256": "5ba9805159c0a161d62454d95b681cd5e9ac0b96632b086e1fed27a280eb88bc"
+            }
+          ]
+        },
+        "illustration": {
+          "tool": "image_gen.imagegen",
+          "recordedAt": "2026-12-29",
+          "attempts": 1,
+          "promptId": "final-fantasy-vii-illustration",
+          "promptSha256": "7035bcebb61ea6142957cb7b5e70d24a6d617326e4b028498ec3a2d3da17b68e",
+          "transparentBackground": false,
+          "inputReferences": [
+            {
+              "src": "assets/final-fantasy-vii/canon-original-steam-7.jpg",
+              "sha256": "e26b5ef067348f1586081ca103fabebb272b7ceec5510f1227eb001c6cc28bac"
+            }
+          ]
+        },
+        "decor": {
+          "tool": "image_gen.imagegen",
+          "recordedAt": "2026-12-29",
+          "attempts": 1,
+          "promptId": "final-fantasy-vii-decor",
+          "promptSha256": "a3253d8222789412ae501000bce875301aa8a30d959d0aeb0bd88f0e80dcf205",
+          "transparentBackground": true,
+          "inputReferences": [
+            {
+              "src": "assets/final-fantasy-vii/canon-original-steam-7.jpg",
+              "sha256": "e26b5ef067348f1586081ca103fabebb272b7ceec5510f1227eb001c6cc28bac"
+            }
+          ]
+        },
+        "prop": {
+          "tool": "image_gen.imagegen",
+          "recordedAt": "2026-12-29",
+          "attempts": 1,
+          "promptId": "final-fantasy-vii-prop",
+          "promptSha256": "6ca9fd781a75a0827a3bd3fb46a2c60eca291ed75a24a333a4db8e4757c200f7",
+          "transparentBackground": true,
+          "inputReferences": [
+            {
+              "src": "assets/final-fantasy-vii/reference-prop.png",
+              "sha256": "59604d4aa8d7a80fc2a7d976c97f9027c4875a86ccb941a986684590f78fa320"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "crash-bandicoot",
+      "universe": "Crash Bandicoot",
+      "batch": 3,
+      "sourceCommit": "64b6c9dab0fe68f43374b50ae1fd6fb753dcea98",
+      "continuity": "Crash Bandicoot 4: It’s About Time (2020), modèle de base Toys for Bob / Activision. Aucun mélange avec N. Sane Trilogy ou Titans.",
+      "referenceUrl": "https://www.crashbandicoot.com/crash4",
+      "sources": {
+        "illustration": "DLC/CrashBandicoot/assets/cg/crash-bandicoot/crash-bandicoot/decor-solo-wave4-2026-10-20.webp",
+        "decor": "DLC/CrashBandicoot/assets/cg/crash-bandicoot/crash-bandicoot/decor-solo-wave4-2026-10-20.webp",
+        "sprite": "DLC/CrashBandicoot/assets/sprites/generated/heroes/crash-bandicoot/crash-bandicoot-crash4-fidelity-wave5-2026-10-22.png",
+        "prop": "DLC/CrashBandicoot/assets/cg/crash-bandicoot/crash-bandicoot/weapon-solo-wave4-2026-10-20.webp"
+      },
+      "referenceSources": {
+        "illustration": "docs/cg/references/wave4-2026-10-20/crash-bandicoot/official-reveal-04.png",
+        "decor": "docs/cg/references/wave4-2026-10-20/crash-bandicoot/official-reveal-04.png",
+        "sprite": "docs/cg/references/wave4-2026-10-20/crash-bandicoot/official-reveal-01.png",
+        "prop": "docs/cg/references/wave4-2026-10-20/crash-bandicoot/official-reveal-01.png"
+      },
+      "referenceUrlOverrides": {
+        "sprite": "https://www.crashbandicoot.com/content/dam/atvi/Crash/crash-touchui/quantum/home/gallery/Quantum_Screenshot_Marketing_Reveal_01.png",
+        "prop": "https://www.crashbandicoot.com/content/dam/atvi/Crash/crash-touchui/quantum/home/gallery/Quantum_Screenshot_Marketing_Reveal_01.png",
+        "illustration": "https://www.crashbandicoot.com/content/dam/atvi/Crash/crash-touchui/quantum/home/gallery/Quantum_Screenshot_Marketing_Reveal_04.png",
+        "decor": "https://www.crashbandicoot.com/content/dam/atvi/Crash/crash-touchui/quantum/home/gallery/Quantum_Screenshot_Marketing_Reveal_04.png"
+      },
+      "titles": {
+        "illustration": "Crash 4 · île volcanique",
+        "sprite": "Crash · modèle Toys for Bob de 2020",
+        "decor": "Crash 4 · pont de basalte indépendant",
+        "prop": "Crash 4 · baskets rouges indépendantes"
+      },
+      "briefs": {
+        "illustration": "Paysage volcanique tropical vide du langage Crash 4 de 2020. Grande piste de basalte sèche et continue au premier plan, lave en contrebas à l’écart de la route, palmes orange et végétation verte. Architecture et silhouette cohérentes avec les captures officielles, disposition composée.",
+        "sprite": "Crash Bandicoot selon le modèle Crash 4 de 2020. Fourrure orange, museau et poitrail crème, yeux verts, nez bordeaux, jean retroussé bleu, mitaines et baskets rouges. Pose neutre entière indépendante sans accessoire tenu.",
+        "decor": "Court pont indépendant de basalte volcanique, supports massifs et plateau sec, avec vide réellement transparent sous le tablier. Module entier détouré pour assemblage ultérieur.",
+        "prop": "Paire de baskets rouges vides du modèle Crash 4. Lacets blancs, liseré de semelle blanc et faces latérales rouges sans vague blanche inventée. Deux chaussures entières séparées du personnage."
+      },
+      "spriteLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "source": "docs/cg/crash-bandicoot-sprite-wave5-2026-10-22.json"
+      },
+      "notes": {
+        "illustration": [
+          "La nouvelle composition et l’ancienne image peuvent différer par leur cadrage. La comparaison porte sur les formes et les matériaux, sans correspondance pixel par pixel.",
+          "Les dimensions exactes du niveau canonique n’ont pas été relevées. La nouvelle géométrie reste une composition interprétée à revoir."
+        ],
+        "decor": [
+          "La nouvelle composition et l’ancienne image peuvent différer par leur cadrage. La comparaison porte sur les formes et les matériaux, sans correspondance pixel par pixel.",
+          "Les dimensions exactes du niveau canonique n’ont pas été relevées. La nouvelle géométrie reste une composition interprétée à revoir."
+        ],
+        "sprite": [
+          "L’ancien atlas corrigé Crash 4 reste conservé. La nouvelle tentative ne constitue pas un atlas animé."
+        ],
+        "prop": [
+          "L’ancien équipement groupait baskets et mitaines. Le nouvel objet ne représente que les baskets, avec des vues différentes. Les mitaines de l’ancienne image restent consultables."
+        ]
+      },
+      "generation": {
+        "sprite": {
+          "status": "blocked",
+          "stage": "image-generation",
+          "attempts": 1,
+          "code": "moderation_blocked",
+          "category": "other",
+          "requestId": "47bf1d17-eec7-44a0-91b5-614a40754432",
+          "reason": "La tentative de pose neutre Crash 4 a été refusée par le service d’images au stade output, catégorie other. Aucun nouveau PNG produit. Aucune relance de cette demande prévue.",
+          "tool": "image_gen.imagegen",
+          "recordedAt": "2026-12-29",
+          "promptId": "crash-bandicoot-sprite",
+          "promptSha256": "9ac2285ff5ccbec01bf604e6cb4eaeb5abc25175d2773e52557d726ab81349ec",
+          "transparentBackground": true,
+          "inputReferences": [
+            {
+              "src": "assets/crash-bandicoot/reference-sprite.png",
+              "sha256": "7e047643f8e329264f6b02df490b98557b5eb36f594de676379874fedcdf06f8"
+            }
+          ]
+        },
+        "illustration": {
+          "tool": "image_gen.imagegen",
+          "recordedAt": "2026-12-29",
+          "attempts": 1,
+          "promptId": "crash-bandicoot-illustration",
+          "promptSha256": "a03d3db2cbd371ffa35987883819a9b1a38d08db4d3cc9da67c8816a795787f7",
+          "transparentBackground": false,
+          "inputReferences": [
+            {
+              "src": "assets/crash-bandicoot/reference-decor.png",
+              "sha256": "809aec6c189a1024540cb98669c31fdcfcf0df39dfe9a9047902e9f8fdec5359"
+            }
+          ]
+        },
+        "decor": {
+          "tool": "image_gen.imagegen",
+          "recordedAt": "2026-12-29",
+          "attempts": 1,
+          "promptId": "crash-bandicoot-decor",
+          "promptSha256": "f2db04831480a8d1b29b47ed746c2160142fba5ceaddd9e59f55b116e76068bc",
+          "transparentBackground": true,
+          "inputReferences": [
+            {
+              "src": "assets/crash-bandicoot/reference-decor.png",
+              "sha256": "809aec6c189a1024540cb98669c31fdcfcf0df39dfe9a9047902e9f8fdec5359"
+            }
+          ]
+        },
+        "prop": {
+          "tool": "image_gen.imagegen",
+          "recordedAt": "2026-12-29",
+          "attempts": 1,
+          "promptId": "crash-bandicoot-prop",
+          "promptSha256": "b81a19aba4265c825c9235ce6700e7f4d0fcab1227f0f3c27f73e3d77cc5210c",
+          "transparentBackground": true,
+          "inputReferences": [
+            {
+              "src": "assets/crash-bandicoot/reference-sprite.png",
+              "sha256": "7e047643f8e329264f6b02df490b98557b5eb36f594de676379874fedcdf06f8"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "spyro",
+      "universe": "Spyro",
+      "batch": 3,
+      "sourceCommit": "64b6c9dab0fe68f43374b50ae1fd6fb753dcea98",
+      "continuity": "Spyro Reignited Trilogy (2018), modèle quadrupède de base Toys for Bob / Activision. Aucun mélange avec Skylanders ou The Legend of Spyro.",
+      "referenceUrl": "https://www.spyrothedragon.com/spyroreignitedtrilogy",
+      "sources": {
+        "illustration": "DLC/Spyro/assets/cg/spyro/spyro-spyro/decor-wave4-2026-10-20.webp",
+        "decor": "DLC/Spyro/assets/cg/spyro/spyro-spyro/decor-wave4-2026-10-20.webp",
+        "sprite": "DLC/Spyro/assets/sprites/generated/heroes/spyro/spyro-spyro.png",
+        "prop": "DLC/Spyro/assets/cg/spyro/spyro-spyro/quest-gem-wave4-2026-10-20.webp"
+      },
+      "referenceSources": {
+        "illustration": "docs/cg/references/wave4-2026-10-20/spyro/official-steam-screen-02.jpg",
+        "decor": "docs/cg/references/wave4-2026-10-20/spyro/official-steam-screen-02.jpg",
+        "sprite": "docs/cg/references/wave4-2026-10-20/spyro/official-the-dragon-keyart.jpg",
+        "prop": "docs/cg/references/wave4-2026-10-20/spyro/official-steam-screen-00.jpg"
+      },
+      "referenceUrlOverrides": {
+        "sprite": "https://www.spyrothedragon.com/content/dam/atvi/spyro/common/3-games/SPYRO_TheDragon_KeyArt_FINAL.jpg",
+        "illustration": "https://store.steampowered.com/app/996580/Spyro_Reignited_Trilogy/",
+        "decor": "https://store.steampowered.com/app/996580/Spyro_Reignited_Trilogy/",
+        "prop": "https://store.steampowered.com/app/996580/Spyro_Reignited_Trilogy/"
+      },
+      "titles": {
+        "illustration": "Reignited · cours des îles flottantes",
+        "sprite": "Spyro · quadrupède Reignited de 2018",
+        "decor": "Reignited · pont à arche indépendant",
+        "prop": "Reignited · gemme verte indépendante"
+      },
+      "briefs": {
+        "illustration": "Cours et îles flottantes vides dans le langage de Spyro Reignited de 2018. Pierre sable, toits colorés effilés, fenêtres à joyaux verts, ciel rose-violet et pont large relié à un sol jouable continu. Composition inspirée de la capture officielle, pas une carte exacte nommée.",
+        "sprite": "Petit dragon quadrupède Spyro de Reignited 2018. Corps violet, museau large, iris violets, cornes et crête dorées, ventre segmenté or-orange, quatre pattes et deux ailes distinctes, griffes ivoire et queue entière. Aucun accessoire ou effet de flamme.",
+        "decor": "Pont autonome à arche ouverte et plateau turquoise, pierre sable et joyaux verts intégrés aux flancs. Module entier isolé, sans île attachée. Transparence réelle dans l’arche.",
+        "prop": "Une gemme verte facettée de collection telle que visible dans la capture officielle Steam 00 et déjà illustrée dans le projet. Objet unique complet, ni cluster naturel ni pierre rouge."
+      },
+      "spriteLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "source": "DLC/Spyro/assets/sprites/generated/heroes/spyro/spyro-spyro.png"
+      },
+      "notes": {
+        "illustration": [
+          "La nouvelle composition et l’ancienne image peuvent différer par leur cadrage. La comparaison porte sur les formes et les matériaux, sans correspondance pixel par pixel.",
+          "Les dimensions exactes du niveau canonique n’ont pas été relevées. La nouvelle géométrie reste une composition interprétée à revoir."
+        ],
+        "decor": [
+          "La nouvelle composition et l’ancienne image peuvent différer par leur cadrage. La comparaison porte sur les formes et les matériaux, sans correspondance pixel par pixel.",
+          "Les dimensions exactes du niveau canonique n’ont pas été relevées. La nouvelle géométrie reste une composition interprétée à revoir."
+        ],
+        "sprite": [
+          "Le keyart officiel reste l’autorité d’identité. Les petites griffes, les attaches d’ailes et l’expression doivent être vérifiées à l’échelle réelle."
+        ],
+        "prop": [
+          "La gemme source est petite dans une capture complète. La forme et ses grandes facettes sont interprétées, sans mesure canonique exacte ni validation automatique de réfraction."
+        ]
+      },
+      "generation": {
+        "sprite": {
+          "status": "blocked",
+          "attempts": 1,
+          "recordedAt": "2026-12-29",
+          "stage": "output",
+          "code": "moderation_blocked",
+          "reason": "Le service d’images a refusé la tentative de pose neutre au stade output, catégorie other. Aucun PNG produit. Aucune relance de cette demande.",
+          "tool": "image_gen.imagegen",
+          "promptId": "spyro-sprite",
+          "promptSha256": "fa69f79e5dd3d1685552fbf8d833d39446b0281e55a2289780355861ff602755",
+          "transparentBackground": true,
+          "inputReferences": [
+            {
+              "src": "assets/spyro/reference-sprite.jpg",
+              "sha256": "ff1484940ec528779ff1d69149aca9be7bf0323d65a1aed8402e5c857a700a6a"
+            }
+          ]
+        },
+        "illustration": {
+          "tool": "image_gen.imagegen",
+          "recordedAt": "2026-12-29",
+          "attempts": 1,
+          "promptId": "spyro-illustration",
+          "promptSha256": "a374369e456208d5060f64771932d9d4b004833bbb8ff85de80e6586fac9a4de",
+          "transparentBackground": false,
+          "inputReferences": [
+            {
+              "src": "assets/spyro/reference-illustration.jpg",
+              "sha256": "fc9762cabb87396c1e31de6329dfc77f66c21df5488c8cd436c943fbede8d930"
+            }
+          ]
+        },
+        "decor": {
+          "tool": "image_gen.imagegen",
+          "recordedAt": "2026-12-29",
+          "attempts": 1,
+          "promptId": "spyro-decor",
+          "promptSha256": "ea43ab1ee24e400c3307094dd2425bf40334a76093e696d08e2ab0450fed2d77",
+          "transparentBackground": true,
+          "inputReferences": [
+            {
+              "src": "assets/spyro/reference-illustration.jpg",
+              "sha256": "fc9762cabb87396c1e31de6329dfc77f66c21df5488c8cd436c943fbede8d930"
+            }
+          ]
+        },
+        "prop": {
+          "tool": "image_gen.imagegen",
+          "recordedAt": "2026-12-29",
+          "attempts": 1,
+          "promptId": "spyro-prop",
+          "promptSha256": "7685ac6b0522c0dfc11b9c004fa8a4752eb485c07735109e794f04385ae18e69",
+          "transparentBackground": true,
+          "inputReferences": [
+            {
+              "src": "assets/spyro/reference-prop.jpg",
+              "sha256": "c44742948d5594f99ac1a681ea14a25fcd4661c77f032fa05f787438e9e70e30"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "portal",
+      "universe": "Portal",
+      "batch": 3,
+      "sourceCommit": "64b6c9dab0fe68f43374b50ae1fd6fb753dcea98",
+      "continuity": "Portal 2 (Valve, 2011), Chell du modèle final avec combinaison orange abaissée et Long Fall Boots. Aucune combinaison fermée Portal 1.",
+      "referenceUrl": "https://www.thinkwithportals.com/",
+      "sources": {
+        "illustration": "DLC/Portal/assets/cg/portal/chell/decor-wave4-2026-10-20.webp",
+        "decor": "DLC/Portal/assets/cg/portal/chell/decor-wave4-2026-10-20.webp",
+        "sprite": "DLC/Portal/assets/sprites/generated/heroes/portal/chell.png",
+        "prop": "DLC/Portal/assets/cg/portal/chell/signature-weapon-wave4-2026-10-20.webp"
+      },
+      "referenceSources": {
+        "illustration": "docs/cg/references/wave4-2026-10-20/chell/official-old-test-chamber.jpg",
+        "decor": "docs/cg/references/wave4-2026-10-20/chell/official-old-test-chamber.jpg",
+        "sprite": "docs/cg/references/wave4-2026-10-20/chell/official-wiki-chell.png",
+        "prop": "docs/cg/references/wave4-2026-10-20/chell/official-longfall-diagram.png"
+      },
+      "referenceUrlOverrides": {
+        "illustration": "https://www.thinkwithportals.com/screenshots/old_testchamber.jpg",
+        "decor": "https://www.thinkwithportals.com/screenshots/old_testchamber.jpg",
+        "sprite": "https://wiki.teamfortress.com/wiki/File:Chell.png",
+        "prop": "https://wiki.teamfortress.com/wiki/File:Long_fall_boot_diagram.png"
+      },
+      "titles": {
+        "illustration": "Aperture · salle de test Portal 2",
+        "sprite": "Chell · modèle final Portal 2 de 2011",
+        "decor": "Aperture · cadre de sortie circulaire",
+        "prop": "Long Fall Boots · paire indépendante"
+      },
+      "briefs": {
+        "illustration": "Salle de test Aperture vide selon Portal 2. Sol blanc-gris continu, panneaux modulaires, structure métallique sombre et ascenseur cylindrique. Route de jeu visible et dégagée, signes cyan sur les murs. Nouvelle salle cohérente, aucune chambre numérotée exacte affirmée.",
+        "sprite": "Chell en tenue Portal 2 finale. Débardeur blanc, combinaison orange abaissée et nouée à la taille, pantalon retroussé sous les genoux, queue de cheval brune et Long Fall Boots blanches à ressort arrière. Pose humaine neutre entière avec mains vides.",
+        "decor": "Cadre de porte de sortie circulaire Portal 2, inséré dans une baie de panneaux blanc-gris, mécanisme sombre concentrique, seuil plat et indicateurs cyan. Passage ouvert réellement transparent. Module indépendant, mesures et mécanisme de porte à valider.",
+        "prop": "Paire vide de Long Fall Boots Portal 2, coques blanches, pointes et semelles noires, section mollet ouverte et deux brides, ressort noir incurvé derrière le talon. Objet indépendant, sans jambes ni dispositif à portails."
+      },
+      "spriteLayout": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "source": "DLC/Portal/assets/sprites/generated/heroes/portal/chell.png"
+      },
+      "notes": {
+        "illustration": [
+          "La nouvelle composition et l’ancienne image peuvent différer par leur cadrage. La comparaison porte sur les formes et les matériaux, sans correspondance pixel par pixel.",
+          "Les dimensions exactes du niveau canonique n’ont pas été relevées. La nouvelle géométrie reste une composition interprétée à revoir."
+        ],
+        "decor": [
+          "La nouvelle composition et l’ancienne image peuvent différer par leur cadrage. La comparaison porte sur les formes et les matériaux, sans correspondance pixel par pixel.",
+          "Les dimensions exactes du niveau canonique n’ont pas été relevées. La nouvelle géométrie reste une composition interprétée à revoir.",
+          "Le premier cadre rectangulaire est conservé comme essai remplacé. Le candidat actuel reprend le cadre circulaire observé dans la capture, avec un passage ouvert pour son assemblage futur. Les volets mobiles et leurs animations restent à produire."
+        ],
+        "sprite": [
+          "Le rendu principal de référence mesure seulement 175 × 598 pixels. Il est réhébergé sur un wiki officiel hébergé par Valve, après dépôt par un utilisateur, et ne constitue pas un turnaround studio. Les fins détails du visage et des coutures restent interprétés."
+        ],
+        "prop": [
+          "Le diagramme promotionnel Aperture est réhébergé sur le wiki officiel hébergé par Valve. Il documente la géométrie générale de la coque et du ressort, sans établir toutes les faces cachées."
+        ]
+      },
+      "generation": {
+        "illustration": {
+          "tool": "image_gen.imagegen",
+          "recordedAt": "2026-12-29",
+          "attempts": 1,
+          "promptId": "portal-illustration",
+          "promptSha256": "405a404ccc29f90194cbd3138c83a760dfdac88e44cfd4feb0e339d36fc4c0b4",
+          "transparentBackground": false,
+          "inputReferences": [
+            {
+              "src": "assets/portal/reference-illustration.jpg",
+              "sha256": "caed25be9d22abf178eaf9ec7d4befdced8f3c83540295400aa7ebeace93dcd5"
+            }
+          ]
+        },
+        "sprite": {
+          "tool": "image_gen.imagegen",
+          "recordedAt": "2026-12-29",
+          "attempts": 1,
+          "promptId": "portal-sprite",
+          "promptSha256": "f3d5f25fd336d9db7a7c1f7febbcb28dfd0f126170b7429c71b0d196167d2ae8",
+          "transparentBackground": true,
+          "inputReferences": [
+            {
+              "src": "assets/portal/reference-sprite.png",
+              "sha256": "c70c53827a69a8c4bcd223413655cc1bc8cae8ba68ca27b1d498129bc12dc8d8"
+            },
+            {
+              "src": "assets/portal/reference-prop.png",
+              "sha256": "12e8edafe708ab1e348ff1997335c0fcd9c223e89cc7bc2c1a208f9ce611a9a1"
+            }
+          ]
+        },
+        "decor": {
+          "tool": "image_gen.imagegen",
+          "recordedAt": "2026-12-29",
+          "attempts": 2,
+          "promptId": "portal-decor",
+          "promptSha256": "d6e77fc55388c10b58dc72aceed724810aea6e4f6c2ee3ba75ebce8c3d4b9fd5",
+          "transparentBackground": true,
+          "inputReferences": [
+            {
+              "src": "assets/portal/decor-attempt-01.png",
+              "sha256": "d8cbdebb7af52955cafea5540dfd394734c5a213e83fecbf899b5b6149938214"
+            },
+            {
+              "src": "assets/portal/reference-illustration.jpg",
+              "sha256": "caed25be9d22abf178eaf9ec7d4befdced8f3c83540295400aa7ebeace93dcd5"
+            }
+          ]
+        },
+        "prop": {
+          "tool": "image_gen.imagegen",
+          "recordedAt": "2026-12-29",
+          "attempts": 1,
+          "promptId": "portal-prop",
+          "promptSha256": "6fe264e73d6581ac0bd4d685ec7750bc8e4965926a760a479cd9743793564a75",
+          "transparentBackground": true,
+          "inputReferences": [
+            {
+              "src": "assets/portal/reference-prop.png",
+              "sha256": "12e8edafe708ab1e348ff1997335c0fcd9c223e89cc7bc2c1a208f9ce611a9a1"
             }
           ]
         }

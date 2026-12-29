@@ -24,13 +24,17 @@ Dans ce cas, ouvrir `http://127.0.0.1:49665/`. La page n’appelle aucun CDN et
 n’utilise aucune police distante. Les catalogues JSON se téléchargent localement.
 Les outils de régénération et de contrôle navigateur s’exécutent depuis le dépôt.
 
-Le [bilan de la deuxième vague](integration-wave-02.md) détaille les quinze
-nouvelles images, les essais conservés, les refus et les limites de validation.
+Le [bilan de la troisième vague](integration-wave-03.md) détaille ses treize
+images, ses trois refus et la correction du cadre Portal. Sa
+[bible de production](bible-wave-03.md) conserve les seize prompts exacts, leurs
+références, les continuités et les découpes à prévoir avant assemblage. Les
+bilans des [première](integration.md) et [deuxième](integration-wave-02.md)
+vagues restent consultables.
 Pour exporter la collection complète avec ses références et ses rapports,
 exécuter depuis la racine du dépôt la commande suivante.
 
 ```bash
-python3 scripts/artReview/packageGallery.py --output /tmp/Multiverse-Breach-atelier-visuel-vague-02.zip
+python3 scripts/artReview/packageGallery.py --output /tmp/Multiverse-Breach-atelier-visuel-vague-03.zip
 ```
 
 L’export vérifie les empreintes des fichiers et relit l’archive produite. Son
@@ -131,6 +135,16 @@ les notes des essais précédents. `attemptLog` peut pointer vers le journal des
 générations, y compris les refus qui n’ont produit aucun fichier. Les anciens
 essais restent des liens à ouvrir volontairement.
 
+Le champ facultatif `canonicalReferences` décrit des captures indépendantes
+conservées localement avec leur URL de fichier, leur page source, leur date,
+leur empreinte et leur portée. Ces références sont présentées dans un bloc
+distinct des comparaisons générées du projet. Elles ne reçoivent pas de fausse
+provenance Git. Les miniatures chargent uniquement les copies locales.
+
+Pour la troisième vague, `generation.promptSha256` conserve l’empreinte de la
+consigne exécutée et `generation.inputReferences` celle de chaque image donnée
+au service. Le contrôle vérifie ces entrées avant d’accepter le catalogue.
+
 La galerie ne modifie ni les fichiers d’origine, ni la sauvegarde du joueur, ni
 les fichiers du catalogue depuis le navigateur.
 
@@ -156,6 +170,9 @@ HTTP local temporaire sur un port libre.
 ```bash
 python3 scripts/artReview/browserArtReview.py --output /tmp/art-review-check
 ```
+
+Pour sélectionner un Chromium déjà installé, ajouter par exemple
+`--chromium /usr/bin/chromium`. Cette option a été utilisée pour la vague 3.
 
 Il vérifie les quatre formats 1280 × 920, 390 × 844, 320 × 568 et 568 × 320,
 les filtres de vague, les compteurs, les anciens liens, les profils d’URL,

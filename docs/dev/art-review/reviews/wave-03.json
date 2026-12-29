@@ -1,0 +1,700 @@
+{
+  "schemaVersion": 1,
+  "waveId": "wave-03",
+  "reviewStatus": "reviewed-with-limits",
+  "previousReview": "wave-02.json",
+  "reviewedAt": "2026-12-29",
+  "sourceCommit": "64b6c9dab0fe68f43374b50ae1fd6fb753dcea98",
+  "scope": "Propositions de développement pour Final Fantasy VII original, Crash Bandicoot 4, Spyro Reignited et Portal 2. Aucun remplacement du jeu.",
+  "method": {
+    "referenceScope": "Références locales des jeux sources lorsque présentes et anciennes images du projet. Les captures indépendantes Steam de FFVII distinguent le modèle original et les matières industrielles de leurs anciennes interprétations générées. Aucun plan métrique complet des niveaux.",
+    "visualInspection": "Images entières, référence principale et compositions sur fonds blanc, sombre et damier à 330 × 330 pixels. PNG entier ajusté dans des cadres de 64 × 96 et 128 × 192 pour le personnage, de 96 × 96 pour les objets et de 172 × 172 pour les modules.",
+    "browser": "Chromium headless, échelle de périphérique 1. Captures HTML de contrôle, pas captures de gameplay.",
+    "alphaThreshold": 12,
+    "technicalFindings": "Les 9 éléments isolés possèdent des pixels entièrement transparents et une silhouette utile entièrement contenue dans leur PNG. La marge utile minimale est de 32 pixels. Aucun halo coloré fortement visible dans les compositions réelles sur les trois fonds aux échelles examinées."
+  },
+  "summary": {
+    "planned": 16,
+    "generated": 13,
+    "reviewed": 13,
+    "pendingReview": 0,
+    "queued": 0,
+    "blocked": 3,
+    "illustrations": 4,
+    "transparentAssets": 9,
+    "singlePoseSprites": 1,
+    "isolatedArchitectureModules": 4,
+    "props": 4,
+    "minimumTransparentMarginPixels": 32,
+    "canonicalFidelityApproved": 0,
+    "runtimeIntegrated": 0
+  },
+  "preservation": {
+    "previousImagesChecked": 116,
+    "previousReviewFilesChecked": 10,
+    "previousGeneratedCandidatesChecked": 30,
+    "unchanged": true,
+    "changedPaths": []
+  },
+  "limits": [
+    "La fidélité absolue 1:1 reste à valider face aux sources canoniques et aux plans du projet.",
+    "Le personnage produit est une pose unique. Son atlas animé, son pivot et la stabilité entre images restent à produire et à vérifier.",
+    "Les images d’architecture ne certifient ni les dimensions exactes des lieux canoniques ni leurs collisions.",
+    "Les modules possèdent une perspective, des matières et une lumière déjà dessinées. Les cartes de matériaux et les calques de profondeur ne sont pas fournis séparément.",
+    "Les paires de chaussures réunies dans un PNG ne constituent pas deux objets équipables indépendants ni plusieurs angles complets.",
+    "Les captures montrent des compositions de contrôle et ne prouvent pas le rendu dans une partie jouable."
+  ],
+  "blocked": [
+    {
+      "id": "final-fantasy-vii-sprite",
+      "reason": "Le service d’images a refusé la tentative de pose neutre au stade output, catégorie other. Aucun PNG produit. Aucune relance de cette demande."
+    },
+    {
+      "id": "crash-bandicoot-sprite",
+      "reason": "La tentative de pose neutre Crash 4 a été refusée par le service d’images au stade output, catégorie other. Aucun nouveau PNG produit. Aucune relance de cette demande prévue."
+    },
+    {
+      "id": "spyro-sprite",
+      "reason": "Le service d’images a refusé la tentative de pose neutre au stade output, catégorie other. Aucun PNG produit. Aucune relance de cette demande."
+    }
+  ],
+  "attemptHistory": "attempts-wave-03.json",
+  "attempts": [
+    {
+      "id": "portal-decor-attempt-01",
+      "asset": "assets/portal/decor-attempt-01.png",
+      "sha256": "d8cbdebb7af52955cafea5540dfd394734c5a213e83fecbf899b5b6149938214",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        230,
+        135,
+        1020,
+        1117
+      ],
+      "reviewStatus": "superseded-unapproved",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "observations": [
+        "Le module entier conserve les panneaux clairs usés, le cadre mécanique sombre et les points cyan du langage Aperture. Le passage est réellement transparent et le seuil reste plein. Le contour et les espaces ouverts se lisent sur les trois fonds.",
+        "Ce candidat représente un cadre rectangulaire modulaire. La capture principale de référence présente une porte de sortie circulaire. Les deux pièces sont distinctes et ne forment pas un remplacement géométrique1:1. L’ouverture mobile, les raccords, les circuits et les collisions restent à réaliser."
+      ]
+    }
+  ],
+  "openingAlphaSamples": [
+    {
+      "id": "crash-bandicoot-decor",
+      "point": [
+        627,
+        800
+      ],
+      "rgba": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "purpose": "Ouverture centrale du module sur le fond"
+    },
+    {
+      "id": "spyro-decor",
+      "point": [
+        627,
+        800
+      ],
+      "rgba": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "purpose": "Ouverture centrale du module sur le fond"
+    },
+    {
+      "id": "final-fantasy-vii-decor",
+      "point": [
+        627,
+        900
+      ],
+      "rgba": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "purpose": "Ouverture centrale du module sur le fond"
+    },
+    {
+      "id": "portal-decor",
+      "point": [
+        627,
+        650
+      ],
+      "rgba": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "purpose": "Ouverture centrale du module sur le fond"
+    }
+  ],
+  "captures": [
+    {
+      "src": "reviews/wave-03-captures/final-fantasy-vii.png",
+      "purpose": "Référence locale et compositions sur blanc, sombre et damier à 330 × 330 pixels"
+    },
+    {
+      "src": "reviews/wave-03-captures/crash-bandicoot.png",
+      "purpose": "Référence locale et compositions sur blanc, sombre et damier à 330 × 330 pixels"
+    },
+    {
+      "src": "reviews/wave-03-captures/spyro.png",
+      "purpose": "Référence locale et compositions sur blanc, sombre et damier à 330 × 330 pixels"
+    },
+    {
+      "src": "reviews/wave-03-captures/portal.png",
+      "purpose": "Référence locale et compositions sur blanc, sombre et damier à 330 × 330 pixels"
+    },
+    {
+      "src": "reviews/wave-03-captures/scales.png",
+      "purpose": "Cadres de 64 × 96 et 128 × 192 pixels pour les personnages, 96 × 96 pour les objets et 172 × 172 pour les décors. Captures HTML hors gameplay."
+    }
+  ],
+  "entries": [
+    {
+      "id": "final-fantasy-vii-illustration",
+      "asset": "assets/final-fantasy-vii/illustration.png",
+      "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05",
+      "width": 1536,
+      "height": 1024,
+      "bbox": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "marginPixels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alphaRange": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "visiblePixels": 1572864,
+      "requiresTransparency": false,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "references": [
+        {
+          "src": "assets/final-fantasy-vii/reference-illustration.webp",
+          "sha256": "8026bb67ef3c91c91ff675c86a64876636b635493947d370fdad252a6c552a20",
+          "role": "local-comparison-reference"
+        },
+        {
+          "src": "assets/final-fantasy-vii/canon-original-steam-7.jpg",
+          "sha256": "e26b5ef067348f1586081ca103fabebb272b7ceec5510f1227eb001c6cc28bac",
+          "role": "official-store-capture",
+          "label": "Capture officielle Steam · fragment industriel de Midgar",
+          "scope": "Capture de bataille contre Guard Scorpion. Plancher métallique, supports, tuyaux et palette industrielle sont visibles. La capture ne documente ni la carte complète de Midgar, ni une architecture reconstruite à l’échelle, ni les autres salles du réacteur."
+        }
+      ],
+      "reviewStatus": "recognizable-study",
+      "observations": [
+        "Les supports métalliques rivetés, les conduites, les garde-corps, la porte à volant et les lumières vertes reprennent le langage industriel de l’infrastructure Mako. La passerelle du premier plan est large, sèche et reliée visuellement à l’escalier et à la porte. Aucun personnage n’est présent.",
+        "Le dessin de la salle et des circulations est une composition nouvelle. La capture officielle indépendante documente un fragment de réacteur en combat, sans fournir les plans de cette salle. La géométrie exacte de Midgar et les dimensions des ouvrages restent non établies."
+      ]
+    },
+    {
+      "id": "final-fantasy-vii-decor",
+      "asset": "assets/final-fantasy-vii/decor.png",
+      "sha256": "2af15e876d6457b72b4dfaa1548cc7a763efbc31d742b9df7bb3369b123a7548",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        84,
+        193,
+        1145,
+        1147
+      ],
+      "marginPixels": [
+        84,
+        193,
+        109,
+        107
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 1013098,
+      "visiblePixels": 519591,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "references": [
+        {
+          "src": "assets/final-fantasy-vii/reference-decor.webp",
+          "sha256": "8026bb67ef3c91c91ff675c86a64876636b635493947d370fdad252a6c552a20",
+          "role": "local-comparison-reference"
+        },
+        {
+          "src": "assets/final-fantasy-vii/canon-original-steam-7.jpg",
+          "sha256": "e26b5ef067348f1586081ca103fabebb272b7ceec5510f1227eb001c6cc28bac",
+          "role": "official-store-capture",
+          "label": "Capture officielle Steam · fragment industriel de Midgar",
+          "scope": "Capture de bataille contre Guard Scorpion. Plancher métallique, supports, tuyaux et palette industrielle sont visibles. La capture ne documente ni la carte complète de Midgar, ni une architecture reconstruite à l’échelle, ni les autres salles du réacteur."
+        }
+      ],
+      "reviewStatus": "reinterpretation",
+      "observations": [
+        "La passerelle indépendante possède un plateau à caillebotis, un garde-corps tubulaire, deux supports rivetés et une conduite courbe. Les métaux brunis et la lumière verte reprennent le langage du réacteur original. Les vides entre piliers et barreaux sont réellement transparents.",
+        "La taille, les supports, le nombre de barreaux et les raccords constituent une nouvelle pièce modulaire. Ils ne correspondent pas à un élément canonique identifié et relevé. La perspective, les reflets et l’éclairage sont déjà dessinés. Les collisions devront distinguer le tablier, les supports et les espaces ouverts."
+      ]
+    },
+    {
+      "id": "final-fantasy-vii-prop",
+      "asset": "assets/final-fantasy-vii/prop.png",
+      "sha256": "d314b0b6933fef8a92ff8bb090c7df68e1ee5d53dd114bd560bf632bf2c2aebc",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        302,
+        281,
+        948,
+        946
+      ],
+      "marginPixels": [
+        302,
+        281,
+        306,
+        308
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 1231430,
+      "visiblePixels": 333402,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "references": [
+        {
+          "src": "assets/final-fantasy-vii/reference-prop.png",
+          "sha256": "59604d4aa8d7a80fc2a7d976c97f9027c4875a86ccb941a986684590f78fa320",
+          "role": "local-comparison-reference"
+        }
+      ],
+      "reviewStatus": "project-reference-study",
+      "observations": [
+        "La sphère verte, la spirale intérieure et les petits reflets étoilés reprennent le sujet de la Materia déjà illustrée dans le projet. L’objet entier et sa grande silhouette circulaire restent lisibles sur blanc, sombre et damier, y compris dans le cadre de 96 pixels.",
+        "La référence principale est une génération antérieure du projet. Aucun gros plan indépendant du jeu original ne certifie cette texture, sa transparence optique ou l’implantation des reflets. La lumière et les effets intérieurs sont dessinés dans un PNG unique."
+      ]
+    },
+    {
+      "id": "crash-bandicoot-illustration",
+      "asset": "assets/crash-bandicoot/illustration.png",
+      "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920",
+      "width": 1536,
+      "height": 1024,
+      "bbox": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "marginPixels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alphaRange": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "visiblePixels": 1572864,
+      "requiresTransparency": false,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "references": [
+        {
+          "src": "assets/crash-bandicoot/reference-illustration.png",
+          "sha256": "809aec6c189a1024540cb98669c31fdcfcf0df39dfe9a9047902e9f8fdec5359",
+          "role": "local-comparison-reference"
+        }
+      ],
+      "reviewStatus": "recognizable-study",
+      "observations": [
+        "Le basalte facetté, la lave en contrebas, les palmiers orange, les masses de végétation et le volcan reprennent les formes de la capture officielle de Crash 4. Le chemin sec du premier plan est large et visuellement continu, sans personnage.",
+        "Le tracé du chemin, la distribution des rochers et les distances forment une nouvelle composition. Ils ne constituent pas une reproduction mesurée d’un niveau précis. Les limites de collision, les sauts et les calques de profondeur restent à construire."
+      ]
+    },
+    {
+      "id": "crash-bandicoot-decor",
+      "asset": "assets/crash-bandicoot/decor.png",
+      "sha256": "7acef87f94bf62b4018635f4e25fd1de5f47cd001d27d04e0e80bcdff7b10057",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        90,
+        417,
+        1168,
+        942
+      ],
+      "marginPixels": [
+        90,
+        417,
+        86,
+        312
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 1278354,
+      "visiblePixels": 283532,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "references": [
+        {
+          "src": "assets/crash-bandicoot/reference-decor.png",
+          "sha256": "809aec6c189a1024540cb98669c31fdcfcf0df39dfe9a9047902e9f8fdec5359",
+          "role": "local-comparison-reference"
+        }
+      ],
+      "reviewStatus": "reinterpretation",
+      "observations": [
+        "Le module entier reprend le basalte sombre, les facettes éclairées orange et un petit palmier. Son tablier reste sec et les deux supports sont complets. Le centre de l’arche laisse réellement voir le fond sur blanc, sombre et damier.",
+        "La forme du pont est une proposition modulaire, sans pièce canonique relevée à l’échelle. Sa courbe, ses raccords et ses collisions doivent encore être adaptés à la caméra et au moteur. L’éclairage orange est déjà dessiné."
+      ]
+    },
+    {
+      "id": "crash-bandicoot-prop",
+      "asset": "assets/crash-bandicoot/prop.png",
+      "sha256": "b04670fb40946f8cd6ed28d620994a37258b1f9fb4d6069cd74b2bb604b78e13",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        81,
+        416,
+        1172,
+        925
+      ],
+      "marginPixels": [
+        81,
+        416,
+        82,
+        329
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 1251410,
+      "visiblePixels": 304902,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "references": [
+        {
+          "src": "assets/crash-bandicoot/reference-prop.png",
+          "sha256": "7e047643f8e329264f6b02df490b98557b5eb36f594de676379874fedcdf06f8",
+          "role": "local-comparison-reference"
+        }
+      ],
+      "reviewStatus": "recognizable-study",
+      "observations": [
+        "Les deux chaussures rouges sont vides et entières. Les lacets clairs, les semelles claires et les panneaux latéraux rouges suivent les masses lisibles de la référence Crash 4. Les contours restent propres sur les trois fonds et la paire se reconnaît dans le cadre de 96 pixels.",
+        "Les angles des deux chaussures diffèrent. Une paire dans un même PNG ne constitue pas deux sprites équipables indépendants. Les proportions exactes, le raccord au pied et les autres faces restent à vérifier. Les mitaines de l’ancien équipement groupé restent uniquement dans la comparaison."
+      ]
+    },
+    {
+      "id": "spyro-illustration",
+      "asset": "assets/spyro/illustration.png",
+      "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27",
+      "width": 1536,
+      "height": 1024,
+      "bbox": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "marginPixels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alphaRange": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "visiblePixels": 1572864,
+      "requiresTransparency": false,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "references": [
+        {
+          "src": "assets/spyro/reference-illustration.jpg",
+          "sha256": "fc9762cabb87396c1e31de6329dfc77f66c21df5488c8cd436c943fbede8d930",
+          "role": "local-comparison-reference"
+        }
+      ],
+      "reviewStatus": "recognizable-study",
+      "observations": [
+        "Les îles flottantes, la pierre sable, les toits orange et turquoise, les fenêtres à joyaux verts et le ciel violet reprennent le langage visible dans la capture Reignited. Le premier plan pavé et herbeux fournit une grande zone de sol visible, reliée au pont et aux accès des bâtiments.",
+        "La disposition des îles et des bâtiments est nouvelle. Le tablier turquoise possède une texture brillante déjà dessinée et ses propriétés praticables devront être définies dans le moteur. Cette image ne certifie ni les distances, ni la géométrie d’une carte canonique nommée, ni les collisions."
+      ]
+    },
+    {
+      "id": "spyro-decor",
+      "asset": "assets/spyro/decor.png",
+      "sha256": "84a12a447621444c14c225e63ca846b6547a47795a820e0f60af0e4dc3cded0f",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        47,
+        508,
+        1204,
+        909
+      ],
+      "marginPixels": [
+        47,
+        508,
+        50,
+        345
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 1267488,
+      "visiblePixels": 294260,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "references": [
+        {
+          "src": "assets/spyro/reference-decor.jpg",
+          "sha256": "fc9762cabb87396c1e31de6329dfc77f66c21df5488c8cd436c943fbede8d930",
+          "role": "local-comparison-reference"
+        }
+      ],
+      "reviewStatus": "reinterpretation",
+      "observations": [
+        "Le pont isolé conserve les pierres sable, le tablier turquoise, les bordures dorées et les joyaux verts de la famille. Les deux appuis et l’arche sont entiers. Le vide sous le tablier est réellement transparent et les contours se lisent sur les trois fonds.",
+        "Le nombre de pierres, les joyaux, les proportions et la courbe de l’arche forment une reconstruction. Le module ne fournit pas un relevé de la pièce canonique. Sa perspective, sa lumière et la texture du tablier sont déjà dessinées."
+      ]
+    },
+    {
+      "id": "spyro-prop",
+      "asset": "assets/spyro/prop.png",
+      "sha256": "b7812d414a70460aa2e683cb53771196213171f02c6a5a5a7ec76a77f77595f7",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        271,
+        363,
+        982,
+        848
+      ],
+      "marginPixels": [
+        271,
+        363,
+        272,
+        406
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 1334651,
+      "visiblePixels": 224277,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "references": [
+        {
+          "src": "assets/spyro/reference-prop.jpg",
+          "sha256": "c44742948d5594f99ac1a681ea14a25fcd4661c77f032fa05f787438e9e70e30",
+          "role": "local-comparison-reference"
+        }
+      ],
+      "reviewStatus": "recognizable-study",
+      "observations": [
+        "La gemme verte est unique, entière et facettée. Elle reprend la grande silhouette oblique et la couleur de la petite gemme visible dans la capture officielle. Ses grandes facettes restent lisibles dans le cadre de 96 pixels et le détourage ne produit pas de halo fortement visible sur les trois fonds.",
+        "L’objet de la référence occupe une très petite zone de l’image source. Le nombre exact de facettes, leur orientation, la réfraction et les proportions de toutes les faces ne peuvent pas être certifiés à partir de cette seule vue. Le reflet lumineux est déjà dessiné dans le PNG."
+      ]
+    },
+    {
+      "id": "portal-illustration",
+      "asset": "assets/portal/illustration.png",
+      "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751",
+      "width": 1536,
+      "height": 1024,
+      "bbox": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "marginPixels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alphaRange": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "visiblePixels": 1572864,
+      "requiresTransparency": false,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "references": [
+        {
+          "src": "assets/portal/reference-illustration.jpg",
+          "sha256": "caed25be9d22abf178eaf9ec7d4befdced8f3c83540295400aa7ebeace93dcd5",
+          "role": "local-comparison-reference"
+        }
+      ],
+      "reviewStatus": "recognizable-study",
+      "observations": [
+        "Les panneaux blanc-gris usés, les structures métalliques, les points cyan et l’ascenseur cylindrique reprennent les matières de la capture Portal 2. Le grand sol du premier plan, le couloir à droite et les marches restent dégagés et visibles. Aucun personnage ni interface ne sont présents.",
+        "La disposition des passerelles, le couloir, les ouvertures et les distances forment une nouvelle salle. L’ascenseur reste suspendu dans la composition. Son accès fonctionnel, son mouvement, les circuits logiques des points cyan et les collisions ne sont pas établis. Cette image ne reproduit pas une chambre canonique relevée à l’échelle."
+      ]
+    },
+    {
+      "id": "portal-sprite",
+      "asset": "assets/portal/sprite.png",
+      "sha256": "dcad566fc6a10f5daafa17344e363b03f6581d2178bc2a6d890f97e2eb3e8506",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        426,
+        32,
+        824,
+        1212
+      ],
+      "marginPixels": [
+        426,
+        32,
+        430,
+        42
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 1305467,
+      "visiblePixels": 244354,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "references": [
+        {
+          "src": "assets/portal/reference-sprite.png",
+          "sha256": "c70c53827a69a8c4bcd223413655cc1bc8cae8ba68ca27b1d498129bc12dc8d8",
+          "role": "local-comparison-reference"
+        }
+      ],
+      "reviewStatus": "single-pose-study",
+      "observations": [
+        "Chell porte le débardeur blanc, la bande bleu clair, la combinaison orange abaissée et nouée à la taille et les Long Fall Boots à ressorts arrière. Les cheveux sont attachés, les mains sont vides et le corps, les deux jambes et les deux bottes sont entièrement cadrés. Le détourage reste propre sur les trois fonds et la silhouette se lit dans les cadres de 64 × 96 et 128 × 192 pixels.",
+        "Le marquage Aperture est présent sur le débardeur malgré l’exclusion du texte au prompt. Sa typographie, le visage idéalisé et les petites coutures restent à vérifier face au modèle source de faible définition. Une seule pose est fournie. L’atlas animé, le point d’appui et la stabilité entre images restent à produire."
+      ]
+    },
+    {
+      "id": "portal-decor",
+      "asset": "assets/portal/decor.png",
+      "sha256": "5fa67cbc0a61a30f008cd7f04d29c7254c1af720282eb43e4a6e6595ba5072f7",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        145,
+        99,
+        1109,
+        1153
+      ],
+      "marginPixels": [
+        145,
+        99,
+        145,
+        101
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 858213,
+      "visiblePixels": 699883,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "references": [
+        {
+          "src": "assets/portal/reference-decor.jpg",
+          "sha256": "caed25be9d22abf178eaf9ec7d4befdced8f3c83540295400aa7ebeace93dcd5",
+          "role": "local-comparison-reference"
+        }
+      ],
+      "reviewStatus": "recognizable-study",
+      "observations": [
+        "Le module corrigé possède maintenant un encadrement mécanique circulaire, cohérent avec la sortie de la capture Portal 2. Les panneaux clairs usés, les points cyan et le seuil plein restent conservés. Le passage est réellement transparent et le contour entier se lit sur les trois fonds.",
+        "Le candidat représente le cadre ouvert. Les panneaux de fermeture et leur mouvement ne sont pas fournis. Le diamètre exact, les fixations, les raccords et les collisions restent à vérifier face à la pièce canonique. L’ancien essai rectangulaire est conservé comme étude non validée."
+      ]
+    },
+    {
+      "id": "portal-prop",
+      "asset": "assets/portal/prop.png",
+      "sha256": "7a5ce7112f6cc31c717c368f33d932cff65fcbe9dc5499616880eded2990405c",
+      "width": 1254,
+      "height": 1254,
+      "bbox": [
+        149,
+        137,
+        1112,
+        1113
+      ],
+      "marginPixels": [
+        149,
+        137,
+        142,
+        141
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 1150790,
+      "visiblePixels": 400116,
+      "requiresTransparency": true,
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "references": [
+        {
+          "src": "assets/portal/reference-prop.png",
+          "sha256": "12e8edafe708ab1e348ff1997335c0fcd9c223e89cc7bc2c1a208f9ce611a9a1",
+          "role": "local-comparison-reference"
+        }
+      ],
+      "reviewStatus": "recognizable-study",
+      "observations": [
+        "Les deux Long Fall Boots vides reprennent les coques blanches, les pointes et semelles noires, les mollets ouverts, les deux brides et les grands ressorts arrière du diagramme Aperture. Les deux bottes sont entièrement cadrées et les vides restent transparents sur les trois fonds.",
+        "Une paire dans le même PNG ne constitue pas deux sprites indépendants. Les géométries cachées, les raccords aux jambes, l’écartement et les déformations du ressort restent à vérifier. Les vues des deux bottes sont des interprétations de la référence unique."
+      ]
+    }
+  ]
+}

@@ -32,7 +32,10 @@ def run(args):
         value = entry.get('batch', entry.get('batchId', 1))
         identity = str(value['id'] if isinstance(value, dict) else value)
         batch_entries.setdefault(identity, []).append(entry)
+    declared_batches = catalogue.get('batches', [])
+    latest_batch = str(declared_batches[-1]['id']) if declared_batches else next(reversed(batch_entries))
     attempts_entries = [entry for entry in entries if entry.get('attempts')]
+    canonical_entries = [entry for entry in entries if entry.get('canonicalReferences')]
     sprite_entries = [entry['id'] for entry in generated if entry.get('category') == 'sprite' and entry.get('oldLayout')]
     args.output.mkdir(parents=True, exist_ok=True)
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=str(root)))
@@ -80,11 +83,20 @@ def run(args):
                             assert page.locator(selector).get_attribute('href').endswith(declared['review'][key])
                             response = context.request.get(page.locator(selector).get_attribute('href'))
                             assert response.ok, declared['review'][key]
+                        archived_reports = [batch for batch in declared_batches if str(batch['id']) != identity and all(batch.get('review', {}).get(key) for key in ['markdown', 'json', 'capture'])]
+                        expect(page.locator('#report-archive-links a')).to_have_count(len(archived_reports))
+                        for index, batch in enumerate(archived_reports):
+                            link = page.locator('#report-archive-links a').nth(index)
+                            assert link.get_attribute('href').endswith(batch['review']['markdown'])
+                            assert context.request.get(link.get_attribute('href')).ok
                     expect(page.locator('#generated-total')).to_have_text(str(len(generated)))
                     assert f'batch={identity}' in page.url
                     page.reload(wait_until='networkidle')
                     expect(page.locator('#batch')).to_have_value(identity)
                     expect(page.locator('#batch-generated')).to_contain_text(f'{produced} / {len(rows)}')
+                    if identity == latest_batch:
+                        page.locator('#collection').evaluate('(element) => element.scrollIntoView({block: "start"})')
+                        page.screenshot(path=str(args.output / f'wave{latest_batch}-{width}.png'))
                 page.locator('#reset').click()
                 expect(page.locator('#batch')).to_have_value('')
                 page.goto(f'{base}?asset=naruto-sprite', wait_until='networkidle')
@@ -96,8 +108,9 @@ def run(args):
                 # Decode every candidate and every archived image without fetching remote sources.
                 source_rows = []
                 for entry in entries:
-                    for field in ['old', 'reference'] + (['candidate'] if entry in generated else []):
-                        source = entry.get(field)
+                    sources = [entry.get(field) for field in ['old', 'reference'] + (['candidate'] if entry in generated else [])]
+                    sources.extend(entry.get('canonicalReferences', []))
+                    for source in sources:
                         if source and source.get('src'):
                             source_rows.append({'src': source['src'], 'width': source.get('width'), 'height': source.get('height')})
                 decoded = page.evaluate('''async (rows) => await Promise.all(rows.map(row => new Promise((resolve, reject) => {
@@ -195,6 +208,44 @@ def run(args):
                     page.locator('button[data-background="white"]').click()
                     page.locator('.side-pair .image-pane').last.screenshot(path=str(args.output / f'{identity}-white-{width}.png'))
                     page.keyboard.press('Escape')
+                # Official captures have independent local previews and explicit external links.
+                for entry in canonical_entries:
+                    page.goto(f"{base}?asset={entry['id']}", wait_until='networkidle')
+                    page.locator('.review-details summary').click()
+                    expect(page.locator('.project-reference')).to_be_visible()
+                    expect(page.locator('#canonical-references')).to_be_visible()
+                    expect(page.locator('[data-canonical-reference]')).to_have_count(len(entry['canonicalReferences']))
+                    for index, source in enumerate(entry['canonicalReferences']):
+                        row = page.locator(f'[data-canonical-reference="{index}"]')
+                        expect(row.locator('h4')).to_have_text(source['label'])
+                        expect(row.locator('.reference-scope')).to_have_text(source['scope'])
+                        preview = row.locator('img')
+                        assert preview.get_attribute('src').startswith(base)
+                        assert preview.get_attribute('src').endswith(source['src'])
+                        preview.evaluate('(element) => element.decode()')
+                        expect(preview).to_be_visible()
+                        assert preview.evaluate('(element) => element.naturalWidth') == source['width']
+                        assert preview.evaluate('(element) => element.naturalHeight') == source['height']
+                        local = row.locator('[data-canonical-file]')
+                        assert local.get_attribute('href').endswith(source['src'])
+                        response = context.request.get(local.get_attribute('href'))
+                        assert response.ok, source['src']
+                        assert hashlib.sha256(response.body()).hexdigest() == source['sha256']
+                        for attribute, key in [('data-canonical-page', 'pageUrl'), ('data-canonical-original', 'url')]:
+                            if source.get(key):
+                                external_link = row.locator(f'[{attribute}]')
+                                assert external_link.get_attribute('href') == source[key]
+                                assert external_link.get_attribute('target') == '_blank'
+                                assert 'noopener' in external_link.get_attribute('rel')
+                    if entry == canonical_entries[0]:
+                        page.locator('#canonical-references').evaluate('''(element) => {
+                          element.scrollIntoView({block: "start"});
+                          const dialog = element.closest('dialog');
+                          dialog.scrollTop -= dialog.querySelector('.dialog-head').getBoundingClientRect().height + 12;
+                        }''')
+                        page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+                        page.screenshot(path=str(args.output / f'canonical-references-{width}.png'))
+                    page.keyboard.press('Escape')
                 for entry in attempts_entries:
                     saved_attempts = [attempt for attempt in entry['attempts'] if attempt.get('src')]
                     before = len(requested)
@@ -270,7 +321,7 @@ def run(args):
                 assert not errors, errors
                 assert not bad, bad
                 assert not external, external
-                results.append({'width': width, 'height': height, 'decodedImages': len(decoded), 'generated': len(generated), 'blocked': len(blocked), 'batches': {identity: len(rows) for identity, rows in batch_entries.items()}, 'archivedAttempts': sum(sum(bool(attempt.get('src')) for attempt in entry['attempts']) for entry in attempts_entries), 'spriteComparisons': len(sprite_entries), 'comparisonProfileURL': 'passed', 'pageErrors': errors, 'httpErrors': bad, 'remoteRequests': external, 'result': 'passed'})
+                results.append({'width': width, 'height': height, 'decodedImages': len(decoded), 'generated': len(generated), 'blocked': len(blocked), 'batches': {identity: len(rows) for identity, rows in batch_entries.items()}, 'latestBatchCapture': f'wave{latest_batch}-{width}.png', 'archivedReports': 'passed', 'canonicalReferenceFiles': sum(len(entry['canonicalReferences']) for entry in canonical_entries), 'archivedAttempts': sum(sum(bool(attempt.get('src')) for attempt in entry['attempts']) for entry in attempts_entries), 'spriteComparisons': len(sprite_entries), 'comparisonProfileURL': 'passed', 'pageErrors': errors, 'httpErrors': bad, 'remoteRequests': external, 'result': 'passed'})
                 print(json.dumps(results[-1]), flush=True)
                 context.close()
             # Recover from unavailable local images and an unavailable catalogue.

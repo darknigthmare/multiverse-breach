@@ -47,6 +47,16 @@ async function metadata(file) {
   return { sha256: hash(data), bytes: data.length, width: meta.width, height: meta.height, alpha: Boolean(meta.hasAlpha) };
 }
 
+async function externalReference(reference) {
+  const { src, sha256, url, pageUrl, label, scope, fetchedAt, sourceType } = reference;
+  if (!src || path.isAbsolute(src) || src.includes('\\') || src.split('/').includes('..')) throw Error('Chemin de référence externe invalide');
+  if (!label || !scope || !fetchedAt || sourceType !== 'official-store-capture') throw Error(`Provenance externe incomplète ${src}`);
+  for (const address of [url, pageUrl]) if (!['https:', 'http:'].includes(new URL(address).protocol)) throw Error(`URL de référence externe invalide ${src}`);
+  const measured = await metadata(path.join(output, src));
+  if (measured.sha256 !== sha256) throw Error(`Référence externe modifiée ${src}`);
+  return { src, ...measured, url, pageUrl, label, scope, fetchedAt, sourceType };
+}
+
 async function preserve(sourcePath, relative, sourceCommit) {
   const target = path.join(output, relative);
   const source = path.join(sourceRoot, sourcePath);
@@ -91,6 +101,7 @@ for (const family of provenance.families) for (const category of kinds) {
   const oldFile = family.oldFileNames?.[category] || `old-${category}${path.extname(source)}`;
   const old = await preserve(source, `assets/${family.id}/${oldFile}`, sourceCommit);
   const reference = await preserve(referenceSource, `assets/${family.id}/reference-${category}${path.extname(referenceSource)}`, sourceCommit);
+  const canonicalReferences = await Promise.all((family.canonicalReferences || []).filter(item => item.categories.includes(category)).map(externalReference));
   const historical = [];
   for (const item of family.historicalSources?.[category] || []) historical.push({ ...await preserve(item.sourcePath, `assets/${family.id}/${item.file}`, sourceCommit), label: item.label });
   const candidatePath = `assets/${family.id}/${category}.png`;
@@ -119,6 +130,7 @@ for (const family of provenance.families) for (const category of kinds) {
     ...(attempts.length ? { attempts, attemptLog: attemptLogs.get(batch).name } : {}),
     candidate: { src: candidatePath, label: 'Nouvelle étude à revoir', ...measured, ...(category === 'sprite' ? { animationFrames: 1, classification: 'single-pose-study', runtimeAtlasReady: false } : {}) },
     reference: { ...reference, url: family.referenceUrlOverrides?.[category] || family.referenceUrl, label: 'Référence du projet et source de continuité' },
+    ...(canonicalReferences.length ? { canonicalReferences } : {}),
     brief, prompt, checks, notes: [
       'Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.',
       ...(category === 'sprite' ? ['Nouvelle étude en pose unique. L’ancien atlas animé reste conservé. Cette image ne remplace pas ses animations.', `Atlas antérieur documenté ${family.spriteLayout.columns} × ${family.spriteLayout.rows} (${family.spriteLayout.frames} poses).`] : []),

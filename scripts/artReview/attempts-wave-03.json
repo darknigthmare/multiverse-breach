@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "batch": 3,
+  "scope": "Historique des essais conservés et des refus du service. Une image produite ne vaut pas validation visuelle. Les essais sans fichier n’ont pas produit de candidat.",
+  "entries": [
+    {
+      "id": "crash-bandicoot-sprite-refused-01",
+      "entryId": "crash-bandicoot-sprite",
+      "label": "Crash 4 · pose neutre refusée",
+      "outcome": "blocked",
+      "stage": "output",
+      "code": "moderation_blocked",
+      "category": "other",
+      "requestId": "47bf1d17-eec7-44a0-91b5-614a40754432",
+      "promptId": "crash-bandicoot-sprite",
+      "reason": "Le service d’images a refusé la tentative de pose neutre au stade output, catégorie other. Aucun PNG produit. Le prompt exact est conservé dans prompts-wave-03.json. Aucune relance de cette demande prévue."
+    },
+    {
+      "id": "spyro-sprite-refused-01",
+      "entryId": "spyro-sprite",
+      "label": "Spyro Reignited · pose neutre refusée",
+      "outcome": "blocked",
+      "stage": "output",
+      "code": "moderation_blocked",
+      "category": "other",
+      "requestId": "1e2edcc4-afee-4868-b5ee-e46e73f7310d",
+      "promptId": "spyro-sprite",
+      "reason": "Le service d’images a refusé la tentative de pose neutre au stade output, catégorie other. Aucun PNG produit. Le prompt exact est conservé dans prompts-wave-03.json. Aucune relance de cette demande."
+    },
+    {
+      "id": "final-fantasy-vii-sprite-refused-01",
+      "entryId": "final-fantasy-vii-sprite",
+      "label": "Cloud original 1997 · pose neutre refusée",
+      "outcome": "blocked",
+      "stage": "output",
+      "code": "moderation_blocked",
+      "category": "other",
+      "requestId": "c8d31b41-9948-43df-9ffc-07afc7aa5041",
+      "promptId": "final-fantasy-vii-sprite",
+      "reason": "Le service d’images a refusé la tentative de pose neutre au stade output, catégorie other. Aucun PNG produit. Le prompt exact est conservé dans prompts-wave-03.json. Aucune relance de cette demande."
+    },
+    {
+      "id": "portal-decor-rectangular-01",
+      "entryId": "portal-decor",
+      "label": "Premier cadre rectangulaire conservé",
+      "outcome": "produced-unapproved",
+      "status": "superseded",
+      "src": "assets/portal/decor-attempt-01.png",
+      "sha256": "d8cbdebb7af52955cafea5540dfd394734c5a213e83fecbf899b5b6149938214",
+      "prompt": "Create ONE complete independent Aperture Science architectural module from Portal 2 (Valve, 2011), using the attached official test-chamber screenshot for its panel and machinery language. A short freestanding doorway segment with two white-grey tiled side pillars, a dark inset steel frame, a modest mechanical lintel and a short flat pale tiled threshold. A thin cyan indicator strip is integrated along one frame edge. Three-quarter orthographic front view, whole top and base visible, doorway opening genuinely transparent all the way through. Restrained manufactured materials, pale panel seams and precise dark mechanical recesses, readable clean silhouette, hand-painted 2D game asset with cool upper-left lighting. Square truly transparent background with every component inside central 75 percent and ample blank margin on every side. No wall stretching out of frame, background room, floor plane, glass filling the opening, sky, human, robot, turret, portal energy, cube, labels, icons, lettering, numerals, hazard text, logo, shadow disk or extra module.",
+      "reason": "Le premier prompt demandait un encadrement mécanique générique. La revue a relevé que la porte de sortie de la référence Portal 2 est circulaire. Ce premier essai reste conservé pour comparaison et ne vaut pas reconstruction 1:1.",
+      "bytes": 1217227,
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "id": "portal-decor-circular-02",
+      "entryId": "portal-decor",
+      "label": "Cadre circulaire corrigé · candidat actuel",
+      "outcome": "produced-review-pending",
+      "reason": "Correction de l’ouverture rectangulaire après comparaison avec la porte circulaire de la capture Portal 2. Matières et présentation isolée conservées. Mesures exactes, volets et intégration à vérifier.",
+      "src": "assets/portal/decor.png",
+      "sha256": "5fa67cbc0a61a30f008cd7f04d29c7254c1af720282eb43e4a6e6595ba5072f7",
+      "bytes": 1664923,
+      "width": 1254,
+      "height": 1254
+    }
+  ]
+}

@@ -22,7 +22,13 @@ async function inspect(asset, entry, type) {
   try {
     const bytes = await readFile(file), actual = createHash('sha256').update(bytes).digest('hex');
     if (actual !== asset.sha256) fail(`${entry.id} ${type} empreinte différente`);
-    if (type !== 'candidate') {
+    if (type === 'canonical-reference') {
+      if (asset.sourceType !== 'official-store-capture' || !asset.label || !asset.scope || !asset.fetchedAt || asset.sourceGitBlob || asset.sourcePath) fail(`${entry.id} ${type} provenance externe invalide`);
+      for (const address of [asset.url, asset.pageUrl]) {
+        try { if (!['https:', 'http:'].includes(new URL(address).protocol)) throw Error('protocole'); }
+        catch { fail(`${entry.id} ${type} URL invalide`); }
+      }
+    } else if (type !== 'candidate') {
       const gitBlob = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
       if (actual !== asset.sourceSha256 || gitBlob !== asset.sourceGitBlob || !asset.sourcePath) fail(`${entry.id} ${type} source différente`);
     }
@@ -39,9 +45,21 @@ for (const entry of catalogue.entries) {
   const tally = batchCounts[entry.batch || 1] ||= { entries: 0, generated: 0, blocked: 0, queued: 0 };
   tally.entries++;
   if (entry.runtimeIntegrated !== false || entry.canonicalFidelityApproved !== false || entry.artisticReview !== 'pending') fail(`${entry.id} statut artistique ou intégration non documenté`);
+  if (entry.generation?.promptSha256) {
+    if (createHash('sha256').update(entry.prompt || '').digest('hex') !== entry.generation.promptSha256) fail(`${entry.id} prompt exécuté différent`);
+    if (entry.generation.transparentBackground !== (entry.category !== 'illustration') || !entry.generation.inputReferences?.length) fail(`${entry.id} paramètres de génération incomplets`);
+    for (const reference of entry.generation.inputReferences || []) {
+      if (!reference.src || path.isAbsolute(reference.src) || reference.src.includes('\\') || reference.src.split('/').includes('..')) { fail(`${entry.id} entrée de génération invalide`); continue; }
+      try {
+        const bytes = await readFile(path.join(folder, reference.src));
+        if (createHash('sha256').update(bytes).digest('hex') !== reference.sha256) fail(`${entry.id} référence de génération différente`);
+      } catch { fail(`${entry.id} référence de génération absente`); }
+    }
+  }
   if (entry.old?.src === entry.candidate?.src) fail(`${entry.id} ancien fichier écrasé`);
   if (await inspect(entry.old, entry, 'old')) preserved++;
   await inspect(entry.reference, entry, 'reference');
+  for (const reference of entry.canonicalReferences || []) await inspect(reference, entry, 'canonical-reference');
   for (const item of entry.historical || []) await inspect(item, entry, 'historical');
   for (const attempt of entry.attempts || []) {
     if (!attempt.id || !attempt.reason || !['blocked', 'produced', 'produced-unapproved', 'produced-review-pending'].includes(attempt.outcome)) fail(`${entry.id} essai non documenté`);
@@ -51,7 +69,8 @@ for (const entry of catalogue.entries) {
   if (entry.status === 'blocked') {
     tally.blocked++;
     if (entry.generation?.status !== 'blocked' || !entry.generation.reason || !entry.generation.attempts) fail(`${entry.id} refus non documenté`);
-    warnings.push(`${entry.id} génération refusée par l’outil (${entry.generation?.attempts || 0} tentatives)`); continue;
+    const attempts = entry.generation?.attempts || 0;
+    warnings.push(`${entry.id} génération refusée par l’outil (${attempts} ${attempts === 1 ? 'tentative' : 'tentatives'})`); continue;
   }
   if (entry.status !== 'generated') { tally.queued++; warnings.push(`${entry.id} génération en attente`); continue; }
   generated++;

@@ -243,6 +243,7 @@ function link(parent, text, source, download = false) {
   if (download) a.setAttribute('download', '')
   else { a.target = '_blank'; a.rel = 'noopener noreferrer' }
   parent.append(a)
+  return a
 }
 function populateReview() {
   if (!current) return
@@ -302,9 +303,46 @@ function populateReview() {
   $('#notes-section').hidden = notes.length === 0
   const reference = $('#reference')
   reference.replaceChildren()
-  if (current.reference?.label) reference.append(node('p', '', current.reference.label))
-  if (current.reference?.src) { const thumb = image(current.reference, `Référence de ${current.title}`, false); thumb.classList.add('reference-thumb'); reference.append(thumb) }
-  if (current.reference?.url) link(reference, 'Consulter la référence →', current.reference.url)
+  if (current.reference) {
+    const projectReference = node('section', 'project-reference')
+    projectReference.append(node('h3', '', 'Référence conservée dans le projet'))
+    if (current.reference.label) projectReference.append(node('p', '', current.reference.label))
+    if (current.reference.src) { const thumb = image(current.reference, `Référence du projet pour ${current.title}`, false); thumb.classList.add('reference-thumb'); projectReference.append(thumb) }
+    if (current.reference.url) link(projectReference, 'Consulter la référence du projet →', current.reference.url)
+    reference.append(projectReference)
+  }
+  const canonicalReferences = Array.isArray(current.canonicalReferences) ? current.canonicalReferences : []
+  if (canonicalReferences.length) {
+    const canonical = node('section', 'canonical-references')
+    canonical.id = 'canonical-references'
+    canonical.append(node('h3', '', 'Références canoniques documentées'))
+    canonical.append(node('p', '', 'Ces sources documentent les éléments précisés dans leur portée. Les comparaisons issues du projet restent présentées séparément.'))
+    for (const [index, source] of canonicalReferences.entries()) {
+      const row = node('article', 'canonical-reference')
+      row.dataset.canonicalReference = String(index)
+      row.append(node('h4', '', source.label || `Référence ${index + 1}`))
+      const local = validPath(source.src)
+      if (local && new URL(local).origin === location.origin) {
+        const thumb = image(source, source.label || `Référence canonique de ${current.title}`, false)
+        thumb.classList.add('reference-thumb')
+        row.append(thumb)
+        const file = link(row, 'Ouvrir la capture conservée →', local)
+        if (file) file.dataset.canonicalFile = 'true'
+      }
+      if (source.scope) row.append(node('p', 'reference-scope', source.scope))
+      if (source.pageUrl) {
+        const page = link(row, 'Consulter la page source →', source.pageUrl)
+        if (page) page.dataset.canonicalPage = 'true'
+      }
+      if (source.url) {
+        const original = link(row, 'Ouvrir le fichier source →', source.url)
+        if (original) original.dataset.canonicalOriginal = 'true'
+      }
+      if (source.sha256) row.append(node('code', 'reference-hash', `SHA-256 ${source.sha256}`))
+      canonical.append(row)
+    }
+    reference.append(canonical)
+  }
   const attemptLog = validPath(current.attemptLog)
   $('#attempt-log').replaceChildren()
   $('#attempt-log').hidden = !attemptLog || new URL(attemptLog).origin !== location.origin

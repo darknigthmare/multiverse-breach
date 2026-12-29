@@ -14,7 +14,9 @@ def archive_gallery(root, output):
     catalogue = json.loads((gallery / 'catalogue.json').read_text(encoding='utf-8'))
     generated = [entry for entry in catalogue['entries'] if entry['status'] == 'generated']
     for entry in catalogue['entries']:
-        required = [entry.get('old'), entry.get('reference')]
+        required = [entry.get('old'), entry.get('reference'),
+                    *entry.get('historical', []), *entry.get('attempts', []),
+                    *entry.get('canonicalReferences', [])]
         if entry['status'] == 'generated':
             required.append(entry.get('candidate'))
         for asset in required:
