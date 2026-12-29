@@ -1,0 +1,3054 @@
+{
+  "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+  "batch": "wave-06",
+  "totals": {
+    "planned": 64,
+    "toolCalls": 66,
+    "blockedEvents": 15,
+    "rawOutputs": 51,
+    "generated": 50,
+    "blocked": 14,
+    "notStarted": 0,
+    "technicalPassed": 50,
+    "visualFailures": 1,
+    "visualReviewed": 50,
+    "canonicalApproved": 0,
+    "runtimeIntegrated": 0
+  },
+  "cumulativeTotals": {
+    "planned": 128,
+    "toolCalls": 130,
+    "blockedEvents": 40,
+    "rawOutputs": 90,
+    "generated": 89,
+    "blocked": 39,
+    "notStarted": 0,
+    "technicalPassed": 89,
+    "visualFailures": 4,
+    "visualReviewed": 89,
+    "canonicalApproved": 0,
+    "runtimeIntegrated": 0
+  },
+  "lanes": [
+    {
+      "id": "missing-characters",
+      "batch": "wave-06",
+      "scope": "24 new exact active enemy/boss resolved rasters absent at sourceCommit; each production conditioned on a visually inspected independent source image. No global identity-absence claim.",
+      "audit": {
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "globalAudit": "bulk/wave-06/missing-global-audit.json",
+        "actors": 4937,
+        "actorsWithMissingRaster": 1469,
+        "heroesWithMissingRaster": 0,
+        "planned": 24,
+        "previousWaveExcluded": true,
+        "canonicalApprovals": 0,
+        "runtimeIntegrated": 0,
+        "referenceImagesInspectedBeforeGeneration": 24,
+        "selectionNotes": [
+          "TwoFace reservation replaced by DIO because accessible TwoFace picture was comic continuity, not TheDarkKnight2008.",
+          "Maul reference is Solo2018, Ocelot is MGSV2015; these exact incarnations are explicitly locked rather than passed off as1999/1998.",
+          "Initial I-No image from EpicSeven crossover excluded; Strive source render replaces it before generation."
+        ],
+        "productionOutcome": {
+          "planned": 24,
+          "attempted": 24,
+          "generated": 13,
+          "blocked": 11,
+          "productionAttemptCoveragePercent": 100,
+          "generatedOutputPercent": 54.17,
+          "technicalAlphaPassing": 13,
+          "eightPercentCoreMarginAt128": 13,
+          "twelvePercentCoreMarginAt128": 6,
+          "eightPercentAllNonzeroAlphaMargin": 0,
+          "haloFreeCertified": 0,
+          "canonicalFidelityApproved": 0,
+          "runtimeIntegrated": 0,
+          "globalMissingResolvedPathsRepaired": 0,
+          "scope": "New development candidates only, no live-game repairs, animations or automatic1:1 approval.",
+          "targetCount": 24,
+          "initialGenerationCalls": 24,
+          "authorizedCorrectionCalls": 2,
+          "totalGenerationCalls": 26,
+          "successfulPngOutputsIncludingHistorical": 14,
+          "generatedTargets": 13,
+          "blockedTargets": 11,
+          "historicalSourceFidelityFailures": 2,
+          "activeSourceFidelityFailures": 1,
+          "remainingGeneratedUnapproved": 12,
+          "blockedGenerationEvents": 12,
+          "correctionOutcomes": {
+            "Robert": "generated-material-correction-reviewed-with-limits",
+            "ImmortanJoe": "refused-no-retry-original-costume-still-failed"
+          }
+        },
+        "sourceDocumentCopies": [
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/StarWars/data/enemies.js",
+            "sourcePath": "DLC/StarWars/data/enemies.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "87c822fdf70718a7aaaf3d9802ca8b82e97d36f4",
+            "sha256": "8b17c05da70ddff1525ab1fdb5dc1c895cd98ccd6f7781a82eeceaf6f0784076",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          },
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/PiratesOfTheCaribbean/data/canonicalArchiveLore.js",
+            "sourcePath": "DLC/PiratesOfTheCaribbean/data/canonicalArchiveLore.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "52b65e028c3e112e5712d644de25dbdfcb68c816",
+            "sha256": "90f0b5e7bf23a67d029bcd8fc424e26b6ef5e8d63ab2661187dcf2c444d6f698",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          },
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/TheMummy/data/expandedUniverses.js",
+            "sourcePath": "DLC/TheMummy/data/expandedUniverses.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "90e8f03c99cc8cfae66b8c3f7fa4fc77ccfcb4bc",
+            "sha256": "a1c6c9e07ed7b0bc95293ad8475b8a033988ff49c8a901363a567f65f186b8c4",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          },
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/MetalGear/data/enemies.js",
+            "sourcePath": "DLC/MetalGear/data/enemies.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "d25a0ca727153bdfd05caaa15d08304afbb7e3a0",
+            "sha256": "7b286e3a2246f6ea57f33e17c0d8e03492b7d96be64222161f49905af432700f",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          },
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/CrashBandicoot/data/expandedUniverses.js",
+            "sourcePath": "DLC/CrashBandicoot/data/expandedUniverses.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "6a7c8477e965e8d6c6270e118209193739db190e",
+            "sha256": "0711e424a03ab53ed62dfa484407a6d5f724548ab2dd30fa25526f354639f2a6",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          },
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/M3GAN/data/loreWorldBossOverrides.js",
+            "sourcePath": "DLC/M3GAN/data/loreWorldBossOverrides.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "10c1df5bf2aa29fd5d92a499be955dfa431c76c9",
+            "sha256": "a82b8b656d2b8cbc13ca4ed12b03c72cbcf961c2c7c344dab03d51480de95bba",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          },
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/JoJosBizarreAdventure/data/requestedUniverseWave.js",
+            "sourcePath": "DLC/JoJosBizarreAdventure/data/requestedUniverseWave.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "b02f9de934f514e2c4078acb8b98ee55c78a107b",
+            "sha256": "2b466b8d9946a8dc33b4f3c7479cec5b29be68c504a5753bfe2d4c3a01cd896c",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          },
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/MadMax/data/enemies.js",
+            "sourcePath": "DLC/MadMax/data/enemies.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "a4a038dd18efc909ca47101da86f3c47413656f5",
+            "sha256": "a64043ac4af6f4ba6fd3d17b9cb65c6db6de2216dc6cec41904e67ddb8c1c790",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          },
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/Rocky/data/expandedUniverses.js",
+            "sourcePath": "DLC/Rocky/data/expandedUniverses.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "ed374e4a2a5f7a3d5554028dba81e515932a9a3f",
+            "sha256": "b54d4bcee0335e227d4a9df55f1d59a4e3c6bce8cfbe1e4085e9ab394bed6ce0",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          },
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/Rubber/data/expandedUniverses.js",
+            "sourcePath": "DLC/Rubber/data/expandedUniverses.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "0f7a1cfd114803667da3c64a27066052ba60dba4",
+            "sha256": "c5e0ec7352eba38569660e94d022a932cf82ca3665c8e374b0ef14dacb9b077e",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          },
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/H2G2/data/expandedUniverses.js",
+            "sourcePath": "DLC/H2G2/data/expandedUniverses.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "be7d7cd40fd23859292692c63cae6e72085baa2a",
+            "sha256": "89b72a0dbcb2e4d866cbb88aee4ab6e977fa7f66efeac2cec31cc505d821e0ee",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          },
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/Ghostbusters/data/expandedUniverses.js",
+            "sourcePath": "DLC/Ghostbusters/data/expandedUniverses.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "1f3dfef7bac89a84308cf4af7d6996eb0886a5c1",
+            "sha256": "2205951c75f06a7d6d3186d474772ed9eb556f7d00b0488ad09ccbfa82456db4",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          },
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/BuffyTheVampireSlayer/data/expandedUniverses.js",
+            "sourcePath": "DLC/BuffyTheVampireSlayer/data/expandedUniverses.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "46e613e5ea3f7cd102575433e4574a11b00381ac",
+            "sha256": "d3e9f50649ef8271691e0f4837aaf718bcd6773bd6a805bc96163d5c0461ad3e",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          },
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/TheSmurfs/data/expandedUniverses.js",
+            "sourcePath": "DLC/TheSmurfs/data/expandedUniverses.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "571bcd9d7bbd43c6b531e6aa24a9f6e6c08f5b55",
+            "sha256": "33cb6e0274ae33907f6fe89582d448ba9e33678feaf61abb2da2cbc3e2f1ea23",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          },
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/Tintin/data/expandedUniverses.js",
+            "sourcePath": "DLC/Tintin/data/expandedUniverses.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "029f0d8d37c7e1c2c42007bcb4aee5e9bbeaa93b",
+            "sha256": "2c17342d697e712381096d6dc7b998340158d0fe43af01b66a83a62850d6cd4b",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          },
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/GuiltyGear/data/loreAccuratePacks.js",
+            "sourcePath": "DLC/GuiltyGear/data/loreAccuratePacks.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "1d1b47be5f33c825039f57705f9ae1f7d2eab562",
+            "sha256": "d0c59a7d82c0c058e6e51aa602712f7655aa10892018ad5292f2cd888abedbab",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          },
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/GuiltyGear/data/enemies.js",
+            "sourcePath": "DLC/GuiltyGear/data/enemies.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "6d4d173bbe2879aaeb1aba6afea1bacaf2356e54",
+            "sha256": "d9d0b8db57e78189a96131dfe390d579688ad917a6bd3768125ede0bced8af39",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          },
+          {
+            "src": "assets/bulk-wave-06/missing/source-documents/DLC/BorutoNarutoNextGenerations/data/requestedUniverseWave.js",
+            "sourcePath": "DLC/BorutoNarutoNextGenerations/data/requestedUniverseWave.js",
+            "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+            "gitBlob": "645c8af77de484e1fe48a5c2fe85c9e2cb83cd6f",
+            "sha256": "ebffc70557a5025ce3de95a09e36fb2fcb500884eae84cf3d7b2e1516dd0674b",
+            "scope": "Exact current source file declaring this encounter identity. Chosen production image edition is separate from any missing game incarnation."
+          }
+        ],
+        "qaReport": "bulk/wave-06/missing-qa.json",
+        "contactSheet": "assets/bulk-wave-06/missing/source-candidate-72px.png",
+        "independentUniqueImageHashes": 24,
+        "completedAtUtc": "2026-12-29T10:37:21.305152+00:00",
+        "reviewCompletedAtUtc": "2026-12-29T10:31:02.650529+00:00",
+        "validationReport": "bulk/wave-06/missing-validation.json"
+      },
+      "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+      "registry": "bulk/wave-06/missing-characters.json",
+      "registrySha256": "0ede720c6084fc1ad42ed2836b9ca933771cbbcf734da8eaa172bba025388a8a",
+      "totals": {
+        "planned": 24,
+        "toolCalls": 26,
+        "blockedEvents": 12,
+        "rawOutputs": 14,
+        "generated": 13,
+        "blocked": 11,
+        "notStarted": 0,
+        "technicalPassed": 13,
+        "visualFailures": 1,
+        "visualReviewed": 13,
+        "canonicalApproved": 0,
+        "runtimeIntegrated": 0
+      }
+    },
+    {
+      "id": "character-repairs",
+      "batch": "wave-06",
+      "scope": "New source-backed hero reviews plus Barbara correction; planned selection may change before generation when source unqualified. Existing media remain byteexact; no runtime substitution.",
+      "audit": {
+        "selected": 24,
+        "scope": "One neutral fullbody pose per qualified target; not animation or approval.",
+        "sourcePresenceMethod": "Complete Git tree, canonical assetURLprojection and exact Gitblobcomparison.",
+        "priorRefusalsNotRetried": true,
+        "substitutions": [
+          {
+            "deferredActorId": "rayman_barbara",
+            "replacementActorId": "jax_rook",
+            "reason": "Casque ailes non qualifié en vue complète suffisamment nette; sourceNintendo estdujeu trop petit et RaymanPC inaccessible. PNGv05 conservé sansretouche.",
+            "deferredAttempts": 0
+          },
+          {
+            "deferredActorId": "cortana",
+            "replacementActorId": "nyra_vale",
+            "reason": "Seule vraie planche complète acquise estHalo4 alors que acteurcourant Halo3; ne pas mélangerlesmodèles. PortraitHalo3 incomplet.",
+            "deferredAttempts": 0
+          },
+          {
+            "deferredActorId": "atlas",
+            "replacementActorId": "elara_voss",
+            "reason": "Duo promotionnelValve masque desjoints et mainsAtlas; référencefullbody indépendante nonétablie, wikiinaccessible.",
+            "deferredAttempts": 0
+          },
+          {
+            "deferredActorId": "arbiter",
+            "replacementActorId": "seraphine_meridius",
+            "reason": "Modèle originalHalo2 nonqualifié; nombreuses images accessibles sontHalo2Anniversary ouHalo3, ne pasfusionner.",
+            "deferredAttempts": 0
+          },
+          {
+            "deferredActorId": "gumi",
+            "replacementActorId": "nefra_balance",
+            "reason": "RéférenceofficielleMegpoid2009 nonacquise; page officielle bloquéeparproxy. Ne pas traiter ancienatlas commeautoritécanon.",
+            "deferredAttempts": 0
+          },
+          {
+            "deferredActorId": "liquid_snake",
+            "replacementActorId": "celeste_ray",
+            "reason": "Dessins disponibles montrentmanteau alorsqueincarnationcourante duelREXtorse nu; corpsentier, tatouage et accessoires du modèle PS1 nonétablis.",
+            "deferredAttempts": 0
+          }
+        ],
+        "deferredExternalTargets": "assets/bulk-wave-06/characters/_qa/unqualified-targets.json",
+        "selectedExternalHeroes": 18,
+        "selectedInternalOriginalHeroes": 6,
+        "barbaraPriorCandidatePreserved": {
+          "src": "assets/bulk-wave-06/characters/rayman_barbara/wave05-uncorrected-antlers.png",
+          "sha256": "7d9f82f93323c1f64c540053ba186bf2e5e226dead3a5c6be7bed47641dec7bb",
+          "width": 1199,
+          "height": 1312,
+          "sourcePath": "docs/dev/art-review/assets/bulk-wave-05/characters/rayman_barbara/candidate.png",
+          "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+          "url": "",
+          "scope": "Historical generatedcandidate fromwave05, knownwrongbranchedhelmet; comparisononly, nevercanonicalidentityauthority.",
+          "viewed": false
+        },
+        "productionSummary": {
+          "entries": 24,
+          "generationCalls": 24,
+          "generated": 21,
+          "blocked": 3,
+          "completionGenerationPercent": 87.5,
+          "attemptsPerActor": 1,
+          "retriesAfterRefusal": 0,
+          "canonicalFidelityApprovals": 0,
+          "runtimeIntegrations": 0,
+          "referenceFiles": 58,
+          "fileChecks": 103,
+          "gitLfsHydratedChecks": 4,
+          "qaSheets": [
+            "assets/bulk-wave-06/characters/_qa/72px-review-1.png",
+            "assets/bulk-wave-06/characters/_qa/72px-review-2.png",
+            "assets/bulk-wave-06/characters/_qa/72px-review-3.png"
+          ],
+          "technicalReadyStrict8Percent": 0,
+          "scope": "Generation isnot1:1approval, animation or runtime integration; 6 deferredexternal targets receive no completioncredit.",
+          "generatedReviewedWithLimits": 21,
+          "canonicalFidelityPercent": 0,
+          "runtimeIntegrationPercent": 0
+        },
+        "reviewPendingGameEngine": true,
+        "executedGenerationSnapshot": "assets/bulk-wave-06/characters/_qa/execution-snapshot.json",
+        "deferredMediaChecks": 10,
+        "frozenAt": "2026-12-29T10:28:37.282577+00:00"
+      },
+      "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+      "registry": "bulk/wave-06/character-repairs.json",
+      "registrySha256": "9887776b218f94c8362ca7d3fbc121a719a82b78366b1431fdfe7b29d2f5fb14",
+      "totals": {
+        "planned": 24,
+        "toolCalls": 24,
+        "blockedEvents": 3,
+        "rawOutputs": 21,
+        "generated": 21,
+        "blocked": 3,
+        "notStarted": 0,
+        "technicalPassed": 21,
+        "visualFailures": 0,
+        "visualReviewed": 21,
+        "canonicalApproved": 0,
+        "runtimeIntegrated": 0
+      }
+    },
+    {
+      "id": "stage-repairs",
+      "batch": "wave-06",
+      "scope": "16 new source-specific environment studies; existing game images retained. No playable-map, global visual-fidelity or runtime-integration completion is implied.",
+      "audit": {
+        "selected": 16,
+        "previousWaveStageIdsExcluded": true,
+        "sourceAuthority": "Publisher screenshots of actual scene, source editions explicit; unknown official map names identified as pending, never silently asserted.",
+        "oldSourceGitVerified": 16,
+        "canonicalApprovals": 0,
+        "runtimeIntegrated": 0,
+        "discardedBeforeGeneration": [
+          {
+            "id": "w06-stage-doom-tech-corridor",
+            "universe": "Doom",
+            "reason": "Steam DOOM bundle screenshots did not identify E1M1; source map uncertain. Replaced with Aburaya supported by official Ghibli film stills. No generation call was made for the discarded proposal."
+          }
+        ],
+        "referenceImages": 22,
+        "nativeOutputsReviewed": 16,
+        "generated": 16,
+        "blocked": 0,
+        "calls": 16,
+        "sourceSceneSubstitutionsAvoidedBeforeGeneration": [
+          "DoomE1M1unidentified replaced byGhibliAburaya",
+          "MassEffectCitadel replaced bysourceIlos",
+          "FalloutGoodsprings replaced bynamedHELIOSOne",
+          "PaydayFirstWorldBank replaced byBenevolentBank",
+          "Tomba dryDwarfForest assumption replaced byfloodedlakepier",
+          "FF7WonderSquare assumption replaced bywelcomearea",
+          "Halo hugegroundtower assumption replaced byskyHaloarc",
+          "Portal01thumbnail reading corrected tonative04/19",
+          "GearsFenixEstate assumption not adopted; precise view retained withlocalnamepending"
+        ],
+        "frozenAtUtc": "2026-12-29T10:30:38.117934+00:00"
+      },
+      "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+      "registry": "bulk/wave-06/stage-repairs.json",
+      "registrySha256": "083e4e4ff2ebc01c2c919921be21c7ea0834ea16433f03ed8a6eef833fca6b45",
+      "totals": {
+        "planned": 16,
+        "toolCalls": 16,
+        "blockedEvents": 0,
+        "rawOutputs": 16,
+        "generated": 16,
+        "blocked": 0,
+        "notStarted": 0,
+        "technicalPassed": 16,
+        "visualFailures": 0,
+        "visualReviewed": 16,
+        "canonicalApproved": 0,
+        "runtimeIntegrated": 0
+      }
+    }
+  ],
+  "browser": {
+    "manifestSha256": "9d6a00bcd615117e1e51fab9cfeee7f69c947c57318d8370378bdb27206108fc",
+    "totals": {
+      "planned": 128,
+      "toolCalls": 130,
+      "blockedEvents": 40,
+      "rawOutputs": 90,
+      "generated": 89,
+      "blocked": 39,
+      "notStarted": 0,
+      "technicalPassed": 89,
+      "visualFailures": 4,
+      "visualReviewed": 89,
+      "canonicalApproved": 0,
+      "runtimeIntegrated": 0
+    },
+    "sourceUnchanged": true,
+    "viewports": [
+      {
+        "viewport": [
+          1280,
+          920
+        ],
+        "decodedImages": 364,
+        "comparisons": 9,
+        "correctionHistories": 2,
+        "javascriptErrors": [],
+        "httpErrors": [],
+        "externalRequests": [],
+        "passed": true
+      },
+      {
+        "viewport": [
+          390,
+          844
+        ],
+        "decodedImages": 364,
+        "comparisons": 9,
+        "correctionHistories": 2,
+        "javascriptErrors": [],
+        "httpErrors": [],
+        "externalRequests": [],
+        "passed": true
+      },
+      {
+        "viewport": [
+          320,
+          568
+        ],
+        "decodedImages": 364,
+        "comparisons": 9,
+        "correctionHistories": 2,
+        "javascriptErrors": [],
+        "httpErrors": [],
+        "externalRequests": [],
+        "passed": true
+      },
+      {
+        "viewport": [
+          568,
+          320
+        ],
+        "decodedImages": 364,
+        "comparisons": 9,
+        "correctionHistories": 2,
+        "javascriptErrors": [],
+        "httpErrors": [],
+        "externalRequests": [],
+        "passed": true
+      }
+    ],
+    "complete": true
+  },
+  "verification": {
+    "uniqueReferencedFiles": 469,
+    "gitCopiesVerified": 193,
+    "lfsCopiesVerified": 4,
+    "technicalFailures": []
+  },
+  "remainingVisualFailures": [
+    {
+      "id": "w06-missing-immortan-joe-warlord",
+      "visualFit": "failed-source-fidelity"
+    }
+  ],
+  "actorAudit": {
+    "version": "R14",
+    "sourceBaseCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+    "assetTreeCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+    "scope": "All active runtime actors after overrides; not every character absent from a franchise, nor all NPC contacts/trials. Declared data and sampled paths only.",
+    "actors": 4937,
+    "heroes": 1912,
+    "universes": 525,
+    "originalIdentities": 312,
+    "externalOrUnresolved": 4625,
+    "actorsWithOfficialVariants": 55,
+    "actorsWithMissingRaster": 1469,
+    "actorsWithQuarantinedRaster": 19,
+    "actorsWithStaticGameplay": 8,
+    "actorsWithGenericTechniqueNames": 1309,
+    "continuitiesRecovered": 1401,
+    "structuredContinuitiesRecovered": 60,
+    "actorContinuityAmbiguities": 2,
+    "continuityConflicts": 0,
+    "incarnationsUnspecified": 3026,
+    "visualContractsMissing": 2869,
+    "visualContractsGeneric": 213,
+    "historicalP0": "Not reclassified by this export; see prior fidelity audit. P1/P2 here prioritize newly exported work only.",
+    "newArtApprovals": 0,
+    "newSpriteFiles": 0,
+    "reviewComplete": 0
+  },
+  "stageInventoryCounts": {
+    "districtUniverses": 525,
+    "districtsWithStageLoreProfile": 268,
+    "districtsWithoutStageLoreProfile": 257,
+    "universeStageLoreProfiles": 268,
+    "arcStageLoreProfiles": 30,
+    "declaredModePlans": 1192,
+    "uniquePlannedImagePaths": 2086,
+    "plannedImagePathsTracked": 532,
+    "plannedImagePathsUntracked": 1554,
+    "declaredDecorFiles": 587,
+    "declaredDecorFilesVerified": 587,
+    "declaredDecorFilesUntracked": 0,
+    "declaredDecorCopyUnavailable": 0,
+    "declaredDecorCopyDifferent": 0,
+    "sourceManifestsVerified": 507,
+    "globallyVisuallyReviewedStages": 0,
+    "canonicalFidelityApprovedStages": 0
+  },
+  "aliasTriage": {
+    "reviewedAliasLeads": 25,
+    "sameFranchiseLeads": 13,
+    "excludedCrossFranchiseNameMatches": 12,
+    "runtimeBindingsChanged": 0
+  },
+  "missingSpriteMarginMeasurements": {
+    "planned": 24,
+    "attempted": 24,
+    "generated": 13,
+    "blocked": 11,
+    "productionAttemptCoveragePercent": 100,
+    "generatedOutputPercent": 54.17,
+    "technicalAlphaPassing": 13,
+    "eightPercentCoreMarginAt128": 13,
+    "twelvePercentCoreMarginAt128": 6,
+    "eightPercentAllNonzeroAlphaMargin": 0,
+    "haloFreeCertified": 0,
+    "canonicalFidelityApproved": 0,
+    "runtimeIntegrated": 0,
+    "globalMissingResolvedPathsRepaired": 0,
+    "scope": "New development candidates only, no live-game repairs, animations or automatic1:1 approval.",
+    "targetCount": 24,
+    "initialGenerationCalls": 24,
+    "authorizedCorrectionCalls": 2,
+    "totalGenerationCalls": 26,
+    "successfulPngOutputsIncludingHistorical": 14,
+    "generatedTargets": 13,
+    "blockedTargets": 11,
+    "historicalSourceFidelityFailures": 2,
+    "activeSourceFidelityFailures": 1,
+    "remainingGeneratedUnapproved": 12,
+    "blockedGenerationEvents": 12,
+    "correctionOutcomes": {
+      "Robert": "generated-material-correction-reviewed-with-limits",
+      "ImmortanJoe": "refused-no-retry-original-costume-still-failed"
+    }
+  },
+  "preservation": {
+    "baselineFiles": 506,
+    "baselineImagesUnchanged": 398,
+    "changedCommonViewerFiles": [
+      "README.md",
+      "bulk-backlog.json",
+      "bulk-production.json",
+      "bulk-review.css",
+      "bulk-review.html",
+      "bulk-review.js",
+      "index.html"
+    ],
+    "baselineSha256": [
+      {
+        "src": "README.md",
+        "sha256": "6ce45d4b949e66856371c3b9ac9dc20d4972086426997920fcd698c51332ec82"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/_qa/72px-and-native-review.png",
+        "sha256": "22169703ab851e4729f7bba367ddd5a52a361e81c7b3355c41ec77f5b011dbbb"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/_qa/README.md",
+        "sha256": "946dafd93d2ab4fa6feae26a72978d847edcc1460427767b10693f78886e3283"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/_qa/verification.json",
+        "sha256": "30fa071775ecebf2b82b59db4ee6d10cd63a27bf32a1ef52c49c8d6083a81e30"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/batman_n52/old.png",
+        "sha256": "22bbec0e8a7a286ccfa413bbaa357973df05154a5354df4791aa03177c61d0d1"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/batman_n52/reference-1.jpg",
+        "sha256": "24536d8a045e495cdf1b3dc2a51caa21e99888870c64b14b1f63416c7c96b828"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/batman_n52/reference-2.jpg",
+        "sha256": "390c83b270de7fa51507a1bb6c434bd2c0ff891683ae7a6169491c7c919365db"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/batman_n52/reference-3.jpg",
+        "sha256": "f93f670f415ee2b465ee7b0e17315a0cb1507564e30f092024f369b34f419818"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/batman_tdk/old.png",
+        "sha256": "7b47aba5d4ae42586116720a873e09d5611100bc6ad79f93d8c8c4016cef4a11"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/batman_tdk/reference-1.jpg",
+        "sha256": "db8f1ef5a870c520c3b92790ae23d653fad35fd0d11bc1007d9ddc8841fadbe9"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/batman_tdk/reference-2.jpg",
+        "sha256": "e7fd0004a048a16c811d39a1f7f9f7ef2bb4e10258402cbe2c32971808245145"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/batman_tdk/reference-3.jpg",
+        "sha256": "27a22660937740b85b7d9a2542f69b7ebbaf7b56b6df77ed8213df5ebcf2f770"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/bob_minions/old.png",
+        "sha256": "d24627706a7d66cc4d3c8f3e90f7580e593e8f31ee9e1362dd5787d6c4288998"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/bob_minions/reference-1.jpg",
+        "sha256": "9e63474158c874515f2b481876d0a2bb865612f8eca037fc7535a345cd2f11ea"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/bob_minions/reference-2.jpg",
+        "sha256": "dcd8de07fa21bbd1dbd565cab37f7ee3509d41273251957f8f1ed182d38f0ad7"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/chris_redfield/old.png",
+        "sha256": "758d421495de61ed9200e4490475e10385772408a91965cec83968c08941279a"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/chris_redfield/reference-1.png",
+        "sha256": "cb0ac8b7ac20ed2ce55fcf935f6eb5cff2c1ef76462a5dacaa31e8cc1962c31b"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/chris_redfield/reference-2.jpg",
+        "sha256": "4e8b119967a83f3f79a1a59f10d65f28d6e9597aec5811ef3a7de9719a5abb97"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/chris_redfield/reference-3.jpg",
+        "sha256": "c5d6b2132314f9f997b04f6d82946a507595b6b66fdbb454714ff8fdeabf3582"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_electro_beam/candidate.png",
+        "sha256": "354a7b575ebbb88ae9b3f79f0eb41bddef403c8b4288c12507d8805c9b441cbc"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_electro_beam/old.png",
+        "sha256": "72849c9c1de5894df6d76ec3fa9a11296486b2a5465720a843df5c8ae6a98c7d"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_electro_beam/reference-1.jpg",
+        "sha256": "2a46c81bcac203f19d6ef7324a3f201e2973d02de1650d092ad42be4f1ae7e8b"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_electro_beam/reference-2.jpg",
+        "sha256": "bcb1ab259820019d840342e38ac96a3d901a99a43208ca60f6846e5c389fa84c"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_flamethrower/candidate.png",
+        "sha256": "5f512126c757ef4010a2975befda583e6d2757ca526bc48342381047739f81cc"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_flamethrower/old.png",
+        "sha256": "109638923fecb53f7744a123b0f9a1991d15b8e7470e6d84687f48fdec1add4b"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_flamethrower/reference-1.jpg",
+        "sha256": "2a46c81bcac203f19d6ef7324a3f201e2973d02de1650d092ad42be4f1ae7e8b"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_flamethrower/reference-2.jpg",
+        "sha256": "bcb1ab259820019d840342e38ac96a3d901a99a43208ca60f6846e5c389fa84c"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_kelly/candidate.png",
+        "sha256": "4604ba6fbc487d7f09747d5754344f3a4de1c1954d780827f92025888c0ba18d"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_kelly/old.png",
+        "sha256": "e9900a15304818da848735096550e37d842bd8349fd9707e9dc89c31f82b1707"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_kelly/reference-1.jpg",
+        "sha256": "2a46c81bcac203f19d6ef7324a3f201e2973d02de1650d092ad42be4f1ae7e8b"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_kelly/reference-2.jpg",
+        "sha256": "bcb1ab259820019d840342e38ac96a3d901a99a43208ca60f6846e5c389fa84c"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/grim_knight/old.png",
+        "sha256": "9eac899dcacd731592c4d90d967c257f56ada3b7f05214433c43a5e889875285"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/grim_knight/reference-1.jpg",
+        "sha256": "14503abb9a1268cdc6333d262fa4c1ecf1fcdd9d28e439b077eff28a15b28ea0"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/grim_knight/reference-2.jpg",
+        "sha256": "890c4b1ea47eb8544e328e130bd60db957087d648f95c3772bb41317757cd41e"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/harley_n52/old.png",
+        "sha256": "ce8fa44d90a8476b902d0b8743c45459e3f77022fd54d465a3d6069e47a86b87"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/harley_n52/reference-1.jpg",
+        "sha256": "e8ef2f57d4fe3939321a7c1ed54d811f62d0593aaae9ac2c137d60c4b775609f"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/harley_n52/reference-2.jpg",
+        "sha256": "4ae8e4f1e8cad3b138ef3c9d084bbab9e15a579f9180fa48cfaa8ea72446c010"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/harry/old.png",
+        "sha256": "bef3cd1d8f6751c1ca1094b14aca466f506772f5c7bcbb222ad8091407a26243"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/harry/reference-1.jpg",
+        "sha256": "265bb317df34b7799aa6baa184156bef1485aa37258b93bd6d43d73819effce3"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/harry/reference-2.jpg",
+        "sha256": "fd6c53df9660d6a798f21d337bc933cb2b94c53a45afe6660f80a282e1245a0a"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/harry/reference-3.jpg",
+        "sha256": "54a488d29e02ac4815d3c7870545209ba92462fe6226df5483ba0d69a4b780e0"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/hermione/old.png",
+        "sha256": "c3fc54f14676e0e9f6692c8b238b3ac99bb1034c201aa04f9ebaa7afc1a5b072"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/hermione/reference-1.jpg",
+        "sha256": "54a488d29e02ac4815d3c7870545209ba92462fe6226df5483ba0d69a4b780e0"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/horizon_zero_dawn_aloy/candidate.png",
+        "sha256": "65237c040c3137a84beb902e5ed1f6e97c2fea869b4bc00791362b4a4dd6b2b1"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/horizon_zero_dawn_aloy/old.png",
+        "sha256": "2f673ef8fe466cfa8a82db903c953b50b535304a08ede7a79121476ce2b90c9d"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/horizon_zero_dawn_aloy/reference-1.jpg",
+        "sha256": "8028b04ad21836970cd2a6659d29f25b3953e25b9460e2e08bfd7addd8c41eca"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/horizon_zero_dawn_aloy/reference-2.jpg",
+        "sha256": "67b888c8d9ef08d340cba811e4429436b568782868e2869ae3c02325f836013d"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/horizon_zero_dawn_aloy/reference-3.jpg",
+        "sha256": "125750a9c6d5cd5974bd3ee615b2e952db105e217a5d0b60263970d93380b917"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/joker_n52/old.png",
+        "sha256": "257d80c9ec0b67bfec6af226adac703a4288ccc8268f38720451308b8c9952e0"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/joker_n52/reference-1.jpg",
+        "sha256": "390c83b270de7fa51507a1bb6c434bd2c0ff891683ae7a6169491c7c919365db"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/joker_n52/reference-2.jpg",
+        "sha256": "23362164cc64d87267f3191bd0b0d475a0becff60c5830e43c681cb87d212227"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/kevin_minions/old.png",
+        "sha256": "8596cedf12484da0ad15b8a5efcdb9f395eb6d7504ef25a5d6903fabb594f19e"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/kevin_minions/reference-1.jpg",
+        "sha256": "9e63474158c874515f2b481876d0a2bb865612f8eca037fc7535a345cd2f11ea"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/kevin_minions/reference-2.jpg",
+        "sha256": "dcd8de07fa21bbd1dbd565cab37f7ee3509d41273251957f8f1ed182d38f0ad7"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/knuckles_echidna/candidate.png",
+        "sha256": "253536ce54904ee553eb6d149e3a2c0536236c28ec4fd138aa9f417f3c862ab9"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/knuckles_echidna/old.png",
+        "sha256": "0a366b23a67415c364caed6e08b2aeebad2f350759148fd6e206291259191fda"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/knuckles_echidna/reference-1.jpg",
+        "sha256": "520b7d1587285339b9e760ea3e85cd56387662e548fb27e9e0ac6a0928c34d19"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/miles_tails_prower/candidate.png",
+        "sha256": "12699eba0fba814d5651a9025bd3274f399aaca9385e9fc0b976c969c1857a60"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/miles_tails_prower/old.png",
+        "sha256": "337ecdf19e9111e0b249b3f28d7c42bb277108a7ac1a77b21f48ecad786518b7"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/miles_tails_prower/reference-1.jpg",
+        "sha256": "1fbbfe15cf80d030a0650f12d0ba109914c61f6a161250f52aebc2d089458541"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/raven_tt/old.png",
+        "sha256": "f7e41b655e3e6a3110aef1231c2917400729eb27b381d25ca8eb3323e8c7ffce"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/raven_tt/reference-1.jpg",
+        "sha256": "c13733db2c6ff47b1dd30f3224065f50d23571d88ad6ec35c2b780b3720b8339"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/raven_tt/reference-2.jpg",
+        "sha256": "e4964426defa8923b4da4c04480805e7c6f4247e3787711ee903190feed21423"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/raven_tt/reference-3.png",
+        "sha256": "7140645e9bcca6ca95445f3a7c03003f6cb080f23dfe71792353f3261c23528e"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/rayman_barbara/candidate.png",
+        "sha256": "7d9f82f93323c1f64c540053ba186bf2e5e226dead3a5c6be7bed47641dec7bb"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/rayman_barbara/old.png",
+        "sha256": "951e6983486d337f763a9a64f592af3d4b1dba330396068582feb7b32f5cfb99"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/rayman_barbara/reference-1.jpg",
+        "sha256": "9d4e58ec5866ac46732adda3734d90452caf7803d8ed8d1aaa81a60c21f95ae1"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/rayman_barbara/reference-2.jpg",
+        "sha256": "b91ac8d3914534146eeb3bad5874240b5dc7cd170c3e395ada459210efec8d8e"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/rayman_barbara/reference-3.jpg",
+        "sha256": "506e342313f3d88d58ed0ac254d1ce06f615b4b1f1ef3c70fe8eb53c95e752d4"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/rayman_globox/candidate.png",
+        "sha256": "479f5c17b9c5c83b338b7c106a9cf01c63223d7f1997f4a9b1981a5415f931a2"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/rayman_globox/old.png",
+        "sha256": "6c5b84eef2bfd15faea0bd0f2584a8418a953ba7a8629bdab0341c011282d7d3"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/rayman_globox/reference-1.jpg",
+        "sha256": "9d4e58ec5866ac46732adda3734d90452caf7803d8ed8d1aaa81a60c21f95ae1"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/rayman_globox/reference-2.jpg",
+        "sha256": "b91ac8d3914534146eeb3bad5874240b5dc7cd170c3e395ada459210efec8d8e"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/rayman_globox/reference-3.jpg",
+        "sha256": "506e342313f3d88d58ed0ac254d1ce06f615b4b1f1ef3c70fe8eb53c95e752d4"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/rayman_rayman/candidate.png",
+        "sha256": "3023bf786b28a4aa21a5af9fb19f919f611e37e9742ee7e77eda16c318132ec4"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/rayman_rayman/old.png",
+        "sha256": "de3f7f851f9d3fcae80068a48f3b14edaf95ab99da2ed8af5cd24e47cfc4803e"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/rayman_rayman/reference-1.jpg",
+        "sha256": "9d4e58ec5866ac46732adda3734d90452caf7803d8ed8d1aaa81a60c21f95ae1"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/rayman_rayman/reference-2.jpg",
+        "sha256": "b91ac8d3914534146eeb3bad5874240b5dc7cd170c3e395ada459210efec8d8e"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/rayman_rayman/reference-3.jpg",
+        "sha256": "506e342313f3d88d58ed0ac254d1ce06f615b4b1f1ef3c70fe8eb53c95e752d4"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/squall_ff8/candidate.png",
+        "sha256": "e1d15ae1d8e2269a5e6eb3a34e56b3f43b6e0fe46a431575c38ffa5be5481f62"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/squall_ff8/old.png",
+        "sha256": "6ffa5c0a639d6793d45cf340a861760285d27a27847790bf98a0016f67c0644d"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/squall_ff8/reference-1.jpg",
+        "sha256": "07bf6101d5e559843272f46300ddaf52a0e1092ca0fa2ec70cd9f4ce8bf5cec6"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/squall_ff8/reference-2.jpg",
+        "sha256": "c16b0e37021e513c306bbfdc34618deeb78d709aa246a1b3e5c4809929838ef2"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/squall_ff8/reference-3.jpg",
+        "sha256": "cfaa9502582601d28763a2d1f6b1cd09a9d7743059aa605acaa3667bf62faab9"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/stitch_626/old.png",
+        "sha256": "8660d59d99e3b65ffcd48b1b555d45c3bc9992edc419d8cff67f0c27731009b9"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/stitch_626/reference-1.jpeg",
+        "sha256": "9904ce62f1cf390c223d912c6083a217ab52105e0c74f7b26cf4086cecda3342"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/stitch_626/reference-2.jpeg",
+        "sha256": "9fc95af50e006c5e1fe65c7a8bd070eadb80411908cfa485d8f5e4042058bf18"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/stitch_626/reference-3.jpg",
+        "sha256": "e57a074005e5cddc21da90f731ac003715379742cdc677fea8857f26ec4de98c"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/stuart_minions/old.png",
+        "sha256": "0b04ef89c9039baee4441d18fd3adc624adb8feda1c4a5603b86b06154fd82cd"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/stuart_minions/reference-1.jpg",
+        "sha256": "9e63474158c874515f2b481876d0a2bb865612f8eca037fc7535a345cd2f11ea"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/stuart_minions/reference-2.jpg",
+        "sha256": "dcd8de07fa21bbd1dbd565cab37f7ee3509d41273251957f8f1ed182d38f0ad7"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/tifa_ff7/candidate.png",
+        "sha256": "c4489058a254d7a5304ebca1fdc5af6f15ef40b8cd375f1d7d679baafe38945c"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/tifa_ff7/old.png",
+        "sha256": "07b429a62b61570943e85b4788cb839a80b38bdc8b81be40845e335ee5621cab"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/tifa_ff7/reference-1.jpg",
+        "sha256": "a4c9597040414b7e26166f5d59b23230261b110e35a0150827ed5b2c4582544b"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/tifa_ff7/reference-2.jpg",
+        "sha256": "66989ea6079d0734fd5d769b3a91c37e2f0c351d2828c412f67a0195ed0ec229"
+      },
+      {
+        "src": "assets/bulk-wave-05/characters/tifa_ff7/reference-3.jpg",
+        "sha256": "3aad1e35d052b6feebb813a5833f8e061020d532b1595a18da451b8bdc0b1286"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/aperture-security-turret-candidate.png",
+        "sha256": "26745ed199397fba65dd5da959b9eac32f99453afb1e1237f7f4123a10f89dfa"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/aperture-security-turret-source-contract.json",
+        "sha256": "53ad36fd48e9cc3a675bc55237855f943c1c1331667cc869297964fa442d9d97"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/ash-synthetic-saboteur-candidate.png",
+        "sha256": "1ab5d854ca7f50e696f89b17bfea013967ce548bf3959189d096f8f33fd590b0"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/ash-synthetic-saboteur-source-contract.json",
+        "sha256": "8e7dcb6fe3a7c20ccb6165f30ba2176cca2e26c94ba0a850b2ae4651d92dca7c"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/barthandelus-source-contract.json",
+        "sha256": "8ad06438ee42ef26306991ba0488574f3bf1a00e4004c6228b038033c8c66cc4"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/bite-bug-candidate.png",
+        "sha256": "dcf251db3cf780d7d6f59256b8f5cfc3be296d074be5684bf8afdd678d31d235"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/bite-bug-source-contract.json",
+        "sha256": "7847d25fb5cb5f0983981fe02f12546a0ba32af25748b79483a84d695fb6a622"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/cerberus-phantom-source-contract.json",
+        "sha256": "12141682d74bcd812c7bff9400ac3d065f3413e4e69088fa6ef70ac60a03dda3"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/collector-drone-source-contract.json",
+        "sha256": "a715390c544539f69557696175c8c980a8c312b39ccedc2987ddc77dfc6921b5"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/contact-sheet-72px.png",
+        "sha256": "43a676a7704bb857e145ad6f05d19b11efc43bb88648f4142b59977474ec1071"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/defective-red-eye-turret-candidate.png",
+        "sha256": "4ddbc948201f61cc8a500da49aa050717102e52f9cb08d7a33f1bbd950f0c507"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/defective-red-eye-turret-source-contract.json",
+        "sha256": "5b3798c99da26c94e2443d5c8ecdcebf5351d7e8aa2d6b1ea8e076509d20df35"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/edea-kramer-candidate.png",
+        "sha256": "ff72c3a2e7b62b4b053ee00d33a22e55544a3f391ae0b07bbf7d84c49fc97e5e"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/edea-kramer-source-contract.json",
+        "sha256": "071c5ad7bde51833fc0ca38310bd878d4c495b31a1e2dc6a01e7c04f6e62c80e"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/fact-core-logic-snare-source-contract.json",
+        "sha256": "ce875342889a273c7dd24ed9c087580fc7d5b5fbf832f6b8e1074a2fcaf31c98"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/frankenturret-cube-source-contract.json",
+        "sha256": "9f1d2351d1e1aaa2b7cf18ce830246c9aa38cfb383d9d0d6cdda6b6a69f7e0bd"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/galbadian-soldier-candidate.png",
+        "sha256": "7d23dbe2e6c92faf28f57662856a5b3a9f360c8b0dd541964df7107cc20ba57c"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/galbadian-soldier-source-contract.json",
+        "sha256": "1a6cfa336d27820a2a1e708ba091e902a7219891918bfeb7b83c516b08b445e2"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/geth-prime-platform-source-contract.json",
+        "sha256": "94c43b29577f3bea14240ce118a66b10ca2e6767cff5aebcd00c5042f9726f30"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/geth-rocket-trooper-candidate.png",
+        "sha256": "11a879d8e7b9a258d18bc40fd181e0ad81203d560dd8e347d0ba92febf5cfe8d"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/geth-rocket-trooper-source-contract.json",
+        "sha256": "5e60952c2b0f283458dbb52a2dc31af3b7695ec14e9e24845cc3a702dbb7e3d0"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/husk-shock-trooper-source-contract.json",
+        "sha256": "db98c7e0b0b9470f5b24da32abe21fc7798367d918a2a35e52f63aa4d94b2460"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/iron-giant-source-contract.json",
+        "sha256": "9fb5cb99398a75d80d486a32ce958bc5d3208b33898a3377d054e34ffe3ad888"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/legate-lanius-general-candidate.png",
+        "sha256": "e8139464930eb24d58b3cad3133cdba57b68eab66ec958526fe7e62be3cebc0f"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/legate-lanius-general-source-contract.json",
+        "sha256": "bc37690856af71b8725859121f7b1e6528ae8775f66fc5337e0b2e7fe0e6e606"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/metal-gear-rex-shadow-candidate.png",
+        "sha256": "8f5e34d2df279f75b3e058c5aa45a5db29a0bd17d4618d692ea56d90f315894f"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/metal-gear-rex-shadow-source-contract.json",
+        "sha256": "867ab303145a5510aee8d00b8d814328534ea589efe7c6ccf3f69f53bc9ce773"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/mt-trooper-candidate.png",
+        "sha256": "c56a9adc8dc709448e933f1c63511e76a9050bd3e027d004c1d751528702ea2e"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/mt-trooper-source-contract.json",
+        "sha256": "ac4e292b4ca0d059fbadeb45524b4a13292600cb3194dc00b82a91ff60cd4b77"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/psicom-soldier-candidate.png",
+        "sha256": "e4ffa80515d92e4578f70c9b8b55dead3bd82117d0f1338876651185401a89d6"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/psicom-soldier-source-contract.json",
+        "sha256": "073dab5c7e4a26f1eea00e560054aa3dfe70f02a6683c9ced16a31dae816b262"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/ashhead.jpg",
+        "sha256": "ae4471040769b8fc4218743fc879dc55981a777384efd77dc191424d0688ed64"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/edea.png",
+        "sha256": "62890e815c15e0811a96100606220c686c5bd6843c48ca8616dff717d54cd379"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/image_73d5b777.jpeg",
+        "sha256": "c37c0f1940bff8d8e3b1daf9e340b66a77a3feb7f55615b7dda8acba6b7cad78"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/official-test-chamber.jpg",
+        "sha256": "36d113ff1b80df00b262714e9403472941f499767c5b77b45012b6b43aa12261"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/rex.jpg",
+        "sha256": "22087d94ab7d0f90af1ea49b073f9f45b520fc00abf97363fd3fdf002aee5d21"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/source-documents/DLC/Alien/data/loreAccuratePacks.js",
+        "sha256": "e99bbb740c5184026894f9577e1a40d3920d904148d32fbd413ed0f996897f1a"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/source-documents/DLC/Alien3/data/loreWorldBossOverrides.js",
+        "sha256": "13ce65fc2aefe92375f4c5979cc0b63e59e957665333d08b008db323e130a870"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/source-documents/DLC/Fallout/data/enemies.js",
+        "sha256": "14b74ddc992d68434730e3cefc0083dfc5a86325ac8a337a307f7f37101788f2"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/source-documents/DLC/FinalFantasyVIII/data/actorSourceContracts.js",
+        "sha256": "911441e7c877f7abec1aabb2332f4a6e111fd7df0483e97378a3034e869967d7"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/source-documents/DLC/FinalFantasyXIII/data/actorSourceContracts.js",
+        "sha256": "21d11ebc2af58de354df89290071ee63e16e6852550caff268395c1b9f1532c7"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/source-documents/DLC/FinalFantasyXV/data/actorSourceContracts.js",
+        "sha256": "a3d7cd1476b63bff25cedf5df06e561870bb64ef02a846abfa2b5e8ca9431156"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/source-documents/DLC/MassEffect/data/enemies.js",
+        "sha256": "6220b859b2463d84527e060b70e24088d19d011dc7af3904af7e01750f13e085"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/source-documents/DLC/MetalGear/data/enemies.js",
+        "sha256": "7b286e3a2246f6ea57f33e17c0d8e03492b7d96be64222161f49905af432700f"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/source-documents/DLC/Portal/data/sourceContracts20261113.js",
+        "sha256": "27d4448accd61ba72cfead451e3931c294995cfb84e35229da3616c48350d2ee"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/source-documents/docs/cg/ASH_REFERENCE_ZONE_CORRECTION_2026-11-09.md",
+        "sha256": "1e23c2282af71e8453d193c38743b2aab1ca51dc1a01b7cb18f274742e71139b"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/source-documents/docs/cg/ash-reference-zone-correction-wave13-2026-11-09.json",
+        "sha256": "f5c86bfb58162c35aa9c13d0258536f7a9681f2d2a36f3b9abafdb7631f7549d"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/source-documents/docs/cg/chell-reference-evidence-wave4-2026-10-20.json",
+        "sha256": "4b1e070c20c7dd32edcd78afd5f7154be1fe0e7a3b0399d91aa440f5b435db9a"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/source-documents/public/sprites/generated/sprite-availability.json",
+        "sha256": "6fbc8b575fbe2b0a0cb59eea6c6136cf591ec210f3bf058b6b4afa8cafe71b00"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/references/wheatley.png",
+        "sha256": "ea6a4df3f97c3803632fbb2d277f1728e5c13b880f6ac39b3b18944718e1ec1e"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/rocket-turret-mount-source-contract.json",
+        "sha256": "292218fd875858358d40d5c37b554d542844ee236f444032041de2553e3b0926"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/runner-dragon-source-contract.json",
+        "sha256": "17cfb97d8262061d297db1f95eff6d8f2c1c25a833a5fadf6951de0f7dae5a03"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/space-core-vacuum-loop-source-contract.json",
+        "sha256": "fa603597f306011ca7d5684ef0e7875612013d372e89317f9bd8d22be4c1a14c"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/t-rexaur-candidate.png",
+        "sha256": "26b3b3a25a5288375fbba35d678388cd16e74d742b6d0e65b5ea9c8443c19221"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/t-rexaur-source-contract.json",
+        "sha256": "b012a5ded7a2831aacca6eb76482387d5e18f0288da75c5dfa2015e5ff953b4d"
+      },
+      {
+        "src": "assets/bulk-wave-05/missing/wheatley-central-ai-source-contract.json",
+        "sha256": "0c24d267f5bf093b1c6afe4fad269eb69a82eff4018e9c311be7499ba5de78c8"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/aliens-hadley-candidate.png",
+        "sha256": "92b40bd2663866ac771cbef562478ee4af29f4dfd45dfc72dac22ab795f2e110"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/aliens-hadley-old.webp",
+        "sha256": "3a850a1c52d0bd195860037f85c82eb66648e6725cab098004214bba3ea1689b"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/aliens-hadley-steam-0.jpg",
+        "sha256": "f7cc4943e053a57a7fac274a993ec6751759c4e14a329c02239b0e167c377e77"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/aliens-hadley-steam-1.jpg",
+        "sha256": "8d4b3d361b0fac91919b723e0f8f65ffd592722623a68df6956982aa085df3e1"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/aot-shiganshina-candidate.png",
+        "sha256": "a6f2e0a2b1a66b6d80aadd93bb78aa05afedccb4535061c1d24cfdc719208d6a"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/aot-shiganshina-old.webp",
+        "sha256": "944772d7796b1840ae32adf7d4434d4f7ba8243d65e03df98dd6e1d6a3e6c49c"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/aot-shiganshina-steam-0.jpg",
+        "sha256": "002089c980b862413d881822fcceac9aba67d19927b4809b6ec32bc9d001b70e"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/aot-shiganshina-steam-1.jpg",
+        "sha256": "f789ada64cbd7ed1477160a8d6da56311e212648d62201d75b8e4e92cf89e726"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/atlantis-gateroom-candidate.png",
+        "sha256": "0ab14e3895c5dc0aba7edb33faae399d2cb85690914df374c0e49c1d4800ac10"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/atlantis-gateroom-old.webp",
+        "sha256": "c9bb73b946db8be7a61534784ff23b22b80e23c8e4744453576579592606abc8"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/demon-asakusa-candidate.png",
+        "sha256": "dfe6fb63c340fa57f579f64e666526df3976401287635870ef66e0c60de2aae3"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/demon-asakusa-old.webp",
+        "sha256": "611eb55602ba6c31b81e895ab2ea094983f01db503f1442f68f6ffe2bade3197"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/demon-asakusa-steam-0.jpg",
+        "sha256": "1eb63f512189655518e9ce45da56fc9fd26afbaa44f5511a0442b7dd46b6e739"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/demon-asakusa-steam-1.jpg",
+        "sha256": "c6860c25f5e9734bc69a4df98fcbf3de7427b0e87db617b42616262c090652c6"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/dragonball-cell-candidate.png",
+        "sha256": "df40308dcff1be3bc9553a0414566cad8a5e2d0a10f5fb1a7996318d079564ea"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/dragonball-cell-old.webp",
+        "sha256": "48d1e1de5e249001e0584a08937dc151dc446c8363d4cff7f6c8de5d09cbc1b7"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/dragonball-cell-steam-0.jpg",
+        "sha256": "c0f623c5fd47a3ab3b5deca0c5a60fc2c93c6d93486f072a2a5b1d73bd6afcd6"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/dragonball-cell-steam-1.jpg",
+        "sha256": "a4158c7db21b8c311fdfd077702fde0fc7bafb502285dc70439e5afddfb755d6"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/ghost-firehouse-candidate.png",
+        "sha256": "4aa8c0ee65550e05d530df78aea23e7c41f7a069dde448151f9b3f3ba9faaa19"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/ghost-firehouse-old.webp",
+        "sha256": "179a92bd086be2c26befbd8db81f3a65ac8841b4e248aa2377b3ee589324e3c1"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/ghost-firehouse-steam-0.jpg",
+        "sha256": "fea966fd68792787c69790443ac34fe6d4d3a7f9b752326ad07bf1224693cb58"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/ghost-firehouse-steam-1.jpg",
+        "sha256": "1a2406362ecbbe5758e04f6c35ef3466f30868600652f60a7c0143511ee1df3e"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/hotd-curien-candidate.png",
+        "sha256": "d2f0a71b6a0af6146f3a0f1b701050c9147c31d9f8e3f26b222f0b08ff9160ee"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/hotd-curien-old.webp",
+        "sha256": "4bedc661728db4cc9b43efcf0fc255a6c1410d667e56b223ea3927028396dfc0"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/hotd-curien-steam-0.jpg",
+        "sha256": "030eae50f8a30799436c7d10de9a78538e421c0f3da7e567fd3ccfc67c0da9ff"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/hotd-curien-steam-1.jpg",
+        "sha256": "efbcc8dbbe48cd725b90550faa036fcc4a466f568a06a06c7a817641e914b18c"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/l4d-mercy-candidate.png",
+        "sha256": "befb134a3cd96da2ff44d93ae81e72c60d60d93cfc50cc9299b6c7616ae28a8d"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/l4d-mercy-old.webp",
+        "sha256": "fb189dc552d0286c430141c14b041447a6f361987bdbeee8cd9d015f8a6f2acb"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/l4d-mercy-steam-0.jpg",
+        "sha256": "910a55f989b48cd9a597511a42e97ae05bb004c5468f0b01f5b880a4717c2fb0"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/l4d-mercy-steam-1.jpg",
+        "sha256": "e7b3a407495a4abd8e67364a0ac495b7ecfeed2ce1e09369cd798c3b4d06c648"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/naruto-konoha-candidate.png",
+        "sha256": "509bf7b1f9f4e61ac4296ea351cafb1a63892d7ebeea6206105fdb158b0622bc"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/naruto-konoha-old.webp",
+        "sha256": "eaebd24c658dc0ba7ea7218ae6fc8801f7cf85642ba4a4953ab11e4fa8dc3fac"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/naruto-konoha-steam-0.jpg",
+        "sha256": "34f02cf6c556cc8593b875752200e94096febe9d00b25cd95e12638d85d4b6d3"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/naruto-konoha-steam-1.jpg",
+        "sha256": "cddf6af5a69eed6f0e42aea091b0e05fbf9aa725457eacf485df6a6eab9013ca"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/prey-bog-candidate.png",
+        "sha256": "8e2c9e02c904449e5598d2285e9b2d5b99b49938724add2f4e0eb6246ce9ed82"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/prey-bog-old.webp",
+        "sha256": "b0912080bb24c0a6f5159aaf798a65d2428cbddd747384cf6963464f40b2d119"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/slender-oakside-candidate.png",
+        "sha256": "06dd1c1575904f56db6956e63a58668671b249c99aa8d8881fd1281579e095f4"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/slender-oakside-old.webp",
+        "sha256": "9e5a1b54e797cd28bbdd08a385c1af45c589abb2f3189bf7fcf3e4d7a974bfce"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/slender-oakside-steam-0.jpg",
+        "sha256": "4518da712fd7fb8caac37cf7a38a70da986d59727b4e429bef6e13531e75d5e5"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/slender-oakside-steam-1.jpg",
+        "sha256": "c2675ceb01ead246c592adb099c438da0a3e7c3363ade052ef127a096771401c"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/sor-wood-oak-candidate.png",
+        "sha256": "87b6fc148a7edc5275ed8c3a0373a9270abcac75955c33688f84a15c65ee0f87"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/sor-wood-oak-old.webp",
+        "sha256": "a20e9df27874f802fb2ed79f9ac7f2dd51d1548cbf4af5a15158a961a327240d"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/sor-wood-oak-steam-0.jpg",
+        "sha256": "cf0a18da4005f93b5e8d44988173b12f4e3d30c61714bcd4f46c12b0bb524047"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/sor-wood-oak-steam-1.jpg",
+        "sha256": "c7c4f1df98d48b5c6fea48ae861cc885158449dad7338389f8aa4ee7889e59e6"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/stage-review-contact.jpg",
+        "sha256": "67383a146a67913b607adfbd3ac6dbb78f1f18d6c013feed9d650d487a1c9949"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/starship-whiskey-candidate.png",
+        "sha256": "575888fc316eb35f453e684375f83b82fdcf3f5cc0c57cf5b07ce6d2bf0f29ea"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/starship-whiskey-old.webp",
+        "sha256": "211d58c0cce26faae7df9aa4f750629c690cbd18c30471a5bc33a40465b7db4b"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/starship-whiskey-steam-0.jpg",
+        "sha256": "dee5d0d4414b7ea425165be9e0bd1ee153479512dfb8e02b081d32d545c8b217"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/starship-whiskey-steam-1.jpg",
+        "sha256": "439a35935d34c5c6752767eb39831d55129a0b24f6a450364825e23693f991e8"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/steins-akiba-candidate.png",
+        "sha256": "4ef88ec393d54e334487803018a16b555dc6f24ee4b95cba3fef55237bb1fd9f"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/steins-akiba-old.webp",
+        "sha256": "232a1974b89db51a113c54903b1a3f180f3f97f42810be89eb958bdb082c29d0"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/steins-akiba-steam-0.jpg",
+        "sha256": "bbaf1a36115387e8f7fb58aa38db37ebcf8411e8aa06d3078c43748aa0c898f1"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/steins-akiba-steam-1.jpg",
+        "sha256": "e3c57279017a3f95ab25e6674eee3dc07ae80aafa2b435ff383c07fae7b00568"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/tokyo-anteiku-candidate.png",
+        "sha256": "c6da5d465734068df8cd86f771cb1dccefd25e00c5587001118de85483379a74"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/tokyo-anteiku-old.webp",
+        "sha256": "eee35265820a9153a3562ba1774b1a5afe0fa182515631853a59cbf7397b6537"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/unreal-vortex-candidate.png",
+        "sha256": "c9cd189c96b5d17165a47143f034291669de25bb83e582a9b13bf1d7b427cabb"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/unreal-vortex-old.webp",
+        "sha256": "d18eb06e197742248bbe797ae73d9e97710cff44c8287a4c08f302483c7dd7f1"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/unreal-vortex-steam-0.jpg",
+        "sha256": "80777e8234c78ef86229fba2a5b5ec0d56bfeace41168c7ae990fdff6eadfeb0"
+      },
+      {
+        "src": "assets/bulk-wave-05/stages/unreal-vortex-steam-1.jpg",
+        "sha256": "ae4f350e049e7e1fbbdb6d690e44a8b5f5144814b8876a35f9dea74aeeb73f53"
+      },
+      {
+        "src": "assets/crash-bandicoot/components/shoe-left.png",
+        "sha256": "18ab3e1978b8a3b5810b3d98d37d149913f14f179f55f2ebe64d638a2b6a8e19"
+      },
+      {
+        "src": "assets/crash-bandicoot/components/shoe-right.png",
+        "sha256": "cc55c7240c0a458f63c73a9a626a6517b8c023bb9fdad45dee7a47095177fb52"
+      },
+      {
+        "src": "assets/crash-bandicoot/decor.png",
+        "sha256": "7acef87f94bf62b4018635f4e25fd1de5f47cd001d27d04e0e80bcdff7b10057"
+      },
+      {
+        "src": "assets/crash-bandicoot/illustration.png",
+        "sha256": "da90e06c384940983ab5597b6ea0b5edc52b0c49bb64cd342f9c757bec2a5920"
+      },
+      {
+        "src": "assets/crash-bandicoot/layers/far.png",
+        "sha256": "2f36b7824ce98242ce9a24a11c345374b7dd4ec8c6ab69329da12283416fb1fd"
+      },
+      {
+        "src": "assets/crash-bandicoot/layers/ground.png",
+        "sha256": "552284e1537d4f916d4f2b18e456390e594c90a6a2e9711b4bfd978d1b7160be"
+      },
+      {
+        "src": "assets/crash-bandicoot/layers/middle.png",
+        "sha256": "e03e09e5a8cf77ab96be9cc0259953d6cd414c039a605daf1dee0ae23242f930"
+      },
+      {
+        "src": "assets/crash-bandicoot/old-decor.webp",
+        "sha256": "b8d63b012037fe804de66252f6824422fff2c93ee0b018a9f78567ad647475be"
+      },
+      {
+        "src": "assets/crash-bandicoot/old-illustration.webp",
+        "sha256": "b8d63b012037fe804de66252f6824422fff2c93ee0b018a9f78567ad647475be"
+      },
+      {
+        "src": "assets/crash-bandicoot/old-prop.webp",
+        "sha256": "91c211411b9254345718625880764ad5a995fa8a893fed06a05fc54ed70ae7a4"
+      },
+      {
+        "src": "assets/crash-bandicoot/old-sprite.png",
+        "sha256": "0a6dffec19b217cc8b8e1358c6f879dfc85db8a21f09a3a780467613ae7ab567"
+      },
+      {
+        "src": "assets/crash-bandicoot/prop.png",
+        "sha256": "b04670fb40946f8cd6ed28d620994a37258b1f9fb4d6069cd74b2bb604b78e13"
+      },
+      {
+        "src": "assets/crash-bandicoot/reference-decor.png",
+        "sha256": "809aec6c189a1024540cb98669c31fdcfcf0df39dfe9a9047902e9f8fdec5359"
+      },
+      {
+        "src": "assets/crash-bandicoot/reference-illustration.png",
+        "sha256": "809aec6c189a1024540cb98669c31fdcfcf0df39dfe9a9047902e9f8fdec5359"
+      },
+      {
+        "src": "assets/crash-bandicoot/reference-prop.png",
+        "sha256": "7e047643f8e329264f6b02df490b98557b5eb36f594de676379874fedcdf06f8"
+      },
+      {
+        "src": "assets/crash-bandicoot/reference-sprite.png",
+        "sha256": "7e047643f8e329264f6b02df490b98557b5eb36f594de676379874fedcdf06f8"
+      },
+      {
+        "src": "assets/doom/decor.png",
+        "sha256": "22c49953c131ec1fd454ae0434c1be003a0672a083be6425996271d56a2e5dd2"
+      },
+      {
+        "src": "assets/doom/illustration.png",
+        "sha256": "db78f7a282d07c2c9aa237fa8322b5e94f4de3564461adb56d86f684b739f78b"
+      },
+      {
+        "src": "assets/doom/old-decor.webp",
+        "sha256": "7f9ef1153aa7cb4ed1217d7d6a82e2ddd7b3ecc875a6c7fecfdace45642d28ca"
+      },
+      {
+        "src": "assets/doom/old-illustration.webp",
+        "sha256": "1c84906af4265b96c71ceb5887fcc149836c69292acfedf110aea4828d9a135b"
+      },
+      {
+        "src": "assets/doom/old-prop-quad.png",
+        "sha256": "9abdbe03c5da8c36c02952b143f6d5e391dc602e561fa04c14fe8eb390fb4349"
+      },
+      {
+        "src": "assets/doom/old-prop.webp",
+        "sha256": "ec9addbaf75a43f15dd888ddac7b1198e2aa1415c033265856245ee28fe06c8f"
+      },
+      {
+        "src": "assets/doom/old-sprite.png",
+        "sha256": "b5b8cecca222497eb1f0b9789c1cf557a7e2aa5119a87a46d1c24b1680aebdc8"
+      },
+      {
+        "src": "assets/doom/prop.png",
+        "sha256": "babe8134b54cf1d421051d1f66df59271814bfbf037e4513609c543963e91649"
+      },
+      {
+        "src": "assets/doom/reference-decor.webp",
+        "sha256": "7f9ef1153aa7cb4ed1217d7d6a82e2ddd7b3ecc875a6c7fecfdace45642d28ca"
+      },
+      {
+        "src": "assets/doom/reference-illustration.webp",
+        "sha256": "7f9ef1153aa7cb4ed1217d7d6a82e2ddd7b3ecc875a6c7fecfdace45642d28ca"
+      },
+      {
+        "src": "assets/doom/reference-prop.jpg",
+        "sha256": "031bec784547359270cf202aed836ea8256d69a93869bfe2093303103ce32bd8"
+      },
+      {
+        "src": "assets/doom/reference-prop.png",
+        "sha256": "9abdbe03c5da8c36c02952b143f6d5e391dc602e561fa04c14fe8eb390fb4349"
+      },
+      {
+        "src": "assets/doom/reference-sprite.jpg",
+        "sha256": "32be46381b984ab1a1e99815f5f74032a06d676ed0bdf46214c334d7c80f7f6b"
+      },
+      {
+        "src": "assets/doom/sprite-attempt-01.png",
+        "sha256": "06ad6d6b7e3839e65f511e002c3f860c76a37e8d63f5442c086366c0f523fb9e"
+      },
+      {
+        "src": "assets/doom/sprite.png",
+        "sha256": "a792e0d47d3640ec7d7c2d093459b8503675ba5a739149f7830d40922415c54c"
+      },
+      {
+        "src": "assets/dragon-ball-z/decor.png",
+        "sha256": "81556ba60a5c98153ec3e5b92f2b54dba874dc20df3bc32447226416c8a04f4c"
+      },
+      {
+        "src": "assets/dragon-ball-z/illustration.png",
+        "sha256": "402e194811f6aaeba2f406efb3f463ecc85e703c9634d099b9dc9d32de4c49a1"
+      },
+      {
+        "src": "assets/dragon-ball-z/old-decor.webp",
+        "sha256": "d80380e23323ae5eea99c4446a37b9e563c24c6b2477cef803ef9492847b88d7"
+      },
+      {
+        "src": "assets/dragon-ball-z/old-illustration.webp",
+        "sha256": "48d1e1de5e249001e0584a08937dc151dc446c8363d4cff7f6c8de5d09cbc1b7"
+      },
+      {
+        "src": "assets/dragon-ball-z/old-prop.png",
+        "sha256": "e5edc7bcab75a2ddc237cb1525daca80433ef054b5738ce98d116a137af37069"
+      },
+      {
+        "src": "assets/dragon-ball-z/old-sprite.png",
+        "sha256": "3fc30f7dedb152612024d3a2cb6efe8cbad42875946866e3f754614846f2c5cd"
+      },
+      {
+        "src": "assets/dragon-ball-z/prop.png",
+        "sha256": "99605fc46e2152fe0de25a3dc708e610dba965dac33df876700da4cee4eac7cd"
+      },
+      {
+        "src": "assets/dragon-ball-z/reference-decor.webp",
+        "sha256": "d80380e23323ae5eea99c4446a37b9e563c24c6b2477cef803ef9492847b88d7"
+      },
+      {
+        "src": "assets/dragon-ball-z/reference-illustration.webp",
+        "sha256": "d80380e23323ae5eea99c4446a37b9e563c24c6b2477cef803ef9492847b88d7"
+      },
+      {
+        "src": "assets/dragon-ball-z/reference-prop.png",
+        "sha256": "e5edc7bcab75a2ddc237cb1525daca80433ef054b5738ce98d116a137af37069"
+      },
+      {
+        "src": "assets/dragon-ball-z/reference-sprite.png",
+        "sha256": "85730a037c5ebc8653c4bfb9d7a8974c0e670a438684a6c648998912f09787f8"
+      },
+      {
+        "src": "assets/dragon-ball-z/sprite.png",
+        "sha256": "c2c1ae104bb99d77610f7f7e591257211b53213034e2870ef9b90678d0d08037"
+      },
+      {
+        "src": "assets/final-fantasy-vii/canon-original-steam-1.jpg",
+        "sha256": "66989ea6079d0734fd5d769b3a91c37e2f0c351d2828c412f67a0195ed0ec229"
+      },
+      {
+        "src": "assets/final-fantasy-vii/canon-original-steam-7.jpg",
+        "sha256": "e26b5ef067348f1586081ca103fabebb272b7ceec5510f1227eb001c6cc28bac"
+      },
+      {
+        "src": "assets/final-fantasy-vii/decor.png",
+        "sha256": "2af15e876d6457b72b4dfaa1548cc7a763efbc31d742b9df7bb3369b123a7548"
+      },
+      {
+        "src": "assets/final-fantasy-vii/illustration.png",
+        "sha256": "7ebadedba5780f69ec382c0d90f81b9f9b7d79f187dc8eadd0bd207fe7754f05"
+      },
+      {
+        "src": "assets/final-fantasy-vii/layers/far.png",
+        "sha256": "5d573881ca7ba68b94a35c35773ab5de550cd464f0306761dc7e2894d6a02fd1"
+      },
+      {
+        "src": "assets/final-fantasy-vii/layers/ground.png",
+        "sha256": "2e0bdf1b141a5b2e65e0e0d9c75ee3ecfa14e0d1ef729b74e335e5ade8b6fba0"
+      },
+      {
+        "src": "assets/final-fantasy-vii/layers/middle.png",
+        "sha256": "a845f9dc8ab6a0e50221984efa5c44a708c3f822343c99792b18948a25647dbc"
+      },
+      {
+        "src": "assets/final-fantasy-vii/old-decor.webp",
+        "sha256": "8026bb67ef3c91c91ff675c86a64876636b635493947d370fdad252a6c552a20"
+      },
+      {
+        "src": "assets/final-fantasy-vii/old-illustration.webp",
+        "sha256": "8026bb67ef3c91c91ff675c86a64876636b635493947d370fdad252a6c552a20"
+      },
+      {
+        "src": "assets/final-fantasy-vii/old-prop.png",
+        "sha256": "59604d4aa8d7a80fc2a7d976c97f9027c4875a86ccb941a986684590f78fa320"
+      },
+      {
+        "src": "assets/final-fantasy-vii/old-sprite.png",
+        "sha256": "5ba9805159c0a161d62454d95b681cd5e9ac0b96632b086e1fed27a280eb88bc"
+      },
+      {
+        "src": "assets/final-fantasy-vii/prop.png",
+        "sha256": "d314b0b6933fef8a92ff8bb090c7df68e1ee5d53dd114bd560bf632bf2c2aebc"
+      },
+      {
+        "src": "assets/final-fantasy-vii/reference-decor.webp",
+        "sha256": "8026bb67ef3c91c91ff675c86a64876636b635493947d370fdad252a6c552a20"
+      },
+      {
+        "src": "assets/final-fantasy-vii/reference-illustration.webp",
+        "sha256": "8026bb67ef3c91c91ff675c86a64876636b635493947d370fdad252a6c552a20"
+      },
+      {
+        "src": "assets/final-fantasy-vii/reference-prop.png",
+        "sha256": "59604d4aa8d7a80fc2a7d976c97f9027c4875a86ccb941a986684590f78fa320"
+      },
+      {
+        "src": "assets/final-fantasy-vii/reference-sprite.png",
+        "sha256": "5ba9805159c0a161d62454d95b681cd5e9ac0b96632b086e1fed27a280eb88bc"
+      },
+      {
+        "src": "assets/halo/decor.png",
+        "sha256": "c4a1ee08667bf8f9ceab57b8158e0918a690f6547e825650c1437e49e66cc13a"
+      },
+      {
+        "src": "assets/halo/illustration.png",
+        "sha256": "c74b0ee89fa2f479e1b25786599bc51604e78ce486df87e10759fda09227d329"
+      },
+      {
+        "src": "assets/halo/old-decor.webp",
+        "sha256": "2c65ff2229ff2c78c7704d90c41c869eb8d09d6bf897f048765d7b7c11571f26"
+      },
+      {
+        "src": "assets/halo/old-illustration-landscape.webp",
+        "sha256": "2c65ff2229ff2c78c7704d90c41c869eb8d09d6bf897f048765d7b7c11571f26"
+      },
+      {
+        "src": "assets/halo/old-illustration.webp",
+        "sha256": "abdcff497d63481b56ab9d3592fffba0608d5c47342fbd0828b6cbd256853548"
+      },
+      {
+        "src": "assets/halo/old-prop.png",
+        "sha256": "1cb899915bf88ee4c673e133f0d180c905d0475a1d7cb63807339a8ed4578d1d"
+      },
+      {
+        "src": "assets/halo/old-sprite.png",
+        "sha256": "c18f5cea056c9d1cca25c96ece82d4ab661a682c1cf5aa9771bc1d11c52f3311"
+      },
+      {
+        "src": "assets/halo/prop.png",
+        "sha256": "9bf83ffcd3766fbcd4fbfe14efacb94f890e1544c02a2dc9d9f7d1e3fe212273"
+      },
+      {
+        "src": "assets/halo/reference-decor.webp",
+        "sha256": "2c65ff2229ff2c78c7704d90c41c869eb8d09d6bf897f048765d7b7c11571f26"
+      },
+      {
+        "src": "assets/halo/reference-illustration.webp",
+        "sha256": "abdcff497d63481b56ab9d3592fffba0608d5c47342fbd0828b6cbd256853548"
+      },
+      {
+        "src": "assets/halo/reference-prop.png",
+        "sha256": "1cb899915bf88ee4c673e133f0d180c905d0475a1d7cb63807339a8ed4578d1d"
+      },
+      {
+        "src": "assets/halo/reference-sprite.webp",
+        "sha256": "abdcff497d63481b56ab9d3592fffba0608d5c47342fbd0828b6cbd256853548"
+      },
+      {
+        "src": "assets/naruto/decor.png",
+        "sha256": "724faa82093faa291115aea86ba34d29c3893bedce74c3b35f2246a4f8339416"
+      },
+      {
+        "src": "assets/naruto/illustration.png",
+        "sha256": "8db7b8cc0fdbe76f00aedddf74ad6471f27ff0cef184b5ee33713b1538b491e0"
+      },
+      {
+        "src": "assets/naruto/old-decor.webp",
+        "sha256": "014c616755db32154b8cb88056a86e26063121a308d6977f2d81836ba844ccdd"
+      },
+      {
+        "src": "assets/naruto/old-illustration-rpg.webp",
+        "sha256": "eaebd24c658dc0ba7ea7218ae6fc8801f7cf85642ba4a4953ab11e4fa8dc3fac"
+      },
+      {
+        "src": "assets/naruto/old-illustration.webp",
+        "sha256": "852bf9e5b1e1225e280cb18eb3cd8ab31ff207d4e32b4eb56e716257aca4b2e0"
+      },
+      {
+        "src": "assets/naruto/old-prop.png",
+        "sha256": "f2e5f2d91b632eb2790525d009aa8aba3d0536b9c7d8f3bbca78a23ac0ccd244"
+      },
+      {
+        "src": "assets/naruto/old-sprite.png",
+        "sha256": "fa80e728539273e0731c3b35934acba41fef36a795c6470e5c307c2c0e612bd0"
+      },
+      {
+        "src": "assets/naruto/prop.png",
+        "sha256": "ad95152628ffb2e42751a8c906ecb2076f689845860ef1f45ab2b540980dbd94"
+      },
+      {
+        "src": "assets/naruto/reference-decor.webp",
+        "sha256": "eaebd24c658dc0ba7ea7218ae6fc8801f7cf85642ba4a4953ab11e4fa8dc3fac"
+      },
+      {
+        "src": "assets/naruto/reference-illustration.webp",
+        "sha256": "eaebd24c658dc0ba7ea7218ae6fc8801f7cf85642ba4a4953ab11e4fa8dc3fac"
+      },
+      {
+        "src": "assets/naruto/reference-prop.png",
+        "sha256": "f2e5f2d91b632eb2790525d009aa8aba3d0536b9c7d8f3bbca78a23ac0ccd244"
+      },
+      {
+        "src": "assets/naruto/reference-sprite.png",
+        "sha256": "fa80e728539273e0731c3b35934acba41fef36a795c6470e5c307c2c0e612bd0"
+      },
+      {
+        "src": "assets/naruto/sprite.png",
+        "sha256": "cd5aeff8d962f694f090b648a6d64ca5bf7db074347c4f3321e7415a268bc352"
+      },
+      {
+        "src": "assets/nexus/decor.png",
+        "sha256": "acad8c80e9a0239c72811de6388798420d8cfd15999013a45b19c10e40a96bba"
+      },
+      {
+        "src": "assets/nexus/illustration.png",
+        "sha256": "eb92dbf3ce7a640f704b71645bdeba72046085251dc7ede9fba9b6e8250a78b9"
+      },
+      {
+        "src": "assets/nexus/old-decor.webp",
+        "sha256": "88c4b6a45e7f01847c3fb998c8ddab135c5854138adb6b79bb87dcb15ee96fae"
+      },
+      {
+        "src": "assets/nexus/old-illustration.webp",
+        "sha256": "4b0677429291839344a15a66bcbff82c6841a997fc14cb3c056d0376ab5b37e9"
+      },
+      {
+        "src": "assets/nexus/old-prop.webp",
+        "sha256": "74094d69414d8b5c3fa6da239de52aff1c18c2ad5488756e9c44eaaa427f538d"
+      },
+      {
+        "src": "assets/nexus/old-sprite.png",
+        "sha256": "abcc68706848aae30110c3465dbb7b15c356e6c6ff3c858bdb71f38a7c568b9c"
+      },
+      {
+        "src": "assets/nexus/prop.png",
+        "sha256": "626b6778a30434104fc3b8271d3b22d27b724eca213b839b95889897f16482c8"
+      },
+      {
+        "src": "assets/nexus/reference-decor.webp",
+        "sha256": "88c4b6a45e7f01847c3fb998c8ddab135c5854138adb6b79bb87dcb15ee96fae"
+      },
+      {
+        "src": "assets/nexus/reference-illustration.webp",
+        "sha256": "4b0677429291839344a15a66bcbff82c6841a997fc14cb3c056d0376ab5b37e9"
+      },
+      {
+        "src": "assets/nexus/reference-prop.webp",
+        "sha256": "74094d69414d8b5c3fa6da239de52aff1c18c2ad5488756e9c44eaaa427f538d"
+      },
+      {
+        "src": "assets/nexus/reference-sprite.webp",
+        "sha256": "4b0677429291839344a15a66bcbff82c6841a997fc14cb3c056d0376ab5b37e9"
+      },
+      {
+        "src": "assets/nexus/sprite.png",
+        "sha256": "f5bf18ba490b2e2edc63817dbe9a668dbb84b5571cb2c53413e16948cf699ff5"
+      },
+      {
+        "src": "assets/portal/animation/chell-walk-attempt-01.png",
+        "sha256": "daea29284a71a0d10afa3103647a1d33b54ef28e82946ca193201653ddff7418"
+      },
+      {
+        "src": "assets/portal/animation/chell-walk.png",
+        "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000"
+      },
+      {
+        "src": "assets/portal/components/shoe-left.png",
+        "sha256": "b0ea8ea2857d9fff8082e221ad33b5af29218c6066f5039ceb53e7e4fc9f42e7"
+      },
+      {
+        "src": "assets/portal/components/shoe-right.png",
+        "sha256": "064d66dec18baa0563b3769dd3a02a00148146da17bb529cdf792268d84667d2"
+      },
+      {
+        "src": "assets/portal/decor-attempt-01.png",
+        "sha256": "d8cbdebb7af52955cafea5540dfd394734c5a213e83fecbf899b5b6149938214"
+      },
+      {
+        "src": "assets/portal/decor.png",
+        "sha256": "5fa67cbc0a61a30f008cd7f04d29c7254c1af720282eb43e4a6e6595ba5072f7"
+      },
+      {
+        "src": "assets/portal/illustration.png",
+        "sha256": "6dfae17095b5b7162d57235b1be6f590a8aa0a692928cbab12bd661ae72dc751"
+      },
+      {
+        "src": "assets/portal/layers/far.png",
+        "sha256": "788b283a74aea61f5b016494d95596a7a8a69ef0d48d869bd5821c230111f22b"
+      },
+      {
+        "src": "assets/portal/layers/ground.png",
+        "sha256": "dc26dacbcd6025f6022a1e4227518bd20611f5eadb94b35f575bbda12a093c59"
+      },
+      {
+        "src": "assets/portal/layers/middle.png",
+        "sha256": "22dbf7e5e0c3a93be4d1c5bbd71837b0f7499f640fd146a7b5c59a721d3c6be0"
+      },
+      {
+        "src": "assets/portal/old-decor.webp",
+        "sha256": "dd4c421104b032d28385590dc5dfdae3549324a87bd995d3965fd224064858fc"
+      },
+      {
+        "src": "assets/portal/old-illustration.webp",
+        "sha256": "dd4c421104b032d28385590dc5dfdae3549324a87bd995d3965fd224064858fc"
+      },
+      {
+        "src": "assets/portal/old-prop.webp",
+        "sha256": "46f74f1acb4063dbc04ccd2387f9eeb520a9feb6d311d7563da423380178c161"
+      },
+      {
+        "src": "assets/portal/old-sprite.png",
+        "sha256": "8746d4d8639c1d5cfb9a5d1486b8604ec1e09beccdbc4aa8ae764fdfccb292c2"
+      },
+      {
+        "src": "assets/portal/prop.png",
+        "sha256": "7a5ce7112f6cc31c717c368f33d932cff65fcbe9dc5499616880eded2990405c"
+      },
+      {
+        "src": "assets/portal/reference-decor.jpg",
+        "sha256": "caed25be9d22abf178eaf9ec7d4befdced8f3c83540295400aa7ebeace93dcd5"
+      },
+      {
+        "src": "assets/portal/reference-illustration.jpg",
+        "sha256": "caed25be9d22abf178eaf9ec7d4befdced8f3c83540295400aa7ebeace93dcd5"
+      },
+      {
+        "src": "assets/portal/reference-prop.png",
+        "sha256": "12e8edafe708ab1e348ff1997335c0fcd9c223e89cc7bc2c1a208f9ce611a9a1"
+      },
+      {
+        "src": "assets/portal/reference-sprite.png",
+        "sha256": "c70c53827a69a8c4bcd223413655cc1bc8cae8ba68ca27b1d498129bc12dc8d8"
+      },
+      {
+        "src": "assets/portal/sprite.png",
+        "sha256": "dcad566fc6a10f5daafa17344e363b03f6581d2178bc2a6d890f97e2eb3e8506"
+      },
+      {
+        "src": "assets/resident-evil/decor.png",
+        "sha256": "4ef4b41d80125c2aabf344ad084efd49593b545038904d5d14597a5cc06a22b5"
+      },
+      {
+        "src": "assets/resident-evil/illustration.png",
+        "sha256": "31ada1f4e4539fa85d094dbf24f8f52a542ce527d4e2bfb41bfadab8c127eb16"
+      },
+      {
+        "src": "assets/resident-evil/old-decor.webp",
+        "sha256": "5ca4ed8ef9a879c8fa6ee70fa657f8d440853e8bf5cf032467a1cca71aa085d8"
+      },
+      {
+        "src": "assets/resident-evil/old-illustration.webp",
+        "sha256": "d01688cdd1ad2c3ae716dcf086f9b13a5912ae71553d4848b749895899bded5e"
+      },
+      {
+        "src": "assets/resident-evil/old-prop.png",
+        "sha256": "ebaf9fe4ce5f898e50dfb85c5d03ffccc827f6d54a9ab38ddc71f7cd87cd5851"
+      },
+      {
+        "src": "assets/resident-evil/old-sprite.png",
+        "sha256": "04b07d43bf6344cea7da00f2bc39234979a066c190d4f634f0bf73802011583b"
+      },
+      {
+        "src": "assets/resident-evil/prop.png",
+        "sha256": "6e3dab33f48e76e55892f45a157a2357748bc8bb682ff4cdf71a969a128b857e"
+      },
+      {
+        "src": "assets/resident-evil/reference-decor.webp",
+        "sha256": "5ca4ed8ef9a879c8fa6ee70fa657f8d440853e8bf5cf032467a1cca71aa085d8"
+      },
+      {
+        "src": "assets/resident-evil/reference-illustration.webp",
+        "sha256": "d01688cdd1ad2c3ae716dcf086f9b13a5912ae71553d4848b749895899bded5e"
+      },
+      {
+        "src": "assets/resident-evil/reference-prop.png",
+        "sha256": "ebaf9fe4ce5f898e50dfb85c5d03ffccc827f6d54a9ab38ddc71f7cd87cd5851"
+      },
+      {
+        "src": "assets/resident-evil/reference-sprite.webp",
+        "sha256": "d01688cdd1ad2c3ae716dcf086f9b13a5912ae71553d4848b749895899bded5e"
+      },
+      {
+        "src": "assets/resident-evil/sprite.png",
+        "sha256": "e042e0d0afb45285e59b24f5de6d416147e923c20cedaea57e17d2700a36f6b4"
+      },
+      {
+        "src": "assets/sonic/decor.png",
+        "sha256": "ecb6ae57a089fce1afbe0d0fd19804918b33a4e8db6cc9c7653ef180774b27c4"
+      },
+      {
+        "src": "assets/sonic/historical-character-illustration.webp",
+        "sha256": "6be97d882d315a9f7d1afe509b6ce5df114bd591ffe56ccd67636524581c9e38"
+      },
+      {
+        "src": "assets/sonic/illustration.png",
+        "sha256": "05e3318736ed8a5410db3c58d7cdaf531513d8a2745828dee0c5b71e69493613"
+      },
+      {
+        "src": "assets/sonic/old-decor.webp",
+        "sha256": "e432b780e32db0d599ca758c87dfd3b3e3aaec2828577af4c6ce97f2ac26b57d"
+      },
+      {
+        "src": "assets/sonic/old-illustration.webp",
+        "sha256": "e432b780e32db0d599ca758c87dfd3b3e3aaec2828577af4c6ce97f2ac26b57d"
+      },
+      {
+        "src": "assets/sonic/old-prop.webp",
+        "sha256": "7f8349027faf915f1222aee619ccb8e8981cbcb9df3176cabf97286bc18f175e"
+      },
+      {
+        "src": "assets/sonic/old-sprite.png",
+        "sha256": "b0632fbff4b8a7d9868aa40793079df88155c40b621ac7f003b33b8d14048108"
+      },
+      {
+        "src": "assets/sonic/prop.png",
+        "sha256": "85d6ea5364e7d08378049ec65dd6985b717c82f6d409e952c139b1cc13515ecb"
+      },
+      {
+        "src": "assets/sonic/reference-decor.webp",
+        "sha256": "e432b780e32db0d599ca758c87dfd3b3e3aaec2828577af4c6ce97f2ac26b57d"
+      },
+      {
+        "src": "assets/sonic/reference-illustration.webp",
+        "sha256": "e432b780e32db0d599ca758c87dfd3b3e3aaec2828577af4c6ce97f2ac26b57d"
+      },
+      {
+        "src": "assets/sonic/reference-prop.webp",
+        "sha256": "7f8349027faf915f1222aee619ccb8e8981cbcb9df3176cabf97286bc18f175e"
+      },
+      {
+        "src": "assets/sonic/reference-sprite.jpg",
+        "sha256": "e8fbfe1530684d67aabb0ccaeeee9aae28c1a85c11ace76f0c9a906b7d235ed8"
+      },
+      {
+        "src": "assets/sonic/sprite.png",
+        "sha256": "c9d0998941189949843af8f8c0b94a23d2c45e1694297fede4c08b0e6f3f149e"
+      },
+      {
+        "src": "assets/spyro/decor.png",
+        "sha256": "84a12a447621444c14c225e63ca846b6547a47795a820e0f60af0e4dc3cded0f"
+      },
+      {
+        "src": "assets/spyro/illustration.png",
+        "sha256": "cf6dbbba3116877b5d38f045db1a34efc082ee8eef70854ebe31ee6368b56b27"
+      },
+      {
+        "src": "assets/spyro/layers/far.png",
+        "sha256": "d79f59cebe8b1a0c10bf5e722c43eb01365cd5740f2ae7220b2e1c4381aef28f"
+      },
+      {
+        "src": "assets/spyro/layers/ground.png",
+        "sha256": "002c017fb08a03f8477f8aefb118f6293732f61ff3baa573cc5e49abfcea8564"
+      },
+      {
+        "src": "assets/spyro/layers/middle.png",
+        "sha256": "effc49686a87371bc5ca9b71479d14a8e5d5e4c7683ad33473e25f3b63b8066e"
+      },
+      {
+        "src": "assets/spyro/old-decor.webp",
+        "sha256": "0fe4f3e44264d543905e1ec3ea5037b50fae6c9f7879cdc7d5790d346adb4077"
+      },
+      {
+        "src": "assets/spyro/old-illustration.webp",
+        "sha256": "0fe4f3e44264d543905e1ec3ea5037b50fae6c9f7879cdc7d5790d346adb4077"
+      },
+      {
+        "src": "assets/spyro/old-prop.webp",
+        "sha256": "6d842d95694ee0afd08893c8b0e8c3ff6af1fa48661c821d0dd50bf4c444602d"
+      },
+      {
+        "src": "assets/spyro/old-sprite.png",
+        "sha256": "89eb751e99d5e0f4cc34286b9405be86c96e8156444768bce208b70b730578d9"
+      },
+      {
+        "src": "assets/spyro/prop.png",
+        "sha256": "b7812d414a70460aa2e683cb53771196213171f02c6a5a5a7ec76a77f77595f7"
+      },
+      {
+        "src": "assets/spyro/reference-decor.jpg",
+        "sha256": "fc9762cabb87396c1e31de6329dfc77f66c21df5488c8cd436c943fbede8d930"
+      },
+      {
+        "src": "assets/spyro/reference-illustration.jpg",
+        "sha256": "fc9762cabb87396c1e31de6329dfc77f66c21df5488c8cd436c943fbede8d930"
+      },
+      {
+        "src": "assets/spyro/reference-prop.jpg",
+        "sha256": "c44742948d5594f99ac1a681ea14a25fcd4661c77f032fa05f787438e9e70e30"
+      },
+      {
+        "src": "assets/spyro/reference-sprite.jpg",
+        "sha256": "ff1484940ec528779ff1d69149aca9be7bf0323d65a1aed8402e5c857a700a6a"
+      },
+      {
+        "src": "assets/star-wars/decor.png",
+        "sha256": "58c04aceffa9c756f5dcce26a0c5f4a43a24b017aad5757089bfdedfc3cd1a5f"
+      },
+      {
+        "src": "assets/star-wars/illustration.png",
+        "sha256": "469fb98471a5c6c41a395056a114931b77f28bde0f8981d7cb051ee78c1101ab"
+      },
+      {
+        "src": "assets/star-wars/old-decor.webp",
+        "sha256": "7e810eafc8849a7357b46e04c93105e08786b909f1f65b130eeff99261d6ddaf"
+      },
+      {
+        "src": "assets/star-wars/old-illustration.webp",
+        "sha256": "7e810eafc8849a7357b46e04c93105e08786b909f1f65b130eeff99261d6ddaf"
+      },
+      {
+        "src": "assets/star-wars/old-prop.webp",
+        "sha256": "5699bd87ac814201f435b0754ea1bd9b38b01c6aa0789a83faed44855990f46a"
+      },
+      {
+        "src": "assets/star-wars/old-sprite.png",
+        "sha256": "0a234abe4276eae8bdfaa1ff200528dd2673ec1ce09560c6076e1a547dd99464"
+      },
+      {
+        "src": "assets/star-wars/prop-attempt-01.png",
+        "sha256": "c48859a9217e09f45197fe60350055badf2b28cb698632c7b4c711d615274b17"
+      },
+      {
+        "src": "assets/star-wars/prop-attempt-02.png",
+        "sha256": "f78ddd6ac3621130d80e099d66eea35ed297b51bdc0941a7e19dab4781d48725"
+      },
+      {
+        "src": "assets/star-wars/prop.png",
+        "sha256": "5e1db732b9401098135e5c66b011cd2e16b8b0b78ca503079813113e103b80ff"
+      },
+      {
+        "src": "assets/star-wars/reference-decor.jpg",
+        "sha256": "aa817357e8261cca9b4c80efb3457c1505a26657f42ca5f6e9bf37e73e088d19"
+      },
+      {
+        "src": "assets/star-wars/reference-illustration.webp",
+        "sha256": "7e810eafc8849a7357b46e04c93105e08786b909f1f65b130eeff99261d6ddaf"
+      },
+      {
+        "src": "assets/star-wars/reference-prop.jpg",
+        "sha256": "2a93c04c632ae7b0aee43d3411d2216c9e5d3caa6fd0287f154c6a4998157ab8"
+      },
+      {
+        "src": "assets/star-wars/reference-sprite.jpg",
+        "sha256": "ad580406d07ecfde22f39083fccf4a8efc476c22732343bae15d50756770032a"
+      },
+      {
+        "src": "attempts-wave-02.json",
+        "sha256": "70790f60575225536b298431bfd98454733cd57d69843a5b5a3507ce78c5e2d2"
+      },
+      {
+        "src": "attempts-wave-03.json",
+        "sha256": "3f8213701890827d37ac6a5b401c2bf2b68a5f5201eaaa93bcaf50db657c58f2"
+      },
+      {
+        "src": "backlog.json",
+        "sha256": "43ffbacc16b82d9e6b0cd4389d59eb98265aa48a550fd58e86a444cdb5f15015"
+      },
+      {
+        "src": "bible-wave-03.md",
+        "sha256": "f52f0df9977169caf508a5f136746f78306a1e39dc288d133e2637157e33f363"
+      },
+      {
+        "src": "bible-wave-05.md",
+        "sha256": "16b9f23073a66fd5d9e7d72b64fd7c0ee76247b2387ea1b6f59013a531663343"
+      },
+      {
+        "src": "bible-workshop-wave-04.md",
+        "sha256": "ce598454ffe5139d702d8ef58a1ca1c9ad3d4f36e8e644e8e1900d5a982684a5"
+      },
+      {
+        "src": "bulk/wave-05/character-repairs.json",
+        "sha256": "72356b742930aebadebef21cd76197a2644603805abe4ab39a6c841b2b4a519f"
+      },
+      {
+        "src": "bulk/wave-05/missing-characters.json",
+        "sha256": "c52cc24bf8a7c4d7f7be93e8e523bc1d4a41205a9dbe3c7708554c268b6eff36"
+      },
+      {
+        "src": "bulk/wave-05/missing-global-audit.json",
+        "sha256": "7f496a0c573f2426c79165414a31b34a21a72322f664e8c92ad74f3df02de9db"
+      },
+      {
+        "src": "bulk/wave-05/missing-production-notes.md",
+        "sha256": "32afd27af1ab6458f721c31f0384d021e169836262e5591c1b69ba8606ba961b"
+      },
+      {
+        "src": "bulk/wave-05/missing-qa.json",
+        "sha256": "d73593448870bea5fc3af1fd3ebbcad2e67a86f3c74e592fc3da7b348f802f60"
+      },
+      {
+        "src": "bulk/wave-05/missing-validation.json",
+        "sha256": "b312e61dc97101e20268aff953d6650b64b6417065a0967e733639e2fae9f08c"
+      },
+      {
+        "src": "bulk/wave-05/stage-global-audit.json",
+        "sha256": "cf30e53f8b12accecb716f05c6ba7b79589cb8b2c04fe0aa32c5b891b664352a"
+      },
+      {
+        "src": "bulk/wave-05/stage-repairs.json",
+        "sha256": "ce1b59fbb8299c475e7f37bf36e3ccb4b9de7a9d931869c8e6212d326e9e4e61"
+      },
+      {
+        "src": "bulk-backlog.json",
+        "sha256": "52fad02a95ccb64d9aaf67ae679001e03331260b3ef32290ac6c6a39e8c8c4e0"
+      },
+      {
+        "src": "bulk-production.json",
+        "sha256": "e8b966b8a1a50e7bd80bae841af6fd97adc5f59ac70bb956eb599dd40be0969e"
+      },
+      {
+        "src": "bulk-review.css",
+        "sha256": "f2cf98b777897c75fa6883bbf75f0ca2a3578cddec4bb8b006045aefbb44fc8e"
+      },
+      {
+        "src": "bulk-review.html",
+        "sha256": "5d31c0d24d46881f313547982ae410d4c9b872a6af0177e42f56e39a7e3de9ba"
+      },
+      {
+        "src": "bulk-review.js",
+        "sha256": "0e0abd3c0c8b500afce9f69f9ad13d08e80f7cfb41c128f7aec68b0238c19044"
+      },
+      {
+        "src": "catalogue.json",
+        "sha256": "ef8c848171e83a852ad034376c3988d8738c91942cd2b4261c8e0cfdb4ce1ad0"
+      },
+      {
+        "src": "execution-workshop-wave-04.json",
+        "sha256": "577398f5e3d9f357ea9c6484610c9cad4fcf5ad00afa4dbfc0f65ea30ad46674"
+      },
+      {
+        "src": "gallery.css",
+        "sha256": "44358e67cfd31bf35df6085347a8f4ec521527eb1cc29e63feea4dcbf51c05c3"
+      },
+      {
+        "src": "gallery.js",
+        "sha256": "d87aa333f80bb5112aa5c7ddfeef629a7798ecbef9328778b3780ccc1fbb211b"
+      },
+      {
+        "src": "index.html",
+        "sha256": "5f2316dcfd90529bd254577161d63ddca66442dfad831ae338bac85bfa91d6d5"
+      },
+      {
+        "src": "integration-wave-02.md",
+        "sha256": "e08424b0b0a27b5467a405168b1b37c88697330aac220a4e4ee540428dc324a1"
+      },
+      {
+        "src": "integration-wave-03.md",
+        "sha256": "ddf0bc6fb19ecb4bd0b2089a231ea39b2cf72b5f0bb38cdc868b1ef37d34d25f"
+      },
+      {
+        "src": "integration-wave-05.md",
+        "sha256": "2e8f0c427683569e1b62163be70363b27bfc2181a77bfd766b1a35a0a9b85b2f"
+      },
+      {
+        "src": "integration-workshop-wave-04.md",
+        "sha256": "71c0653ca674b8231f7adbfbcdc301982cb3d931024c4d910d4712ee8c511fc6"
+      },
+      {
+        "src": "integration.md",
+        "sha256": "94951ea7788ceb511524e7e81bba143d5156daa550814abb187f394ddef37079"
+      },
+      {
+        "src": "inventory.json",
+        "sha256": "e3d338bc0f1a596ab8ab8ed7f0e287181741866e4547f1af5a3fc1a7b51cc6d8"
+      },
+      {
+        "src": "palette-presets.json",
+        "sha256": "122fb26ff2149fbff766177fc69fd20ff193d2fe34fd55ee70adbcc5dce84802"
+      },
+      {
+        "src": "review-captures/halo.png",
+        "sha256": "dccc71524378c2247652b98f78949c1fbdf0f9f4837c3c3e802320a020721485"
+      },
+      {
+        "src": "review-captures/naruto.png",
+        "sha256": "15fc677b76a846db7ab9bed869f707ad09dc6939daf975ab0470fadfbde4af2c"
+      },
+      {
+        "src": "review-captures/nexus.png",
+        "sha256": "7be53628839904eaeabc9a0e8fec8e87d354a6d1675827cd31a63d26fcaa3e0a"
+      },
+      {
+        "src": "review-captures/resident-evil.png",
+        "sha256": "686d1dab03963ec5e64cddad466f67c6e878e61cdf8754985d6638ef88ba9ef9"
+      },
+      {
+        "src": "review-captures/scales.png",
+        "sha256": "d42367f63450387f7af171b45ce46843d0062aecda411b305cf905120f6b5407"
+      },
+      {
+        "src": "reviews/bulk-wave-05.json",
+        "sha256": "ca7c1b8b026d1ff0869ab0b1384ce2a8f8af5d01ca2989cebe8a8eb6c46fa4ce"
+      },
+      {
+        "src": "reviews/wave-02-captures/doom.png",
+        "sha256": "9cf3cd59698d58af35aae8a2018ec53802a824bf44403eead3c452a4960f7c4a"
+      },
+      {
+        "src": "reviews/wave-02-captures/dragon-ball-z.png",
+        "sha256": "6f9c86ebcf5c2d486086d57a3c6a62bcc4b0b90e7b61249089d0080a613e92ed"
+      },
+      {
+        "src": "reviews/wave-02-captures/scales.png",
+        "sha256": "ffd07604a11f1a0daf6e25efd6002e6f10834defe1e43ed706b1569fd403df39"
+      },
+      {
+        "src": "reviews/wave-02-captures/sonic.png",
+        "sha256": "ae8d557e15e6bd6fcba29a733e13f62d0321ae5239b48609b0c3a697a95d37d5"
+      },
+      {
+        "src": "reviews/wave-02-captures/star-wars-prop-attempt-01.png",
+        "sha256": "8d35cc72758c6051fae3da8c193ee1793c9a01fb369256f55d207c1c16caee5c"
+      },
+      {
+        "src": "reviews/wave-02-captures/star-wars.png",
+        "sha256": "0350ce454bcd4a5a31c2e8427811b2d6666aa1e7a8220c2615ebd8f92ec13b56"
+      },
+      {
+        "src": "reviews/wave-02.json",
+        "sha256": "ed7d7ab6c4e343bdb7e93ff35cd29749159ff1ea0d139dbf350b6c6226611446"
+      },
+      {
+        "src": "reviews/wave-02.md",
+        "sha256": "3192e84df84828ab57c9237c109747d104ede493a5b32a7f2b13841af191322f"
+      },
+      {
+        "src": "reviews/wave-03-captures/crash-bandicoot.png",
+        "sha256": "a7a99b676bd9167fa41206750f6592462a897d486bc86f60e4fc5f2e9a734a64"
+      },
+      {
+        "src": "reviews/wave-03-captures/final-fantasy-vii.png",
+        "sha256": "5d061670cf68a82be21c917be272f655b9c6df5b1c79090a9d252b57fa1f45c0"
+      },
+      {
+        "src": "reviews/wave-03-captures/portal.png",
+        "sha256": "ca0e3ffc9a433cbd3de13f1b902f406b905e7276467ab255756f82e3d0ec4a4e"
+      },
+      {
+        "src": "reviews/wave-03-captures/scales.png",
+        "sha256": "9c0ec92088b023edf7cea5231de105fc22a772f9999e23a793c81b3ff720106c"
+      },
+      {
+        "src": "reviews/wave-03-captures/spyro.png",
+        "sha256": "741358860ecf70de6e7f9455fc8656c7d64efb9de9ca98ea1388fd024061d807"
+      },
+      {
+        "src": "reviews/wave-03.json",
+        "sha256": "50c03cf813b696d85943692526ceb14dec3989cac4be1d4133032a17dc085fdf"
+      },
+      {
+        "src": "reviews/wave-03.md",
+        "sha256": "0398ab914a2d430d9c02c284a725aca141177f59eb1ad19e8d1fea7c10f6e343"
+      },
+      {
+        "src": "reviews/workshop-wave-04-captures/animation.png",
+        "sha256": "c326e1b31805201f7bfdb8cbff663db6e56e50f5bb66ab193cfdc5b23d111e9f"
+      },
+      {
+        "src": "reviews/workshop-wave-04-captures/components.png",
+        "sha256": "a55a25781a7d06555ac1b0ea08e30c485780327ce8565c8b3f1c4f51edbb9087"
+      },
+      {
+        "src": "reviews/workshop-wave-04-captures/crash-bandicoot.png",
+        "sha256": "6bb855ba938993c13cadfecf7a697445d106b951602ce6213c458eaac3b6c421"
+      },
+      {
+        "src": "reviews/workshop-wave-04-captures/final-fantasy-vii.png",
+        "sha256": "72fbdbc63bc84d7123d71e619038f9e2760d2e98af332a21e384e15dd7fe5c13"
+      },
+      {
+        "src": "reviews/workshop-wave-04-captures/portal.png",
+        "sha256": "9b53fe8768d491fc9ce1c85d4c2a9e9f9279a287231f808e8c45c1619e651292"
+      },
+      {
+        "src": "reviews/workshop-wave-04-captures/scene-crash-bandicoot.png",
+        "sha256": "7f31bc9a0c49481c985a8f272866fd40e32fe5aa052b7b2e78d26726b3a5f865"
+      },
+      {
+        "src": "reviews/workshop-wave-04-captures/scene-final-fantasy-vii.png",
+        "sha256": "f895cedd9757451368c3f86fd21ce8ba90ddd93f17948413b76865c4b301a07e"
+      },
+      {
+        "src": "reviews/workshop-wave-04-captures/scene-portal.png",
+        "sha256": "2f20fd6f9eaf1ceb94b895009145acebfcea212a2382ec8f56900d92a5c2abdf"
+      },
+      {
+        "src": "reviews/workshop-wave-04-captures/scene-spyro.png",
+        "sha256": "56b5e24fc22a754b4da0635ba8a5a947c98f5ee94008ff2f90e49572b9ef8266"
+      },
+      {
+        "src": "reviews/workshop-wave-04-captures/spyro.png",
+        "sha256": "2c090920e35532b5008dbf484519f609406fac3253ef1d44ba30b1e3c26891b4"
+      },
+      {
+        "src": "reviews/workshop-wave-04.json",
+        "sha256": "1e4aaaa58e996396c258b9e9a73ca37373995e4aa1692562ca239590bce1b230"
+      },
+      {
+        "src": "reviews/workshop-wave-04.md",
+        "sha256": "282337854ed8db9ef24da859358935c54bc550521e4d3ccf2e7f5fff7a29b902"
+      },
+      {
+        "src": "runtime/README.md",
+        "sha256": "dc1c65555c2b8f8c029aef9a616085f056cc90bf31488129ca5d3c8a7c1a1382"
+      },
+      {
+        "src": "runtime/engine-provenance.json",
+        "sha256": "cb2128511aebc1fe011b13e0e62ed4173ea85c506791c4d309f5b497c9bbccfa"
+      },
+      {
+        "src": "runtime/fixedStepClock.js",
+        "sha256": "a341221d2139f623ba9e69d643f344f7395b686cceb5b2a202d8f403db9c814a"
+      },
+      {
+        "src": "runtime/sceneInputs.js",
+        "sha256": "082d8ef27bb0ab10017217ddb25480d291b828ec96db0a853dd200dc6ef0fce4"
+      },
+      {
+        "src": "runtime/sceneRenderer.js",
+        "sha256": "62f30cc66315130c7a2b8227a8467559a435f57c2789191aa97aa692f2941aa5"
+      },
+      {
+        "src": "runtime/sceneRuntime.js",
+        "sha256": "57dc34462ccf247368124c903c0cf0a9f796cdb1283164e6d18848a3c164a700"
+      },
+      {
+        "src": "verification/autonomous.json",
+        "sha256": "0ae0ca419d0ae38764a6209f63fed351c3ab621fdb04f8f36f6deb6304432cbc"
+      },
+      {
+        "src": "verification/browser-wave-02-final.json",
+        "sha256": "69cdc6b2d4c64e40f9134d25ff37739ded78ab0b18876ccea6de0990f3b5d57c"
+      },
+      {
+        "src": "verification/browser-wave-02.json",
+        "sha256": "dc57745b5e40b15145b57d0d9c7cdeb6a99a64f6c4bcac3b85a9528a0f6f6534"
+      },
+      {
+        "src": "verification/browser-wave-03.json",
+        "sha256": "088df06c402bf133f5c236f2d719d56c935b93fc0ad1821a0d61e40c91915d0e"
+      },
+      {
+        "src": "verification/browser.json",
+        "sha256": "7fbe666f98d3b8756a1e528846a7b5cbcbc0bd4fb207226a8c139585c76982f6"
+      },
+      {
+        "src": "verification/bulk-wave-05/bulk-1280.png",
+        "sha256": "94053fb8012f78a905910cf8f8d719b91260bad88259a5ffee050ca4a1fdbca9"
+      },
+      {
+        "src": "verification/bulk-wave-05/bulk-320.png",
+        "sha256": "d45697e66ab4766119e8d55c471d54362ac4629229eacaeb927cbdc8d2b25278"
+      },
+      {
+        "src": "verification/bulk-wave-05/bulk-390.png",
+        "sha256": "aee1b4d16acc4c1c0b51fc8310915ea8718aab8e5ad60e759bf79b44e2138870"
+      },
+      {
+        "src": "verification/bulk-wave-05/bulk-568.png",
+        "sha256": "a56c97706d71bee3016dc450693290bcaff6c874bb12cf5bc4cca5a84c0c0f91"
+      },
+      {
+        "src": "verification/bulk-wave-05/bulk-browser.json",
+        "sha256": "f103583839f78855629000dc4194b543b687dee9fd5b06af34484a5ad18ad15b"
+      },
+      {
+        "src": "verification/bulk-wave-05/bulk-production-tested.json",
+        "sha256": "e8b966b8a1a50e7bd80bae841af6fd97adc5f59ac70bb956eb599dd40be0969e"
+      },
+      {
+        "src": "verification/bulk-wave-05/comparison-0-1280.png",
+        "sha256": "03eec3dd8f5e3bbf4652a59dd39d359a16cdf39734359a789c7914fc5319a5fb"
+      },
+      {
+        "src": "verification/bulk-wave-05/comparison-0-320.png",
+        "sha256": "c13367d7964c652d90b33800540f5340c7090d7adf99f7184728b051a3997e75"
+      },
+      {
+        "src": "verification/bulk-wave-05/comparison-0-390.png",
+        "sha256": "7f5e37eda36da0ecba42bc9449c6f589762ce5ac5a2c5080aa2b9cc8b617c7e7"
+      },
+      {
+        "src": "verification/bulk-wave-05/comparison-0-568.png",
+        "sha256": "f0e3e37c0323b49428b3320035f8c911f8940dff6ff9515a386f37e6d2263396"
+      },
+      {
+        "src": "verification/bulk-wave-05/comparison-1-1280.png",
+        "sha256": "3d96171af18a320721882447b5f3ee793143924a3d4877f7d1b0dcd0f6ceadb6"
+      },
+      {
+        "src": "verification/bulk-wave-05/comparison-1-320.png",
+        "sha256": "23b92d23e6aa63a05469e8516491c2a645f3d1c341e649baae4f8e5f9b4a2648"
+      },
+      {
+        "src": "verification/bulk-wave-05/comparison-1-390.png",
+        "sha256": "ce7ffde095bf75bed1dbdc0ab734802ea708b19fae24e01292d7d09b912267d7"
+      },
+      {
+        "src": "verification/bulk-wave-05/comparison-1-568.png",
+        "sha256": "c3dd406da0f13d7aa51c5e62dfa76f00808aa6b1d60298ca530066ebf6831331"
+      },
+      {
+        "src": "verification/bulk-wave-05/comparison-2-1280.png",
+        "sha256": "fa1ab1aed9a8b1d1c2e140bd39c23bbee43b9bab61036ed110b3445e2f7db79f"
+      },
+      {
+        "src": "verification/bulk-wave-05/comparison-2-320.png",
+        "sha256": "69a6ed64be964a9bdd3b4a5294963d12aceb376e2218b3ad784865872ac909c2"
+      },
+      {
+        "src": "verification/bulk-wave-05/comparison-2-390.png",
+        "sha256": "9deeedc1f7742bb6f0080c41104f86676d30d330eaa0a07b8efa65a9b4bc67a7"
+      },
+      {
+        "src": "verification/bulk-wave-05/comparison-2-568.png",
+        "sha256": "8cd6002653e98baf82823d546905604875c4e1d608e4e43f4b0adf292354a607"
+      },
+      {
+        "src": "verification/comparaison-sprite.png",
+        "sha256": "e87ea1532c47b0fc30d01ebc094b6608eccec4b9d4f834a5eff7ea32526e9ca6"
+      },
+      {
+        "src": "verification/developer-workspace.json",
+        "sha256": "628dab6ca6d9a022cdbf656f59e07a42d6435f5c6d8196c681e71f6659cb028e"
+      },
+      {
+        "src": "verification/galerie-wave-02-mobile.png",
+        "sha256": "1f532a3a43eec41220831ee119268c3809eef636f18d0f90ca25d9f7e72425b1"
+      },
+      {
+        "src": "verification/galerie-wave-02.png",
+        "sha256": "bbea0c80537ca81d9ed15e30fd03fe2ad26cab8159365c0253e8fa15d37bac8c"
+      },
+      {
+        "src": "verification/galerie-wave-03-mobile.png",
+        "sha256": "306cda94e010e2e8f1272730eb361300f1b8a4f59f7e1056ff14659a364040d3"
+      },
+      {
+        "src": "verification/galerie-wave-03.png",
+        "sha256": "eb3804f71cbf1019f068c9c6d987e9491ef1f82fad2206cf4dfe62ff46a7bdc4"
+      },
+      {
+        "src": "verification/references-wave-03-mobile.png",
+        "sha256": "6521102c643c400e93cdf687868366cdf7403ece4902421cd705ce4a7e1f85be"
+      },
+      {
+        "src": "verification/references-wave-03.json",
+        "sha256": "dae3ecc5ae652af059dbff395a711483fc1269b6633a2ab8c7baade0dcd299a6"
+      },
+      {
+        "src": "verification/references-wave-03.png",
+        "sha256": "9bd373f6f8b68ce08ab69f0fba0f939974089185c5cda82ad9d9a2ebd5d3f0fa"
+      },
+      {
+        "src": "verification/workshop-wave-04/browser.json",
+        "sha256": "2552ded1af9c595bc0051028e093a65f995cb277e1433d5f5dc8419f50873bd0"
+      },
+      {
+        "src": "verification/workshop-wave-04/chell-fixed-palette.png",
+        "sha256": "a7cf7ef3c142f01a7a12df13e7358d705e382de61057a9ac38ded23142dbba49"
+      },
+      {
+        "src": "verification/workshop-wave-04/crash-bandicoot-collisions.png",
+        "sha256": "4130d51aeef7e2f4ae06b41cecf92d98041249e1b1efc8f1e3e7ae9183befa5f"
+      },
+      {
+        "src": "verification/workshop-wave-04/final-fantasy-vii-collisions.png",
+        "sha256": "d249295c12dc35f696de47679c605f739f6c9f02198b71bfe2493988604657eb"
+      },
+      {
+        "src": "verification/workshop-wave-04/palette-gear.json",
+        "sha256": "50808bdbc9ca8bc910fa475fddaa52d1adfceeab43c3552c6e1adb2175c5683c"
+      },
+      {
+        "src": "verification/workshop-wave-04/palette-guard.json",
+        "sha256": "7097926016fdcc34df6436975ff355c210fac1876056d774152481aa590a7114"
+      },
+      {
+        "src": "verification/workshop-wave-04/palette-integrated.json",
+        "sha256": "1c8e7090ca5ba6de4dd2d91377f4be857b8f86018d26dbb7ff5a3c88a268d4d9"
+      },
+      {
+        "src": "verification/workshop-wave-04/palette-pixels.json",
+        "sha256": "633a6ac3fbc6cda08eb15b1c6bfc48f3c090898b690a55e3b5c900e981b9b57c"
+      },
+      {
+        "src": "verification/workshop-wave-04/palettes-desktop.png",
+        "sha256": "d763b203b00045088f01f2e9676f1887d9eacdf8312b126374908f0ea70018e9"
+      },
+      {
+        "src": "verification/workshop-wave-04/palettes-mobile.png",
+        "sha256": "08de61cd74df74bdc85e205385d55868137e7faf738e0c9fb93ca767a9663c1e"
+      },
+      {
+        "src": "verification/workshop-wave-04/portal-collisions.png",
+        "sha256": "ada6ac99a40908d8fe9835fa21815f9a838dd2202a91e0b0539729346396aeee"
+      },
+      {
+        "src": "verification/workshop-wave-04/scene-desktop.png",
+        "sha256": "55dbf260c5e9a535c561991f979e072026beda1539580ffd2ff83c41bd63fe59"
+      },
+      {
+        "src": "verification/workshop-wave-04/scene-fullscreen-landscape.png",
+        "sha256": "6c86c2b69026b5b67b9889b1dcbf2a5dfd81bb66573a4e51180d3d4e7428f0cf"
+      },
+      {
+        "src": "verification/workshop-wave-04/scene-mobile.png",
+        "sha256": "5a436699d2c41d4016503100e7ee2cdb09c0b523e39623105a793be342c80320"
+      },
+      {
+        "src": "verification/workshop-wave-04/source-audit.json",
+        "sha256": "c11ce8a59599ed27fb1a3057b159efc8a43046ea6d9d7fedccb77c2bf6799f6a"
+      },
+      {
+        "src": "verification/workshop-wave-04/spyro-collisions.png",
+        "sha256": "2088ff5782e079994678bcdd4f6d93748ba2462eb04092ce2e2ff368f1463724"
+      },
+      {
+        "src": "verification/workshop-wave-04/tested-workshop-assets.json",
+        "sha256": "4af612b4d34db0a38cbec76d1b78c744f3118635bd83bed28f9199ccf57360ba"
+      },
+      {
+        "src": "verification/workshop-wave-04/unit-tests.txt",
+        "sha256": "e3507547a00be7bb7f3044af955035d694b42929b2246dc0b6feda16c27b813e"
+      },
+      {
+        "src": "visual-review.json",
+        "sha256": "8164d27cafa8d02b0cd5fee02bdbb852e28e3597b9fdf93859fa10ac4cddac20"
+      },
+      {
+        "src": "visual-review.md",
+        "sha256": "7a6230229d4a4ef3d07fa3bd13914ee1e0eedbfd2b893669433a89446b15d58b"
+      },
+      {
+        "src": "workshop-assets.json",
+        "sha256": "4af612b4d34db0a38cbec76d1b78c744f3118635bd83bed28f9199ccf57360ba"
+      },
+      {
+        "src": "workshop.css",
+        "sha256": "29d49a431924033463357640b82001a5f43133f2ee1119b9c6ba60f605553cad"
+      },
+      {
+        "src": "workshop.html",
+        "sha256": "96f8ca705b69afb53142a7c2fa452a1ff307b0915815da0579681238c32da67e"
+      },
+      {
+        "src": "workshop.js",
+        "sha256": "5af6eebeb9fbe2d2981eef8db46a0b55a27427e5282f0f1466c75aaceef69394"
+      },
+      {
+        "src": "workshopPalette.js",
+        "sha256": "209c2e3a7b2114afae35ed9640fd9d41b8247632fe8b4ecef1ade85818acfc93"
+      }
+    ]
+  },
+  "testedUiSources": {
+    "bulk-review.html": "5255edbd6eec5b3af757c4ced68b554432b6f91b79c1fef6d9fb894968ada267",
+    "bulk-review.js": "650b2570c6e24a5dcfab049c642db7a7c5734bd45e41f15cc60763ca0c132847",
+    "bulk-review.css": "5e34640d98fbd6db0efb43550ee0cdbce31f1c063c14737d431c9192a67e7cb8"
+  },
+  "scope": "Static candidate production and development review. No new gameplay, animation, canonical approval or runtime integration is inferred from file checks.",
+  "targetedCorrections": [
+    {
+      "id": "w06-missing-immortan-joe-warlord",
+      "current": {
+        "src": "assets/bulk-wave-06/missing/immortan-joe-warlord-candidate.png",
+        "sha256": "18e994dd7e1aa0576b686e9426a91cac9826cfa893b51cfa448064e5cd72795e",
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "alphaExtrema": [
+          0,
+          255
+        ],
+        "boundingBox": [
+          0,
+          23,
+          1240,
+          1254
+        ],
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "unalteredToolOutput": true,
+        "qa": {
+          "id": "w06-missing-immortan-joe-warlord",
+          "src": "assets/bulk-wave-06/missing/immortan-joe-warlord-candidate.png",
+          "sha256": "18e994dd7e1aa0576b686e9426a91cac9826cfa893b51cfa448064e5cd72795e",
+          "width": 1254,
+          "height": 1254,
+          "alpha": true,
+          "alphaExtrema": [
+            0,
+            255
+          ],
+          "boundingBoxesByAlphaThreshold": {
+            "1": [
+              0,
+              23,
+              1240,
+              1254
+            ],
+            "8": [
+              351,
+              157,
+              807,
+              1136
+            ],
+            "16": [
+              352,
+              157,
+              807,
+              1136
+            ],
+            "64": [
+              352,
+              158,
+              807,
+              1136
+            ],
+            "128": [
+              353,
+              158,
+              806,
+              1135
+            ],
+            "240": [
+              356,
+              160,
+              805,
+              1134
+            ]
+          },
+          "marginsByAlphaThreshold": {
+            "1": [
+              0,
+              23,
+              14,
+              0
+            ],
+            "8": [
+              351,
+              157,
+              447,
+              118
+            ],
+            "16": [
+              352,
+              157,
+              447,
+              118
+            ],
+            "64": [
+              352,
+              158,
+              447,
+              118
+            ],
+            "128": [
+              353,
+              158,
+              448,
+              119
+            ],
+            "240": [
+              356,
+              160,
+              449,
+              120
+            ]
+          },
+          "coreMarginAt128MinFraction": 0.0949,
+          "eightPercentCoreMarginAt128": true,
+          "twelvePercentCoreMarginAt128": false,
+          "eightPercentAllNonzeroAlphaMargin": false,
+          "lowAlphaPixels1Through7": 16962,
+          "lowAlphaPixelsFraction": 0.010787,
+          "haloFreeCertified": false,
+          "originalToolPngUnaltered": true,
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false
+        }
+      },
+      "previous": [],
+      "notes": [
+        "Source image directly inspected before generation, with exact edition explicitly chosen. A source portrait is not a fullbody turnaround; limits in the observed contract remain open.",
+        "One static development pose; no runtime binding repaired and no animation produced.",
+        "Production target chosen from the inspected source image. Active game incarnation: UNSPECIFIED. This does not amend game canon or source contracts.",
+        "At alpha>=128, silhouette clears8% on all sides. Nonzero-alpha specks extend outside8% clearance; this is not certified clean-alpha/halo-free.",
+        "SOURCE-FIDELITY FAILURE: face/respirator remain identifiable, but result adds large metal shoulder armor, skull belt and brown layered fantasy cape/garments not evidenced by supplied portrait. Preserve as failed costume comparison, never a faithful fullbody completion.",
+        "At alpha>=128, silhouette clears8% on all sides. Nonzero-alpha specks extend outside8% clearance; this is not certified clean-alpha/halo-free.",
+        "BOUNDED CORRECTION ATTEMPT 2026-12-29T10:44:19.418771+00:00: after direct inspection of the qualified2015 head-to-upper-thigh studio still, one targeted torso/material correction was authorized and called. Tool refused with request ID ffc0ab48-9185-4e79-bc2e-5f4473777940. No correction PNG exists and no further attempt is permitted. Initial fantasy-costume draft remains non-retained for source fidelity."
+      ]
+    },
+    {
+      "id": "w06-missing-robert-the-killer-tire",
+      "current": {
+        "src": "assets/bulk-wave-06/missing/robert-the-killer-tire-material-correction-01-candidate.png",
+        "sha256": "08187c4167184fe0c947be7f205209a43b1b552b5042b1461e43954dcf005206",
+        "width": 1254,
+        "height": 1254,
+        "alpha": true,
+        "alphaExtrema": [
+          0,
+          255
+        ],
+        "boundingBox": [
+          0,
+          48,
+          1182,
+          1250
+        ],
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "unalteredToolOutput": true,
+        "qa": {
+          "id": "w06-missing-robert-the-killer-tire",
+          "src": "assets/bulk-wave-06/missing/robert-the-killer-tire-material-correction-01-candidate.png",
+          "sha256": "08187c4167184fe0c947be7f205209a43b1b552b5042b1461e43954dcf005206",
+          "width": 1254,
+          "height": 1254,
+          "alpha": true,
+          "alphaExtrema": [
+            0,
+            255
+          ],
+          "boundingBoxesByAlphaThreshold": {
+            "1": [
+              0,
+              48,
+              1182,
+              1250
+            ],
+            "8": [
+              306,
+              235,
+              948,
+              1101
+            ],
+            "16": [
+              306,
+              235,
+              947,
+              1101
+            ],
+            "64": [
+              306,
+              235,
+              947,
+              1100
+            ],
+            "128": [
+              307,
+              235,
+              947,
+              1100
+            ],
+            "240": [
+              308,
+              236,
+              946,
+              1099
+            ]
+          },
+          "marginsByAlphaThreshold": {
+            "1": [
+              0,
+              48,
+              72,
+              4
+            ],
+            "8": [
+              306,
+              235,
+              306,
+              153
+            ],
+            "16": [
+              306,
+              235,
+              307,
+              153
+            ],
+            "64": [
+              306,
+              235,
+              307,
+              154
+            ],
+            "128": [
+              307,
+              235,
+              307,
+              154
+            ],
+            "240": [
+              308,
+              236,
+              308,
+              155
+            ]
+          },
+          "coreMarginAt128MinFraction": 0.1228,
+          "eightPercentCoreMarginAt128": true,
+          "twelvePercentCoreMarginAt128": true,
+          "eightPercentAllNonzeroAlphaMargin": false,
+          "lowAlphaPixels1Through7": 6581,
+          "lowAlphaPixelsFraction": 0.004185,
+          "haloFreeCertified": false,
+          "originalToolPngUnaltered": true,
+          "canonicalFidelityApproved": false,
+          "runtimeIntegrated": false
+        }
+      },
+      "previous": [
+        {
+          "src": "assets/bulk-wave-06/missing/robert-the-killer-tire-candidate.png",
+          "sha256": "51d7bd3295aa933614617bc955379817d7d0778d1bb79924049d90bfc14edaf3",
+          "width": 1254,
+          "height": 1254,
+          "alpha": true,
+          "alphaExtrema": [
+            0,
+            255
+          ],
+          "boundingBox": [
+            0,
+            18,
+            1234,
+            1254
+          ],
+          "layout": {
+            "columns": 1,
+            "rows": 1,
+            "frames": 1
+          },
+          "unalteredToolOutput": true,
+          "qa": {
+            "id": "w06-missing-robert-the-killer-tire",
+            "src": "assets/bulk-wave-06/missing/robert-the-killer-tire-candidate.png",
+            "sha256": "51d7bd3295aa933614617bc955379817d7d0778d1bb79924049d90bfc14edaf3",
+            "width": 1254,
+            "height": 1254,
+            "alpha": true,
+            "alphaExtrema": [
+              0,
+              255
+            ],
+            "boundingBoxesByAlphaThreshold": {
+              "1": [
+                0,
+                18,
+                1234,
+                1254
+              ],
+              "8": [
+                310,
+                237,
+                945,
+                1100
+              ],
+              "16": [
+                310,
+                237,
+                943,
+                1100
+              ],
+              "64": [
+                310,
+                237,
+                943,
+                1099
+              ],
+              "128": [
+                311,
+                238,
+                942,
+                1099
+              ],
+              "240": [
+                312,
+                239,
+                941,
+                1098
+              ]
+            },
+            "marginsByAlphaThreshold": {
+              "1": [
+                0,
+                18,
+                20,
+                0
+              ],
+              "8": [
+                310,
+                237,
+                309,
+                154
+              ],
+              "16": [
+                310,
+                237,
+                311,
+                154
+              ],
+              "64": [
+                310,
+                237,
+                311,
+                155
+              ],
+              "128": [
+                311,
+                238,
+                312,
+                155
+              ],
+              "240": [
+                312,
+                239,
+                313,
+                156
+              ]
+            },
+            "coreMarginAt128MinFraction": 0.1236,
+            "eightPercentCoreMarginAt128": true,
+            "twelvePercentCoreMarginAt128": true,
+            "eightPercentAllNonzeroAlphaMargin": false,
+            "lowAlphaPixels1Through7": 7719,
+            "lowAlphaPixelsFraction": 0.004909,
+            "haloFreeCertified": false,
+            "originalToolPngUnaltered": true,
+            "canonicalFidelityApproved": false,
+            "runtimeIntegrated": false
+          },
+          "title": "w06-missing-robert-the-killer-tire-initial",
+          "notes": [
+            "Source image directly inspected before generation, with exact edition explicitly chosen. A source portrait is not a fullbody turnaround; limits in the observed contract remain open.",
+            "One static development pose; no runtime binding repaired and no animation produced.",
+            "Production target chosen from the inspected source image. Active game incarnation: UNSPECIFIED. This does not amend game canon or source contracts.",
+            "At alpha>=128, silhouette clears8% on all sides. Nonzero-alpha specks extend outside8% clearance; this is not certified clean-alpha/halo-free.",
+            "SOURCE-FIDELITY FAILURE: white/red poster graphic shading was transferred to physical tire surfaces, despite black-rubber material requested. It is an isolated poster-style draft, not a verified black film-prop tire."
+          ],
+          "generation": {
+            "status": "generated",
+            "attempts": 1,
+            "tool": "image_gen.imagegen",
+            "prompt": "Create ONE complete isolated single-pose 2D gameplay sprite of Robert the tire. Exact locked source: Rubber (2010), Robert tire as identified by original film-poster artwork.\nUse the attached real published reference for this named character, source costume, palette, facial anatomy and body model. Observed reference contract: Only the large automobile TIRE object is the subject; exclude people, film typography and red graphic poster background. Black hollow rubber road tire with continuous tread blocks and sidewall, upright on tread, complete circular outline, three-quarter angle. The poster is stylized object artwork, not a physical-prop measurement; keep source fidelity pending.\nCAMERA/POSE: clean orthographic three-quarter side view facing screen right, neutral idle. Exactly one complete character/object, with all feet, tail, hat, weapon and clothing fully visible. Faithful source anatomy and proportions, polished clean hand-painted2D game shading and crisp contour, clear silhouette at72px display height. Source linework may be translated into game-art shading, identity and costume must stay fixed.\nCRITICAL CANVAS LOCK: use a1024x1024 TRANSPARENT canvas. Make the ENTIRE subject small enough to fit inside the CENTRAL70PERCENT square: all visible pixels, hair, feet, tail, scythe/guitar/lightsaber tips and accessories must lie between15% and85% of canvas width and height. Leave at least12% genuinely empty transparent margin on EVERY side. Do NOT zoom to fill the canvas. No cropping, no detached fragment, no second pose, no grid.\nNo scenery, ground plane, pedestal, drop shadow, fog, smoke, ambient glow, outline halo, signature, caption, poster text or UI. Authentic clean alpha, no white matte or checkerboard. One static pose only; no claim of animation. Keep reference image’s background, people/other characters and text out. This is a development candidate requiring later native-scale/source-model review. Do not add crossover costume or invented equipment.",
+            "promptSha256": "ef3dedef3483ac407ada5e5f34ec38ffbbc864e6d25012fda09666b684118b89",
+            "inputReferenceHashes": [
+              "e57b3d9ac024a7bae612072d8aee73fcf670ab00a5420e57a84b54a93ded6931"
+            ],
+            "startedAtUtc": "2026-12-29T10:16:47.269Z",
+            "toolInput": {
+              "prompt": "Create ONE complete isolated single-pose 2D gameplay sprite of Robert the tire. Exact locked source: Rubber (2010), Robert tire as identified by original film-poster artwork.\nUse the attached real published reference for this named character, source costume, palette, facial anatomy and body model. Observed reference contract: Only the large automobile TIRE object is the subject; exclude people, film typography and red graphic poster background. Black hollow rubber road tire with continuous tread blocks and sidewall, upright on tread, complete circular outline, three-quarter angle. The poster is stylized object artwork, not a physical-prop measurement; keep source fidelity pending.\nCAMERA/POSE: clean orthographic three-quarter side view facing screen right, neutral idle. Exactly one complete character/object, with all feet, tail, hat, weapon and clothing fully visible. Faithful source anatomy and proportions, polished clean hand-painted2D game shading and crisp contour, clear silhouette at72px display height. Source linework may be translated into game-art shading, identity and costume must stay fixed.\nCRITICAL CANVAS LOCK: use a1024x1024 TRANSPARENT canvas. Make the ENTIRE subject small enough to fit inside the CENTRAL70PERCENT square: all visible pixels, hair, feet, tail, scythe/guitar/lightsaber tips and accessories must lie between15% and85% of canvas width and height. Leave at least12% genuinely empty transparent margin on EVERY side. Do NOT zoom to fill the canvas. No cropping, no detached fragment, no second pose, no grid.\nNo scenery, ground plane, pedestal, drop shadow, fog, smoke, ambient glow, outline halo, signature, caption, poster text or UI. Authentic clean alpha, no white matte or checkerboard. One static pose only; no claim of animation. Keep reference image’s background, people/other characters and text out. This is a development candidate requiring later native-scale/source-model review. Do not add crossover costume or invented equipment.",
+              "transparent_background": true,
+              "referenced_image_paths": [
+                "/tmp/MB-art/docs/dev/art-review/assets/bulk-wave-06/missing/references/robert-the-killer-tire-source.jpg"
+              ]
+            },
+            "outputHint": null,
+            "originalToolPngPreserved": true,
+            "completedAtUtc": "2026-12-29T10:19:54.376Z"
+          }
+        }
+      ],
+      "notes": [
+        "Source image directly inspected before generation, with exact edition explicitly chosen. A source portrait is not a fullbody turnaround; limits in the observed contract remain open.",
+        "One static development pose; no runtime binding repaired and no animation produced.",
+        "Production target chosen from the inspected source image. Active game incarnation: UNSPECIFIED. This does not amend game canon or source contracts.",
+        "At alpha>=128, silhouette clears8% on all sides. Nonzero-alpha specks extend outside8% clearance; this is not certified clean-alpha/halo-free.",
+        "SOURCE-FIDELITY FAILURE: white/red poster graphic shading was transferred to physical tire surfaces, despite black-rubber material requested. It is an isolated poster-style draft, not a verified black film-prop tire.",
+        "CORRECTION REVIEW 2026-12-29T10:37:21.098024+00:00: unique authorized edit generated black/charcoal rubber, removing whitewall/red painted regions. Native PNG inspected. This resolves the visible material/palette error, not exact film-prop geometry or whole-asset approval. Original failed-color PNG and its exact executed receipt remain immutable in attempts[0].",
+        "At alpha>=128, silhouette clears8% on all sides. Nonzero-alpha specks extend outside8% clearance; this is not certified clean-alpha/halo-free."
+      ]
+    }
+  ]
+}

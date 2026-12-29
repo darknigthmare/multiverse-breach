@@ -1,0 +1,1490 @@
+{
+  "batch": "wave-06",
+  "lane": "stage-repairs",
+  "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+  "scope": "16 new source-specific environment studies; existing game images retained. No playable-map, global visual-fidelity or runtime-integration completion is implied.",
+  "audit": {
+    "selected": 16,
+    "previousWaveStageIdsExcluded": true,
+    "sourceAuthority": "Publisher screenshots of actual scene, source editions explicit; unknown official map names identified as pending, never silently asserted.",
+    "oldSourceGitVerified": 16,
+    "canonicalApprovals": 0,
+    "runtimeIntegrated": 0,
+    "discardedBeforeGeneration": [
+      {
+        "id": "w06-stage-doom-tech-corridor",
+        "universe": "Doom",
+        "reason": "Steam DOOM bundle screenshots did not identify E1M1; source map uncertain. Replaced with Aburaya supported by official Ghibli film stills. No generation call was made for the discarded proposal."
+      }
+    ],
+    "referenceImages": 22,
+    "nativeOutputsReviewed": 16,
+    "generated": 16,
+    "blocked": 0,
+    "calls": 16,
+    "sourceSceneSubstitutionsAvoidedBeforeGeneration": [
+      "DoomE1M1unidentified replaced byGhibliAburaya",
+      "MassEffectCitadel replaced bysourceIlos",
+      "FalloutGoodsprings replaced bynamedHELIOSOne",
+      "PaydayFirstWorldBank replaced byBenevolentBank",
+      "Tomba dryDwarfForest assumption replaced byfloodedlakepier",
+      "FF7WonderSquare assumption replaced bywelcomearea",
+      "Halo hugegroundtower assumption replaced byskyHaloarc",
+      "Portal01thumbnail reading corrected tonative04/19",
+      "GearsFenixEstate assumption not adopted; precise view retained withlocalnamepending"
+    ],
+    "frozenAtUtc": "2026-12-29T10:30:38.117934+00:00"
+  },
+  "entries": [
+    {
+      "id": "w06-stage-black-mesa-lab",
+      "stageId": "w06-stage-black-mesa-lab",
+      "universe": "Half-Life",
+      "category": "decor",
+      "title": "Black Mesa — salle de l’armure HEV",
+      "continuity": "Half-Life (1998), original GoldSrc Anomalous Materials HEV suit storage room, publisher screenshot4.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        "Old source DLC/HalfLife/assets/backgrounds/half-life-smash-openai.png is byte-identical to Git blob 93ca5a93c23e9657c9a84ee184cb38c2aeee820f at de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67.",
+        "New location study with explicit continuity; old scene may represent another place or camera and is retained for comparison, not declared globally invalid."
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/stages/black-mesa-lab-old.png",
+        "sha256": "a38ba0a4b158021f931102631d12cb1d05bb21b8f51ad506e1efce05d0147006",
+        "width": 1854,
+        "height": 848,
+        "sourcePath": "DLC/HalfLife/assets/backgrounds/half-life-smash-openai.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "sourceGitBlob": "93ca5a93c23e9657c9a84ee184cb38c2aeee820f",
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/stages/black-mesa-lab-reference-4.jpg",
+          "sha256": "c19707142d8f2b0ca759d097bdf7e8af3138336100863de2b3542bb12c0b7341",
+          "width": 1024,
+          "height": 819,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/70/0000002345.1920x1080.jpg?t=1745368462",
+          "sourcePageUrl": "https://store.steampowered.com/app/70/",
+          "scope": "Publisher-distributed screenshot4 from Half-Life. Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 4,
+          "inspectedNative": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-06/stages/black-mesa-lab-candidate.png",
+        "sha256": "d8dcb3df51e11873a9ea8061bfcb540ce8fa37720e428a631f3869cdb8b15f7b",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "minimum": 255,
+          "maximum": 255,
+          "transparentPixels": 0
+        },
+        "originalToolPngPreserved": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: Development environment study for Multiverse Breach; use a precise source scene rather than a generic universe mood.\nSUBJECT AND VERSION: Black Mesa — salle de l’armure HEV. Half-Life (1998), original GoldSrc Anomalous Materials HEV suit storage room in publisher screenshot4.\nVISIBLE SOURCE CONTRACT: Rectangular pale tiled floor, cyan-grey block walls, three glazed cylindrical HEV suit display alcoves at the far side, dim red technical lights in the two side bays and a single orange HEV suit suspended as an empty display prop in the central bay, angled black control console in the foreground, utilitarian fluorescent ceiling. Keep the low polygon GoldSrc-era architectural proportions and restrained industrial colors.\nCAMERA: A readable wide environment view matching the supplied environment proportions and view direction; retain architecture and recognizable landmark silhouettes, with a continuous visible foreground floor and clear routes. Preserve the source's physical logic, materials, period, color relationships and major structural proportions.\nART DIRECTION: Polished 2D game environment illustration, clear deliberate shapes, coherent source-world lighting, detailed but controlled surfaces. High detail must not modernize the era or replace the canonical architecture. Use attached publisher screenshots as authority for the scene; original project art is not supplied as an identity reference.\nOUTPUT: One opaque landscape PNG around1536x1024. The complete scene only, no UI, no lettering, no captions, no logo, no border, no game characters, no monsters, no human silhouettes, no weapons held in first person, no combat effects. Remove characters/HUD from the supplied views while keeping their environment. No decorative game screenshot frame.\nACCEPTANCE: The floor must be visible and visually traversable, with low-clutter central staging. Keep the supplied scene identity; do not substitute another location from the same franchise. This is a visual study, not a claim that a measured one-to-one playable map or collision mesh has been reconstructed.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-06/stages/black-mesa-lab-reference-4.jpg",
+            "sha256": "c19707142d8f2b0ca759d097bdf7e8af3138336100863de2b3542bb12c0b7341"
+          }
+        ],
+        "startedAt": "2026-12-29T10:06:51.517Z",
+        "outputHint": null,
+        "originalToolPngPreserved": true,
+        "completedAt": "2026-12-29T10:10:12.151Z",
+        "executedPromptSha256": "54d6c3c9402ba145b0a5e5c733cc793d17f02c21c7ef7748583fff4e30df8fff"
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "No canonical1:1 approval, no gameplay map or collision integration.",
+          "Scene is constrained by supplied view; off-camera topology is not established.",
+          "Les trois alcôves HEV, le panneau oblique et les éclairages rouges sont repris de la vraie salle GoldSrc; le scientifique a été retiré.",
+          "Les proportions fines de l’armure exposée et les détails de console restent interprétés; aucun modèle3D ni cheminement complet du laboratoire n’est établi."
+        ],
+        "visualFit": "observed-with-limits",
+        "nativeViewed": true,
+        "floorVisible": true,
+        "viewer": "/root/wave06_stages",
+        "sourceComparisonScope": "Read-only native image plus old/reference/new comparison. No in-game playthrough, world topology or canonical1:1 certification."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "w06-stage-ilos-ruins",
+      "stageId": "w06-stage-ilos-ruins",
+      "universe": "Mass Effect",
+      "category": "decor",
+      "title": "Ilos — ruines prothéennes",
+      "continuity": "Mass Effect (2007), original PC release, Ilos ruins shown in Steam screenshot7.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        "Old source DLC/MassEffect/assets/backgrounds/mass-effect-tactics-openai.png is byte-identical to Git blob 65859036fe5804191e081d6baa665ee56101e161 at de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67.",
+        "New location study with explicit continuity; old scene may represent another place or camera and is retained for comparison, not declared globally invalid."
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/stages/ilos-ruins-old.png",
+        "sha256": "b6c5b44f6a30a21b90159a004d0543b704acc93e8667b5afa6effa6f97acd2af",
+        "width": 1855,
+        "height": 848,
+        "sourcePath": "DLC/MassEffect/assets/backgrounds/mass-effect-tactics-openai.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "sourceGitBlob": "65859036fe5804191e081d6baa665ee56101e161",
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/stages/ilos-ruins-reference-7.jpg",
+          "sha256": "6ba2e34ab3c1c2ae95940ac46a694ea31cfe4908837d529d0a7409bfce75a22c",
+          "width": 1280,
+          "height": 720,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/17460/0000006627.1920x1080.jpg?t=1777395273",
+          "sourcePageUrl": "https://store.steampowered.com/app/17460/",
+          "scope": "Publisher-distributed screenshot7 from Mass Effect (2007). Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 7,
+          "inspectedNative": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-06/stages/ilos-ruins-candidate.png",
+        "sha256": "1388da11bbf9b30c96e915ed12b1afc6449248e86f1e4dd45773e209ead1b637",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "minimum": 255,
+          "maximum": 255,
+          "transparentPixels": 0
+        },
+        "originalToolPngPreserved": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: Development environment study for Multiverse Breach; use a precise source scene rather than a generic universe mood.\nSUBJECT AND VERSION: Ilos — ruines prothéennes. Mass Effect (2007), original PC release, Ilos ruins shown in Steam screenshot7.\nVISIBLE SOURCE CONTRACT: Weathered monolithic Prothean ruins with tall blocky faceted slabs, warm dusty bronze sky, huge dark intertwined roots and thin bare branches growing across corroded metal platforms and broken ramps; tall curved and ribbed Prothean metal monoliths, sparse moss and creeping vegetation rather than a lush fern garden. The distinctive angular ruined silhouettes of the screenshot, not the clean white Citadel Presidium.\nCAMERA: A readable wide environment view matching the supplied environment proportions and view direction; retain architecture and recognizable landmark silhouettes, with a continuous visible foreground floor and clear routes. Preserve the source's physical logic, materials, period, color relationships and major structural proportions.\nART DIRECTION: Polished 2D game environment illustration, clear deliberate shapes, coherent source-world lighting, detailed but controlled surfaces. High detail must not modernize the era or replace the canonical architecture. Use attached publisher screenshots as authority for the scene; original project art is not supplied as an identity reference.\nOUTPUT: One opaque landscape PNG around1536x1024. The complete scene only, no UI, no lettering, no captions, no logo, no border, no game characters, no monsters, no human silhouettes, no weapons held in first person, no combat effects. Remove characters/HUD from the supplied views while keeping their environment. No decorative game screenshot frame.\nACCEPTANCE: The floor must be visible and visually traversable, with low-clutter central staging. Keep the supplied scene identity; do not substitute another location from the same franchise. This is a visual study, not a claim that a measured one-to-one playable map or collision mesh has been reconstructed.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-06/stages/ilos-ruins-reference-7.jpg",
+            "sha256": "6ba2e34ab3c1c2ae95940ac46a694ea31cfe4908837d529d0a7409bfce75a22c"
+          }
+        ],
+        "startedAt": "2026-12-29T10:06:51.517Z",
+        "outputHint": null,
+        "originalToolPngPreserved": true,
+        "completedAt": "2026-12-29T10:10:15.944Z",
+        "executedPromptSha256": "3fc092ad054174cbea03572563c82c73ddcb574958c00e8cb5e648f89add1fca"
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "No canonical1:1 approval, no gameplay map or collision integration.",
+          "Scene is constrained by supplied view; off-camera topology is not established.",
+          "Les monolithes prothéens, les racines entrelacées et le ciel cuivré suivent la vueIlos fournie.",
+          "Le sol sous la caméra initialement masquée par Shepard est partiellement extrapolé; le tracé complet des ruines n’est pas certifié."
+        ],
+        "visualFit": "observed-with-limits",
+        "nativeViewed": true,
+        "floorVisible": true,
+        "viewer": "/root/wave06_stages",
+        "sourceComparisonScope": "Read-only native image plus old/reference/new comparison. No in-game playthrough, world topology or canonical1:1 certification."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "w06-stage-helios-one",
+      "stageId": "w06-stage-helios-one",
+      "universe": "Fallout",
+      "category": "decor",
+      "title": "HELIOS One — entrée de la centrale",
+      "continuity": "Fallout: New Vegas (2010), HELIOS One entrance and solar tower.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        "Old source DLC/Fallout/assets/backgrounds/fallout-smash-openai.png is byte-identical to Git blob abf9bd013e8d9ea90d1166d79da1569ef7343d37 at de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67.",
+        "New location study with explicit continuity; old scene may represent another place or camera and is retained for comparison, not declared globally invalid."
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/stages/helios-one-old.png",
+        "sha256": "8e709c2ab7f9a63941712766da0f92568de69864fbfd84b7e21bbd63feefe36a",
+        "width": 1855,
+        "height": 848,
+        "sourcePath": "DLC/Fallout/assets/backgrounds/fallout-smash-openai.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "sourceGitBlob": "abf9bd013e8d9ea90d1166d79da1569ef7343d37",
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/stages/helios-one-reference-6.jpg",
+          "sha256": "6e213b62890accc64212bd34243514aa091b0cbd522642cb6fea04d03aa7c90e",
+          "width": 1728,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22380/ss_b898b51f69d795b804374bb6396c7c24b23545d3.1920x1080.jpg?t=1765992876",
+          "sourcePageUrl": "https://store.steampowered.com/app/22380/",
+          "scope": "Publisher-distributed screenshot6 from Fallout: New Vegas. Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 6,
+          "inspectedNative": true
+        },
+        {
+          "src": "assets/bulk-wave-06/stages/helios-one-reference-11.jpg",
+          "sha256": "5c1010bbbe3614a16446fdbbdfa2e37c070c9942eea372a5bf000ffe31d4114d",
+          "width": 1280,
+          "height": 800,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22380/ss_0d8f93af52cf3b4799570ebc5a7cfe11b74c8f3d.1920x1080.jpg?t=1765992876",
+          "sourcePageUrl": "https://store.steampowered.com/app/22380/",
+          "scope": "Publisher-distributed screenshot11 from Fallout: New Vegas. Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 11,
+          "inspectedNative": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-06/stages/helios-one-candidate.png",
+        "sha256": "c9e75ae4598d3368b8b0f036d931dc9f03217a2dab8cf39f99e67a874e6e51db",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "minimum": 255,
+          "maximum": 255,
+          "transparentPixels": 0
+        },
+        "originalToolPngPreserved": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: Development environment study for Multiverse Breach; use a precise source scene rather than a generic universe mood.\nSUBJECT AND VERSION: HELIOS One — entrée de la centrale. Fallout: New Vegas (2010), HELIOS One entrance and solar tower.\nVISIBLE SOURCE CONTRACT: Industrial concrete entrance with dark double doors, NCR red-bear flag, two tiers of tan sandbags, a thin metal lattice tower and Mojave desert terrain; a cylindrical solar tower in the distant compound. Muted ochre dirt and pale concrete, weathered retrofuturist utilitarian architecture. No desert saloon or Red Rocket gas station.\nCAMERA: A readable wide environment view matching the supplied environment proportions and view direction; retain architecture and recognizable landmark silhouettes, with a continuous visible foreground floor and clear routes. Preserve the source's physical logic, materials, period, color relationships and major structural proportions.\nART DIRECTION: Polished 2D game environment illustration, clear deliberate shapes, coherent source-world lighting, detailed but controlled surfaces. High detail must not modernize the era or replace the canonical architecture. Use attached publisher screenshots as authority for the scene; original project art is not supplied as an identity reference.\nOUTPUT: One opaque landscape PNG around1536x1024. The complete scene only, no UI, no lettering, no captions, no logo, no border, no game characters, no monsters, no human silhouettes, no weapons held in first person, no combat effects. Remove characters/HUD from the supplied views while keeping their environment. No decorative game screenshot frame.\nACCEPTANCE: The floor must be visible and visually traversable, with low-clutter central staging. Keep the supplied scene identity; do not substitute another location from the same franchise. This is a visual study, not a claim that a measured one-to-one playable map or collision mesh has been reconstructed.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-06/stages/helios-one-reference-6.jpg",
+            "sha256": "6e213b62890accc64212bd34243514aa091b0cbd522642cb6fea04d03aa7c90e"
+          },
+          {
+            "src": "assets/bulk-wave-06/stages/helios-one-reference-11.jpg",
+            "sha256": "5c1010bbbe3614a16446fdbbdfa2e37c070c9942eea372a5bf000ffe31d4114d"
+          }
+        ],
+        "startedAt": "2026-12-29T10:06:51.517Z",
+        "outputHint": null,
+        "originalToolPngPreserved": true,
+        "completedAt": "2026-12-29T10:10:15.841Z",
+        "executedPromptSha256": "f6b0a50a72a1c9c70d07ff4574a240698cdb4132baebb53a1ccba4ba20d50ca0"
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "No canonical1:1 approval, no gameplay map or collision integration.",
+          "Scene is constrained by supplied view; off-camera topology is not established.",
+          "EntréeNCR/sacs de sable et tour solaire sont documentés par deux vues de HELIOSOne.",
+          "Le panorama assemble deux points de vue; position relative exacte des structures et dessin précis de l’ours du drapeau restent à contrôler. Les inscriptions sont rasterisées."
+        ],
+        "visualFit": "observed-with-limits",
+        "nativeViewed": true,
+        "floorVisible": true,
+        "viewer": "/root/wave06_stages",
+        "sourceComparisonScope": "Read-only native image plus old/reference/new comparison. No in-game playthrough, world topology or canonical1:1 certification."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "w06-stage-shadow-moses-dock",
+      "stageId": "w06-stage-shadow-moses-dock",
+      "universe": "Metal Gear",
+      "category": "decor",
+      "title": "Shadow Moses — quai de cargaison",
+      "continuity": "Metal Gear Solid (1998), original low-poly graphics as preserved by Master Collection Version (2023), Cargo Dock scene.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        "Old source public/backgrounds/metal-gear-tactics-openai.png is byte-identical to Git blob c0de06ca96b25ddf29b07a35ee4af80e344c53fc at de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67.",
+        "New location study with explicit continuity; old scene may represent another place or camera and is retained for comparison, not declared globally invalid."
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/stages/shadow-moses-dock-old.png",
+        "sha256": "46ca7495989c4cd2ee9d0a98b86d489d446d6da044f6363292d95156417c820e",
+        "width": 1855,
+        "height": 848,
+        "sourcePath": "public/backgrounds/metal-gear-tactics-openai.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "sourceGitBlob": "c0de06ca96b25ddf29b07a35ee4af80e344c53fc",
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/stages/shadow-moses-dock-reference-0.jpg",
+          "sha256": "8e8725b4f0d81df9f5c63cce16224f6a90e5ecbdb86db8f219bd5b32c8a699ff",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2131630/ss_be3928fa7c803234dac759142887a4cb6c10ef3d.1920x1080.jpg?t=1782165092",
+          "sourcePageUrl": "https://store.steampowered.com/app/2131630/",
+          "scope": "Publisher-distributed screenshot0 from METAL GEAR SOLID - Master Collection Version. Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 0,
+          "inspectedNative": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-06/stages/shadow-moses-dock-candidate.png",
+        "sha256": "ee28208bfe82b579d2111a37899a6a0d6a0de30fa49a0782ae3c64f57b4e39b3",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "minimum": 255,
+          "maximum": 255,
+          "transparentPixels": 0
+        },
+        "originalToolPngPreserved": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: Development environment study for Multiverse Breach; use a precise source scene rather than a generic universe mood.\nSUBJECT AND VERSION: Shadow Moses — quai de cargaison. Metal Gear Solid (1998), original low-poly graphics as preserved by Master Collection Version (2023), Cargo Dock scene.\nVISIBLE SOURCE CONTRACT: Cold blue-grey industrial cargo dock with angular steel platforms, dark water edge, ladders and ribbed panels, containers and pale structural walls. High three-quarter tactical camera like the original MGS1, no modern remake redesign, no Metal Gear REX or soldier.\nCAMERA: A readable wide environment view matching the supplied environment proportions and view direction; retain architecture and recognizable landmark silhouettes, with a continuous visible foreground floor and clear routes. Preserve the source's physical logic, materials, period, color relationships and major structural proportions.\nART DIRECTION: Polished 2D game environment illustration, clear deliberate shapes, coherent source-world lighting, detailed but controlled surfaces. High detail must not modernize the era or replace the canonical architecture. Use attached publisher screenshots as authority for the scene; original project art is not supplied as an identity reference.\nOUTPUT: One opaque landscape PNG around1536x1024. The complete scene only, no UI, no lettering, no captions, no logo, no border, no game characters, no monsters, no human silhouettes, no weapons held in first person, no combat effects. Remove characters/HUD from the supplied views while keeping their environment. No decorative game screenshot frame.\nACCEPTANCE: The floor must be visible and visually traversable, with low-clutter central staging. Keep the supplied scene identity; do not substitute another location from the same franchise. This is a visual study, not a claim that a measured one-to-one playable map or collision mesh has been reconstructed.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-06/stages/shadow-moses-dock-reference-0.jpg",
+            "sha256": "8e8725b4f0d81df9f5c63cce16224f6a90e5ecbdb86db8f219bd5b32c8a699ff"
+          }
+        ],
+        "startedAt": "2026-12-29T10:06:51.517Z",
+        "outputHint": null,
+        "originalToolPngPreserved": true,
+        "completedAt": "2026-12-29T10:10:15.625Z",
+        "executedPromptSha256": "f546dfd3597df40fd2b13eb6222cba94e0bfd49f8996a805b53372db454e8ad2"
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "No canonical1:1 approval, no gameplay map or collision integration.",
+          "Scene is constrained by supplied view; off-camera topology is not established.",
+          "Palette froide, conteneur nervuré, sol industriel et passerelles correspondent au quai originalMGS1.",
+          "Le cadrage source est limité; l’eau et l’escalier développés horschamp ne prouvent pas le plan réel du quai. Les volumes ajoutés demandent vérificationcartographique."
+        ],
+        "visualFit": "observed-with-limits",
+        "nativeViewed": true,
+        "floorVisible": true,
+        "viewer": "/root/wave06_stages",
+        "sourceComparisonScope": "Read-only native image plus old/reference/new comparison. No in-game playthrough, world topology or canonical1:1 certification."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "w06-stage-aburaya-night",
+      "stageId": "w06-stage-aburaya-night",
+      "universe": "Voyage de Chihiro",
+      "category": "decor",
+      "title": "Aburaya — façade nocturne",
+      "continuity": "Le Voyage de Chihiro / Spirited Away (2001), Aburaya exterior at night; official Ghibli still11 and bridge geometry from still48.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        "Old source DLC/VoyageDeChihiro/assets/backgrounds/lore-stages/voyage-de-chihiro/rpg.webp is byte-identical to Git blob e0e19316393b1860384d13439ffc5d73f3083d8f at de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67.",
+        "Doom E1M1 proposal was discarded BEFORE any generation because available gallery maps were not reliably identified.",
+        "Official Studio Ghibli stills identify Aburaya itself; night lighting and bridge-geometry scopes kept separate."
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/stages/aburaya-night-old.webp",
+        "sha256": "7af69c0bfdd5ff4f90c0ba876e1567faefae0263c708e5aaba7d5bf19f22ccdd",
+        "width": 1672,
+        "height": 941,
+        "sourcePath": "DLC/VoyageDeChihiro/assets/backgrounds/lore-stages/voyage-de-chihiro/rpg.webp",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "sourceGitBlob": "e0e19316393b1860384d13439ffc5d73f3083d8f",
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/stages/aburaya-reference-11.jpg",
+          "sha256": "5d1a7f8148726100f96da3e5998c67598f9b1d948293b20a4ebdd4d6cacf85cb",
+          "width": 1920,
+          "height": 1038,
+          "url": "https://www.ghibli.jp/gallery/chihiro011.jpg",
+          "sourcePageUrl": "https://www.ghibli.jp/works/chihiro/",
+          "scope": "Studio Ghibli official film still11. Primary authority for night-time Aburaya facade, roof massing, glowing windows and entrance.",
+          "inspectedNative": true
+        },
+        {
+          "src": "assets/bulk-wave-06/stages/aburaya-reference-48.jpg",
+          "sha256": "06876765771906567c20ec1cbf0edc02f74182a458cab0a3d48d1d51ae3e4788",
+          "width": 1920,
+          "height": 1038,
+          "url": "https://www.ghibli.jp/gallery/chihiro048.jpg",
+          "sourcePageUrl": "https://www.ghibli.jp/works/chihiro/",
+          "scope": "Studio Ghibli official film still48. Secondary geometry authority for the red bridge/railings and lower facade; daytime colors and film characters must not be copied into night scene.",
+          "inspectedNative": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-06/stages/aburaya-night-candidate.png",
+        "sha256": "ad4b5a4bacce087b1555a44184a69394778f4080dbe5a6ebedebe2b5f38e1cae",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "minimum": 255,
+          "maximum": 255,
+          "transparentPixels": 0
+        },
+        "originalToolPngPreserved": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: A source-specific development environment study for Multiverse Breach.\nSUBJECT AND VERSION: Aburaya bathhouse exterior at night, Spirited Away / Le Voyage de Chihiro (2001 animated film), based on the official Studio Ghibli film still11. The second official still48 supplies bridge geometry only.\nVISIBLE SOURCE CONTRACT: The recognizable multi-tiered bathhouse mass with dark green curved tiled roofs, red timber framing, cream/plaster wall panels, rows of glowing warm yellow windows, curved entrance roof and red bridge/railing approaching its lower entrance. Preserve the actual roof proportions, asymmetric layered silhouette and facade rhythm from still11. Maintain the correct red handrail and pale inset lattice rail pattern where visible. The evening/night atmosphere is primary, not the daylight of still48.\nCAMERA: A wide exterior view with the approach bridge or entrance pavement visibly forming a continuous route in the lower foreground. Match the architectural mass and main view in the supplied night still while opening only enough foreground for a legible floor. Off-camera topology is not established.\nART DIRECTION: Polished hand-painted2D environment faithful to the source film architecture, strong deliberate shapes and warm window glow against dark night greens. Do not redesign the bathhouse into a generic Japanese temple, Edo palace, Western hotel or futuristic Nexus building.\nOUTPUT: One opaque landscape PNG around1536x1024, scene only. No characters, no spirits, no people on the bridge, no animal figures, no logos, captions, UI, decorative frame or readable text. Remove film characters from the geometry reference rather than reproducing them.\nACCEPTANCE: Preserve the place identity and source period, visible floor and route; no claim that a measured1:1 playable map or collision mesh has been reconstructed.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-06/stages/aburaya-reference-11.jpg",
+            "sha256": "5d1a7f8148726100f96da3e5998c67598f9b1d948293b20a4ebdd4d6cacf85cb"
+          },
+          {
+            "src": "assets/bulk-wave-06/stages/aburaya-reference-48.jpg",
+            "sha256": "06876765771906567c20ec1cbf0edc02f74182a458cab0a3d48d1d51ae3e4788"
+          }
+        ],
+        "startedAt": "2026-12-29T10:23:20.845Z",
+        "outputHint": null,
+        "originalToolPngPreserved": true,
+        "completedAt": "2026-12-29T10:26:52.949Z",
+        "executedPromptSha256": "0b44a8c071bd8d45b0aa13347b52188a35d3b1615fbcb3aed156cf23606fc8c9"
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "No canonical1:1 approval, no gameplay map or collision integration.",
+          "Scene is constrained by supplied views; off-camera topology is not established.",
+          "La façade nocturne, ses étages éclairés, toits verts et encadrements rouges reprennent le photogrammeGhibli11; le pont s’appuie sur la géométrie du photogramme48.",
+          "Le raccord pont/façade combine deux angles et heures; ses distances ne sont pas un relevé architectural. Aucun personnage du film n’a été ajouté."
+        ],
+        "visualFit": "observed-with-limits",
+        "nativeViewed": true,
+        "floorVisible": true,
+        "viewer": "/root/wave06_stages",
+        "sourceComparisonScope": "Read-only native image plus old/reference/new comparison. No in-game playthrough, world topology or canonical1:1 certification."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "w06-stage-benevolent-bank",
+      "stageId": "w06-stage-benevolent-bank",
+      "universe": "Payday",
+      "category": "decor",
+      "title": "Benevolent Bank — grand hall",
+      "continuity": "PAYDAY2, The Big Bank heist (2014), Benevolent Bank lobby.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        "Old source DLC/Payday/assets/backgrounds/payday-smash-openai.png is byte-identical to Git blob 22991829a0704ad4b42925a92dc42010052bbfdb at de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67.",
+        "New location study with explicit continuity; old scene may represent another place or camera and is retained for comparison, not declared globally invalid."
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/stages/benevolent-bank-old.png",
+        "sha256": "be49a1412e273f17161f85e84dab128441d709bf8820e9089e718769f4c915c6",
+        "width": 1855,
+        "height": 848,
+        "sourcePath": "DLC/Payday/assets/backgrounds/payday-smash-openai.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "sourceGitBlob": "22991829a0704ad4b42925a92dc42010052bbfdb",
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/stages/benevolent-bank-reference-34.jpg",
+          "sha256": "43b34fdf065f88f190c70eb634d0974e8d91a0a86949298446745e3ad3a5ed28",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/218620/ss_122cd6b2fee86036121a9d6a944d52cda52e1ab2.1920x1080.jpg?t=1797602975",
+          "sourcePageUrl": "https://store.steampowered.com/app/218620/",
+          "scope": "Publisher-distributed screenshot34 from PAYDAY 2. Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 34,
+          "inspectedNative": true
+        },
+        {
+          "src": "assets/bulk-wave-06/stages/benevolent-bank-reference-36.jpg",
+          "sha256": "912a8d193e5d045f92fd61b996574025caa405b9319bf5f0c367926e6de6573c",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/218620/ss_3d6ea31afbf68c525af7bc082481a09fd8d3ed4d.1920x1080.jpg?t=1797602975",
+          "sourcePageUrl": "https://store.steampowered.com/app/218620/",
+          "scope": "Publisher-distributed screenshot36 from PAYDAY 2. Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 36,
+          "inspectedNative": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-06/stages/benevolent-bank-candidate.png",
+        "sha256": "38b019d8734f95247a8f2adfdf15468904493dcc1e13108e81d50e39e00b37a8",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "minimum": 255,
+          "maximum": 255,
+          "transparentPixels": 0
+        },
+        "originalToolPngPreserved": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: Development environment study for Multiverse Breach; use a precise source scene rather than a generic universe mood.\nSUBJECT AND VERSION: Benevolent Bank — grand hall. PAYDAY2, The Big Bank heist (2014), Benevolent Bank lobby.\nVISIBLE SOURCE CONTRACT: Monumental bank atrium, tall fluted stone columns, arched glass roof, carved gold-brown ornament, upper balustraded gallery, standing classical statue at one side, rectangular teller and queue layout, warm white stone floor. Match the Big Bank architecture in the reference, not a generic small Harvest and Trustee branch.\nCAMERA: A readable wide environment view matching the supplied environment proportions and view direction; retain architecture and recognizable landmark silhouettes, with a continuous visible foreground floor and clear routes. Preserve the source's physical logic, materials, period, color relationships and major structural proportions.\nART DIRECTION: Polished 2D game environment illustration, clear deliberate shapes, coherent source-world lighting, detailed but controlled surfaces. High detail must not modernize the era or replace the canonical architecture. Use attached publisher screenshots as authority for the scene; original project art is not supplied as an identity reference.\nOUTPUT: One opaque landscape PNG around1536x1024. The complete scene only, no UI, no lettering, no captions, no logo, no border, no game characters, no monsters, no human silhouettes, no weapons held in first person, no combat effects. Remove characters/HUD from the supplied views while keeping their environment. No decorative game screenshot frame.\nACCEPTANCE: The floor must be visible and visually traversable, with low-clutter central staging. Keep the supplied scene identity; do not substitute another location from the same franchise. This is a visual study, not a claim that a measured one-to-one playable map or collision mesh has been reconstructed.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-06/stages/benevolent-bank-reference-34.jpg",
+            "sha256": "43b34fdf065f88f190c70eb634d0974e8d91a0a86949298446745e3ad3a5ed28"
+          },
+          {
+            "src": "assets/bulk-wave-06/stages/benevolent-bank-reference-36.jpg",
+            "sha256": "912a8d193e5d045f92fd61b996574025caa405b9319bf5f0c367926e6de6573c"
+          }
+        ],
+        "startedAt": "2026-12-29T10:12:24.970Z",
+        "outputHint": null,
+        "originalToolPngPreserved": true,
+        "completedAt": "2026-12-29T10:16:17.673Z",
+        "executedPromptSha256": "c69cea0b21e7a2aa2a99c4583669ce7f6dbb9fd5e783ac86bfd316590d5eb6ef"
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "No canonical1:1 approval, no gameplay map or collision integration.",
+          "Scene is constrained by supplied view; off-camera topology is not established.",
+          "Verrière cintrée, colonnes, statue et galeries reprennent le grandhall deBenevolentBank.",
+          "La caméra et la quantité de files de guichet sont adaptées pour le sol lisible; parcours, hauteur et couvertures du heist ne sont pas reconstruits."
+        ],
+        "visualFit": "observed-with-limits",
+        "nativeViewed": true,
+        "floorVisible": true,
+        "viewer": "/root/wave06_stages",
+        "sourceComparisonScope": "Read-only native image plus old/reference/new comparison. No in-game playthrough, world topology or canonical1:1 certification."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "w06-stage-lars-canyon",
+      "stageId": "w06-stage-lars-canyon",
+      "universe": "Guilty Gear",
+      "category": "decor",
+      "title": "Lars Canyon — plateau de duel",
+      "continuity": "GUILTY GEAR -STRIVE- (2021), Lars Canyon as represented by publisher screenshot0.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        "Old source DLC/GuiltyGear/assets/backgrounds/guilty-gear-smash-openai.png is byte-identical to Git blob 846c87474afdb11027bd17aaca64822cc18486ba at de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67.",
+        "New location study with explicit continuity; old scene may represent another place or camera and is retained for comparison, not declared globally invalid."
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/stages/lars-canyon-old.png",
+        "sha256": "10964cb49995b5780781aefd1b7e88f65252a817b94094f7938cbdddcd202fc7",
+        "width": 1855,
+        "height": 848,
+        "sourcePath": "DLC/GuiltyGear/assets/backgrounds/guilty-gear-smash-openai.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "sourceGitBlob": "846c87474afdb11027bd17aaca64822cc18486ba",
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/stages/lars-canyon-reference-0.jpg",
+          "sha256": "3d62fc7b7ab0acfdef5d5c05a7bb20874ba88b7f14f5ec671164c4333cd77d4a",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1384160/ss_0f29aebacb81b972782382dbf4c0079f0d37b330.1920x1080.jpg?t=1796974484",
+          "sourcePageUrl": "https://store.steampowered.com/app/1384160/",
+          "scope": "Publisher-distributed screenshot0 from GUILTY GEAR -STRIVE-. Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 0,
+          "inspectedNative": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-06/stages/lars-canyon-candidate.png",
+        "sha256": "b0755f813ca8d79b615b0061e03bdd6397fdd2535dbf162ba855f9151bc9995b",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "minimum": 255,
+          "maximum": 255,
+          "transparentPixels": 0
+        },
+        "originalToolPngPreserved": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: Development environment study for Multiverse Breach; use a precise source scene rather than a generic universe mood.\nSUBJECT AND VERSION: Lars Canyon — plateau de duel. GUILTY GEAR -STRIVE- (2021), Lars Canyon as represented by publisher screenshot0.\nVISIBLE SOURCE CONTRACT: Broad dusty stone fighting ledge above a layered red-orange canyon under cyan sky; colossal curved skeletal/ruin forms and rough rock arches frame the background. Match the supplied Strive stage scenery and strong painterly cel-shaded materials, empty center without combat effects.\nCAMERA: A readable wide environment view matching the supplied environment proportions and view direction; retain architecture and recognizable landmark silhouettes, with a continuous visible foreground floor and clear routes. Preserve the source's physical logic, materials, period, color relationships and major structural proportions.\nART DIRECTION: Polished 2D game environment illustration, clear deliberate shapes, coherent source-world lighting, detailed but controlled surfaces. High detail must not modernize the era or replace the canonical architecture. Use attached publisher screenshots as authority for the scene; original project art is not supplied as an identity reference.\nOUTPUT: One opaque landscape PNG around1536x1024. The complete scene only, no UI, no lettering, no captions, no logo, no border, no game characters, no monsters, no human silhouettes, no weapons held in first person, no combat effects. Remove characters/HUD from the supplied views while keeping their environment. No decorative game screenshot frame.\nACCEPTANCE: The floor must be visible and visually traversable, with low-clutter central staging. Keep the supplied scene identity; do not substitute another location from the same franchise. This is a visual study, not a claim that a measured one-to-one playable map or collision mesh has been reconstructed.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-06/stages/lars-canyon-reference-0.jpg",
+            "sha256": "3d62fc7b7ab0acfdef5d5c05a7bb20874ba88b7f14f5ec671164c4333cd77d4a"
+          }
+        ],
+        "startedAt": "2026-12-29T10:12:24.970Z",
+        "outputHint": null,
+        "originalToolPngPreserved": true,
+        "completedAt": "2026-12-29T10:16:18.290Z",
+        "executedPromptSha256": "75d78a2c86a0b7ca26797ecdf234b1ef6f834a1ed5ff43d51a8be0bd2259fcf4"
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "No canonical1:1 approval, no gameplay map or collision integration.",
+          "Scene is constrained by supplied view; off-camera topology is not established.",
+          "Canyon, squelette monumental, engrenages et palette chaude reprennent le décorLarsCanyon deStrive.",
+          "Le cadrage du plateau est réorganisé pour dégager le centre; les distances des plans et détails des roues ne sont pas certifiés1:1."
+        ],
+        "visualFit": "observed-with-limits",
+        "nativeViewed": true,
+        "floorVisible": true,
+        "viewer": "/root/wave06_stages",
+        "sourceComparisonScope": "Read-only native image plus old/reference/new comparison. No in-game playthrough, world topology or canonical1:1 certification."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "w06-stage-clock-terrace",
+      "stageId": "w06-stage-clock-terrace",
+      "universe": "BlazBlue",
+      "category": "decor",
+      "title": "Kagutsuchi — terrasse de l’horloge",
+      "continuity": "BlazBlue: Calamity Trigger (2008/2009), outdoor clock terrace in publisher screenshots4/6/13. Official stage-name attribution still requires confirmation.",
+      "classification": "reference-needed",
+      "evidence": [
+        "Old source DLC/BlazBlue/assets/backgrounds/blazblue-rpg-openai.png is byte-identical to Git blob 672bbfde9f0896bba93aee1e9d3b617dedfdad38 at de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67.",
+        "New location study with explicit continuity; old scene may represent another place or camera and is retained for comparison, not declared globally invalid."
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/stages/clock-terrace-old.png",
+        "sha256": "485379353931215db8f18fa429873e65f446545433902bc67af9ec2e3a9f1297",
+        "width": 1672,
+        "height": 941,
+        "sourcePath": "DLC/BlazBlue/assets/backgrounds/blazblue-rpg-openai.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "sourceGitBlob": "672bbfde9f0896bba93aee1e9d3b617dedfdad38",
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/stages/clock-terrace-reference-4.jpg",
+          "sha256": "8d954626b10f2ba9ed3b2dff767b7f0ff6d0e449f5f49d72516976fbea9a4309",
+          "width": 640,
+          "height": 360,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/263300/ss_1d75a2c99ea2dcac2128f92bef5b9564eef8bd65.1920x1080.jpg?t=1780299509",
+          "sourcePageUrl": "https://store.steampowered.com/app/263300/",
+          "scope": "Publisher-distributed screenshot4 from BlazBlue: Calamity Trigger. Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 4,
+          "inspectedNative": true
+        },
+        {
+          "src": "assets/bulk-wave-06/stages/clock-terrace-reference-6.jpg",
+          "sha256": "310cb064e9a8bf65c3fac6711219b31e8cc6a370cb6008d7680428e934492271",
+          "width": 1280,
+          "height": 720,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/263300/ss_5dd1faa8289aac5e04376a120c6d7e68bd199889.1920x1080.jpg?t=1780299509",
+          "sourcePageUrl": "https://store.steampowered.com/app/263300/",
+          "scope": "Publisher-distributed screenshot6 from BlazBlue: Calamity Trigger. Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 6,
+          "inspectedNative": true
+        },
+        {
+          "src": "assets/bulk-wave-06/stages/clock-terrace-reference-13.jpg",
+          "sha256": "30326ea71d1e29347b2fd120572334bd5d2df8c31b752a7d556f7f7155573181",
+          "width": 1280,
+          "height": 720,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/263300/ss_6f1dcf1f0d66ff8535ea8b6cdcae05f9199772e5.1920x1080.jpg?t=1780299509",
+          "sourcePageUrl": "https://store.steampowered.com/app/263300/",
+          "scope": "Publisher-distributed screenshot13 from BlazBlue: Calamity Trigger. Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 13,
+          "inspectedNative": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-06/stages/clock-terrace-candidate.png",
+        "sha256": "7722aea4e67bebff17089fb7a47505a4efa017ec365e58cc04a6e8fcd5392ea6",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "minimum": 255,
+          "maximum": 255,
+          "transparentPixels": 0
+        },
+        "originalToolPngPreserved": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: Development environment study for Multiverse Breach; use a precise source scene rather than a generic universe mood.\nSUBJECT AND VERSION: Kagutsuchi — terrasse de l’horloge. BlazBlue: Calamity Trigger (2008/2009), outdoor clock terrace in publisher screenshots4/6/13. Official stage-name attribution still requires confirmation.\nVISIBLE SOURCE CONTRACT: Dark iron-gold astronomical clock and concentric gear-ring structure behind a narrow stone terrace, curling iron railings, luminous hanging globe lamps, a large pale streamlined airship docked behind the terrace at the left, a winged stone figure on a pedestal and blue-clouded sky; circular metal floor grates and mechanical arches. Exact supplied terrace view; no invented unrelated oriental street or generic cathedral interior.\nCAMERA: A readable wide environment view matching the supplied environment proportions and view direction; retain architecture and recognizable landmark silhouettes, with a continuous visible foreground floor and clear routes. Preserve the source's physical logic, materials, period, color relationships and major structural proportions.\nART DIRECTION: Polished 2D game environment illustration, clear deliberate shapes, coherent source-world lighting, detailed but controlled surfaces. High detail must not modernize the era or replace the canonical architecture. Use attached publisher screenshots as authority for the scene; original project art is not supplied as an identity reference.\nOUTPUT: One opaque landscape PNG around1536x1024. The complete scene only, no UI, no lettering, no captions, no logo, no border, no game characters, no monsters, no human silhouettes, no weapons held in first person, no combat effects. Remove characters/HUD from the supplied views while keeping their environment. No decorative game screenshot frame.\nACCEPTANCE: The floor must be visible and visually traversable, with low-clutter central staging. Keep the supplied scene identity; do not substitute another location from the same franchise. This is a visual study, not a claim that a measured one-to-one playable map or collision mesh has been reconstructed.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-06/stages/clock-terrace-reference-4.jpg",
+            "sha256": "8d954626b10f2ba9ed3b2dff767b7f0ff6d0e449f5f49d72516976fbea9a4309"
+          },
+          {
+            "src": "assets/bulk-wave-06/stages/clock-terrace-reference-6.jpg",
+            "sha256": "310cb064e9a8bf65c3fac6711219b31e8cc6a370cb6008d7680428e934492271"
+          },
+          {
+            "src": "assets/bulk-wave-06/stages/clock-terrace-reference-13.jpg",
+            "sha256": "30326ea71d1e29347b2fd120572334bd5d2df8c31b752a7d556f7f7155573181"
+          }
+        ],
+        "startedAt": "2026-12-29T10:12:24.970Z",
+        "outputHint": null,
+        "originalToolPngPreserved": true,
+        "completedAt": "2026-12-29T10:16:18.536Z",
+        "executedPromptSha256": "e33613b7504cb90fe1ad850b74f6a3bd9b80158d85e0fea8b365ccd2c224ca39"
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "No canonical1:1 approval, no gameplay map or collision integration.",
+          "Scene is constrained by supplied view; off-camera topology is not established.",
+          "Horloge mécanique, lampes, garde-corps et dirigeable sont documentés par trois vues du même décorCalamityTrigger.",
+          "Le nom officiel du stage reste à confirmer; ne pas adopter silencieusement les hypothèsesAltar/OrientTown. Détails de ferronnerie et éclairage sont interprétés."
+        ],
+        "visualFit": "observed-with-limits",
+        "nativeViewed": true,
+        "floorVisible": true,
+        "viewer": "/root/wave06_stages",
+        "sourceComparisonScope": "Read-only native image plus old/reference/new comparison. No in-game playthrough, world topology or canonical1:1 certification."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "w06-stage-wwi-trench-diorama",
+      "stageId": "w06-stage-wwi-trench-diorama",
+      "universe": "Toy Soldiers",
+      "category": "decor",
+      "title": "Grande Guerre — diorama de tranchées",
+      "continuity": "Toy Soldiers (2010/PC2012), original WWI toy-box battlefield; references from original app98300, not the Cold War sequel.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        "Old source DLC/ToySoldiers/assets/backgrounds/lore-stages/toy-soldiers/rpg.webp is byte-identical to Git blob 46d6e40402d053366a22d1e9932f0142468372cd at de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67.",
+        "New location study with explicit continuity; old scene may represent another place or camera and is retained for comparison, not declared globally invalid."
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/stages/wwi-trench-diorama-old.webp",
+        "sha256": "7fb4a52e41af4bd6f9d197dfce62e6ccc9da7fa099f42dabf5938cab54f4646d",
+        "width": 1672,
+        "height": 941,
+        "sourcePath": "DLC/ToySoldiers/assets/backgrounds/lore-stages/toy-soldiers/rpg.webp",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "sourceGitBlob": "46d6e40402d053366a22d1e9932f0142468372cd",
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/stages/wwi-trench-diorama-reference-0.jpg",
+          "sha256": "b0def75132d9643cb7a29cd8254d2c213e0413116d7fd03ac8e85100a11dab41",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/98300/ss_13dccfa19391992dc565599d5a888002ed4ab1c3.1920x1080.jpg?t=1665724957",
+          "sourcePageUrl": "https://store.steampowered.com/app/98300/",
+          "scope": "Original Toy Soldiers WWI battlefield in publisher screenshot0, not the Cold War sequel or mixed collection gallery. Exact visible miniature case and terrain reference only.",
+          "screenshotIndex": 0,
+          "inspectedNative": true
+        },
+        {
+          "src": "assets/bulk-wave-06/stages/wwi-trench-diorama-reference-4.jpg",
+          "sha256": "38e78fefe69fb97f08b482f874fbd91162109252344e0aa248fc7ac1299f302b",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/98300/ss_3f2572180014237594407723354cf67b6bd6b395.1920x1080.jpg?t=1665724957",
+          "sourcePageUrl": "https://store.steampowered.com/app/98300/",
+          "scope": "Original Toy Soldiers WWI battlefield in publisher screenshot4, not the Cold War sequel or mixed collection gallery. Exact visible miniature case and terrain reference only.",
+          "screenshotIndex": 4,
+          "inspectedNative": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-06/stages/wwi-trench-diorama-candidate.png",
+        "sha256": "d942ae91ffd607cb6f1bd4983d6c0303e85d86976f6e9f3bfd3e334087d1c5d6",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "minimum": 255,
+          "maximum": 255,
+          "transparentPixels": 0
+        },
+        "originalToolPngPreserved": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: Development environment study for Multiverse Breach; use a precise source scene rather than a generic universe mood.\nSUBJECT AND VERSION: Grande Guerre — diorama de tranchées. Toy Soldiers (2010/PC2012), original WWI toy-box battlefield; references from original app98300, not the Cold War sequel.\nVISIBLE SOURCE CONTRACT: Original miniature WWI battlefield in a rectangular red-painted tin toy case on a child’s room wooden table, with a large hinged illustrated lid, textured dirt trenches, sandbag emplacements, model trees, small wooden bridges and paths. Giant room objects beyond the raised red tin board edge establish toy scale; no modern Cold War helicopters or 1980s missiles.\nCAMERA: A readable wide environment view matching the supplied environment proportions and view direction; retain architecture and recognizable landmark silhouettes, with a continuous visible foreground floor and clear routes. Preserve the source's physical logic, materials, period, color relationships and major structural proportions.\nART DIRECTION: Polished 2D game environment illustration, clear deliberate shapes, coherent source-world lighting, detailed but controlled surfaces. High detail must not modernize the era or replace the canonical architecture. Use attached publisher screenshots as authority for the scene; original project art is not supplied as an identity reference.\nOUTPUT: One opaque landscape PNG around1536x1024. The complete scene only, no UI, no lettering, no captions, no logo, no border, no game characters, no monsters, no human silhouettes, no weapons held in first person, no combat effects. Remove characters/HUD from the supplied views while keeping their environment. No decorative game screenshot frame.\nACCEPTANCE: The floor must be visible and visually traversable, with low-clutter central staging. Keep the supplied scene identity; do not substitute another location from the same franchise. This is a visual study, not a claim that a measured one-to-one playable map or collision mesh has been reconstructed.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-06/stages/wwi-trench-diorama-reference-0.jpg",
+            "sha256": "b0def75132d9643cb7a29cd8254d2c213e0413116d7fd03ac8e85100a11dab41"
+          },
+          {
+            "src": "assets/bulk-wave-06/stages/wwi-trench-diorama-reference-4.jpg",
+            "sha256": "38e78fefe69fb97f08b482f874fbd91162109252344e0aa248fc7ac1299f302b"
+          }
+        ],
+        "startedAt": "2026-12-29T10:12:24.970Z",
+        "outputHint": null,
+        "originalToolPngPreserved": true,
+        "completedAt": "2026-12-29T10:16:19.554Z",
+        "executedPromptSha256": "4d3a93759dabf703fc6d59f41d7144d314ca32496570d4afbcd45cd8c3e69abb"
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "No canonical1:1 approval, no gameplay map or collision integration.",
+          "Scene is constrained by supplied view; off-camera topology is not established.",
+          "Le coffret rouge articulé, la table et le réseau de tranchées reprennent les images deToySoldiersoriginal98300. Les référencesColdWar ont été écartées.",
+          "Les emplacements de canons et routes du plateau mêlent une vue d’ensemble et une vue de terrain; ce n’est pas une carte mesurée. Les soldats peints sur le couvercle sont un élément du décor, pas des sprites jouables."
+        ],
+        "visualFit": "observed-with-limits",
+        "nativeViewed": true,
+        "floorVisible": true,
+        "viewer": "/root/wave06_stages",
+        "sourceComparisonScope": "Read-only native image plus old/reference/new comparison. No in-game playthrough, world topology or canonical1:1 certification."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "w06-stage-terror-aisles",
+      "stageId": "w06-stage-terror-aisles",
+      "universe": "Zombies Ate My Neighbors",
+      "category": "decor",
+      "title": "Niveau3 — Terror in the Aisles",
+      "continuity": "Zombies Ate My Neighbors (1993), supermarket stage Terror in the Aisles; original game screenshot5 in the 2021 collection, not Ghoul Patrol screenshots8–15.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        "Old source DLC/ZombiesAteMyNeighbors/assets/backgrounds/lore-stages/zombies-ate-my-neighbors/rpg.webp is byte-identical to Git blob 903820a0d9a8eaef64b0fb30b22c1443e75ee5d2 at de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67.",
+        "New location study with explicit continuity; old scene may represent another place or camera and is retained for comparison, not declared globally invalid."
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/stages/terror-aisles-old.webp",
+        "sha256": "639da277eeb8b56aa403aea157added116dbd5010867214be42cec8ff7c57cd5",
+        "width": 1672,
+        "height": 941,
+        "sourcePath": "DLC/ZombiesAteMyNeighbors/assets/backgrounds/lore-stages/zombies-ate-my-neighbors/rpg.webp",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "sourceGitBlob": "903820a0d9a8eaef64b0fb30b22c1443e75ee5d2",
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/stages/terror-aisles-reference-5.jpg",
+          "sha256": "c030d29e1bc0f6a75e78347b84b34af0958273b6ee4ec28f7f1cf99a7c81a43c",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1137970/ss_450ff73e191f2f5ddcc79a5d2715693f120b0040.1920x1080.jpg?t=1724886035",
+          "sourcePageUrl": "https://store.steampowered.com/app/1137970/",
+          "scope": "Publisher-distributed screenshot5 from Zombies Ate My Neighbors and Ghoul Patrol. Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 5,
+          "inspectedNative": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-06/stages/terror-aisles-candidate.png",
+        "sha256": "4fb4a72cfc8d17f9a234d226c971adab0836464c6e75b78e9f96c06616179b2e",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "minimum": 255,
+          "maximum": 255,
+          "transparentPixels": 0
+        },
+        "originalToolPngPreserved": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: Development environment study for Multiverse Breach; use a precise source scene rather than a generic universe mood.\nSUBJECT AND VERSION: Niveau3 — Terror in the Aisles. Zombies Ate My Neighbors (1993), supermarket stage Terror in the Aisles; original game screenshot5 in the 2021 collection, not Ghoul Patrol screenshots8–15.\nVISIBLE SOURCE CONTRACT: Top-down suburban supermarket with tall parallel grocery shelving, grey square tiled aisles, pale mint checkout counters at the lower end, refrigerated wall on the right and colored packages on shelf edges. Faithful source layout vocabulary with empty traversable lanes; no backyard pool or Ghoul Patrol castle.\nCAMERA: A readable wide environment view matching the supplied environment proportions and view direction; retain architecture and recognizable landmark silhouettes, with a continuous visible foreground floor and clear routes. Preserve the source's physical logic, materials, period, color relationships and major structural proportions.\nART DIRECTION: Polished 2D game environment illustration, clear deliberate shapes, coherent source-world lighting, detailed but controlled surfaces. High detail must not modernize the era or replace the canonical architecture. Use attached publisher screenshots as authority for the scene; original project art is not supplied as an identity reference.\nOUTPUT: One opaque landscape PNG around1536x1024. The complete scene only, no UI, no lettering, no captions, no logo, no border, no game characters, no monsters, no human silhouettes, no weapons held in first person, no combat effects. Remove characters/HUD from the supplied views while keeping their environment. No decorative game screenshot frame.\nACCEPTANCE: The floor must be visible and visually traversable, with low-clutter central staging. Keep the supplied scene identity; do not substitute another location from the same franchise. This is a visual study, not a claim that a measured one-to-one playable map or collision mesh has been reconstructed.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-06/stages/terror-aisles-reference-5.jpg",
+            "sha256": "c030d29e1bc0f6a75e78347b84b34af0958273b6ee4ec28f7f1cf99a7c81a43c"
+          }
+        ],
+        "startedAt": "2026-12-29T10:18:29.535Z",
+        "outputHint": null,
+        "originalToolPngPreserved": true,
+        "completedAt": "2026-12-29T10:21:24.575Z",
+        "executedPromptSha256": "efb69c3fa3b1e2175c7d1f1d6591524ac6bde087598882f069950c94b0314de4"
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "No canonical1:1 approval, no gameplay map or collision integration.",
+          "Scene is constrained by supplied view; off-camera topology is not established.",
+          "Rayonnages, distributeurs, carrelage et caisses reprennent le supermarché du jeuZombiesAteMyNeighbors; cadre de collection, HUD et personnages retirés.",
+          "Le rendu reste une vue du segment visible, pas le niveau3 complet ni un tileset à raccords testé. Les emballages ont des détails interprétés."
+        ],
+        "visualFit": "observed-with-limits",
+        "nativeViewed": true,
+        "floorVisible": true,
+        "viewer": "/root/wave06_stages",
+        "sourceComparisonScope": "Read-only native image plus old/reference/new comparison. No in-game playthrough, world topology or canonical1:1 certification."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "w06-stage-lake-pier",
+      "stageId": "w06-stage-lake-pier",
+      "universe": "Tomba",
+      "category": "decor",
+      "title": "Tomba! — ponton du lac",
+      "continuity": "Tomba! (1997) original game visuals preserved in Tomba! Special Edition (2024), flooded forest pier in publisher screenshot1; exact map-name attribution requires confirmation.",
+      "classification": "reference-needed",
+      "evidence": [
+        "Old source DLC/Tomba/assets/backgrounds/featured/tomba-rpg-openai.png is byte-identical to Git blob fdaa61e8c01479260d93c1d6c7209bcbb759f49d at de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67.",
+        "New location study with explicit continuity; old scene may represent another place or camera and is retained for comparison, not declared globally invalid."
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/stages/forest-bridge-old.png",
+        "sha256": "96299f83f2120ca57571a62edfaa5f967dfdc80ca3d7562596fe8df5b3f4f4a5",
+        "width": 1672,
+        "height": 941,
+        "sourcePath": "DLC/Tomba/assets/backgrounds/featured/tomba-rpg-openai.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "sourceGitBlob": "fdaa61e8c01479260d93c1d6c7209bcbb759f49d",
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/stages/forest-bridge-reference-1.jpg",
+          "sha256": "6344592482354b8ab3a972dbac9ab709428119d60f14a2b93932a668205df75d",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2851150/ss_9407766a3078dd7a2fcd91b2020ce06c49ed066f.1920x1080.jpg?t=1797446961",
+          "sourcePageUrl": "https://store.steampowered.com/app/2851150/",
+          "scope": "Publisher-distributed screenshot1 from Tomba! Special Edition. Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 1,
+          "inspectedNative": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-06/stages/lake-pier-candidate.png",
+        "sha256": "87b9461f9aec1c07423e9015005f2c3fd6b360994314b77b281b0fa476ff4448",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "minimum": 255,
+          "maximum": 255,
+          "transparentPixels": 0
+        },
+        "originalToolPngPreserved": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: Development environment study for Multiverse Breach; use a precise source scene rather than a generic universe mood.\nSUBJECT AND VERSION: Tomba! — ponton du lac. Tomba! (1997) original game visuals preserved in Tomba! Special Edition (2024), flooded forest pier in publisher screenshot1; exact local map-name attribution requires confirmation.\nVISIBLE SOURCE CONTRACT: A wooden plank pier surrounded by calm pale-blue water reflecting the trunks of tall broad-leaved trees in a flooded forest; stout round wooden posts, strong slanting sunbeams through high green foliage, mossy trunks and layered leaves. The water surface is a key landmark: no dry forest floor replacing it. Match the specific forest-bridge scene, original colorful cartoon proportions, with no modern stone castle or unrelated mushroom platforms.\nCAMERA: A readable wide environment view matching the supplied environment proportions and view direction; retain architecture and recognizable landmark silhouettes, with a continuous visible foreground floor and clear routes. Preserve the source's physical logic, materials, period, color relationships and major structural proportions.\nART DIRECTION: Polished 2D game environment illustration, clear deliberate shapes, coherent source-world lighting, detailed but controlled surfaces. High detail must not modernize the era or replace the canonical architecture. Use attached publisher screenshots as authority for the scene; original project art is not supplied as an identity reference.\nOUTPUT: One opaque landscape PNG around1536x1024. The complete scene only, no UI, no lettering, no captions, no logo, no border, no game characters, no monsters, no human silhouettes, no weapons held in first person, no combat effects. Remove characters/HUD from the supplied views while keeping their environment. No decorative game screenshot frame.\nACCEPTANCE: The floor must be visible and visually traversable, with low-clutter central staging. Keep the supplied scene identity; do not substitute another location from the same franchise. This is a visual study, not a claim that a measured one-to-one playable map or collision mesh has been reconstructed.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-06/stages/forest-bridge-reference-1.jpg",
+            "sha256": "6344592482354b8ab3a972dbac9ab709428119d60f14a2b93932a668205df75d"
+          }
+        ],
+        "startedAt": "2026-12-29T10:18:29.535Z",
+        "outputHint": null,
+        "originalToolPngPreserved": true,
+        "completedAt": "2026-12-29T10:21:27.817Z",
+        "executedPromptSha256": "972bc1c50187bba4348ae84eab40ae0e0f1abe2b1d2cfca3e5c91ef642eabe05"
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "No canonical1:1 approval, no gameplay map or collision integration.",
+          "Scene is constrained by supplied view; off-camera topology is not established.",
+          "Le ponton et l’eau calme entre les arbres suivent la vraie vueTomba; l’eau n’a pas été remplacée par une clairière sèche.",
+          "Le nom exact de la zone et le statut cinématique/jouable de cette vue restent à confirmer. Surface praticable limitée au ponton; ne pas annoncer une arèneRPG complète."
+        ],
+        "visualFit": "observed-with-limits",
+        "nativeViewed": true,
+        "floorVisible": true,
+        "viewer": "/root/wave06_stages",
+        "sourceComparisonScope": "Read-only native image plus old/reference/new comparison. No in-game playthrough, world topology or canonical1:1 certification."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "w06-stage-gold-saucer-welcome",
+      "stageId": "w06-stage-gold-saucer-welcome",
+      "universe": "Final Fantasy VII",
+      "category": "decor",
+      "title": "Gold Saucer — accueil",
+      "continuity": "Final FantasyVII (1997), original prerendered Gold Saucer entrance/welcome area, PC release screenshot3; not an interior arcade floor.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        "Old source DLC/FinalFantasyVII/assets/backgrounds/lore-stages/final-fantasy-vii/rpg.webp is byte-identical to Git blob 73fb9468d270d2f8c02c22d91d53678df29ea8f1 at de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67.",
+        "New location study with explicit continuity; old scene may represent another place or camera and is retained for comparison, not declared globally invalid."
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/stages/wonder-square-old.webp",
+        "sha256": "8026bb67ef3c91c91ff675c86a64876636b635493947d370fdad252a6c552a20",
+        "width": 1672,
+        "height": 941,
+        "sourcePath": "DLC/FinalFantasyVII/assets/backgrounds/lore-stages/final-fantasy-vii/rpg.webp",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "sourceGitBlob": "73fb9468d270d2f8c02c22d91d53678df29ea8f1",
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/stages/wonder-square-reference-3.jpg",
+          "sha256": "02436fcfcbcaad519b447bc1f059a541a658feadfc872394dcbfda4bde6a6430",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39140/ss_66be6e5bf8944148fe2e1fe7aa5d4c41e6e0f9e0.1920x1080.jpg?t=1796384130",
+          "sourcePageUrl": "https://store.steampowered.com/app/39140/",
+          "scope": "Publisher-distributed screenshot3 from FINAL FANTASY VII. Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 3,
+          "inspectedNative": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-06/stages/gold-saucer-welcome-candidate.png",
+        "sha256": "6aed69137293a94e58d9579312bdf62d424dab5988bf3ea5531307a33b15bbd8",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "minimum": 255,
+          "maximum": 255,
+          "transparentPixels": 0
+        },
+        "originalToolPngPreserved": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: Development environment study for Multiverse Breach; use a precise source scene rather than a generic universe mood.\nSUBJECT AND VERSION: Gold Saucer — accueil. Final FantasyVII (1997), original prerendered Gold Saucer entrance/welcome area, PC release screenshot3.\nVISIBLE SOURCE CONTRACT: Colorful amusement-park welcome approach with sculptural orange-pink canopy, giant rounded decorative forms, saturated patterned floor, playful oversized game kiosks and wooden stair and covered dark entry behind the giant face-shaped canopy. Match the Gold Saucer main welcome-area reference; no Mako reactor, Seventh Heaven bar or Remake tower.\nCAMERA: A readable wide environment view matching the supplied environment proportions and view direction; retain architecture and recognizable landmark silhouettes, with a continuous visible foreground floor and clear routes. Preserve the source's physical logic, materials, period, color relationships and major structural proportions.\nART DIRECTION: Polished 2D game environment illustration, clear deliberate shapes, coherent source-world lighting, detailed but controlled surfaces. High detail must not modernize the era or replace the canonical architecture. Use attached publisher screenshots as authority for the scene; original project art is not supplied as an identity reference.\nOUTPUT: One opaque landscape PNG around1536x1024. The complete scene only, no UI, no lettering, no captions, no logo, no border, no game characters, no monsters, no human silhouettes, no weapons held in first person, no combat effects. Remove characters/HUD from the supplied views while keeping their environment. No decorative game screenshot frame.\nACCEPTANCE: The floor must be visible and visually traversable, with low-clutter central staging. Keep the supplied scene identity; do not substitute another location from the same franchise. This is a visual study, not a claim that a measured one-to-one playable map or collision mesh has been reconstructed.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-06/stages/wonder-square-reference-3.jpg",
+            "sha256": "02436fcfcbcaad519b447bc1f059a541a658feadfc872394dcbfda4bde6a6430"
+          }
+        ],
+        "startedAt": "2026-12-29T10:18:29.535Z",
+        "outputHint": null,
+        "originalToolPngPreserved": true,
+        "completedAt": "2026-12-29T10:21:27.357Z",
+        "executedPromptSha256": "8e2585cd61f7f323db70146127ed4aa54228963ba7b6cc47f7feea04d7979e77"
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "No canonical1:1 approval, no gameplay map or collision integration.",
+          "Scene is constrained by supplied view; off-camera topology is not established.",
+          "La caisseWELCOME, la grande tête rose et le chemin coloré reprennent la zone d’accueilGoldSaucer, et non le réacteurMako.",
+          "Le modèle a conservé le lettrage et certains ornements malgré exclusion textuelle; ils restent rasterisés et à vérifier. Le contour précis des escaliers et accès n’est pas certifié."
+        ],
+        "visualFit": "observed-with-limits",
+        "nativeViewed": true,
+        "floorVisible": true,
+        "viewer": "/root/wave06_stages",
+        "sourceComparisonScope": "Read-only native image plus old/reference/new comparison. No in-game playthrough, world topology or canonical1:1 certification."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "w06-stage-installation04-valley",
+      "stageId": "w06-stage-installation04-valley",
+      "universe": "Halo",
+      "category": "decor",
+      "title": "Installation04 — vallée du faisceau",
+      "continuity": "Halo: Combat Evolved (2001), classic graphics in The Master Chief Collection, level Halo valley shown in publisher screenshot14.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        "Old source public/backgrounds/halo-tactics-openai.png is byte-identical to Git blob 911c9f5ad9cd03c425587b862310f4a5dc30bb83 at de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67.",
+        "New location study with explicit continuity; old scene may represent another place or camera and is retained for comparison, not declared globally invalid."
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/stages/installation04-valley-old.png",
+        "sha256": "81d7cba90976fbca69ea78d383fb37b29f4f26156a8859c00b0e3593c35633d9",
+        "width": 1855,
+        "height": 848,
+        "sourcePath": "public/backgrounds/halo-tactics-openai.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "sourceGitBlob": "911c9f5ad9cd03c425587b862310f4a5dc30bb83",
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/stages/installation04-valley-reference-14.jpg",
+          "sha256": "8d802777d92a9d0680a7e8f6ae03ca796dd1490d19e8fd460c715f2b6014b67b",
+          "width": 800,
+          "height": 450,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/976730/ss_030f1a6464b746bee4ef97893e04d4360bbd4f21.1920x1080.jpg?t=1791569963",
+          "sourcePageUrl": "https://store.steampowered.com/app/976730/",
+          "scope": "Publisher-distributed screenshot14 from Halo: The Master Chief Collection. Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 14,
+          "inspectedNative": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-06/stages/installation04-valley-candidate.png",
+        "sha256": "ac73c01a3a6f8d95a7a35990e163bc253b575805c9334c6335e39860d9c90bd3",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "minimum": 255,
+          "maximum": 255,
+          "transparentPixels": 0
+        },
+        "originalToolPngPreserved": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: Development environment study for Multiverse Breach; use a precise source scene rather than a generic universe mood.\nSUBJECT AND VERSION: Installation04 — vallée du faisceau. Halo: Combat Evolved (2001), classic graphics in The Master Chief Collection, level Halo valley shown in publisher screenshot14.\nVISIBLE SOURCE CONTRACT: Deep green pine-lined rocky valley, purple-grey faceted rock cliffs, a compact angular grey Forerunner emitter on the left ridge emitting a thin cyan vertical energy beam; the immense pale Halo ring band rises into the dusky violet sky behind the valley center and is NOT a giant ground-level tower. Preserve HaloCE classic angular architectural vocabulary and natural scale; no Covenant purple room, no soldiers, no vehicles or weapons.\nCAMERA: A readable wide environment view matching the supplied environment proportions and view direction; retain architecture and recognizable landmark silhouettes, with a continuous visible foreground floor and clear routes. Preserve the source's physical logic, materials, period, color relationships and major structural proportions.\nART DIRECTION: Polished 2D game environment illustration, clear deliberate shapes, coherent source-world lighting, detailed but controlled surfaces. High detail must not modernize the era or replace the canonical architecture. Use attached publisher screenshots as authority for the scene; original project art is not supplied as an identity reference.\nOUTPUT: One opaque landscape PNG around1536x1024. The complete scene only, no UI, no lettering, no captions, no logo, no border, no game characters, no monsters, no human silhouettes, no weapons held in first person, no combat effects. Remove characters/HUD from the supplied views while keeping their environment. No decorative game screenshot frame.\nACCEPTANCE: The floor must be visible and visually traversable, with low-clutter central staging. Keep the supplied scene identity; do not substitute another location from the same franchise. This is a visual study, not a claim that a measured one-to-one playable map or collision mesh has been reconstructed.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-06/stages/installation04-valley-reference-14.jpg",
+            "sha256": "8d802777d92a9d0680a7e8f6ae03ca796dd1490d19e8fd460c715f2b6014b67b"
+          }
+        ],
+        "startedAt": "2026-12-29T10:18:29.535Z",
+        "outputHint": null,
+        "originalToolPngPreserved": true,
+        "completedAt": "2026-12-29T10:21:29.250Z",
+        "executedPromptSha256": "2b86e7e344dfea7a359237b0fc31fed648e5ecba5b24c596dee7d201a7f0b954"
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "No canonical1:1 approval, no gameplay map or collision integration.",
+          "Scene is constrained by supplied view; off-camera topology is not established.",
+          "Le petit émetteur sur la crête, le faisceau et l’anneau dans le ciel sont distincts et fidèles aux rôles des formes de la sourceHaloCE.",
+          "La silhouette de l’anneau, les falaises et le sol sont une interprétation illustrée de la vue; ni maillage de la vallée ni distances de parcours établis."
+        ],
+        "visualFit": "observed-with-limits",
+        "nativeViewed": true,
+        "floorVisible": true,
+        "viewer": "/root/wave06_stages",
+        "sourceComparisonScope": "Read-only native image plus old/reference/new comparison. No in-game playthrough, world topology or canonical1:1 certification."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "w06-stage-test-chamber04",
+      "stageId": "w06-stage-test-chamber04",
+      "universe": "Portal",
+      "category": "decor",
+      "title": "Aperture — chambre04",
+      "continuity": "Portal (2007), numbered chamber04: native publisher screenshot1 visibly reads04/19; visual study, puzzle topology not certified.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        "Old source DLC/Portal/assets/backgrounds/portal-rpg-openai.png is byte-identical to Git blob ca826e433e5ea5e9692c99fc4283869b11446df1 at de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67.",
+        "New location study with explicit continuity; old scene may represent another place or camera and is retained for comparison, not declared globally invalid."
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/stages/test-chamber01-old.png",
+        "sha256": "78d3ca01768ded25914a540d6ceaf9a6603deff24b943b7736cedea31f77d6ab",
+        "width": 1659,
+        "height": 948,
+        "sourcePath": "DLC/Portal/assets/backgrounds/portal-rpg-openai.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "sourceGitBlob": "ca826e433e5ea5e9692c99fc4283869b11446df1",
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/stages/test-chamber01-reference-1.jpg",
+          "sha256": "d7472bb15220c9ae96a07434e651af77aa3df529d3cfad53eeacec6336d57f8a",
+          "width": 640,
+          "height": 360,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/0000002583.1920x1080.jpg?t=1745368554",
+          "sourcePageUrl": "https://store.steampowered.com/app/400/",
+          "scope": "Publisher-distributed screenshot1 from Portal. Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 1,
+          "inspectedNative": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-06/stages/test-chamber04-candidate.png",
+        "sha256": "343fba192792c6d9ad42576f8d109607c21bd3f7168bb200d8c147a2b5cac058",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "minimum": 255,
+          "maximum": 255,
+          "transparentPixels": 0
+        },
+        "originalToolPngPreserved": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: Development environment study for Multiverse Breach; use a precise source scene rather than a generic universe mood.\nSUBJECT AND VERSION: Aperture — chambre04. Portal (2007), numbered chamber04 in original publisher screenshot1; visual study, puzzle topology not certified.\nVISIBLE SOURCE CONTRACT: Original sterile grey concrete and small square-panel test chamber corridor, high observation glass, sunken red floor button near the far landing, circular white-grey exit door and square ceiling lights. Match the visible numbered04/19 room in the reference; no Portal2 collapsed ruins, co-op robots, Wheatley or characters.\nCAMERA: A readable wide environment view matching the supplied environment proportions and view direction; retain architecture and recognizable landmark silhouettes, with a continuous visible foreground floor and clear routes. Preserve the source's physical logic, materials, period, color relationships and major structural proportions.\nART DIRECTION: Polished 2D game environment illustration, clear deliberate shapes, coherent source-world lighting, detailed but controlled surfaces. High detail must not modernize the era or replace the canonical architecture. Use attached publisher screenshots as authority for the scene; original project art is not supplied as an identity reference.\nOUTPUT: One opaque landscape PNG around1536x1024. The complete scene only, no UI, no lettering, no captions, no logo, no border, no game characters, no monsters, no human silhouettes, no weapons held in first person, no combat effects. Remove characters/HUD from the supplied views while keeping their environment. No decorative game screenshot frame.\nACCEPTANCE: The floor must be visible and visually traversable, with low-clutter central staging. Keep the supplied scene identity; do not substitute another location from the same franchise. This is a visual study, not a claim that a measured one-to-one playable map or collision mesh has been reconstructed.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-06/stages/test-chamber01-reference-1.jpg",
+            "sha256": "d7472bb15220c9ae96a07434e651af77aa3df529d3cfad53eeacec6336d57f8a"
+          }
+        ],
+        "startedAt": "2026-12-29T10:23:20.845Z",
+        "outputHint": null,
+        "originalToolPngPreserved": true,
+        "completedAt": "2026-12-29T10:26:56.376Z",
+        "executedPromptSha256": "72f582f4294da353f5b84f2b036f9eb390dd120d536d51090cf791613babff48"
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "No canonical1:1 approval, no gameplay map or collision integration.",
+          "Scene is constrained by supplied view; off-camera topology is not established.",
+          "Native source placard reads04/19; initial thumbnail-only01 transcription corrected before any generation.",
+          "La pancarte native lit04/19: cette chambre est nommée04. Bouton rouge, cloison vitrée et porte ronde sont préservés, arme retirée.",
+          "Les pictogrammes et inscriptions sont rasterisés. Le puzzle, les portails, la caméra d’observation et les collisions ne sont pas fonctionnels dans cette étude."
+        ],
+        "visualFit": "observed-with-limits",
+        "nativeViewed": true,
+        "floorVisible": true,
+        "viewer": "/root/wave06_stages",
+        "sourceComparisonScope": "Read-only native image plus old/reference/new comparison. No in-game playthrough, world topology or canonical1:1 certification."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "w06-stage-sera-fountain-court",
+      "stageId": "w06-stage-sera-fountain-court",
+      "universe": "Gears of War",
+      "category": "decor",
+      "title": "Sera — cour au bassin",
+      "continuity": "Gears of War: Reloaded (2025), stone courtyard in publisher screenshot9. Official local map-name attribution still pending.",
+      "classification": "reference-needed",
+      "evidence": [
+        "Old source DLC/GearsOfWar/assets/backgrounds/gears-of-war-rpg-openai.png is byte-identical to Git blob 89943634f8a31cac6d532ba474f84b323f271413 at de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67.",
+        "New location study with explicit continuity; old scene may represent another place or camera and is retained for comparison, not declared globally invalid."
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/stages/sera-fountain-court-old.png",
+        "sha256": "eb278b4a3fd3c46fb432d04b80952cecd44c2112ba65767bf751c56aa26277d3",
+        "width": 1855,
+        "height": 848,
+        "sourcePath": "DLC/GearsOfWar/assets/backgrounds/gears-of-war-rpg-openai.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "sourceGitBlob": "89943634f8a31cac6d532ba474f84b323f271413",
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/stages/sera-fountain-court-reference-9.jpg",
+          "sha256": "8e0437692084466ac0fde0666154fcb10ebfffeb7bc729aa42694bb111825cf8",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2523720/adaa063caaa400e2fe214761daff3edfc746b958/ss_adaa063caaa400e2fe214761daff3edfc746b958.1920x1080.jpg?t=1757024702",
+          "sourcePageUrl": "https://store.steampowered.com/app/2523720/",
+          "scope": "Publisher-distributed screenshot9 from Gears of War: Reloaded. Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 9,
+          "inspectedNative": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-06/stages/sera-fountain-court-candidate.png",
+        "sha256": "9c94c88084f50c6e544877050568b724c7155864bc4b9251c746b425ebda86e8",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "minimum": 255,
+          "maximum": 255,
+          "transparentPixels": 0
+        },
+        "originalToolPngPreserved": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: Development environment study for Multiverse Breach; use a precise source scene rather than a generic universe mood.\nSUBJECT AND VERSION: Sera — cour au bassin. Gears of War: Reloaded (2025), stone courtyard in publisher screenshot9. Official local map-name attribution still pending.\nVISIBLE SOURCE CONTRACT: Overgrown monumental stone courtyard with rectangular reflecting basin in the foreground, two broad symmetrical flights of steps flanking a central stone niche with a gear-like memorial, three small pedimented funerary niches against a larger classical facade, pale weathered stone pillars and worn urn plinths, muted yellow autumn trees and overcast grey-green sky beyond. Match the exact supplied courtyard composition, not a generic ruined city street.\nCAMERA: A readable wide environment view matching the supplied environment proportions and view direction; retain architecture and recognizable landmark silhouettes, with a continuous visible foreground floor and clear routes. Preserve the source's physical logic, materials, period, color relationships and major structural proportions.\nART DIRECTION: Polished 2D game environment illustration, clear deliberate shapes, coherent source-world lighting, detailed but controlled surfaces. High detail must not modernize the era or replace the canonical architecture. Use attached publisher screenshots as authority for the scene; original project art is not supplied as an identity reference.\nOUTPUT: One opaque landscape PNG around1536x1024. The complete scene only, no UI, no lettering, no captions, no logo, no border, no game characters, no monsters, no human silhouettes, no weapons held in first person, no combat effects. Remove characters/HUD from the supplied views while keeping their environment. No decorative game screenshot frame.\nACCEPTANCE: The floor must be visible and visually traversable, with low-clutter central staging. Keep the supplied scene identity; do not substitute another location from the same franchise. This is a visual study, not a claim that a measured one-to-one playable map or collision mesh has been reconstructed.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-06/stages/sera-fountain-court-reference-9.jpg",
+            "sha256": "8e0437692084466ac0fde0666154fcb10ebfffeb7bc729aa42694bb111825cf8"
+          }
+        ],
+        "startedAt": "2026-12-29T10:23:20.845Z",
+        "outputHint": null,
+        "originalToolPngPreserved": true,
+        "completedAt": "2026-12-29T10:26:59.096Z",
+        "executedPromptSha256": "7cf8fad7afda76c52487abd521a98d1405f4cd262c6685b7a35f173ff10085af"
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "No canonical1:1 approval, no gameplay map or collision integration.",
+          "Scene is constrained by supplied view; off-camera topology is not established.",
+          "Les deux escaliers symétriques, trois niches et bassin sont repris du vrai cadreReloaded2025.",
+          "Le nom local officiel n’est pas établi; ne pas attribuer automatiquement la cour au domaineFenix. Le parcours de combat et les détails du mémorial restent à comparer."
+        ],
+        "visualFit": "observed-with-limits",
+        "nativeViewed": true,
+        "floorVisible": true,
+        "viewer": "/root/wave06_stages",
+        "sourceComparisonScope": "Read-only native image plus old/reference/new comparison. No in-game playthrough, world topology or canonical1:1 certification."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "w06-stage-toluca-observation",
+      "stageId": "w06-stage-toluca-observation",
+      "universe": "Silent Hill",
+      "category": "decor",
+      "title": "Toluca Lake — parking du belvédère",
+      "continuity": "Silent Hill2 remake (2024), opening observation-deck parking lot in publisher screenshot1; not Silent Hill1999 or the original2001 rendering.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        "Old source DLC/SilentHill/assets/backgrounds/silent-hill-rpg-openai.png is byte-identical to Git blob e90ebfd86100b737ace5fe946990fb9e0ecf0a91 at de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67.",
+        "New location study with explicit continuity; old scene may represent another place or camera and is retained for comparison, not declared globally invalid."
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/stages/toluca-observation-old.png",
+        "sha256": "61aa38d284109caa406fb2ce34f7fd436d12dde32294f77ab0400c47accb3b23",
+        "width": 1694,
+        "height": 928,
+        "sourcePath": "DLC/SilentHill/assets/backgrounds/silent-hill-rpg-openai.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "sourceGitBlob": "e90ebfd86100b737ace5fe946990fb9e0ecf0a91",
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/stages/toluca-observation-reference-1.jpg",
+          "sha256": "aca69c84c7524967d5df8e9c5128a40fc409c48ad3ba2b076303f8a8be96aa6c",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2124490/ss_b20363454a190d737e5ff8e6410d66f0034bd807.1920x1080.jpg?t=1744248682",
+          "sourcePageUrl": "https://store.steampowered.com/app/2124490/",
+          "scope": "Publisher-distributed screenshot1 from SILENT HILL 2. Exact visible environment reference; HUD, actors and weapon overlays are excluded from generated study. Geometry beyond this view remains undocumented.",
+          "screenshotIndex": 1,
+          "inspectedNative": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-06/stages/toluca-observation-candidate.png",
+        "sha256": "ef962ae96b28913acad60400105fdf2dcbb4e9f56ff087bdf75a4a062c23d4fb",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "minimum": 255,
+          "maximum": 255,
+          "transparentPixels": 0
+        },
+        "originalToolPngPreserved": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: Development environment study for Multiverse Breach; use a precise source scene rather than a generic universe mood.\nSUBJECT AND VERSION: Toluca Lake — parking du belvédère. Silent Hill2 remake (2024), opening observation-deck parking lot in publisher screenshot1; not Silent Hill1999 or the original2001 rendering.\nVISIBLE SOURCE CONTRACT: Cracked wet asphalt parking area, with the single faded blue-green sedan parked diagonally in the lower left-center as in the source on a forested hill, faded parking lines, low timber rail barrier facing the distant foggy tree-covered valley, pale utility/restroom building on the right, hanging telephone wires and desaturated overcast sky. Preserve the opening observation-deck composition; no urban apartment street or industrial Otherworld grid.\nCAMERA: A readable wide environment view matching the supplied environment proportions and view direction; retain architecture and recognizable landmark silhouettes, with a continuous visible foreground floor and clear routes. Preserve the source's physical logic, materials, period, color relationships and major structural proportions.\nART DIRECTION: Polished 2D game environment illustration, clear deliberate shapes, coherent source-world lighting, detailed but controlled surfaces. High detail must not modernize the era or replace the canonical architecture. Use attached publisher screenshots as authority for the scene; original project art is not supplied as an identity reference.\nOUTPUT: One opaque landscape PNG around1536x1024. The complete scene only, no UI, no lettering, no captions, no logo, no border, no game characters, no monsters, no human silhouettes, no weapons held in first person, no combat effects. Remove characters/HUD from the supplied views while keeping their environment. No decorative game screenshot frame.\nACCEPTANCE: The floor must be visible and visually traversable, with low-clutter central staging. Keep the supplied scene identity; do not substitute another location from the same franchise. This is a visual study, not a claim that a measured one-to-one playable map or collision mesh has been reconstructed.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-06/stages/toluca-observation-reference-1.jpg",
+            "sha256": "aca69c84c7524967d5df8e9c5128a40fc409c48ad3ba2b076303f8a8be96aa6c"
+          }
+        ],
+        "startedAt": "2026-12-29T10:23:20.845Z",
+        "outputHint": null,
+        "originalToolPngPreserved": true,
+        "completedAt": "2026-12-29T10:26:58.685Z",
+        "executedPromptSha256": "7a65d2a2d0f5e5342dce5bfbbeadc915dd9d896481f561adeed4effb77158704"
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "No canonical1:1 approval, no gameplay map or collision integration.",
+          "Scene is constrained by supplied view; off-camera topology is not established.",
+          "Le parking humide, la berline bleu-vert, le bâtiment sanitaire et la vallée brumeuse suivent le belvédère d’ouvertureSH2remake2024.",
+          "La distance entre voiture et terrasse, les petits accessoires et la densité de brume restent interprétés. Cette vue n’est pas le renduPS1de1999 ni celuiPS2de2001."
+        ],
+        "visualFit": "observed-with-limits",
+        "nativeViewed": true,
+        "floorVisible": true,
+        "viewer": "/root/wave06_stages",
+        "sourceComparisonScope": "Read-only native image plus old/reference/new comparison. No in-game playthrough, world topology or canonical1:1 certification."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    }
+  ]
+}

@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns="http://www.w3.org/1999/xhtml" prefix="fb: http://www.facebook.com/2008/fbml og: http://opengraphprotocol.org/schema/">
+    <head prefix="og: http://ogp.me/ns# flixstertomatoes: http://ogp.me/ns/apps/flixstertomatoes#">
+
+        
+            <script>
+                const encodedData = sessionStorage.getItem('oneTrustSyncData');
+                let id, token;
+
+                if (encodedData) {
+                    try {
+                        const oneTrustSyncData = JSON.parse(atob(encodedData));
+                        id = oneTrustSyncData?.id;
+                        token = oneTrustSyncData?.token;
+                    } catch (e) {}
+                }
+
+                if (id && token) {
+                    var OneTrust = {
+                        dataSubjectParams: {
+                            id,
+                            isAnonymous: false,
+                            token
+                        }
+                    };
+                }
+            </script>
+            
+            <script
+                charset="UTF-8"
+                crossorigin="anonymous"
+                data-domain-script="01978557-1604-76a7-ad7c-18216757cf52"
+                integrity="sha384-Xtz1LrnRPQ8lt0an6cWUkP/JELPPeS1v/kQLg1njL1Otn6vxpKGWZ1Feldd+hi0K"
+                src="https://cdn.cookielaw.org/consent/01978557-1604-76a7-ad7c-18216757cf52/otSDKStub.js"
+                type="text/javascript"
+            >
+            </script>
+            <script type="text/javascript">
+                function OptanonWrapper() {
+                    if (OnetrustActiveGroups.includes('7')) {
+                        document.querySelector('search-results-nav-manager')?.setAlgoliaInsightUserToken?.();
+                    }
+                }
+            </script>
+            
+
+            
+                <script
+                    ccpa-opt-out-ids="USP"
+                    ccpa-opt-out-geo="US"
+                    ccpa-opt-out-lspa="false"
+                    charset="UTF-8"
+                    src="https://cdn.cookielaw.org/opt-out/otCCPAiab.js"
+                    type="text/javascript"
+                >
+                </script>
+            
+        
+
+        
+            
+            <script src="/assets/pizza-pie/javascripts/bundles/roma/rt-common.js?single"></script>
+            
+        
+
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        
+            <meta http-equiv="origin-trial" content="AgXsVT+IDT/+Xs74wXNtFLPXnMRaEdrgfwTk8g1LvoTvTUcx/rjE7tdwGPAxjq0dXAPsWvVdhcbfgzGDGKmCmgkAAABpeyJvcmlnaW4iOiJodHRwczovL3d3dy5yb3R0ZW50b21hdG9lcy5jb206NDQzIiwiZmVhdHVyZSI6IldlYk1DUCIsImV4cGlyeSI6MTgwNjM2NDgwMCwiaXNTdWJkb21haW4iOnRydWV9">
+        
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="shortcut icon" sizes="76x76" type="image/x-icon" href="https://www.rottentomatoes.com/assets/pizza-pie/images/favicon.ico" />
+
+        
+            <title>Rubber Pictures | Rotten Tomatoes</title>
+            <meta name="description" content="Rubber Pictures and Photo Gallery -- Check out just released Rubber Pics, Images, Clips, Trailers, Production Photos and more from Rotten Tomatoes' Pictures Archive!">
+
+            
+                <link rel="canonical" href="https://www.rottentomatoes.com/m/rubber/pictures">
+            
+
+            
+                
+            
+
+            
+
+            
+                <meta property="fb:app_id" content="">
+                <meta property="og:site_name" content="Rotten Tomatoes">
+                <meta property="og:title" content="Rubber Pictures">
+
+                <meta property="og:description" content="Rubber Pictures and Photo Gallery -- Check out just released Rubber Pics, Images, Clips, Trailers, Production Photos and more from Rotten Tomatoes' Pictures Archive!">
+                <meta property="og:type" content="website">
+                <meta property="og:url" content="https://www.rottentomatoes.com/m/rubber/pictures">
+                <meta property="og:image" content="https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v11_aa.jpg">
+                <meta property="og:locale" content="en_US">
+            
+
+            <meta name="twitter:card" content="summary_large_image">
+            <meta name="twitter:image" content="https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v11_aa.jpg">
+            <meta name="twitter:title" content="Rubber Pictures">
+            <meta name="twitter:text:title" content="Rubber Pictures">
+            <meta name="twitter:description" content="Rubber Pictures and Photo Gallery -- Check out just released Rubber Pics, Images, Clips, Trailers, Production Photos and more from Rotten Tomatoes' Pictures Archive!">
+            <meta name="twitter:site" content="@rottentomatoes">
+
+            <!-- JSON+LD -->
+            
+
+            
+            <script>
+                var dataLayer = dataLayer || [];
+                dataLayer.push({"webVersion":"node","rtVersion":3.1,"loggedInStatus":"","customerId":"","pageName":"rt | movies | pictures","titleType":"Movie","emsID":"1012478c-f7e5-304a-ae73-4dd50ebeea1a"});
+            </script>
+
+            
+                <script id="mps-page-integration">
+                    window.mpscall = {"cag[score]":null,"cag[certified_fresh]":null,"cag[fresh_rotten]":null,"cag[rating]":null,"cag[release]":null,"cag[movieshow]":null,"cag[genre]":null,"cag[urlid]":null,"cat":"movie|photos","field[env]":"production","field[rtid]":null,"path":"/m/rubber/pictures","site":"rottentomatoes-web","title":"Rubber Pictures","type":"movie_photos"};
+                    
+                    var mpsopts={'host':'app.pace.vsnt.net', 'updatecorrelator':1};
+                    var mps=mps||{};mps._ext=mps._ext||{};mps._adsheld=[];mps._queue=mps._queue||{};mps._queue.mpsloaded=mps._queue.mpsloaded||[];mps._queue.mpsinit=mps._queue.mpsinit||[];mps._queue.gptloaded=mps._queue.gptloaded||[];mps._queue.adload=mps._queue.adload||[];mps._queue.adclone=mps._queue.adclone||[];mps._queue.adview=mps._queue.adview||[];mps._queue.refreshads=mps._queue.refreshads||[];mps.__timer=Date.now||function(){return+new Date};mps.__intcode="v2";if(typeof mps.getAd!="function")mps.getAd=function(adunit){if(typeof adunit!="string")return false;var slotid="mps-getad-"+adunit.replace(/\W/g,"");if(!mps._ext||!mps._ext.loaded){mps._queue.gptloaded.push(function(){typeof mps._gptfirst=="function"&&mps._gptfirst(adunit,slotid);mps.insertAd("#"+slotid,adunit)});mps._adsheld.push(adunit)}return'<div id="'+slotid+'" class="mps-wrapper" data-mps-fill-slot="'+adunit+'"></div>'};
+                </script>
+                <script src="//app.pace.vsnt.net/fetch/ext/load-rottentomatoes-web.js?nowrite=2" id="mps-load"></script>
+            
+        
+
+        
+        
+
+        <link rel="manifest" href="https://www.rottentomatoes.com/assets/pizza-pie/manifest/manifest.json" />
+
+        <link rel="apple-touch-icon" href="https://www.rottentomatoes.com/assets/pizza-pie/head-assets/images/apple-touch-icon-60.jpg" />
+        <link rel="apple-touch-icon" sizes="152x152" href="https://www.rottentomatoes.com/assets/pizza-pie/head-assets/images/apple-touch-icon-152.jpg" />
+        <link rel="apple-touch-icon" sizes="167x167" href="https://www.rottentomatoes.com/assets/pizza-pie/head-assets/images/apple-touch-icon-167.jpg" />
+        <link rel="apple-touch-icon" sizes="180x180" href="https://www.rottentomatoes.com/assets/pizza-pie/head-assets/images/apple-touch-icon-180.jpg" />
+
+        
+            <!-- iOS Smart Banner -->
+            <meta name="apple-itunes-app" content="app-id=6673916573">
+        
+
+        
+        
+
+        
+        <meta name="google-site-verification" content="VPPXtECgUUeuATBacnqnCm4ydGO99reF-xgNklSbNbc" />
+
+        
+        <meta name="msvalidate.01" content="034F16304017CA7DCF45D43850915323" />
+        <meta name="theme-color" content="#FA320A">
+
+        <!-- DNS prefetch -->
+        <meta http-equiv="x-dns-prefetch-control" content="on">
+        
+            <link rel="dns-prefetch" href="//www.rottentomatoes.com" />
+        
+        
+            <link rel="preconnect" href="//www.rottentomatoes.com" />
+        
+
+        
+    
+            <link rel="stylesheet" href="/assets/pizza-pie/stylesheets/bundles/layouts/default.9fb8cd1b908.css" />
+
+            
+        
+
+    <link rel="preload" href="/assets/pizza-pie/stylesheets/bundles/pages/pictures.a9161531e49.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+
+
+        <script>
+            window.RottenTomatoes = {};
+            window.RTLocals = {};
+            window.nunjucksPrecompiled = {};
+            window.__RT__ = {};
+        </script>
+
+        
+            
+            <script src="https://cdn.jwplayer.com/libraries/U8MHzHHR.js"></script>
+            <script src="https://sb.scorecardresearch.com/c2/plugins/streamingtag_plugin_jwplayer.js"></script>
+        
+
+        
+        
+    </head>
+    
+    <body
+        class="body no-touch js-mptd-layout"
+        data-AdsGlobalSkinTakeoverManager="body"
+        data-SearchResultsNavManager="body"
+    >
+        <cookie-manager></cookie-manager>
+        <device-inspection-manager endpoint="https://www.rottentomatoes.com/napi/device/inspection"></device-inspection-manager>
+        <user-activity-manager></user-activity-manager>
+        <user-identity-manager></user-identity-manager>
+        
+            <web-mcp-global-manager></web-mcp-global-manager>
+        
+        <ad-unit-manager></ad-unit-manager>
+
+        <auth-initiate-manager
+    data-WatchlistButtonManager="authInitiateManager:createAccount"
+>
+</auth-initiate-manager>
+<auth-validation-manager></auth-validation-manager>
+<overlay-base
+    data-AuthInitiateManager="overlayBase:close"
+    data-PagePollsIndexManager="authOverlay:close"
+    hidden
+>
+    <overlay-flows data-AuthInitiateManager="overlayFlows" slot="content">
+        <action-icon
+            slot="close"
+            class="auth-overlay__icon-button auth-overlay__icon-button--close"
+            proxy-aria-label="Close"
+            data-qa="close-overlay-btn"
+            icon="close"
+        ></action-icon>
+
+    </overlay-flows>
+</overlay-base>
+
+<auth-flow-opt-in-manager data-AuthFlowVerifyManager="authFlowOptIn">
+    <script data-json="links" type="application/json">{"privacyPolicy":"https://www.versantprivacy.com/privacy","termsAndPolicies":"https://www.rottentomatoes.com/policies/terms-and-policies"}</script>
+</auth-flow-opt-in-manager>
+<flow-screen data-AuthFlowOptInManager="flowScreen" no-close="true">
+    <action-icon
+        data-AuthFlowOptInManager="btnClose:click"
+        data-qa="auth-opt-in-close-btn"
+        icon="close"
+        proxy-aria-label="Close"
+        slot="cta-2"
+    ></action-icon>
+    <div data-AuthFlowOptInManager="renderOptIn" slot="content"></div>
+</flow-screen>
+
+
+        <div id="emptyPlaceholder"></div> 
+
+        
+            
+            <script ASYNC src="//assets.adobedtm.com/launch-EN549327edc13e414a9beb5d61bfd9aac6.min.js"></script>
+            
+        
+
+        <div id="main" class="container rt-layout__body">
+            <header>
+                <a href="#main-page-content" class="skip-link">Skip to Main Content</a>
+
+                
+                    <mobile-android-banner env="production" hidden></mobile-android-banner>
+                    <rt-app-manager></rt-app-manager>
+                    <overlay-base
+                        data-RtAppManager="overlayBase:close"
+                        hidden
+                    >
+                        <rt-app-modal-content slot="content">
+                            <action-icon
+                                slot="btn-close"
+                                proxy-aria-label="Close"
+                                icon="close"
+                                data-RtAppManager="btnClose:click"
+                            ></action-icon>
+                            <rt-button slot="btn-download" type="cta-large" href="/device/app">
+                                DOWNLOAD THE APP
+                            </rt-button>
+                            <rt-button slot="btn-continue" type="cta-secondary-large" data-RtAppManager="btnContinue:click">
+                                CONTINUE IN BROWSER
+                            </rt-button>
+                        </rt-app-modal-content>
+                    </overlay-base>
+                
+
+                <div id="header_and_leaderboard">
+                    <div id="top_leaderboard_wrapper" class="leaderboard_wrapper ">
+                        <ad-unit hidden unit-display="desktop" unit-type="topbanner" adjust-height>
+                            <div slot="ad-inject"></div>
+                        </ad-unit>
+
+                        <ad-unit hidden unit-display="mobile" unit-type="mbanner">
+                            <div slot="ad-inject"></div>
+                        </ad-unit>
+                    </div>
+                </div>
+                
+
+  <rt-header-manager></rt-header-manager>
+
+  <rt-header
+    aria-label="Main"
+    class="navbar"
+    data-qa="header-nav-bar"
+    data-AdsGlobalNavTakeoverManager="header"
+    data-RtHeaderManager="rtHeader"
+    id="header-main"
+    role="navigation"
+    skeleton="panel"
+    
+  >
+
+
+    <div slot="mobile-header-nav" data-SearchResultsNavManager="mobileHeaderNavWrap">
+        <rt-button
+          id="mobile-header-nav-btn"
+          proxy-aria-label="Open menu"
+          data-MobileHeaderNav="opener"
+          theme="transparent"
+          style="--buttonPadding: 0 4px 0 10px; --textColor: var(--white);"
+        >
+          <rt-icon icon="hamburger-menu" image ></rt-icon>
+        </rt-button>
+
+        <mobile-header-nav id="mobile-header-nav">
+                        <rt-img
+              slot="logo-image"
+              alt="Rotten Tomatoes"
+              fetchpriority="high"
+              src="/assets/pizza-pie/images/rt-tomato-logo.20c3bdbc97b.svg"
+            ></rt-img>
+            <div slot="menus-css"></div>
+            <div slot="menus"></div>
+        </mobile-header-nav>
+    </div>
+
+  <a
+    class="logo-wrap"
+    data-AdsGlobalNavTakeoverManager="logoLink"
+    data-SearchResultsNavManager="rtNavLogo"
+    href="/"
+    id="navbar"
+    slot="logo"
+  >
+    <img
+      alt="Rotten Tomatoes"
+      data-qa="header-logo"
+      data-AdsGlobalNavTakeoverManager="logo"
+      src="/assets/pizza-pie/images/rtlogo.9b892cff3fd.png"
+      fetchpriority="high"
+    />
+
+    
+      <div class="hide">
+        <ad-unit hidden unit-display="desktop,mobile" unit-type="logorepeat" unit-targeting="ploc=rtlogo;">
+          <div slot="ad-inject"></div>
+        </ad-unit>
+      </div>
+    
+  </a>
+
+  <search-results-nav-manager></search-results-nav-manager>
+
+  <search-results-nav
+    data-adobe-id="global-nav-search"
+    data-SearchResultsNavManager="search"
+    slot="search"
+    skeleton="chip"
+  >
+    <search-results-controls
+      data-SearchResultsNavManager="searchControls"
+      slot="controls"
+    >
+      <input
+        aria-describedby="search-input-hint"
+        aria-label="Search"
+        data-AdsGlobalNavTakeoverManager="searchInput"
+        data-SearchResultsNavManager="inputText:click,input,keydown"
+        data-qa="search-input"
+        placeholder="Search"
+        slot="search-input"
+        type="text"
+      />
+      <sr-text id="search-input-hint" slot="search-a11y">
+        Suggestions will appear as you start typing.
+      </sr-text>
+      <sr-text
+        data-SearchResultsNavManager="searchStatus"
+        role="status"
+        slot="search-a11y"
+      ></sr-text>
+      <rt-button
+        proxy-aria-label="Clear Search"
+        class="search-clear"
+        data-qa="search-clear"
+        data-AdsGlobalNavTakeoverManager="searchClearBtn"
+        data-SearchResultsNavManager="clearBtn:click"
+        hidden
+        proxy-aria-label="Clear search"
+        slot="search-clear"
+        theme="transparent"
+      >
+        <rt-icon icon="close" size-pixel="20"></rt-icon>
+      </rt-button>
+      <rt-link
+        class="search-submit"
+        data-qa="search-submit"
+        data-AdsGlobalNavTakeoverManager="searchSubmitBtn"
+        data-SearchResultsNavManager="submitBtn:click"
+        href="/search"
+        slot="search-submit"
+      >
+        <span style="display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px;">
+          <sr-text>Submit search</sr-text>
+          <rt-icon icon="search" size-pixel="16"></rt-icon>
+        </span>
+      </rt-link>
+      <rt-button
+        class="search-cancel"
+        data-qa="search-cancel"
+        data-AdsGlobalNavTakeoverManager="searchCancelBtn"
+        data-SearchResultsNavManager="cancelBtn:click"
+        hidden
+        size="0.875"
+        slot="search-cancel"
+        theme="transparent"
+      >
+        Cancel
+      </rt-button>
+    </search-results-controls>
+
+    <search-results
+      aria-expanded="false"
+      data-SearchResultsNavManager="searchResults"
+      hidden
+      slot="results"
+    >
+    </search-results>
+  </search-results-nav>
+
+  <ul slot="nav-links">
+    <li>
+      <a
+        href="/about"
+        data-qa="header:link-whats-tmeter"
+        data-AdsGlobalNavTakeoverManager="text"
+      >
+        About Rotten Tomatoes&reg;
+      </a>
+    </li>
+    <li>
+      <a
+        href="/critics"
+        data-qa="header:link-critics-home"
+        data-AdsGlobalNavTakeoverManager="text"
+      >
+        Critics
+      </a>
+    </li>
+    <li data-RtHeaderManager="loginLink">
+      <ul>
+        <li>
+          <a
+            id="masthead-show-login-btn"
+            class="js-cognito-signin button--link"
+            href="/login?returnUrl=%2Fm%2Frubber%2Fpictures"
+            data-qa="header:login-btn"
+            data-AdsGlobalNavTakeoverManager="text"
+          >
+            LOGIN/SIGNUP
+          </a>
+        </li>
+      </ul>
+    </li>
+    <li class="hide" data-RtHeaderManager="userItem:keydown,keyup,mouseenter" data-qa="header:user">
+      <a
+        class="masthead-user-link"
+        data-RtHeaderManager="navUserlink:focus"
+        data-UserIdentityManager="profileLink"
+        rel="nofollow"
+        data-qa="user-profile-link"
+      >
+        <p
+          data-AdsGlobalNavTakeoverManager="text"
+          data-RtHeaderManager="navUserFirstName"
+          data-qa="user-profile-name"
+        ></p>
+        <rt-icon
+          data-AdsGlobalNavTakeoverManager="text"
+          icon="dropdown-arrow-down"
+          image
+        >
+        </rt-icon>
+      </a>
+      <rt-header-profile-info
+        class="hide"
+        data-RtHeaderManager="profileInfo:focusout,mouseleave"
+      ></rt-header-profile-info>
+    </li>
+  </ul>
+
+  <rt-header-nav slot="nav-dropdowns">
+    <rt-header-nav-item slot="movies" data-qa="masthead:movies-dvds">
+      <a
+        class="unset"
+        slot="link"
+        href="/browse/movies_in_theaters/sort:popular"
+        data-qa="masthead:movies-dvds-link"
+        data-AdsGlobalNavTakeoverManager="text"
+      >
+        Movies
+      </a>
+      <rt-header-nav-item-dropdown aria-expanded="false" slot="dropdown" data-qa="movies-menu">
+        <rt-header-nav-item-dropdown-list slot="column" data-qa="header-movies-in-theaters">
+          <p slot="title" class="h4" data-qa="movies-in-theaters-main-link"><a class="unset" href="/browse/movies_in_theaters/sort:popular">Movies in theaters</a></p>
+          <ul slot="links">
+            <li data-qa="in-theaters-item">
+              <a href="/browse/movies_in_theaters/sort:newest" data-qa="opening-this-week-link">Opening This Week</a>
+            </li>
+            <li data-qa="in-theaters-item">
+              <a href="/browse/movies_in_theaters/sort:top_box_office" data-qa="top-box-office-link">Top Box Office</a>
+            </li>
+            <li data-qa="in-theaters-item">
+              <a href="/browse/movies_coming_soon/" data-qa="coming-soon-link">Coming Soon to Theaters</a>
+            </li>
+            <li data-qa="in-theaters-item">
+              <a href="/browse/movies_in_theaters/critics:certified_fresh~sort:popular" data-qa="certified-fresh-link">Certified Fresh Movies</a>
+            </li>
+          </ul>
+        </rt-header-nav-item-dropdown-list>
+        <rt-header-nav-item-dropdown-list slot="column" data-qa="header-on-dvd-streaming">
+          <p slot="title" class="h4" data-qa="dvd-streaming-main-link"><a class="unset" href="/browse/movies_at_home">Movies at Home</a></p>
+          <ul slot="links" data-curation="rt-nav-movies-at-home">
+            
+            <li data-qa="movies-at-home-item">
+              <a href="/browse/movies_at_home/affiliates:fandango" data-qa="fandango-link">Fandango</a>
+            </li>
+            
+            <li data-qa="movies-at-home-item">
+              <a href="/browse/movies_at_home/affiliates:netflix" data-qa="netflix-link">Netflix</a>
+            </li>
+            
+            <li data-qa="movies-at-home-item">
+              <a href="/browse/movies_at_home/affiliates:apple-tv-plus" data-qa="apple-tv-link">Apple TV</a>
+            </li>
+            
+            <li data-qa="movies-at-home-item">
+              <a href="/browse/movies_at_home/affiliates:prime-video" data-qa="prime-video-link">Prime Video</a>
+            </li>
+            
+            <li data-qa="movies-at-home-item">
+              <a href="/browse/movies_at_home/sort:popular" data-qa="most-popular-streaming-movies-link">Most Popular Streaming movies</a>
+            </li>
+            
+            <li data-qa="movies-at-home-item">
+              <a href="/browse/movies_at_home/critics:certified_fresh" data-qa="certified-fresh-movies-link">Certified Fresh movies</a>
+            </li>
+            
+            <li data-qa="movies-at-home-item">
+              <a href="/browse/movies_at_home" data-qa="browse-all-link">Browse all</a>
+            </li>
+            
+          </ul>
+        </rt-header-nav-item-dropdown-list>
+        <rt-header-nav-item-dropdown-list slot="column" data-qa="header-movies-more">
+          <p slot="title" class="h4">More</p>
+          <ul slot="links" data-curation="rt-nav-movies-more">
+            <li data-qa="what-to-watch-item">
+                <a href="https://editorial.rottentomatoes.com/rt-hub/what-to-watch" class="what-to-watch" data-qa="what-to-watch-link">What to Watch<rt-badge>New</rt-badge></a>
+            </li>
+            
+            <li data-qa="movies-more-item">
+              <a href="/quiz/horror" data-qa="find-your-next-horror-watch-link">Find Your Next Horror Watch</a>
+            </li>
+            
+            <li data-qa="movies-more-item">
+              <a href="/quiz/holiday" data-qa="find-your-next-holiday-watch-link">Find Your Next Holiday Watch</a>
+            </li>
+            
+          </ul>
+        </rt-header-nav-item-dropdown-list>
+        
+          <rt-header-nav-item-dropdown-list slot="column" cfp>
+            <p slot="title" class="h4">Certified fresh picks</p>
+            <ul slot="links" class="cfp-wrap" data-qa="header-certified-fresh-picks" data-curation="rt-nav-list-cf-picks">
+              
+                <li data-qa="cert-fresh-item">
+                  
+                  <a class="cfp-tile" href="/m/werwulf" data-qa="cert-fresh-link">
+    <tile-dynamic data-qa="tile">
+        <rt-img
+            alt="Werwulf poster image"
+            slot="image"
+            src="https://resizing.flixster.com/ZQb7M5p5lvA_GggpHPbmB9VCdpg=/130x187/v2/https://resizing.flixster.com/bu3-g3YsbNkZoD_nv0fwQW4EhNk=/fit-in/180x240/v2/https://resizing.flixster.com/ZYyEV86j-M_2qdmLDQGbY2tLk9s=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzExY2VjZDBjLTJhZWYtNDQ1ZS04YTRhLTQzYTc5N2NjMGQ0Ni5qcGc="
+            loading="lazy"
+        ></rt-img>
+        <div slot="caption" data-track="scores">
+            <div class="score-wrap">
+                <score-icon-critics
+                    certified
+                    sentiment="positive"
+                    size="1"
+                ></score-icon-critics>
+                <rt-text class="critics-score" size="1" context="label">78%</rt-text>
+            </div>
+            <span class="p--small">Werwulf</span>
+            <span class="sr-only">Link to Werwulf</span>
+        </div>
+    </tile-dynamic>
+</a>
+                </li>
+              
+              
+                <li data-qa="cert-fresh-item">
+                  
+                  <a class="cfp-tile" href="/m/artificial_2026" data-qa="cert-fresh-link">
+    <tile-dynamic data-qa="tile">
+        <rt-img
+            alt="Artificial poster image"
+            slot="image"
+            src="https://resizing.flixster.com/R0I0VZ_nff5lWq7hzpmzuU9gFJM=/130x187/v2/https://resizing.flixster.com/aw8yD2Dln7td71q-F6Ys8sUsQFg=/fit-in/180x240/v2/https://resizing.flixster.com/N5TzMQmqx300CY401yvvVEedLsI=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2ZjY2Y2ODcyLTg5ODEtNGFjMC05NWQ1LTFiZmU3NTVjMjY5NS5qcGc="
+            loading="lazy"
+        ></rt-img>
+        <div slot="caption" data-track="scores">
+            <div class="score-wrap">
+                <score-icon-critics
+                    certified
+                    sentiment="positive"
+                    size="1"
+                ></score-icon-critics>
+                <rt-text class="critics-score" size="1" context="label">90%</rt-text>
+            </div>
+            <span class="p--small">Artificial</span>
+            <span class="sr-only">Link to Artificial</span>
+        </div>
+    </tile-dynamic>
+</a>
+                </li>
+              
+              
+                <li data-qa="cert-fresh-item">
+                  
+                  <a class="cfp-tile" href="/m/the_debut_2026" data-qa="cert-fresh-link">
+    <tile-dynamic data-qa="tile">
+        <rt-img
+            alt="The Debut poster image"
+            slot="image"
+            src="https://resizing.flixster.com/w7KQKqOaoG44s9BukhGYTy7yh6w=/130x187/v2/https://resizing.flixster.com/Tl7qtvzvfGIBmPUBD6aIzKEJqwg=/fit-in/180x240/v2/https://resizing.flixster.com/8zjvBPe3YuU6CxFGb3aNLDhVj1I=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzYyZWRiODVjLWQyOGQtNDQyNS05YjQ5LTYzZGViZTE2ZTY0NC5qcGc="
+            loading="lazy"
+        ></rt-img>
+        <div slot="caption" data-track="scores">
+            <div class="score-wrap">
+                <score-icon-critics
+                    certified
+                    sentiment="positive"
+                    size="1"
+                ></score-icon-critics>
+                <rt-text class="critics-score" size="1" context="label">92%</rt-text>
+            </div>
+            <span class="p--small">The Debut</span>
+            <span class="sr-only">Link to The Debut</span>
+        </div>
+    </tile-dynamic>
+</a>
+                </li>
+              
+            </ul>
+          </rt-header-nav-item-dropdown-list>
+        
+      </rt-header-nav-item-dropdown>
+    </rt-header-nav-item>
+
+    <rt-header-nav-item slot="tv" data-qa="masthead:tv">
+      <a
+        class="unset"
+        slot="link"
+        href="/browse/tv_series_browse/sort:popular"
+        data-qa="masthead:tv-link"
+        data-AdsGlobalNavTakeoverManager="text"
+      >
+        Tv shows
+      </a>
+      <rt-header-nav-item-dropdown aria-expanded="false" slot="dropdown" data-qa="tv-menu">
+        
+          <rt-header-nav-item-dropdown-list slot="column" data-qa="header-tv-list1">
+            <p slot="title" class="h4" data-curation="rt-hp-text-list-3">
+              New TV Tonight
+            </p>
+            <ul slot="links" class="score-list-wrap">
+              
+                <li data-qa="list-item">
+                  <a class="score-list-item" href="/tv/mayfair_witches/s03" data-qa="list-item-link">
+    <div class="score-wrap">
+        <score-icon-critics
+            certified="false"
+            sentiment="empty"
+            size="1"
+        ></score-icon-critics>
+        
+        <rt-text
+            class="critics-score-empty"
+            context="label"
+            size="1"
+            style="--textColor: var(--grayLight4); --lineHeight: 1; --letterSpacing: 0.2em;" 
+        >--</rt-text>
+        
+    </div>
+    <span>
+        
+            Mayfair Witches: Season 3
+        
+    </span>
+</a>
+                </li>
+              
+                <li data-qa="list-item">
+                  <a class="score-list-item" href="/tv/the_twin/s01" data-qa="list-item-link">
+    <div class="score-wrap">
+        <score-icon-critics
+            certified="false"
+            sentiment="empty"
+            size="1"
+        ></score-icon-critics>
+        
+        <rt-text
+            class="critics-score-empty"
+            context="label"
+            size="1"
+            style="--textColor: var(--grayLight4); --lineHeight: 1; --letterSpacing: 0.2em;" 
+        >--</rt-text>
+        
+    </div>
+    <span>
+        
+            The Twin: Season 1
+        
+    </span>
+</a>
+                </li>
+              
+                <li data-qa="list-item">
+                  <a class="score-list-item" href="/tv/the_rockford_files_2027/s01" data-qa="list-item-link">
+    <div class="score-wrap">
+        <score-icon-critics
+            certified="false"
+            sentiment="empty"
+            size="1"
+        ></score-icon-critics>
+        
+        <rt-text
+            class="critics-score-empty"
+            context="label"
+            size="1"
+            style="--textColor: var(--grayLight4); --lineHeight: 1; --letterSpacing: 0.2em;" 
+        >--</rt-text>
+        
+    </div>
+    <span>
+        
+            The Rockford Files: Season 1
+        
+    </span>
+</a>
+                </li>
+              
+                <li data-qa="list-item">
+                  <a class="score-list-item" href="/tv/the_day/s01" data-qa="list-item-link">
+    <div class="score-wrap">
+        <score-icon-critics
+            certified="false"
+            sentiment="empty"
+            size="1"
+        ></score-icon-critics>
+        
+        <rt-text
+            class="critics-score-empty"
+            context="label"
+            size="1"
+            style="--textColor: var(--grayLight4); --lineHeight: 1; --letterSpacing: 0.2em;" 
+        >--</rt-text>
+        
+    </div>
+    <span>
+        
+            The Day: Season 1
+        
+    </span>
+</a>
+                </li>
+              
+                <li data-qa="list-item">
+                  <a class="score-list-item" href="/tv/the_are_murders/s02" data-qa="list-item-link">
+    <div class="score-wrap">
+        <score-icon-critics
+            certified="false"
+            sentiment="empty"
+            size="1"
+        ></score-icon-critics>
+        
+        <rt-text
+            class="critics-score-empty"
+            context="label"
+            size="1"
+            style="--textColor: var(--grayLight4); --lineHeight: 1; --letterSpacing: 0.2em;" 
+        >--</rt-text>
+        
+    </div>
+    <span>
+        
+            The Åre Murders: Season 2
+        
+    </span>
+</a>
+                </li>
+              
+                <li data-qa="list-item">
+                  <a class="score-list-item" href="/tv/ludwig/s02.1" data-qa="list-item-link">
+    <div class="score-wrap">
+        <score-icon-critics
+            certified="false"
+            sentiment="empty"
+            size="1"
+        ></score-icon-critics>
+        
+        <rt-text
+            class="critics-score-empty"
+            context="label"
+            size="1"
+            style="--textColor: var(--grayLight4); --lineHeight: 1; --letterSpacing: 0.2em;" 
+        >--</rt-text>
+        
+    </div>
+    <span>
+        
+            Ludwig: Season 2.1
+        
+    </span>
+</a>
+                </li>
+              
+                <li data-qa="list-item">
+                  <a class="score-list-item" href="/tv/one_night_in_idaho/s02" data-qa="list-item-link">
+    <div class="score-wrap">
+        <score-icon-critics
+            certified="false"
+            sentiment="empty"
+            size="1"
+        ></score-icon-critics>
+        
+        <rt-text
+            class="critics-score-empty"
+            context="label"
+            size="1"
+            style="--textColor: var(--grayLight4); --lineHeight: 1; --letterSpacing: 0.2em;" 
+        >--</rt-text>
+        
+    </div>
+    <span>
+        
+            One Night in Idaho: Catching a Killer: Season 2
+        
+    </span>
+</a>
+                </li>
+              
+                <li data-qa="list-item">
+                  <a class="score-list-item" href="/tv/mark_robers_schooled/s01" data-qa="list-item-link">
+    <div class="score-wrap">
+        <score-icon-critics
+            certified="false"
+            sentiment="empty"
+            size="1"
+        ></score-icon-critics>
+        
+        <rt-text
+            class="critics-score-empty"
+            context="label"
+            size="1"
+            style="--textColor: var(--grayLight4); --lineHeight: 1; --letterSpacing: 0.2em;" 
+        >--</rt-text>
+        
+    </div>
+    <span>
+        
+            Mark Rober&#39;s Schooled!: Season 1
+        
+    </span>
+</a>
+                </li>
+              
+            </ul>
+            <a
+              class="a--short"
+              data-qa="tv-list1-view-all-link"
+              href="/browse/tv_series_browse/sort:newest"
+              slot="view-all-link"
+            >
+                View All
+            </a>
+          </rt-header-nav-item-dropdown-list>
+        
+
+        
+          <rt-header-nav-item-dropdown-list slot="column" data-qa="header-tv-list2">
+            <p slot="title" class="h4" data-curation="rt-hp-text-list-2">
+              Most Popular TV on RT
+            </p>
+            <ul slot="links" class="score-list-wrap">
+              
+                <li data-qa="list-item">
+                  <a class="score-list-item" href="/tv/harry_potter_and_the_philosophers_stone/s01" data-qa="list-item-link">
+    <div class="score-wrap">
+        <score-icon-critics
+            certified="true"
+            sentiment="positive"
+            size="1"
+        ></score-icon-critics>
+        
+        <rt-text
+            class="critics-score"
+            context="label"
+            size="1"
+            style="--lineHeight: 1; --letterSpacing: 0.016em;"
+        >79%</rt-text>
+        
+    </div>
+    <span>
+        
+            Harry Potter and the Philosopher&#39;s Stone: Season 1
+        
+    </span>
+</a>
+                </li>
+              
+                <li data-qa="list-item">
+                  <a class="score-list-item" href="/tv/who_the_hell_is_hamish/s01" data-qa="list-item-link">
+    <div class="score-wrap">
+        <score-icon-critics
+            certified="false"
+            sentiment="positive"
+            size="1"
+        ></score-icon-critics>
+        
+        <rt-text
+            class="critics-score"
+            context="label"
+            size="1"
+            style="--lineHeight: 1; --letterSpacing: 0.016em;"
+        >100%</rt-text>
+        
+    </div>
+    <span>
+        
+            Who The Hell Is Hamish?: Season 1
+        
+    </span>
+</a>
+                </li>
+              
+                <li data-qa="list-item">
+                  <a class="score-list-item" href="/tv/nocturne/s01" data-qa="list-item-link">
+    <div class="score-wrap">
+        <score-icon-critics
+            certified="true"
+            sentiment="positive"
+            size="1"
+        ></score-icon-critics>
+        
+        <rt-text
+            class="critics-score"
+            context="label"
+            size="1"
+            style="--lineHeight: 1; --letterSpacing: 0.016em;"
+        >83%</rt-text>
+        
+    </div>
+    <span>
+        
+            Nocturne: Season 1
+        
+    </span>
+</a>
+                </li>
+              
+                <li data-qa="list-item">
+                  <a class="score-list-item" href="/tv/the_body_2026/s01" data-qa="list-item-link">
+    <div class="score-wrap">
+        <score-icon-critics
+            certified="true"
+            sentiment="positive"
+            size="1"
+        ></score-icon-critics>
+        
+        <rt-text
+            class="critics-score"
+            context="label"
+            size="1"
+            style="--lineHeight: 1; --letterSpacing: 0.016em;"
+        >88%</rt-text>
+        
+    </div>
+    <span>
+        
+            The Body: Season 1
+        
+    </span>
+</a>
+                </li>
+              
+                <li data-qa="list-item">
+                  <a class="score-list-item" href="/tv/unaccustomed_earth/s01" data-qa="list-item-link">
+    <div class="score-wrap">
+        <score-icon-critics
+            certified="false"
+            sentiment="positive"
+            size="1"
+        ></score-icon-critics>
+        
+        <rt-text
+            class="critics-score"
+            context="label"
+            size="1"
+            style="--lineHeight: 1; --letterSpacing: 0.016em;"
+        >72%</rt-text>
+        
+    </div>
+    <span>
+        
+            Unaccustomed Earth: Season 1
+        
+    </span>
+</a>
+                </li>
+              
+            </ul>
+            <a
+              class="a--short"
+              data-qa="tv-list2-view-all-link"
+              href="/browse/tv_series_browse/sort:popular?"
+              slot="view-all-link"
+            >
+                View All
+            </a>
+          </rt-header-nav-item-dropdown-list>
+        
+
+        <rt-header-nav-item-dropdown-list slot="column" data-qa="header-tv-more">
+          <p slot="title" class="h4">More</p>
+          <ul slot="links">
+            <li>
+              <a href="https://editorial.rottentomatoes.com/rt-hub/what-to-watch/" class="what-to-watch" data-qa="what-to-watch-link-tv">
+                What to Watch<rt-badge>New</rt-badge>
+              </a>
+            </li>
+            <li>
+              <a href="/browse/tv_series_browse/sort:popular" data-qa="tv-best-link">
+                <span>Best TV Shows</span>
+              </a>
+            </li>
+            <li>
+              <a href="/browse/tv_series_browse/sort:popular" data-qa="tv-popular-link">
+                <span>Most Popular TV</span>
+              </a>
+            </li>
+            <li>
+              <a href="/browse/tv_series_browse/affiliates:fandango" data-qa="tv-fandango-at-home-link">
+                <span>Fandango</span>
+              </a>
+            </li>
+            <li>
+              <a href="/browse/tv_series_browse/affiliates:paramount-plus" data-qa="tv-paramount-link">
+                <span>Paramount+</span>
+              </a>
+            </li>
+            <li>
+              <a href="/browse/tv_series_browse/affiliates:netflix" data-qa="tv-netflix-link">
+                <span>Netflix</span>
+              </a>
+            </li>
+            <li>
+              <a href="/browse/tv_series_browse/affiliates:prime-video" data-qa="tv-prime-video-link">
+                <span>Prime Video</span>
+              </a>
+            </li>
+            <li>
+              <a href="/browse/tv_series_browse/affiliates:apple-tv-plus" data-qa="tv-apple-tv-plus-link">
+                <span>Apple TV</span>
+              </a>
+            </li>
+          </ul>
+        </rt-header-nav-item-dropdown-list>
+
+        
+          <rt-header-nav-item-dropdown-list slot="column" cfp data-qa="header-certified-fresh-pick">
+            <p slot="title" class="h4">
+              Certified fresh pick
+            </p>
+            <ul slot="links" class="cfp-wrap" data-curation="rt-nav-list-cf-picks">
+              <li>
+                
+                <a class="cfp-tile" href="/tv/harry_potter_and_the_philosophers_stone/s01" data-qa="cert-fresh-link">
+    <tile-dynamic data-qa="tile">
+        <rt-img
+            alt="Harry Potter and the Philosopher&#39;s Stone: Season 1 poster image"
+            slot="image"
+            src="https://resizing.flixster.com/ref9Kr7M8RxqGIWQtWiSz2ZEGhY=/130x187/v2/https://resizing.flixster.com/Ti3i81-C8-LqxSYF5xnzy26U1Cs=/fit-in/180x240/v2/https://resizing.flixster.com/wvvlWyOE7EWSvFKh93Tbwdj_aBc=/ems.cHJkLWVtcy1hc3NldHMvdHZzZWFzb24vN2Y3Y2I0OGMtYjMxOC00ZThhLWJhMjEtMmU1MmJhNmU3NjY2LmpwZw=="
+            loading="lazy"
+        ></rt-img>
+        <div slot="caption" data-track="scores">
+            <div class="score-wrap">
+                <score-icon-critics
+                    certified
+                    sentiment="positive"
+                    size="1"
+                ></score-icon-critics>
+                <rt-text class="critics-score" size="1" context="label">79%</rt-text>
+            </div>
+            <span class="p--small">Harry Potter and the Philosopher&#39;s Stone: Season 1</span>
+            <span class="sr-only">Link to Harry Potter and the Philosopher&#39;s Stone: Season 1</span>
+        </div>
+    </tile-dynamic>
+</a>
+              </li>
+            </ul>
+          </rt-header-nav-item-dropdown-list>
+        
+      </rt-header-nav-item-dropdown>
+    </rt-header-nav-item>
+
+    <rt-header-nav-item slot="shop">
+      <a class="unset"
+          id="appLink"
+          slot="link"
+          href="https://editorial.rottentomatoes.com/article/app/"
+          target="_blank"
+          data-qa="masthead:app-link"
+          data-AdsGlobalNavTakeoverManager="text"
+      >
+          RT App
+          <temporary-display
+            slot="temporary-display"
+            key="app"
+            element="#appLink"
+            event="click"
+          >
+            <rt-badge hidden>New</rt-badge>
+          </temporary-display>
+      </a>
+    </rt-header-nav-item>
+
+    <rt-header-nav-item slot="news" data-qa="masthead:news">
+      <a
+        class="unset"
+        slot="link"
+        href="https://editorial.rottentomatoes.com"
+        data-qa="masthead:news-link"
+        data-AdsGlobalNavTakeoverManager="text"
+      >
+        News
+      </a>
+      <rt-header-nav-item-dropdown aria-expanded="false" slot="dropdown" data-qa="news-menu">
+        <rt-header-nav-item-dropdown-list slot="column" data-qa="header-news-columns">
+          <p slot="title" class="h4">Columns</p>
+          <ul slot="links">
+            <li data-qa="column-item">
+              <a href="https://editorial.rottentomatoes.com/all-time-lists/" data-pageheader="All-Time Lists" data-qa="column-link">
+                All-Time Lists
+              </a>
+            </li>
+            <li data-qa="column-item">
+              <a href="https://editorial.rottentomatoes.com/binge-guide/" data-pageheader="Binge Guide" data-qa="column-link">
+                Binge Guide
+              </a>
+            </li>
+            <li data-qa="column-item">
+              <a href="https://editorial.rottentomatoes.com/comics-on-tv/" data-pageheader="Comics on TV" data-qa="column-link">
+                Comics on TV
+              </a>
+            </li>
+            <li data-qa="column-item">
+              <a href="https://editorial.rottentomatoes.com/countdown/" data-pageheader="Countdown" data-qa="column-link">
+                Countdown
+              </a>
+            </li>
+            <li data-qa="column-item">
+              <a href="https://editorial.rottentomatoes.com/five-favorite-films/" data-pageheader="Five Favorite Films" data-qa="column-link">
+                Five Favorite Films
+              </a>
+            </li>
+            <li data-qa="column-item">
+              <a href="https://editorial.rottentomatoes.com/video-interviews/" data-pageheader="Video Interviews" data-qa="column-link">
+                Video Interviews
+              </a>
+            </li>
+            <li data-qa="column-item">
+              <a href="https://editorial.rottentomatoes.com/weekend-box-office/" data-pageheader="Weekend Box Office" data-qa="column-link"
+              >Weekend Box Office
+            </a>
+            </li>
+            <li data-qa="column-item">
+              <a href="https://editorial.rottentomatoes.com/weekly-ketchup/" data-pageheader="Weekly Ketchup" data-qa="column-link">
+                Weekly Ketchup
+              </a>
+            </li>
+            <li data-qa="column-item">
+              <a href="https://editorial.rottentomatoes.com/what-to-watch/" data-pageheader="What to Watch" data-qa="column-link">
+                What to Watch
+              </a>
+            </li>
+          </ul>
+        </rt-header-nav-item-dropdown-list>
+
+        
+          <rt-header-nav-item-dropdown-list slot="column" data-qa="header-news-guides">
+            <p slot="title" class="h4">Guides</p>
+            <ul slot="links" class="news-wrap">
+              
+                <li data-qa="guides-item">
+                  <a class="news-tile" href="https://editorial.rottentomatoes.com/guide/popular-tv-shows/" data-qa="news-link">
+    <tile-dynamic
+        data-qa="tile"
+        orientation="landscape"
+    >
+        <rt-img
+            alt="25 Most Popular TV Shows Right Now: What to Watch on Streaming poster image"
+            slot="image"
+            src="https://editorial.rottentomatoes.com/wp-content/uploads/2026/12/Image-1-600x314-1.png"
+            loading="lazy"
+        ></rt-img>
+        <div slot="caption">
+            <p>25 Most Popular TV Shows Right Now: What to Watch on Streaming</p>
+            <span class="sr-only">Link to 25 Most Popular TV Shows Right Now: What to Watch on Streaming</span>
+        </div>
+    </tile-dynamic>
+</a>
+                </li>
+              
+                <li data-qa="guides-item">
+                  <a class="news-tile" href="https://editorial.rottentomatoes.com/guide/robert-eggers-movies-ranked-by-tomatometer/" data-qa="news-link">
+    <tile-dynamic
+        data-qa="tile"
+        orientation="landscape"
+    >
+        <rt-img
+            alt="Robert Eggers Movies Ranked by Tomatometer poster image"
+            slot="image"
+            src="https://editorial.rottentomatoes.com/wp-content/uploads/2026/12/eggers_werwulf_600x314.jpg"
+            loading="lazy"
+        ></rt-img>
+        <div slot="caption">
+            <p>Robert Eggers Movies Ranked by Tomatometer</p>
+            <span class="sr-only">Link to Robert Eggers Movies Ranked by Tomatometer</span>
+        </div>
+    </tile-dynamic>
+</a>
+                </li>
+              
+            </ul>
+            <a
+              class="a--short"
+              data-qa="guides-view-all-link"
+              href="https://editorial.rottentomatoes.com/countdown/"
+              slot="view-all-link"
+            >
+              View All
+            </a>
+          </rt-header-nav-item-dropdown-list>
+        
+
+        
+          <rt-header-nav-item-dropdown-list slot="column" data-qa="header-news-hubs">
+            <p slot="title" class="h4">Hubs</p>
+            <ul slot="links" class="news-wrap">
+              
+                <li data-qa="hubs-item">
+                  <a class="news-tile" href="https://editorial.rottentomatoes.com/rt-hub/awards-tour/" data-qa="news-link">
+    <tile-dynamic
+        data-qa="tile"
+        orientation="landscape"
+    >
+        <rt-img
+            alt="Awards Tour poster image"
+            slot="image"
+            src="https://editorial.rottentomatoes.com/wp-content/uploads/2023/12/RT_AwardsTour_Thumbnail_600x314.jpg"
+            loading="lazy"
+        ></rt-img>
+        <div slot="caption">
+            <p>Awards Tour</p>
+            <span class="sr-only">Link to Awards Tour</span>
+        </div>
+    </tile-dynamic>
+</a>
+                </li>
+              
+                <li data-qa="hubs-item">
+                  <a class="news-tile" href="https://editorial.rottentomatoes.com/rt-hub/what-to-watch/" data-qa="news-link">
+    <tile-dynamic
+        data-qa="tile"
+        orientation="landscape"
+    >
+        <rt-img
+            alt="What to Watch: In Theaters and On Streaming poster image"
+            slot="image"
+            src="https://editorial.rottentomatoes.com/wp-content/uploads/2024/07/RT_WTW_Hub_Holiday_600x314_2024.png"
+            loading="lazy"
+        ></rt-img>
+        <div slot="caption">
+            <p>What to Watch: In Theaters and On Streaming</p>
+            <span class="sr-only">Link to What to Watch: In Theaters and On Streaming</span>
+        </div>
+    </tile-dynamic>
+</a>
+                </li>
+              
+            </ul>
+            <a
+              class="a--short"
+              data-qa="hubs-view-all-link"
+              href="https://editorial.rottentomatoes.com/rt-hubs/"
+              slot="view-all-link"
+            >
+              View All
+            </a>
+          </rt-header-nav-item-dropdown-list>
+        
+
+        
+          <rt-header-nav-item-dropdown-list slot="column" data-qa="header-news-rt-news">
+            <p slot="title" class="h4">RT News</p>
+            <ul slot="links" class="news-wrap">
+              
+                <li data-qa="rt-news-item">
+                  <a class="news-tile" href="https://editorial.rottentomatoes.com/article/most-anticipated-tv-of-january-2027/" data-qa="news-link">
+    <tile-dynamic
+        data-qa="tile"
+        orientation="landscape"
+    >
+        <rt-img
+            alt="Poll: Vote For Your Most Anticipated TV Shows Of January poster image"
+            slot="image"
+            src="https://editorial.rottentomatoes.com/wp-content/uploads/2026/12/most_anticipated_tv_january_600x314.jpg"
+            loading="lazy"
+        ></rt-img>
+        <div slot="caption">
+            <p>Poll: Vote For Your Most Anticipated TV Shows Of January</p>
+            <span class="sr-only">Link to Poll: Vote For Your Most Anticipated TV Shows Of January</span>
+        </div>
+    </tile-dynamic>
+</a>
+                </li>
+              
+                <li data-qa="rt-news-item">
+                  <a class="news-tile" href="https://editorial.rottentomatoes.com/article/most-anticipated-movies-of-january-2027/" data-qa="news-link">
+    <tile-dynamic
+        data-qa="tile"
+        orientation="landscape"
+    >
+        <rt-img
+            alt="Poll: Vote For Your Most Anticipated Movies Of January poster image"
+            slot="image"
+            src="https://editorial.rottentomatoes.com/wp-content/uploads/2026/12/most_anticipated_movies_january_600x314-1.jpg"
+            loading="lazy"
+        ></rt-img>
+        <div slot="caption">
+            <p>Poll: Vote For Your Most Anticipated Movies Of January</p>
+            <span class="sr-only">Link to Poll: Vote For Your Most Anticipated Movies Of January</span>
+        </div>
+    </tile-dynamic>
+</a>
+                </li>
+              
+            </ul>
+            <a
+              class="a--short"
+              data-qa="rt-news-view-all-link"
+              href="https://editorial.rottentomatoes.com/news/"
+              slot="view-all-link"
+            >
+              View All
+            </a>
+          </rt-header-nav-item-dropdown-list>
+        
+      </rt-header-nav-item-dropdown>
+    </rt-header-nav-item>
+
+    <rt-header-nav-item slot="showtimes">
+      <a
+        class="unset"
+        slot="link"
+        href="https://www.fandango.com/movies-in-theaters?a=13036"
+        target="_blank"
+        rel="noopener"
+        data-qa="masthead:tickets-showtimes-link"
+        data-AdsGlobalNavTakeoverManager="text"
+      >
+        Showtimes
+      </a>
+    </rt-header-nav-item>
+  </rt-header-nav>
+
+</rt-header>
+
+<ads-global-nav-takeover-manager></ads-global-nav-takeover-manager>
+<section class="trending-bar">
+  
+
+  
+    <ad-unit hidden id="trending_bar_ad" unit-display="desktop" unit-type="trendinggraphic">
+      <div slot="ad-inject"></div>
+    </ad-unit>
+  
+  <div id="trending_bar_ad_wrap" hidden data-AdsTrendingGraphicManager="renderAd"></div>
+  <div id="trending-bar-start" class="trending-list-wrap" data-qa="trending-bar">
+    <ul class="list-inline trending-bar__list" data-curation="rt-nav-trending"
+      data-qa="trending-bar-list">
+      <li class="trending-bar__header">Trending on RT</li>
+      
+      <li><a class="trending-bar__link" href="https://athome.fandango.com/content/browse/free"  data-qa="trending-bar-item" data-AdsTrendingGraphicManager="trendingLink"> Free Movies </a></li>
+      
+      <li><a class="trending-bar__link" href="https://editorial.rottentomatoes.com/article/what-to-watch-this-week/"  data-qa="trending-bar-item" data-AdsTrendingGraphicManager="trendingLink"> What to Watch </a></li>
+      
+      <li><a class="trending-bar__link" href="https://editorial.rottentomatoes.com/article/zach-cregger-seen-on-the-screen-interview/"  data-qa="trending-bar-item" data-AdsTrendingGraphicManager="trendingLink"> Seen on the Screen </a></li>
+      
+      <li><a class="trending-bar__link" href="https://editorial.rottentomatoes.com/article/app/"  data-qa="trending-bar-item" data-AdsTrendingGraphicManager="trendingLink"> Rotten Tomatoes App  </a></li>
+      
+      <li><a class="trending-bar__link" href="https://store.fandango.com/collections/rotten-tomatoes?srsltid=AY6E962IrBYffNY4FgWDc7r7jvYIV07q8ZcB-l3NT-8_s5S7VTecbp-m"  data-qa="trending-bar-item" data-AdsTrendingGraphicManager="trendingLink"> Merch Store </a></li>
+      
+    </ul>
+    <div class="trending-bar__social" data-qa="trending-bar-social-list" data-AdsTrendingGraphicManager="social">
+      <social-media-icons theme="light" size="14px"></social-media-icons>
+    </div>
+  </div>
+</section>
+
+
+            </header>
+            <main
+                id="main_container"
+                class="container rt-layout__content"
+            >
+                <div id="main-page-content">
+                    <div data-ToastNotificationManager="renderToast" aria-live="polite"></div>
+                    <style data-ToastNotificationManager="renderStyle"></style>
+                    <toast-notification-manager></toast-notification-manager>
+
+                    
+    
+                    
+
+    <breadcrumbs-module
+    end-crumb-text="photos"
+    skeleton="panel"
+    data-qa="breadcrumbs-module"
+    >
+    <breadcrumbs-module-item slot="mobile-breadcrumb" data-qa="nav-mobile-item">
+        <a
+            class="h3"
+            href="/m/rubber"
+            slot="breadcrumb"
+            data-qa="nav-mobile-link"
+        >
+            &laquo; Movie Details
+        </a>
+    </breadcrumbs-module-item>
+
+    
+        <breadcrumbs-module-item
+            
+            slot="desktop-breadcrumb"
+            data-qa="nav-desktop-item"
+        >
+            <a
+                class="p--small"
+                href="/"
+                slot="breadcrumb"
+                data-qa="nav-desktop-link"
+            >
+                Home
+            </a>
+        </breadcrumbs-module-item>
+    
+        <breadcrumbs-module-item
+            
+                is-last
+            
+            slot="desktop-breadcrumb"
+            data-qa="nav-desktop-item"
+        >
+            <a
+                class="p--small"
+                href="/m/rubber"
+                slot="breadcrumb"
+                data-qa="nav-desktop-link"
+            >
+                Rubber
+            </a>
+        </breadcrumbs-module-item>
+    
+</breadcrumbs-module>
+
+
+    <div class="pictures__heading-section">
+        <h1 class="unset">
+            <hm-text context="heading" data-qa="pictures-page-title" size="small">Rubber Pictures</hm-text>
+        </h1>
+    </div>
+
+    <div class="layout">
+        <article class="layout__column layout__column--main pictures__container">
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt=""
+                        loading="lazy"
+                        src="https://resizing.flixster.com/UhmZVYURby6WZmItqq543JFI4RM=/400x225/v2/https://resizing.flixster.com/6hfyuSnoGKN0sNW8ZjhZRYciz3A=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2ZmODYyYzRiLTJkMzktNGUyYi1iODJlLWViOWVhMTZlZjYzMC53ZWJw"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text></sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt=""
+                        loading="lazy"
+                        src="https://resizing.flixster.com/CWqT9zsMdWcsuIQ_tZmCn5aTTGs=/400x225/v2/https://resizing.flixster.com/IyOyqO3hzVlQC4jPKAbkTkipqtc=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzZjOWNmYWE0LTU1YTMtNDc3Ny05ODlkLThkYjgzYjBkNjJlMi53ZWJw"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text></sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt=""
+                        loading="lazy"
+                        src="https://resizing.flixster.com/-nT70op70rsccDxZLmk0von_FKw=/400x225/v2/https://resizing.flixster.com/IvXAAiZ1nKdIyTDnIPH2Gf0WRJw=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzIzMjllNjYzLTk3MWQtNDEwYy1hNzYxLWI5NWEzMWMwYTNmZS53ZWJw"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text></sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+                    <div class="pictures__mobile-ad">
+                        <ad-unit hidden unit-display="mobile" unit-type="interscroller" no-retry>
+                            <aside slot="ad-inject" class="center mobile-interscroller"></aside>
+                        </ad-unit>
+                    </div>
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt=""
+                        loading="lazy"
+                        src="https://resizing.flixster.com/0_SB9g1FCe7Vtu_IEgn3ztUITeg=/400x225/v2/https://resizing.flixster.com/SsdKMFRpC77sHYxiR9Sb_Ecessw=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2I4NjIyODQwLWFkNjQtNDVlNC1iZDkzLTZkOWZjYzk3N2M5NC53ZWJw"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text></sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt=""
+                        loading="lazy"
+                        src="https://resizing.flixster.com/8LTAT5HFf4AmRUO2p2zgZdrNQYg=/400x225/v2/https://resizing.flixster.com/DodmQSN8g-B17JhQCZZ1csvBAXw=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2ZkNGE4MTA0LTI1OWUtNGVjZi1hNTk1LWUyNjgxMDEzOTFiNy53ZWJw"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text></sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt=""
+                        loading="lazy"
+                        src="https://resizing.flixster.com/_B7gKV8lcmwlM0yfaT10CYyDD3o=/400x225/v2/https://resizing.flixster.com/dSLFSUcMsUmKY-KcdmS5X1ARPjQ=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2E1ZGZjMmUyLWRiNTgtNDYzNy05Mjg5LWNlNzRiOTVhNjU2MC53ZWJw"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text></sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt=""
+                        loading="lazy"
+                        src="https://resizing.flixster.com/Xr23PpBieZEuvDRS15r7i_VveA0=/400x225/v2/https://resizing.flixster.com/Zu9XhvEo4AXxczth38CeloaDcgs=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2Q2MzIwYWMyLTgyNWQtNDU2ZC05OGI5LTA1NGFiZTUxZGRiOS53ZWJw"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text></sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt=""
+                        loading="lazy"
+                        src="https://resizing.flixster.com/LFJWt3OPr0AN8Il54KonamI88ho=/400x225/v2/https://resizing.flixster.com/2cE7oLBqjgbqT1TZDV-uz9gj6VA=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2U2ODliMGQ5LWFlNzEtNGNjNy05M2U5LTEyNWQ1YjVlOTRkOC53ZWJw"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text></sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt=""
+                        loading="lazy"
+                        src="https://resizing.flixster.com/Vj8FEHrbzpXdzHRxAVWOJOYysJ4=/400x225/v2/https://resizing.flixster.com/fZq_xLkqIdu-Mjs-hOj34os5Q04=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzY5NWM5N2JkLWZhZTItNDRlNC1hMjE1LWZiMGVhYjFmODY1ZS53ZWJw"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text></sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt="Rubber (2010)"
+                        loading="lazy"
+                        src="https://resizing.flixster.com/gO-kaJUY6pHIUZq7lkAglni8bh0=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_i_h10_aa.jpg"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text>Rubber (2010)</sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt="Rubber (2010)"
+                        loading="lazy"
+                        src="https://resizing.flixster.com/VyCeFVwMXB1ouHgEPGjJoR5AvPE=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v10_ab.jpg"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text>Rubber (2010)</sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt="Rubber (2010)"
+                        loading="lazy"
+                        src="https://resizing.flixster.com/2YoKWGr2fxzZpgVB3FlZhVmuNi4=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v10_ae.jpg"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text>Rubber (2010)</sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt="Rubber (2010)"
+                        loading="lazy"
+                        src="https://resizing.flixster.com/sRyzr7CYn93BWb0EvMOS9PgbWaY=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v11_aa.jpg"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text>Rubber (2010)</sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt="Rubber (2010)"
+                        loading="lazy"
+                        src="https://resizing.flixster.com/Tn71-tsoJprLXmMTz9Z6t7yGraY=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v8_ar.jpg"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text>Rubber (2010)</sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt="Rubber (2010)"
+                        loading="lazy"
+                        src="https://resizing.flixster.com/VS7M7c-YI1SHpmDixCfB0Lzm0v8=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v8_ae.jpg"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text>Rubber (2010)</sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt="A scene from the film &quot;Rubber.&quot;"
+                        loading="lazy"
+                        src="https://resizing.flixster.com/xIdWquqCvoLobXnThzNIinYfFVo=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_ba.jpg"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text>A scene from the film &quot;Rubber.&quot;</sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt="A scene from the film &quot;Rubber.&quot;"
+                        loading="lazy"
+                        src="https://resizing.flixster.com/Kf3SEN0FytYpFxak-_xnD3z5Uos=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_bc.jpg"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text>A scene from the film &quot;Rubber.&quot;</sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt="Stephen Spinella as Lieutenant Chad In &quot;Rubber.&quot;"
+                        loading="lazy"
+                        src="https://resizing.flixster.com/FUNKdzfxDXSot-Qj76Ubr9VBGLQ=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_bb.jpg"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text>Stephen Spinella as Lieutenant Chad In &quot;Rubber.&quot;</sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt="A scene from the film &quot;Rubber.&quot;"
+                        loading="lazy"
+                        src="https://resizing.flixster.com/YpTZKmWQ9lJ3RgwZL84e65J2TTM=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_be.jpg"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text>A scene from the film &quot;Rubber.&quot;</sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt="A scene from the film &quot;Rubber.&quot;"
+                        loading="lazy"
+                        src="https://resizing.flixster.com/mIjZrhZtOvLx-A1PahxfW7ztbpg=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_bd.jpg"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text>A scene from the film &quot;Rubber.&quot;</sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt="Roxane Mesquida as Sheila in &quot;Rubber.&quot;"
+                        loading="lazy"
+                        src="https://resizing.flixster.com/rcpdciCNFlGAEy4WqB30QU3Miw8=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_bf.jpg"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text>Roxane Mesquida as Sheila in &quot;Rubber.&quot;</sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt=""
+                        loading="lazy"
+                        src="https://resizing.flixster.com/QNk78aM2ztKjwhrb5gi9zgJyIq8=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_v_v11_ac.jpg"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text></sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt=""
+                        loading="lazy"
+                        src="https://resizing.flixster.com/e5dECZzrx7Yah_Sh312J6RoZTJg=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_v_v8_af.jpg"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text></sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+                <tile-dynamic
+                    data-PhotosCarouselManager="tilePhoto:click"
+                    orientation="landscape"
+                    skeleton="panel"
+                >
+                    <rt-img
+                        slot="image"
+                        alt=""
+                        loading="lazy"
+                        src="https://resizing.flixster.com/WX4vMC5FXugOXhE5CTh7kp11yRg=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_v_v8_ae.jpg"
+                    ></rt-img>
+                    <div slot="caption">
+                        <sr-text></sr-text>
+                    </div>
+                </tile-dynamic>
+
+                
+            
+        </article>
+
+        <aside class="layout__column layout__column--sidebar layout__column--sidebar-right mobile-hidden">
+            <div class="pictures__desktop-ad-container">
+                <ad-unit hidden unit-display="desktop" unit-type="topmulti" show-ad-link>
+                    <div slot="ad-inject"></div>
+                </ad-unit>
+            </div>
+        </aside>
+    </div>
+
+    <photos-carousel-manager>
+        <script id="photosCarousel" type="application/json" hidden>
+            {"adIndex":3,"id":"1012478c-f7e5-304a-ae73-4dd50ebeea1a","images":[{"aspectRatio":"ASPECT_RATIO_2_3","height":"5616","imageUrl":"https://resizing.flixster.com/Q_yGb7eFzQPejjtzOb5iNvN4TuI=/fit-in/705x460/v2/https://resizing.flixster.com/6hfyuSnoGKN0sNW8ZjhZRYciz3A=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2ZmODYyYzRiLTJkMzktNGUyYi1iODJlLWViOWVhMTZlZjYzMC53ZWJw","imageUrlMobile":"https://resizing.flixster.com/pSS5EuvGKJsBRZQXfLQcnD9ZCyI=/fit-in/352x330/v2/https://resizing.flixster.com/6hfyuSnoGKN0sNW8ZjhZRYciz3A=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2ZmODYyYzRiLTJkMzktNGUyYi1iODJlLWViOWVhMTZlZjYzMC53ZWJw","imageUrlTile":"https://resizing.flixster.com/UhmZVYURby6WZmItqq543JFI4RM=/400x225/v2/https://resizing.flixster.com/6hfyuSnoGKN0sNW8ZjhZRYciz3A=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2ZmODYyYzRiLTJkMzktNGUyYi1iODJlLWViOWVhMTZlZjYzMC53ZWJw","width":"3744"},{"aspectRatio":"ASPECT_RATIO_2_3","height":"755","imageUrl":"https://resizing.flixster.com/1LbCBVS1gdXcpQZfhgBTXvNhVkM=/fit-in/705x460/v2/https://resizing.flixster.com/IyOyqO3hzVlQC4jPKAbkTkipqtc=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzZjOWNmYWE0LTU1YTMtNDc3Ny05ODlkLThkYjgzYjBkNjJlMi53ZWJw","imageUrlMobile":"https://resizing.flixster.com/GTNQIeaoLio6hP9uIsMfa4aUja8=/fit-in/352x330/v2/https://resizing.flixster.com/IyOyqO3hzVlQC4jPKAbkTkipqtc=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzZjOWNmYWE0LTU1YTMtNDc3Ny05ODlkLThkYjgzYjBkNjJlMi53ZWJw","imageUrlTile":"https://resizing.flixster.com/CWqT9zsMdWcsuIQ_tZmCn5aTTGs=/400x225/v2/https://resizing.flixster.com/IyOyqO3hzVlQC4jPKAbkTkipqtc=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzZjOWNmYWE0LTU1YTMtNDc3Ny05ODlkLThkYjgzYjBkNjJlMi53ZWJw","width":"509"},{"aspectRatio":"ASPECT_RATIO_2_3","height":"700","imageUrl":"https://resizing.flixster.com/ijjjrPUrvh6pbEojttG7tkKrbQk=/fit-in/705x460/v2/https://resizing.flixster.com/IvXAAiZ1nKdIyTDnIPH2Gf0WRJw=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzIzMjllNjYzLTk3MWQtNDEwYy1hNzYxLWI5NWEzMWMwYTNmZS53ZWJw","imageUrlMobile":"https://resizing.flixster.com/lm9_ueKUVeXAcaZgJijCE6rQM14=/fit-in/352x330/v2/https://resizing.flixster.com/IvXAAiZ1nKdIyTDnIPH2Gf0WRJw=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzIzMjllNjYzLTk3MWQtNDEwYy1hNzYxLWI5NWEzMWMwYTNmZS53ZWJw","imageUrlTile":"https://resizing.flixster.com/-nT70op70rsccDxZLmk0von_FKw=/400x225/v2/https://resizing.flixster.com/IvXAAiZ1nKdIyTDnIPH2Gf0WRJw=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzIzMjllNjYzLTk3MWQtNDEwYy1hNzYxLWI5NWEzMWMwYTNmZS53ZWJw","width":"467"},{"aspectRatio":"ASPECT_RATIO_16_9","height":"1080","imageUrl":"https://resizing.flixster.com/Himx_sL5YoNPmml3uX3W9z4u48U=/fit-in/705x460/v2/https://resizing.flixster.com/SsdKMFRpC77sHYxiR9Sb_Ecessw=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2I4NjIyODQwLWFkNjQtNDVlNC1iZDkzLTZkOWZjYzk3N2M5NC53ZWJw","imageUrlMobile":"https://resizing.flixster.com/0FwOXcsyDg3jhAqIP05WSMbQMec=/fit-in/352x330/v2/https://resizing.flixster.com/SsdKMFRpC77sHYxiR9Sb_Ecessw=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2I4NjIyODQwLWFkNjQtNDVlNC1iZDkzLTZkOWZjYzk3N2M5NC53ZWJw","imageUrlTile":"https://resizing.flixster.com/0_SB9g1FCe7Vtu_IEgn3ztUITeg=/400x225/v2/https://resizing.flixster.com/SsdKMFRpC77sHYxiR9Sb_Ecessw=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2I4NjIyODQwLWFkNjQtNDVlNC1iZDkzLTZkOWZjYzk3N2M5NC53ZWJw","width":"1920"},{"aspectRatio":"ASPECT_RATIO_16_9","height":"1080","imageUrl":"https://resizing.flixster.com/iKZkuMh81DhPcxzyK4W23GJDm-A=/fit-in/705x460/v2/https://resizing.flixster.com/DodmQSN8g-B17JhQCZZ1csvBAXw=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2ZkNGE4MTA0LTI1OWUtNGVjZi1hNTk1LWUyNjgxMDEzOTFiNy53ZWJw","imageUrlMobile":"https://resizing.flixster.com/aDMVmVdVz3o2NULs3x7IEtpGP-U=/fit-in/352x330/v2/https://resizing.flixster.com/DodmQSN8g-B17JhQCZZ1csvBAXw=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2ZkNGE4MTA0LTI1OWUtNGVjZi1hNTk1LWUyNjgxMDEzOTFiNy53ZWJw","imageUrlTile":"https://resizing.flixster.com/8LTAT5HFf4AmRUO2p2zgZdrNQYg=/400x225/v2/https://resizing.flixster.com/DodmQSN8g-B17JhQCZZ1csvBAXw=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2ZkNGE4MTA0LTI1OWUtNGVjZi1hNTk1LWUyNjgxMDEzOTFiNy53ZWJw","width":"1920"},{"aspectRatio":"ASPECT_RATIO_16_9","height":"1080","imageUrl":"https://resizing.flixster.com/NAeFnuroZBnF2M6a5O0p_XksWJ4=/fit-in/705x460/v2/https://resizing.flixster.com/dSLFSUcMsUmKY-KcdmS5X1ARPjQ=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2E1ZGZjMmUyLWRiNTgtNDYzNy05Mjg5LWNlNzRiOTVhNjU2MC53ZWJw","imageUrlMobile":"https://resizing.flixster.com/ppZdmcWYokJbYMF96zbmkZRAAMo=/fit-in/352x330/v2/https://resizing.flixster.com/dSLFSUcMsUmKY-KcdmS5X1ARPjQ=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2E1ZGZjMmUyLWRiNTgtNDYzNy05Mjg5LWNlNzRiOTVhNjU2MC53ZWJw","imageUrlTile":"https://resizing.flixster.com/_B7gKV8lcmwlM0yfaT10CYyDD3o=/400x225/v2/https://resizing.flixster.com/dSLFSUcMsUmKY-KcdmS5X1ARPjQ=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2E1ZGZjMmUyLWRiNTgtNDYzNy05Mjg5LWNlNzRiOTVhNjU2MC53ZWJw","width":"1920"},{"aspectRatio":"ASPECT_RATIO_16_9","height":"1080","imageUrl":"https://resizing.flixster.com/Q86kNdaGaNH5juIiOMK5JqchLJw=/fit-in/705x460/v2/https://resizing.flixster.com/Zu9XhvEo4AXxczth38CeloaDcgs=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2Q2MzIwYWMyLTgyNWQtNDU2ZC05OGI5LTA1NGFiZTUxZGRiOS53ZWJw","imageUrlMobile":"https://resizing.flixster.com/mDWd1QGmQri5ZHEktJw7FUKKCWk=/fit-in/352x330/v2/https://resizing.flixster.com/Zu9XhvEo4AXxczth38CeloaDcgs=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2Q2MzIwYWMyLTgyNWQtNDU2ZC05OGI5LTA1NGFiZTUxZGRiOS53ZWJw","imageUrlTile":"https://resizing.flixster.com/Xr23PpBieZEuvDRS15r7i_VveA0=/400x225/v2/https://resizing.flixster.com/Zu9XhvEo4AXxczth38CeloaDcgs=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2Q2MzIwYWMyLTgyNWQtNDU2ZC05OGI5LTA1NGFiZTUxZGRiOS53ZWJw","width":"1920"},{"aspectRatio":"ASPECT_RATIO_16_9","height":"1080","imageUrl":"https://resizing.flixster.com/SMjK6K8pwL2KViqwh04gN7qaoWM=/fit-in/705x460/v2/https://resizing.flixster.com/2cE7oLBqjgbqT1TZDV-uz9gj6VA=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2U2ODliMGQ5LWFlNzEtNGNjNy05M2U5LTEyNWQ1YjVlOTRkOC53ZWJw","imageUrlMobile":"https://resizing.flixster.com/m9w6fu7LyPrkPWshhnMhYrPc_-0=/fit-in/352x330/v2/https://resizing.flixster.com/2cE7oLBqjgbqT1TZDV-uz9gj6VA=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2U2ODliMGQ5LWFlNzEtNGNjNy05M2U5LTEyNWQ1YjVlOTRkOC53ZWJw","imageUrlTile":"https://resizing.flixster.com/LFJWt3OPr0AN8Il54KonamI88ho=/400x225/v2/https://resizing.flixster.com/2cE7oLBqjgbqT1TZDV-uz9gj6VA=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2U2ODliMGQ5LWFlNzEtNGNjNy05M2U5LTEyNWQ1YjVlOTRkOC53ZWJw","width":"1920"},{"aspectRatio":"ASPECT_RATIO_16_9","height":"1080","imageUrl":"https://resizing.flixster.com/0gurYMLz2hKTKOPiH5kSgREQdcM=/fit-in/705x460/v2/https://resizing.flixster.com/fZq_xLkqIdu-Mjs-hOj34os5Q04=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzY5NWM5N2JkLWZhZTItNDRlNC1hMjE1LWZiMGVhYjFmODY1ZS53ZWJw","imageUrlMobile":"https://resizing.flixster.com/bcOTm3Lsf9NOKsPk7R8jsL2FuKk=/fit-in/352x330/v2/https://resizing.flixster.com/fZq_xLkqIdu-Mjs-hOj34os5Q04=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzY5NWM5N2JkLWZhZTItNDRlNC1hMjE1LWZiMGVhYjFmODY1ZS53ZWJw","imageUrlTile":"https://resizing.flixster.com/Vj8FEHrbzpXdzHRxAVWOJOYysJ4=/400x225/v2/https://resizing.flixster.com/fZq_xLkqIdu-Mjs-hOj34os5Q04=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzY5NWM5N2JkLWZhZTItNDRlNC1hMjE1LWZiMGVhYjFmODY1ZS53ZWJw","width":"1920"},{"aspectRatio":"ASPECT_RATIO_16_9","caption":"Rubber (2010)","height":"1080","imageUrl":"https://resizing.flixster.com/coCY8Rv2D-v1qgogD1m4q5RG-44=/fit-in/705x460/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_i_h10_aa.jpg","imageUrlMobile":"https://resizing.flixster.com/Ceivw_tHIwLU_fGX0ywHGwfatUU=/fit-in/352x330/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_i_h10_aa.jpg","imageUrlTile":"https://resizing.flixster.com/gO-kaJUY6pHIUZq7lkAglni8bh0=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_i_h10_aa.jpg","width":"1920"},{"aspectRatio":"ASPECT_RATIO_3_4","caption":"Rubber (2010)","height":"2048","imageUrl":"https://resizing.flixster.com/1Vyg0gJYfQ4RHVWs6V73BMnbfbs=/fit-in/705x460/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v10_ab.jpg","imageUrlMobile":"https://resizing.flixster.com/28GQfT58asZ_I56meUwt2bikpoE=/fit-in/352x330/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v10_ab.jpg","imageUrlTile":"https://resizing.flixster.com/VyCeFVwMXB1ouHgEPGjJoR5AvPE=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v10_ab.jpg","width":"1536"},{"aspectRatio":"ASPECT_RATIO_3_4","caption":"Rubber (2010)","height":"2048","imageUrl":"https://resizing.flixster.com/00XEnyhkpQAi8HaV-iWRKF-wZmc=/fit-in/705x460/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v10_ae.jpg","imageUrlMobile":"https://resizing.flixster.com/EuNYRtqIuv8tw8troj3aZnsitjU=/fit-in/352x330/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v10_ae.jpg","imageUrlTile":"https://resizing.flixster.com/2YoKWGr2fxzZpgVB3FlZhVmuNi4=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v10_ae.jpg","width":"1536"},{"aspectRatio":"ASPECT_RATIO_2_3","caption":"Rubber (2010)","height":"1920","imageUrl":"https://resizing.flixster.com/mVKyXFhVuZr1G2oTaGxdo1dl3_0=/fit-in/705x460/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v11_aa.jpg","imageUrlMobile":"https://resizing.flixster.com/ViFETelmKTGSCVJPTTsqhpdpadY=/fit-in/352x330/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v11_aa.jpg","imageUrlTile":"https://resizing.flixster.com/sRyzr7CYn93BWb0EvMOS9PgbWaY=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v11_aa.jpg","width":"1280"},{"aspectRatio":"ASPECT_RATIO_2_3","caption":"Rubber (2010)","height":"1440","imageUrl":"https://resizing.flixster.com/Lb0CaR6_WW6jcg5QWxdU6YSVED4=/fit-in/705x460/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v8_ar.jpg","imageUrlMobile":"https://resizing.flixster.com/9e03DKB70auNFsqLCl6udpBu8Lk=/fit-in/352x330/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v8_ar.jpg","imageUrlTile":"https://resizing.flixster.com/Tn71-tsoJprLXmMTz9Z6t7yGraY=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v8_ar.jpg","width":"960"},{"aspectRatio":"ASPECT_RATIO_2_3","caption":"Rubber (2010)","height":"1440","imageUrl":"https://resizing.flixster.com/_BAVC4ykvD9k47MWyL8SukLoUGM=/fit-in/705x460/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v8_ae.jpg","imageUrlMobile":"https://resizing.flixster.com/EPgj_E3Da5Ys4SDijx8HQ9Zg-gU=/fit-in/352x330/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v8_ae.jpg","imageUrlTile":"https://resizing.flixster.com/VS7M7c-YI1SHpmDixCfB0Lzm0v8=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v8_ae.jpg","width":"960"},{"aspectRatio":"ASPECT_RATIO_3_2","caption":"A scene from the film \"Rubber.\"","height":"288","imageUrl":"https://resizing.flixster.com/hj2oj_lIlyjtkEaEn6UjokLjm0I=/fit-in/705x460/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_ba.jpg","imageUrlMobile":"https://resizing.flixster.com/Rm-4y-hrtqffKKYmI8OLCsRBhDY=/fit-in/352x330/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_ba.jpg","imageUrlTile":"https://resizing.flixster.com/xIdWquqCvoLobXnThzNIinYfFVo=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_ba.jpg","width":"432"},{"aspectRatio":"ASPECT_RATIO_3_2","caption":"A scene from the film \"Rubber.\"","height":"288","imageUrl":"https://resizing.flixster.com/1WilMKdTQ2pPM4XVMQ2M2rocA5g=/fit-in/705x460/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_bc.jpg","imageUrlMobile":"https://resizing.flixster.com/EiHtF7qWBTNSbhAQQitSU43R9rk=/fit-in/352x330/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_bc.jpg","imageUrlTile":"https://resizing.flixster.com/Kf3SEN0FytYpFxak-_xnD3z5Uos=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_bc.jpg","width":"432"},{"aspectRatio":"ASPECT_RATIO_3_2","caption":"Stephen Spinella as Lieutenant Chad In \"Rubber.\"","height":"288","imageUrl":"https://resizing.flixster.com/yVRgHSJ1zCgwmwYxRwCA3GnyJG0=/fit-in/705x460/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_bb.jpg","imageUrlMobile":"https://resizing.flixster.com/RjPIQsjGR6-qJvUBrNZcyu_8uug=/fit-in/352x330/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_bb.jpg","imageUrlTile":"https://resizing.flixster.com/FUNKdzfxDXSot-Qj76Ubr9VBGLQ=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_bb.jpg","width":"432"},{"aspectRatio":"ASPECT_RATIO_3_2","caption":"A scene from the film \"Rubber.\"","height":"288","imageUrl":"https://resizing.flixster.com/aXCjodde_Cp9X0ba86GkvDw2fz4=/fit-in/705x460/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_be.jpg","imageUrlMobile":"https://resizing.flixster.com/d4Z6woF3kqBT8vLvbb0yTsd8itA=/fit-in/352x330/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_be.jpg","imageUrlTile":"https://resizing.flixster.com/YpTZKmWQ9lJ3RgwZL84e65J2TTM=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_be.jpg","width":"432"},{"aspectRatio":"ASPECT_RATIO_3_2","caption":"A scene from the film \"Rubber.\"","height":"288","imageUrl":"https://resizing.flixster.com/6lon_mu3GBKGiQWiNdQnSpvU1Rw=/fit-in/705x460/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_bd.jpg","imageUrlMobile":"https://resizing.flixster.com/mIPtUNlJ8Gp78FOJv6le8gNPCoQ=/fit-in/352x330/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_bd.jpg","imageUrlTile":"https://resizing.flixster.com/mIjZrhZtOvLx-A1PahxfW7ztbpg=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_bd.jpg","width":"432"},{"aspectRatio":"ASPECT_RATIO_3_2","caption":"Roxane Mesquida as Sheila in \"Rubber.\"","height":"288","imageUrl":"https://resizing.flixster.com/xm52zY2Vi0wsYlNfn6CbFjRhRCE=/fit-in/705x460/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_bf.jpg","imageUrlMobile":"https://resizing.flixster.com/BrfmfQ4jFXR5rF2SlVFSkQLmEcA=/fit-in/352x330/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_bf.jpg","imageUrlTile":"https://resizing.flixster.com/rcpdciCNFlGAEy4WqB30QU3Miw8=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/95552_bf.jpg","width":"432"},{"aspectRatio":"ASPECT_RATIO_2_3","height":"1920","imageUrl":"https://resizing.flixster.com/eWRr-kU3l_A-gO-CuqgxectdzWw=/fit-in/705x460/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_v_v11_ac.jpg","imageUrlMobile":"https://resizing.flixster.com/kV-VJFFNdIzkay6IfopxWIYSbc8=/fit-in/352x330/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_v_v11_ac.jpg","imageUrlTile":"https://resizing.flixster.com/QNk78aM2ztKjwhrb5gi9zgJyIq8=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_v_v11_ac.jpg","width":"1280"},{"aspectRatio":"ASPECT_RATIO_2_3","height":"1440","imageUrl":"https://resizing.flixster.com/uXmuFynl2I-vddhdZDr1NITwD6E=/fit-in/705x460/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_v_v8_af.jpg","imageUrlMobile":"https://resizing.flixster.com/-ALLf5hYY_uvtJGbieWXSz5MLfM=/fit-in/352x330/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_v_v8_af.jpg","imageUrlTile":"https://resizing.flixster.com/e5dECZzrx7Yah_Sh312J6RoZTJg=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_v_v8_af.jpg","width":"960"},{"aspectRatio":"ASPECT_RATIO_2_3","height":"1440","imageUrl":"https://resizing.flixster.com/Rt0iPAzmKl5EVbXMnf_gfJkn7ck=/fit-in/705x460/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_v_v8_ae.jpg","imageUrlMobile":"https://resizing.flixster.com/IZpq_OJJ-3lww4Z7GWCqSwbjmKs=/fit-in/352x330/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_v_v8_ae.jpg","imageUrlTile":"https://resizing.flixster.com/WX4vMC5FXugOXhE5CTh7kp11yRg=/400x225/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_v_v8_ae.jpg","width":"960"}],"primaryImageUrl":"https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8299537_p_v11_aa.jpg","title":"Rubber"}
+        </script>
+    </photos-carousel-manager>
+    <overlay-base
+    data-PhotosCarouselManager="overlayBase:close"
+    hidden
+    >
+    <photos-carousel-overlay
+        data-PhotosCarouselManager="photosOverlay:sliderBtnClick"
+        slot="content"
+    >
+        <rt-button
+            data-PhotosCarouselManager="closeBtn:click"
+            proxy-aria-label="Close"
+            slot="close-btn"
+            theme="transparent"
+        >
+            <rt-icon icon="close"></rt-icon>
+        </rt-button>
+    </photos-carousel-overlay>
+</overlay-base>
+
+
+
+                </div>
+
+                <back-to-top hidden></back-to-top>
+            </main>
+
+            <ad-unit hidden unit-display="desktop" unit-type="bottombanner">
+                <div slot="ad-inject" class="sleaderboard_wrapper"></div>
+            </ad-unit>
+
+            <ads-global-skin-takeover-manager></ads-global-skin-takeover-manager>
+            <ads-trending-graphic-manager></ads-trending-graphic-manager>
+
+            
+            <span class="cc-check" style="display: none;"></span>
+
+            <rt-footer data-qa="footer:section">
+    <script type="application/json" data-json="links">
+        {
+            "company": { "name": "Versant Media", "href": "https://versantmedia.com/" },
+            "desktopColumn1": [
+                { "textContent": "Help", "href": "/help_desk", "qa": "footer:link-helpdesk" },
+                { "textContent": "About Rotten Tomatoes", "href": "/about", "qa": "footer:link-about" }
+            ],
+            "desktopColumn2": [
+                { "textContent": "Critic Submission", "href": "/critics/criteria", "qa": "footer:link-critic-submission" },
+                { "textContent": "Licensing", "href": "/help_desk/licensing", "qa": "footer:link-licensing" },
+                { "textContent": "Advertise With Us", "href": "https://www.versantmedia.com/", "target": "_blank", "qa": "footer:link-ads" },
+                { "textContent": "Careers", "href": "//www.fandango.com/careers", "target": "_blank", "qa": "footer:link-careers" }
+            ],
+            "privacy": [
+                { "textContent": "Ad Choices", "href": "https://www.versantprivacy.com/privacy/cookies#accordionheader3", "target": "_blank", "qa": "footer:link-adChoices" },
+                { "textContent": "Privacy Policy", "href": "https://www.versantprivacy.com/privacy", "target": "_blank", "qa": "footer:link-privacy-policy" },
+                { "textContent": "CA Notice", "href": "https://www.versantprivacy.com/privacy/california-consumer-privacy-act", "target": "_blank", "qa": "footer:link-california-notice" },
+                { "textContent": "Terms and Policies", "href": "https://www.rottentomatoes.com/policies/terms-and-policies", "qa": "footer:link-terms-policies" },
+                { "textContent": "Accessibility", "href": "/faq#accessibility", "qa": "footer:link-accessibility" }
+            ]
+        }
+    </script>
+
+    
+        <mobile-app-desktop-footer slot="desktop-cta" env="production" hidden></mobile-app-desktop-footer>
+    
+
+    <div slot="mobile-cta" class="mobile-app-cta-wrap">
+        
+        <mobile-app-cta
+            env="production"
+            showandroid="true"
+            showios="true"
+            hidden
+        ></mobile-app-cta>
+    </div>
+
+    <span slot="newsletter-anon">
+        <rt-button shape="pill" data-qa="footer-newsletter-anon">
+            Join The Newsletter
+        </rt-button>
+    </span>
+    <span slot="newsletter-auth">
+        <rt-button shape="pill" href="/user/account/email-preferences" data-qa="footer-newsletter-auth">
+            Join The Newsletter
+        </rt-button>
+    </span>
+
+    <span slot="feedback-desktop" id="footer-feedback" data-qa="footer-feedback-desktop">
+        
+    </span>
+    <span slot="feedback-mobile" id="footer-feedback-mobile" data-qa="footer-feedback-mobile">
+        
+    </span>
+
+    <span slot="cookie-settings">
+        <!-- OneTrust Cookies Settings button start -->
+        <a href="javascript:void(0)" id="ot-sdk-btn" class="ot-sdk-show-settings" data-qa="footer-cookie-settings">Cookie Settings</a>
+        <!-- OneTrust Cookies Settings button end -->
+    </span>
+
+    <style slot="light-dom-css">
+        
+        rt-footer #footer-feedback a,
+        rt-footer #footer-feedback-mobile a,
+        rt-footer #ot-sdk-btn.ot-sdk-show-settings {
+            color: var(--white);
+            font-size: 0.875rem;
+            line-height: 1.375rem;
+            text-decoration: none;
+            border: initial;
+            height: initial;
+            white-space: initial;
+            padding: 0;
+            transition: initial;
+            background-color: initial;
+        }
+
+        @media (min-width: 768px) {
+            rt-footer #footer-feedback a,
+            rt-footer #ot-sdk-btn.ot-sdk-show-settings {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</rt-footer>
+
+        </div>
+
+
+        
+    
+        <script type="text/javascript">
+      (function (root) {
+        /* -- Data -- */
+        root.Fandango || (root.Fandango = {});
+root.Fandango.dtmData = {"webVersion":"node","rtVersion":3.1,"loggedInStatus":"","customerId":"","pageName":"trailers"};
+root.RottenTomatoes || (root.RottenTomatoes = {});
+root.RottenTomatoes.context || (root.RottenTomatoes.context = {});
+root.RottenTomatoes.context.video = {"file":"https:\u002F\u002Flink.theplatform.com\u002Fs\u002FNGweTC\u002Fmedia\u002F_OcThaI_TPU7?formats=MPEG-DASH+widevine,M3U+appleHlsEncryption,M3U+none,MPEG-DASH+none,MPEG4,MP3","type":"hls","description":"","image":"https:\u002F\u002Fstatcdn.fandango.com\u002FMPX\u002Fimage\u002FNBCU_Fandango\u002F114\u002F427\u002Fthumb_70173621-F8A5-465F-AFF9-F73D9743EE23.jpg","isRedBand":false,"mediaid":"1828701251997","mpxId":"1828701251997","publicId":"_OcThaI_TPU7","title":"XXX: Trailer 1","default":false,"label":"0","duration":"1:25","durationInSeconds":"85.836","emsMediaType":"Movie","emsId":"03e64aa5-3acc-3f2f-ba78-0568bd25e474","overviewPageUrl":"\u002Fm\u002Fxxx","videoPageUrl":"\u002Fm\u002Fxxx\u002Fvideos\u002F_OcThaI_TPU7","videoType":"TRAILER","adobeDataLayer":{"content":{"id":"fandango_1828701251997","length":"85.836","type":"vod","player_name":"jw","sdk_version":"web: 6.51.0","channel":"movie","originator":"columbia pictures","name":"xxx: trailer 1","rating":"not adult","stream_type":"video"},"media_params":{"genre":"action, adventure, mystery & thriller","show_type":1}},"comscore":{"labelmapping":"c3=\"rottentomatoes.com\", ns_st_st=\"Rotten Tomatoes\", ns_st_pu=\"Columbia Pictures\", ns_st_pr=\"XXX\", ns_st_sn=\"*null\", ns_st_en=\"*null\", ns_st_ge=\"Action,Adventure,Mystery & Thriller\", ns_st_ia=\"0\", ns_st_ce=\"0\", ns_st_ddt=\"2002\", ns_st_tdt=\"2002\""},"thumbnail":"https:\u002F\u002Fresizing.flixster.com\u002FcP7umWyLjYyUprC8HFvEQvkM03w=\u002F270x160\u002Fv2\u002Fhttps:\u002F\u002Fstatcdn.fandango.com\u002FMPX\u002Fimage\u002FNBCU_Fandango\u002F114\u002F427\u002Fthumb_70173621-F8A5-465F-AFF9-F73D9743EE23.jpg"};
+root.RottenTomatoes.context.videoClipsJson = {"count":1};
+root.RottenTomatoes.context.review = {"mediaType":"movie","title":"Notting Hill","emsId":"58fef2e6-a597-3174-bd06-cd00e2228d8a","type":"all-critics","sort":undefined,"reviewsCount":0,"pageInfo":undefined,"reviewerDefaultImg":"https:\u002F\u002Fimages.fandango.com\u002Fcms\u002Fassets\u002F5b6ff500-1663-11ec-ae31-05a670d2d590--rtactordefault.png","reviewerDefaultImgWidth":"100"};
+root.RottenTomatoes.context.useCursorPagination = true;
+root.RottenTomatoes.context.verifiedTooltip = undefined;
+root.RottenTomatoes.context.layout = {"header":{"movies":{"moviesAtHome":{"tarsSlug":"rt-nav-movies-at-home","linkList":[{"header":"Fandango","slug":"fandango-link","url":"\u002Fbrowse\u002Fmovies_at_home\u002Faffiliates:fandango"},{"header":"Netflix","slug":"netflix-link","url":"\u002Fbrowse\u002Fmovies_at_home\u002Faffiliates:netflix"},{"header":"Apple TV","slug":"apple-tv-link","url":"\u002Fbrowse\u002Fmovies_at_home\u002Faffiliates:apple-tv-plus"},{"header":"Prime Video","slug":"prime-video-link","url":"\u002Fbrowse\u002Fmovies_at_home\u002Faffiliates:prime-video"},{"header":"Most Popular Streaming movies","slug":"most-popular-streaming-movies-link","url":"\u002Fbrowse\u002Fmovies_at_home\u002Fsort:popular"},{"header":"Certified Fresh movies","slug":"certified-fresh-movies-link","url":"\u002Fbrowse\u002Fmovies_at_home\u002Fcritics:certified_fresh"},{"header":"Browse all","slug":"browse-all-link","url":"\u002Fbrowse\u002Fmovies_at_home"}]},"moviesMore":{"tarsSlug":"rt-nav-movies-more","linkList":[{"header":"Find Your Next Horror Watch","slug":"find-your-next-horror-watch-link","url":"\u002Fquiz\u002Fhorror"},{"header":"Find Your Next Holiday Watch","slug":"find-your-next-holiday-watch-link","url":"\u002Fquiz\u002Fholiday"}]}},"editorial":{"guides":{"posts":[{"ID":219724,"author":12,"featured_image":{"source":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Fwp-content\u002Fuploads\u002F2026\u002F12\u002FImage-1-600x314-1.png"},"link":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Fguide\u002Fpopular-tv-shows\u002F","status":"publish","title":"25 Most Popular TV Shows Right Now: What to Watch on Streaming","type":"guide"},{"ID":303730,"author":966,"featured_image":{"source":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Fwp-content\u002Fuploads\u002F2026\u002F12\u002Feggers_werwulf_600x314.jpg"},"link":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Fguide\u002Frobert-eggers-movies-ranked-by-tomatometer\u002F","status":"publish","title":"Robert Eggers Movies Ranked by Tomatometer","type":"guide"}],"title":"Guides","url":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Fcountdown\u002F"},"hubs":{"posts":[{"ID":140214,"author":12,"featured_image":{"source":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Fwp-content\u002Fuploads\u002F2023\u002F12\u002FRT_AwardsTour_Thumbnail_600x314.jpg"},"link":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Frt-hub\u002Fawards-tour\u002F","status":"publish","title":"Awards Tour","type":"rt-hub"},{"ID":237626,"author":12,"featured_image":{"source":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Fwp-content\u002Fuploads\u002F2024\u002F07\u002FRT_WTW_Hub_Holiday_600x314_2024.png"},"link":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Frt-hub\u002Fwhat-to-watch\u002F","status":"publish","title":"What to Watch: In Theaters and On Streaming","type":"rt-hub"}],"title":"Hubs","url":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Frt-hubs\u002F"},"news":{"posts":[{"ID":303981,"author":966,"featured_image":{"source":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Fwp-content\u002Fuploads\u002F2026\u002F12\u002Fmost_anticipated_tv_january_600x314.jpg"},"link":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Farticle\u002Fmost-anticipated-tv-of-january-2027\u002F","status":"publish","title":"Poll: Vote For Your Most Anticipated TV Shows Of January","type":"article"},{"ID":303975,"author":966,"featured_image":{"source":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Fwp-content\u002Fuploads\u002F2026\u002F12\u002Fmost_anticipated_movies_january_600x314-1.jpg"},"link":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Farticle\u002Fmost-anticipated-movies-of-january-2027\u002F","status":"publish","title":"Poll: Vote For Your Most Anticipated Movies Of January","type":"article"}],"title":"RT News","url":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Fnews\u002F"}},"trendingTarsSlug":"rt-nav-trending","trending":[{"header":"Free Movies","url":"https:\u002F\u002Fathome.fandango.com\u002Fcontent\u002Fbrowse\u002Ffree"},{"header":"What to Watch","url":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Farticle\u002Fwhat-to-watch-this-week\u002F"},{"header":"Seen on the Screen","url":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Farticle\u002Fzach-cregger-seen-on-the-screen-interview\u002F"},{"header":"Rotten Tomatoes App ","url":"https:\u002F\u002Feditorial.rottentomatoes.com\u002Farticle\u002Fapp\u002F"},{"header":"Merch Store","url":"https:\u002F\u002Fstore.fandango.com\u002Fcollections\u002Frotten-tomatoes?srsltid=AY6E962IrBYffNY4FgWDc7r7jvYIV07q8ZcB-l3NT-8_s5S7VTecbp-m"}],"certifiedMedia":{"certifiedFreshTvSeason":{"header":null,"media":{"url":"\u002Ftv\u002Fharry_potter_and_the_philosophers_stone\u002Fs01","name":"Harry Potter and the Philosopher's Stone: Season 1","score":79,"posterImg":"https:\u002F\u002Fresizing.flixster.com\u002Fref9Kr7M8RxqGIWQtWiSz2ZEGhY=\u002F130x187\u002Fv2\u002Fhttps:\u002F\u002Fresizing.flixster.com\u002FTi3i81-C8-LqxSYF5xnzy26U1Cs=\u002Ffit-in\u002F180x240\u002Fv2\u002Fhttps:\u002F\u002Fresizing.flixster.com\u002FwvvlWyOE7EWSvFKh93Tbwdj_aBc=\u002Fems.cHJkLWVtcy1hc3NldHMvdHZzZWFzb24vN2Y3Y2I0OGMtYjMxOC00ZThhLWJhMjEtMmU1MmJhNmU3NjY2LmpwZw=="},"tarsSlug":"rt-nav-list-cf-picks"},"certifiedFreshMovieInTheater":{"header":null,"media":{"url":"\u002Fm\u002Fwerwulf","name":"Werwulf","score":78,"posterImg":"https:\u002F\u002Fresizing.flixster.com\u002FZQb7M5p5lvA_GggpHPbmB9VCdpg=\u002F130x187\u002Fv2\u002Fhttps:\u002F\u002Fresizing.flixster.com\u002Fbu3-g3YsbNkZoD_nv0fwQW4EhNk=\u002Ffit-in\u002F180x240\u002Fv2\u002Fhttps:\u002F\u002Fresizing.flixster.com\u002FZYyEV86j-M_2qdmLDQGbY2tLk9s=\u002Fems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzExY2VjZDBjLTJhZWYtNDQ1ZS04YTRhLTQzYTc5N2NjMGQ0Ni5qcGc="}},"certifiedFreshMovieInTheater4":{"header":null,"media":{"url":"\u002Fm\u002Fartificial_2026","name":"Artificial","score":90,"posterImg":"https:\u002F\u002Fresizing.flixster.com\u002FR0I0VZ_nff5lWq7hzpmzuU9gFJM=\u002F130x187\u002Fv2\u002Fhttps:\u002F\u002Fresizing.flixster.com\u002Faw8yD2Dln7td71q-F6Ys8sUsQFg=\u002Ffit-in\u002F180x240\u002Fv2\u002Fhttps:\u002F\u002Fresizing.flixster.com\u002FN5TzMQmqx300CY401yvvVEedLsI=\u002Fems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2ZjY2Y2ODcyLTg5ODEtNGFjMC05NWQ1LTFiZmU3NTVjMjY5NS5qcGc="}},"certifiedFreshMovieAtHome":{"header":null,"media":{"url":"\u002Fm\u002Fthe_debut_2026","name":"The Debut","score":92,"posterImg":"https:\u002F\u002Fresizing.flixster.com\u002Fw7KQKqOaoG44s9BukhGYTy7yh6w=\u002F130x187\u002Fv2\u002Fhttps:\u002F\u002Fresizing.flixster.com\u002FTl7qtvzvfGIBmPUBD6aIzKEJqwg=\u002Ffit-in\u002F180x240\u002Fv2\u002Fhttps:\u002F\u002Fresizing.flixster.com\u002F8zjvBPe3YuU6CxFGb3aNLDhVj1I=\u002Fems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzYyZWRiODVjLWQyOGQtNDQyNS05YjQ5LTYzZGViZTE2ZTY0NC5qcGc="}},"tarsSlug":"rt-nav-list-cf-picks"},"tvLists":{"newTvTonight":{"tarsSlug":"rt-hp-text-list-3","title":"New TV Tonight","shows":[{"title":"Mayfair Witches: Season 3","tomatometer":{"tomatometer":null,"sentiment":"empty","certified":false},"tvPageUrl":"\u002Ftv\u002Fmayfair_witches\u002Fs03"},{"title":"The Twin: Season 1","tomatometer":{"tomatometer":null,"sentiment":"empty","certified":false},"tvPageUrl":"\u002Ftv\u002Fthe_twin\u002Fs01"},{"title":"The Rockford Files: Season 1","tomatometer":{"tomatometer":null,"sentiment":"empty","certified":false},"tvPageUrl":"\u002Ftv\u002Fthe_rockford_files_2027\u002Fs01"},{"title":"The Day: Season 1","tomatometer":{"tomatometer":null,"sentiment":"empty","certified":false},"tvPageUrl":"\u002Ftv\u002Fthe_day\u002Fs01"},{"title":"The Åre Murders: Season 2","tomatometer":{"tomatometer":null,"sentiment":"empty","certified":false},"tvPageUrl":"\u002Ftv\u002Fthe_are_murders\u002Fs02"},{"title":"Ludwig: Season 2.1","tomatometer":{"tomatometer":null,"sentiment":"empty","certified":false},"tvPageUrl":"\u002Ftv\u002Fludwig\u002Fs02.1"},{"title":"One Night in Idaho: Catching a Killer: Season 2","tomatometer":{"tomatometer":null,"sentiment":"empty","certified":false},"tvPageUrl":"\u002Ftv\u002Fone_night_in_idaho\u002Fs02"},{"title":"Mark Rober's Schooled!: Season 1","tomatometer":{"tomatometer":null,"sentiment":"empty","certified":false},"tvPageUrl":"\u002Ftv\u002Fmark_robers_schooled\u002Fs01"}]},"mostPopularTvOnRt":{"tarsSlug":"rt-hp-text-list-2","title":"Most Popular TV on RT","shows":[{"title":"Harry Potter and the Philosopher's Stone: Season 1","tomatometer":{"tomatometer":79,"sentiment":"positive","certified":true},"tvPageUrl":"\u002Ftv\u002Fharry_potter_and_the_philosophers_stone\u002Fs01"},{"title":"Who The Hell Is Hamish?: Season 1","tomatometer":{"tomatometer":100,"sentiment":"positive","certified":false},"tvPageUrl":"\u002Ftv\u002Fwho_the_hell_is_hamish\u002Fs01"},{"title":"Nocturne: Season 1","tomatometer":{"tomatometer":83,"sentiment":"positive","certified":true},"tvPageUrl":"\u002Ftv\u002Fnocturne\u002Fs01"},{"title":"The Body: Season 1","tomatometer":{"tomatometer":88,"sentiment":"positive","certified":true},"tvPageUrl":"\u002Ftv\u002Fthe_body_2026\u002Fs01"},{"title":"Unaccustomed Earth: Season 1","tomatometer":{"tomatometer":72,"sentiment":"positive","certified":false},"tvPageUrl":"\u002Ftv\u002Funaccustomed_earth\u002Fs01"}]}}}};
+root.BK = {"PageName":"http:\u002F\u002Fwww.rottentomatoes.com\u002Fm\u002Frubber\u002Fpictures","SiteID":37528,"SiteSection":""};
+root.RottenTomatoes.thirdParty = {"mpx":{"accountPid":"NGweTC","playerPid":"y__7B0iQTi4P","playerPidPDK6":"pdk6_y__7B0iQTi4P","accountId":"2474312077"},"algoliaSearch":{"aId":"79FRDP12PN","sId":"175588f6e5f8319b27702e4cc4013561"},"cognito":{"upId":"us-west-2_4L0ZX4b1U","clientId":"7pu48v8i2n25t4vhes0edck31c"}};
+root.RottenTomatoes.serviceWorker = {"isServiceWokerOn":true};
+root.__RT__ || (root.__RT__ = {});
+root.__RT__.featureFlags = {"adAdjustment2026Q3Enabled":false,"adHostUrl":"app.pace.vsnt.net","adsCarouselHP":false,"adsCarouselHPSlug":"rt-sponsored-carousel-list-kinder-bueno-fandango-stream-collection","adsCarouselOP":false,"adsCarouselOPSlug":"rt-sponsored-carousel-list-kinder-bueno-fandango-stream-collection","adsMockDLP":false,"adsPages":"none","adsSponsoredOverrideOP":true,"adsSponsoredOverrideOPSlugs":"rt-sponsored-override-op-starz","adsVideoSpotlightHP":false,"adsVideoSpotlightHPv2":false,"artiEnabled":false,"artiSearchNavEnabled":false,"authVerboseLogs":false,"bypassCriticValidationEnabled":false,"commonSenseMedia2026Q4Enabled":false,"communityWatch2026Q3Enabled":true,"criticPublicationProfile2026Q1Enabled":true,"crss2026Q4Enabled":false,"cyoa2026Q3Enabled":true,"cyoaTreeEnabled":false,"editorialApiDisabled":false,"fandangoConsolidation2026Q2Enabled":true,"hpCarousel2026Q4Enabled":false,"justWatch2026Q3Enabled":false,"legacyBridge":true,"logVerboseEnabled":false,"loginPageEnabled2026Q4Enabled":true,"mobileAppAndroid":"https:\u002F\u002Fplay.google.com\u002Fstore\u002Fapps\u002Fdetails?id=com.rottentomatoes.android","mobileAppIos":"https:\u002F\u002Fapps.apple.com\u002Fus\u002Fapp\u002Frotten-tomatoes-movies-tv\u002Fid6673916573","mobileAppIosMeta":"app-id=6673916573","mpsUrl":"app.mps.vsnt.net","opAdRedesign2026Q4Enabled":false,"phase1Pace2026Q4Enabled":true,"phase2Pace2026Q4Enabled":true,"phase3Pace2026Q4Enabled":true,"phaseFinalPace2026Q4Enabled":true,"rtebProxyEnabled":false,"starzCategory2026Q4Enabled":true,"tomoji2026Q3Enabled":true,"trafficAndroidEnabled":true,"trafficSafariEnabled":true,"webMcp2026Q4Enabled":true,"webMcpOriginTrialToken":"AgXsVT+IDT\u002F+Xs74wXNtFLPXnMRaEdrgfwTk8g1LvoTvTUcx\u002FrjE7tdwGPAxjq0dXAPsWvVdhcbfgzGDGKmCmgkAAABpeyJvcmlnaW4iOiJodHRwczovL3d3dy5yb3R0ZW50b21hdG9lcy5jb206NDQzIiwiZmVhdHVyZSI6IldlYk1DUCIsImV4cGlyeSI6MTgwNjM2NDgwMCwiaXNTdWJkb21haW4iOnRydWV9"};
+root.RottenTomatoes.dtmData = {"webVersion":"node","rtVersion":3.1,"loggedInStatus":"","customerId":"","pageName":"rt | movies | pictures","titleType":"Movie","emsID":"1012478c-f7e5-304a-ae73-4dd50ebeea1a"};
+root.RottenTomatoes.context.adsMockDLP = false;
+root.RottenTomatoes.context.req = {"params":{"vanity":"rubber"},"query":{},"route":{},"url":"\u002Fm\u002Frubber\u002Fpictures","secure":false,"buildVersion":undefined};
+root.RottenTomatoes.context.config = {};
+root.RottenTomatoes.context.gptSite = "movie";
+
+      }(this));
+    </script>
+
+        <script fetchpriority="high" src="/assets/pizza-pie/javascripts/bundles/roma/preload.e815dc879c2.js"></script>
+
+        <script defer src="/assets/pizza-pie/javascripts/bundles/roma/vendors.a4cc402b78a.js"></script>
+
+        <script  src="/assets/pizza-pie/javascripts/bundles/roma/default.7ee1de10ce2.js"></script>
+
+        
+            <script
+                async
+                data-SearchResultsNavManager="script:load"
+                src="https://cdn.jsdelivr.net/npm/algoliasearch@4/dist/algoliasearch-lite.umd.js">
+            </script>
+            <script defer src="/assets/pizza-pie/javascripts/templates/roma/searchNav.b35086088fe.js"></script>
+            <script defer src="/assets/pizza-pie/javascripts/bundles/roma/searchNav.6c7b73d8614.js"></script>
+        
+        
+
+    <script id="pictures-json" type="application/json"></script>
+
+    <script defer src="/assets/pizza-pie/javascripts/bundles/pages/pictures.72cc4eea029.js"></script>
+
+
+
+        
+            
+            <script>
+                if (window.mps && typeof window.mps.writeFooter === 'function') {
+                    window.mps.writeFooter();
+                }
+            </script>
+            
+        
+
+        
+            
+            <script>
+                window._satellite && _satellite.pageBottom();
+            </script>
+            
+        
+
+        
+            
+            <script id="parsely-cfg" src="//cdn.parsely.com/keys/rottentomatoes.com/p.js" async="" defer=""></script>
+            
+        
+    </body>
+</html>

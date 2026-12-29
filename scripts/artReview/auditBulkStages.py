@@ -6,8 +6,10 @@ parser=argparse.ArgumentParser(description='Reproduce the pinned technical stage
 parser.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[2])
 parser.add_argument('--source-files',type=Path,required=True,help='Complete local asset checkout; every copied byte is checked against the pinned Git tree.')
 parser.add_argument('--commit',default='957d0a0f5e17242402f9ac411883cca0b89adc80')
+parser.add_argument('--batch',default='wave-05')
 parser.add_argument('--check',action='store_true')
 args=parser.parse_args()
+assert args.batch.startswith('wave-') and args.batch[5:].isdigit(),'Valid wave identity required'
 R=args.root.resolve();F=args.source_files.resolve();G=R/'docs/dev/art-review';pin=args.commit
 assert len(pin)==40 and all(c in '0123456789abcdef' for c in pin),'Full commit SHA required'
 source_changes=subprocess.check_output(['git','diff','--name-only',pin,'--','src/game/stageLoreProfiles.js','DLC/*/data/stageLoreProfiles.js'],cwd=R)
@@ -61,9 +63,12 @@ for mode in ('Combat','Melee','RPG','Tactics'):
  mode_counts[mode]={'modePlans':len(mode_plans),'imagePathReferences':len(refs),'trackedImagePathReferences':sum(a['status']=='tracked-source-resolved' for a in refs),'untrackedImagePathReferences':sum(a['status']=='planned-path-untracked' for a in refs)}
 report['modeCounts']=mode_counts
 report['auditCoverage']={'districtPresencePercent':100 if len(districts)==len(routes) else None,'decorDeclaredFilePresencePercent':(100 if counts['declaredDecorFilesVerified']==counts['declaredDecorFiles'] else round(100*counts['declaredDecorFilesVerified']/counts['declaredDecorFiles'],2)) if counts['declaredDecorFiles'] else None,'globalVisualFidelityPercent':None,'note':'Les deux 100 % mesurent la couverture de l’audit de présence, pas la complétion des illustrations ou du jeu.'}
-out=G/'bulk/wave-05/stage-global-audit.json';encoded=(json.dumps(report,ensure_ascii=False,indent=2)+'\n').encode()
+report['batch']=args.batch
+report['limitations']=[text.replace('wave-05',args.batch) for text in report['limitations']]
+out=G/'bulk'/args.batch/'stage-global-audit.json';encoded=(json.dumps(report,ensure_ascii=False,indent=2)+'\n').encode()
 if args.check:
  assert out.read_bytes()==encoded,'Stage inventory differs from pinned sources'
 else:
+ out.parent.mkdir(parents=True,exist_ok=True)
  out.write_bytes(encoded)
 print(json.dumps({'counts':counts,'sha256':sha(encoded),'mode':'check' if args.check else 'build'},ensure_ascii=False))

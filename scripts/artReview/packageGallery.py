@@ -36,10 +36,12 @@ def archive_gallery(root, output):
     if bulk:
         for entry in bulk['entries']:
             required = [entry.get('old'), entry.get('candidate'), *entry.get('references', []), *entry.get('attempts', []),
+                        *[asset for event in entry.get('generationEvents', []) for asset in [event.get('candidate'), *event.get('references', [])]],
                         *[item for item in entry.get('evidence', []) if isinstance(item, dict) and item.get('src')]]
             groups.append((entry['id'], required))
         groups.append(('registres des grands lots', [{'src': lane['registry'], 'sha256': lane['registrySha256']} for lane in bulk['lanes']]))
         groups.append(('audits globaux', bulk.get('globalAudits', [])))
+        groups.append(('index des captures source', bulk.get('sourceCaptureIndexes', [])))
         groups.append(('registre de tous les acteurs', [bulk.get('actorBacklog')]))
     for identity, required in groups:
         for asset in required:
@@ -64,6 +66,7 @@ def archive_gallery(root, output):
         manifest['workshopAssets'] = {**workshop['totals'], 'sourceManifestSha256': hashlib.sha256(workshop_file.read_bytes()).hexdigest()}
     if bulk:
         manifest['bulkAssets'] = {**bulk['totals'], 'sourceManifestSha256': hashlib.sha256(bulk_file.read_bytes()).hexdigest()}
+        manifest['bulkBatches'] = [{'id': batch['id'], 'sourceCommit': batch['sourceCommit'], 'totals': batch['totals']} for batch in bulk.get('batches', [])]
     readme = (
         'Atelier visuel de Multiverse Breach\n\n'
         f"{len(generated)} propositions générées pour {len(catalogue['entries'])} entrées.\n"
@@ -88,8 +91,9 @@ def archive_gallery(root, output):
         )
     if bulk:
         readme += (
-            '\nLes grands lots de la vague 05 se consultent à http://127.0.0.1:49665/bulk-review.html\n'
-            f"{bulk['totals']['generated']} images produites pour {bulk['totals']['planned']} cibles réparties entre trois agents.\n"
+            '\nLes grands lots se consultent à http://127.0.0.1:49665/bulk-review.html\n'
+            f"Cumul : {bulk['totals']['generated']} images produites pour {bulk['totals']['planned']} cibles.\n"
+            'Le sélecteur conserve les compteurs et rapports de chaque vague séparément.\n'
             'L’audit global des fichiers se distingue de la revue visuelle des cibles sélectionnées.\n'
             'Sprites statiques et études de décors restent sans intégration automatique au jeu.\n'
         )

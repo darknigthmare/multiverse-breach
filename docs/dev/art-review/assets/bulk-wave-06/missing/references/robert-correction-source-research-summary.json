@@ -1,0 +1,27 @@
+{
+  "correctFilmId": 179625,
+  "correctGalleryUrl": "https://www.allocine.fr/film/fichefilm-179625/photos/",
+  "usedPhotoIds": [
+    "19518288",
+    "19518284"
+  ],
+  "inspectedBeforeCorrection": true,
+  "excluded": [
+    {
+      "url": "https://www.allocine.fr/film/fichefilm_gen_cfilm=177292.html",
+      "actualTitle": "Zetwall - Film2008",
+      "reason": "Wrong guessed film ID; excluded after title verification and never used as reference.",
+      "discardedWrongPageSha256": "44415367e8453da5f1ebfc44497778b77da7001242abf4095458488faa8831e9",
+      "wrongPageDiscardedAfterTitleCheck": true
+    },
+    {
+      "url": "https://fr.wikipedia.org/wiki/Rubber",
+      "reason": "Pictures show generic stock tires, not documented physical film prop; not used."
+    },
+    {
+      "url": "https://www.rottentomatoes.com/m/rubber/pictures",
+      "reason": "Correct film gallery accessible, but linked Flixster CDN images blocked403; no unviewed image used."
+    }
+  ],
+  "officialDomainsAccess": "Magnet/Magnolia/LePacte returned403; no hidden access claimed."
+}

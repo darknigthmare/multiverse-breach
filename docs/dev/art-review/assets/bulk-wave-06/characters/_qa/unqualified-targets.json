@@ -1,0 +1,356 @@
+{
+  "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+  "scope": "Deferred source research only; no generationattempts or percentagecredit.",
+  "targets": [
+    {
+      "id": "w06-repair-rayman_barbara",
+      "actorId": "rayman_barbara",
+      "actorKey": "[\"Rayman\",\"id:rayman_barbara\"]",
+      "universe": "Rayman",
+      "category": "sprite",
+      "title": "Barbara",
+      "continuity": "Ubisoft mainline Rayman games, presented as a labelled franchise anthology rather than one merged incident",
+      "classification": "reference-needed",
+      "evidence": [
+        {
+          "type": "source-review-pending",
+          "sourcePath": "scripts/exportActorFidelityBacklog.mjs",
+          "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+          "notes": "Presence ofoldart isnot fidelityproof; identity mismatch requires inspection."
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/characters/rayman_barbara/old.png",
+        "sha256": "951e6983486d337f763a9a64f592af3d4b1dba330396068582feb7b32f5cfb99",
+        "width": 1024,
+        "height": 1024,
+        "sourcePath": "public/sprites/generated/combat-character-corrections-wave17-part-a/rayman_barbara.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "url": "",
+        "scope": "",
+        "viewed": false,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [],
+      "candidate": null,
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Pending exact source inspection; no tool invocation yet."
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Source references/oldart to inspect. No automatic 1:1 or runtimeintegration."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "deferredReason": "Casque ailes non qualifié en vue complète suffisamment nette; sourceNintendo estdujeu trop petit et RaymanPC inaccessible. PNGv05 conservé sansretouche."
+    },
+    {
+      "id": "w06-repair-cortana",
+      "actorId": "cortana",
+      "actorKey": "[\"Halo\",\"id:cortana\"]",
+      "universe": "Halo",
+      "category": "sprite",
+      "title": "Cortana",
+      "continuity": "Halo 3 (2007), Cortana holographic AI",
+      "classification": "reference-needed",
+      "evidence": [
+        {
+          "type": "source-review-pending",
+          "sourcePath": "scripts/exportActorFidelityBacklog.mjs",
+          "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+          "notes": "Presence ofoldart isnot fidelityproof; identity mismatch requires inspection."
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/characters/cortana/old.png",
+        "sha256": "a21e11fb2ff83d1851e05bf3ed803aa7b5987c6c1741bb33a25199c10b17f4f3",
+        "width": 1024,
+        "height": 1024,
+        "sourcePath": "public/sprites/generated/combat-character-corrections-wave15-part-c/cortana.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "url": "",
+        "scope": "",
+        "viewed": false,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/characters/cortana/reference-1.png",
+          "sha256": "3fc85fd9b237b71823937a0db02aee826ddd0f045fda83cc9d0688f2a88a5c60",
+          "width": 480,
+          "height": 1880,
+          "sourcePath": "docs/cg/references/wave11-2026-10-26/cortana/cortana-h4-official-body.png",
+          "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+          "url": "https://www.halopedia.org/images/6/68/H4-Cortana-FullBody.png?d9588",
+          "scope": "external-incarnation-specific-identity",
+          "viewed": false,
+          "referencePurpose": "identity"
+        }
+      ],
+      "candidate": null,
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Pending exact source inspection; no tool invocation yet."
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Source references/oldart to inspect. No automatic 1:1 or runtimeintegration."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "deferredReason": "Seule vraie planche complète acquise estHalo4 alors que acteurcourant Halo3; ne pas mélangerlesmodèles. PortraitHalo3 incomplet."
+    },
+    {
+      "id": "w06-repair-atlas",
+      "actorId": "atlas",
+      "actorKey": "[\"Portal\",\"id:atlas\"]",
+      "universe": "Portal",
+      "category": "sprite",
+      "title": "Atlas",
+      "continuity": "Portal 2 (2011), cooperative ATLAS test-robot chassis",
+      "classification": "reference-needed",
+      "evidence": [
+        {
+          "type": "source-review-pending",
+          "sourcePath": "scripts/exportActorFidelityBacklog.mjs",
+          "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+          "notes": "Presence ofoldart isnot fidelityproof; identity mismatch requires inspection."
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/characters/atlas/old.png",
+        "sha256": "413881deab614fcca46dd08485e289bcd6590dd2d9e4a1053a45458f7aaa5aa6",
+        "width": 1024,
+        "height": 1024,
+        "sourcePath": "public/sprites/generated/combat-character-corrections-wave13-part-a/atlas.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "url": "",
+        "scope": "",
+        "viewed": false,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [],
+      "candidate": null,
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Pending exact source inspection; no tool invocation yet."
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Source references/oldart to inspect. No automatic 1:1 or runtimeintegration."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "deferredReason": "Duo promotionnelValve masque desjoints et mainsAtlas; référencefullbody indépendante nonétablie, wikiinaccessible."
+    },
+    {
+      "id": "w06-repair-arbiter",
+      "actorId": "arbiter",
+      "actorKey": "[\"Halo\",\"id:arbiter\"]",
+      "universe": "Halo",
+      "category": "sprite",
+      "title": "The Arbiter",
+      "continuity": "Halo 2",
+      "classification": "reference-needed",
+      "evidence": [
+        {
+          "type": "source-review-pending",
+          "sourcePath": "scripts/exportActorFidelityBacklog.mjs",
+          "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+          "notes": "Presence ofoldart isnot fidelityproof; identity mismatch requires inspection."
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/characters/arbiter/old.png",
+        "sha256": "b23c0cf06c01964e88b829467f346e7c9186112f046e550e27466ce967e3175b",
+        "width": 1254,
+        "height": 1254,
+        "sourcePath": "DLC/Halo/assets/sprites/generated/heroes/halo/arbiter-complete/arbiter-universal.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "url": "",
+        "scope": "",
+        "viewed": false,
+        "layout": {
+          "columns": 4,
+          "rows": 8,
+          "frames": 32
+        }
+      },
+      "references": [],
+      "candidate": null,
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Pending exact source inspection; no tool invocation yet."
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Source references/oldart to inspect. No automatic 1:1 or runtimeintegration."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "deferredReason": "Modèle originalHalo2 nonqualifié; nombreuses images accessibles sontHalo2Anniversary ouHalo3, ne pasfusionner."
+    },
+    {
+      "id": "w06-repair-gumi",
+      "actorId": "gumi",
+      "actorKey": "[\"Vocaloid\",\"id:gumi\"]",
+      "universe": "Vocaloid",
+      "category": "sprite",
+      "title": "GUMI",
+      "continuity": "",
+      "classification": "reference-needed",
+      "evidence": [
+        {
+          "type": "source-review-pending",
+          "sourcePath": "scripts/exportActorFidelityBacklog.mjs",
+          "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+          "notes": "Presence ofoldart isnot fidelityproof; identity mismatch requires inspection."
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/characters/gumi/old.png",
+        "sha256": "a1ab69af283e85dfbd58ef07dc8efd07a9f12919b62b151c354bb664b9c49483",
+        "width": 1024,
+        "height": 1024,
+        "sourcePath": "DLC/Vocaloid/assets/sprites/generated/heroes/vocaloid/gumi.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "url": "",
+        "scope": "",
+        "viewed": false,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [],
+      "candidate": null,
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Pending exact source inspection; no tool invocation yet."
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Source references/oldart to inspect. No automatic 1:1 or runtimeintegration."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "deferredReason": "RéférenceofficielleMegpoid2009 nonacquise; page officielle bloquéeparproxy. Ne pas traiter ancienatlas commeautoritécanon."
+    },
+    {
+      "id": "w06-repair-liquid_snake",
+      "actorId": "liquid_snake",
+      "actorKey": "[\"Metal Gear\",\"id:liquid_snake\"]",
+      "universe": "Metal Gear",
+      "category": "sprite",
+      "title": "Liquid Snake",
+      "continuity": "Metal Gear Solid (1998) - Liquid Snake, final bare-handed duel on REX",
+      "classification": "reference-needed",
+      "evidence": [
+        {
+          "type": "source-review-pending",
+          "sourcePath": "scripts/exportActorFidelityBacklog.mjs",
+          "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+          "notes": "Presence ofoldart isnot fidelityproof; identity mismatch requires inspection."
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-06/characters/liquid_snake/old.png",
+        "sha256": "038d4a94faddc2e2d1d16bfdccc1bd0253923b6c36d1e36a848c155475a430ac",
+        "width": 1024,
+        "height": 1024,
+        "sourcePath": "DLC/MetalGear/assets/sprites/generated/heroes/metal-gear/liquid-snake-mgs-1998-final-web.png",
+        "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+        "url": "",
+        "scope": "",
+        "viewed": false,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-06/characters/liquid_snake/reference-1.webp",
+          "sha256": "fcb19e5f5c1eec02bf5be40055953706570d0fadd92b3e40c89ed02247d6188c",
+          "width": 400,
+          "height": 585,
+          "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/fcb19e5f5c1eec02bf5be40055953706570d0fadd92b3e40c89ed02247d6188c.webp",
+          "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+          "url": "https://static.wikia.nocookie.net/metalgear/images/5/5c/Mgs-liquid-snake.jpg/revision/latest",
+          "scope": [
+            "Cet art ne démontre pas la tenue du duel final torse nu.",
+            "La silhouette du modèle PS1 torse nu, les gants, les plaques d'identité et le tatouage restent non certifiés."
+          ],
+          "viewed": false,
+          "referencePurpose": "identity"
+        },
+        {
+          "src": "assets/bulk-wave-06/characters/liquid_snake/reference-2.png",
+          "sha256": "3ce53b291026727f38775d90df6803ed227aa64a75b0ddb9695e278ddc8ccb4f",
+          "width": 157,
+          "height": 401,
+          "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/3ce53b291026727f38775d90df6803ed227aa64a75b0ddb9695e278ddc8ccb4f.png",
+          "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+          "url": "https://upload.wikimedia.org/wikipedia/en/0/0b/Liquid_Snake.png",
+          "scope": [
+            "Le manteau du dessin de conception ne prouve pas la tenue torse nu du duel final.",
+            "La comparaison historique consultée établit le visage et les cheveux seulement ; aucun corps complet, tatouage ou accessoire caché n’est certifié."
+          ],
+          "viewed": false,
+          "referencePurpose": "identity"
+        }
+      ],
+      "candidate": null,
+      "generation": {
+        "status": "not-started",
+        "attempts": 0,
+        "tool": "image_gen.imagegen",
+        "prompt": "Pending exact source inspection; no tool invocation yet."
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Source references/oldart to inspect. No automatic 1:1 or runtimeintegration."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "deferredReason": "Dessins disponibles montrentmanteau alorsqueincarnationcourante duelREXtorse nu; corpsentier, tatouage et accessoires du modèle PS1 nonétablis."
+    }
+  ]
+}

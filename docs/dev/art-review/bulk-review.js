@@ -9,7 +9,7 @@ const node = (tag, text, className) => { const element = document.createElement(
 const display = (value) => typeof value === 'string' ? value : JSON.stringify(value, null, 2);
 const fraction = (value, total) => `${value} / ${total} · ${total ? (100 * value / total).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) : '0'} %`;
 const srcUrl = (value) => { const url = new URL(value, location.href); if (url.origin !== location.origin || !url.pathname.startsWith(new URL('.', location.href).pathname)) throw new Error('Chemin hors de l’atelier'); return url.href; };
-const counts = (entries) => ({ planned: entries.length, generated: entries.filter((row) => row.generation.status === 'generated').length, blocked: entries.filter((row) => row.generation.status === 'blocked').length, technical: entries.filter((row) => row.technical?.passed === true).length, visualFailures: entries.filter((row) => String(row.review?.visualFit || '').startsWith('failed')).length, approved: entries.filter((row) => row.canonicalFidelityApproved === true).length, integrated: entries.filter((row) => row.runtimeIntegrated === true).length });
+const counts = (entries) => ({ planned: entries.length, generated: entries.filter((row) => row.generation.status === 'generated').length, blocked: entries.filter((row) => row.generation.status === 'blocked').length, technical: entries.filter((row) => row.technical?.passed === true).length, visualFailures: entries.filter((row) => String(row.review?.visualFit || '').startsWith('failed')).length, visualReviewed: entries.filter((row) => row.generation.status === 'generated' && row.review?.status === 'reviewed-with-limits').length, approved: entries.filter((row) => row.canonicalFidelityApproved === true).length, integrated: entries.filter((row) => row.runtimeIntegrated === true).length });
 const imageCache = new Map();
 function loadImage(src) {
   if (!imageCache.has(src)) imageCache.set(src, new Promise((resolve, reject) => { const image = new Image(); image.onload = () => resolve(image); image.onerror = () => reject(new Error(`Image indisponible : ${src}`)); image.src = srcUrl(src); }));
@@ -17,7 +17,8 @@ function loadImage(src) {
 }
 function setUrl() {
   const query = new URLSearchParams();
-  for (const [key, selector] of [['q', '#search'], ['lane', '#lane'], ['universe', '#universe'], ['status', '#status']]) if ($(selector).value) query.set(key, $(selector).value);
+  for (const [key, selector] of [['q', '#search'], ['batch', '#batch'], ['lane', '#lane'], ['universe', '#universe'], ['status', '#status']]) if ($(selector).value) query.set(key, $(selector).value);
+  if (!$('#batch').value) query.set('batch', 'all');
   if (state.page > 1) query.set('page', state.page);
   if (state.item) query.set('item', state.item.id);
   history.replaceState(null, '', `${location.pathname}${query.size ? `?${query}` : ''}`);
@@ -25,22 +26,33 @@ function setUrl() {
 function options(selector, values, names = {}) {
   for (const value of [...new Set(values)].sort((a, b) => a.localeCompare(b, 'fr'))) { const option = node('option', names[value] || value); option.value = value; $(selector).append(option); }
 }
+function scopedEntries() { return state.data.entries.filter((row) => !$('#batch').value || row.batch === $('#batch').value); }
 function renderCounts() {
-  const totals = counts(state.data.entries);
-  $('#totals').replaceChildren(...[['generated', 'Images produites'], ['technical', 'Fichiers contrôlés'], ['blocked', 'Générations refusées'], ['visualFailures', 'Propositions rejetées visuellement'], ['approved', 'Fidélités approuvées'], ['integrated', 'Intégrations au jeu']].map(([key, title]) => {
+  const selected = scopedEntries(); const totals = counts(selected);
+  const batch = state.data.batches.find((value) => value.id === $('#batch').value);
+  const calls = selected.reduce((sum, row) => sum + Number(row.generation.attempts || 0), 0);
+  const outputs = new Set(selected.flatMap((row) => [row.candidate, ...(row.attempts || [])]).filter((asset) => asset?.sha256).map((asset) => asset.sha256)).size;
+  const refusals = selected.reduce((sum, row) => sum + (row.generationEvents?.length ? row.generationEvents.filter((event) => (event.generation || event).status === 'blocked').length : Number(row.generation.status === 'blocked')), 0);
+  $('#production-scope').textContent = `${batch ? batch.title : 'Cumul de toutes les vagues'} · ${selected.length} cibles, ${calls} appels consignés, ${outputs} PNG conservés, ${refusals} refus d’appel (corrections comprises). Les autres filtres ne changent pas ces dénominateurs.`;
+  const reportBatch = batch || state.data.batches.at(-1);
+  $('#batch-report').href = `./${reportBatch.report}`; $('#batch-report').textContent = `Bilan et limites · ${reportBatch.title}`;
+  $('#batch-bible').href = `./${reportBatch.bible}`;
+  $('#totals').replaceChildren(...[['generated', 'Propositions actuelles'], ['technical', 'Fichiers contrôlés'], ['blocked', 'Cibles avec génération refusée'], ['visualFailures', 'Propositions rejetées visuellement'], ['approved', 'Fidélités approuvées'], ['integrated', 'Intégrations au jeu']].map(([key, title]) => {
     const metric = node('div', undefined, 'metric'); metric.dataset.metric = key; metric.append(node('strong', totals[key]), node('span', title), node('small', fraction(totals[key], totals.planned))); return metric;
   }));
-  $('#lanes').replaceChildren(...state.data.lanes.map((lane) => {
-    const rows = state.data.entries.filter((row) => row.lane === lane.id); const total = counts(rows); const card = node('article', undefined, 'lane'); card.dataset.lane = lane.id;
+  const selectedLanes = state.data.lanes.filter((lane) => !$('#batch').value || lane.batch === $('#batch').value);
+  $('#lanes').replaceChildren(...[...new Set(selectedLanes.map((lane) => lane.id))].map((id) => {
+    const lane = selectedLanes.find((value) => value.id === id);
+    const rows = selected.filter((row) => row.lane === lane.id); const total = counts(rows); const card = node('article', undefined, 'lane'); card.dataset.lane = lane.id;
     const progress = document.createElement('progress'); progress.max = total.planned || 1; progress.value = total.generated; progress.setAttribute('aria-label', `Production ${laneNames[lane.id] || lane.id}`);
-    card.append(node('h3', laneNames[lane.id] || lane.id), node('p', `Produits : ${fraction(total.generated, total.planned)}`), progress, node('p', `Fichiers contrôlés : ${fraction(total.technical, total.planned)} · Refus : ${total.blocked}`), node('p', `Rejets visuels explicites : ${total.visualFailures}`), node('p', `Fidélité approuvée : ${fraction(total.approved, total.planned)} · Intégrés : ${total.integrated}`)); return card;
+    card.append(node('h3', laneNames[lane.id] || lane.id), node('p', `Produits : ${fraction(total.generated, total.planned)}`), progress, node('p', `Fichiers contrôlés : ${fraction(total.technical, total.planned)} · Refus : ${total.blocked}`), node('p', `Revues visuelles consignées : ${fraction(total.visualReviewed, total.generated)} des images produites`), node('p', `Rejets visuels explicites : ${total.visualFailures}`), node('p', `Fidélité approuvée : ${fraction(total.approved, total.planned)} · Intégrés : ${total.integrated}`)); return card;
   }));
-  $('#audit').replaceChildren(...state.data.lanes.map((lane) => { const section = node('section'); section.append(node('h3', laneNames[lane.id] || lane.id), node('p', lane.scope), node('pre', display(lane.audit))); return section; }));
-  for (const audit of state.data.globalAudits || []) { const paragraph = node('p'); const link = node('a', `Télécharger ${audit.title} ↓`); link.href = srcUrl(audit.src); link.download = audit.src.split('/').pop(); paragraph.append(link); $('#audit').append(paragraph); }
+  $('#audit').replaceChildren(...selectedLanes.map((lane) => { const section = node('section'); section.append(node('h3', `${lane.batch} / ${laneNames[lane.id] || lane.id}`), node('p', lane.scope), node('pre', display(lane.audit))); return section; }));
+  for (const audit of state.data.globalAudits || []) if (!$('#batch').value || audit.batch === $('#batch').value) { const paragraph = node('p'); const link = node('a', `Télécharger ${audit.title} · ${audit.batch} ↓`); link.href = srcUrl(audit.src); link.download = audit.src.split('/').pop(); paragraph.append(link); $('#audit').append(paragraph); }
 }
 function filterRows() {
   const query = $('#search').value.trim().toLocaleLowerCase('fr');
-  state.rows = state.data.entries.filter((row) => {
+  state.rows = scopedEntries().filter((row) => {
     const status = $('#status').value;
     return (!$('#lane').value || row.lane === $('#lane').value) && (!$('#universe').value || row.universe === $('#universe').value) && (!query || [row.title, row.actorId, row.stageId, row.id, row.universe, row.continuity, row.classification].join(' ').toLocaleLowerCase('fr').includes(query)) && (!status || (status === 'comparison' ? !!row.old : status === 'approved' ? row.canonicalFidelityApproved === true : row.generation.status === status));
   });
@@ -49,7 +61,7 @@ function filterRows() {
 function renderCards() {
   filterRows(); const start = (state.page - 1) * PAGE_SIZE;
   $('#cards').replaceChildren(...state.rows.slice(start, start + PAGE_SIZE).map((row) => {
-    const card = node('article', undefined, 'card'); card.dataset.id = row.id; card.dataset.lane = row.lane;
+    const card = node('article', undefined, 'card'); card.dataset.id = row.id; card.dataset.lane = row.lane; card.dataset.batch = row.batch;
     const button = node('button', undefined, 'card-open'); button.type = 'button'; button.setAttribute('aria-label', `Comparer ${row.title}`);
     const thumb = node('div', undefined, `thumb ${row.category === 'sprite' ? 'sprite' : 'scene'}`);
     if (row.candidate?.src) { const image = document.createElement('img'); image.src = srcUrl(row.candidate.src); image.alt = `Proposition : ${row.title}`; image.loading = 'lazy'; image.decoding = 'async'; thumb.append(image); }
@@ -60,7 +72,7 @@ function renderCards() {
     const foot = node('div', undefined, 'card-foot'); foot.append(node('span', classificationNames[row.classification] || row.classification), node('span', 'Comparer ↗')); copy.append(foot); button.append(thumb, copy); card.append(button);
     button.addEventListener('click', () => { state.opener = button; void openReview(row.id); }); return card;
   }));
-  $('#results').textContent = `${state.rows.length} proposition${state.rows.length > 1 ? 's' : ''} / ${state.data.entries.length} dans cette vague`;
+  $('#results').textContent = `${state.rows.length} proposition${state.rows.length > 1 ? 's' : ''} / ${scopedEntries().length} dans la sélection`;
   $('#empty').hidden = state.rows.length > 0;
   $('#page-number').textContent = `Page ${state.page} / ${Math.max(1, Math.ceil(state.rows.length / PAGE_SIZE))}`;
   $('#previous').disabled = state.page <= 1; $('#next').disabled = state.page * PAGE_SIZE >= state.rows.length; setUrl();
@@ -113,11 +125,11 @@ function download(asset, label, container = $('#downloads')) {
 }
 async function openReview(id) {
   const row = state.data.entries.find((entry) => entry.id === id); if (!row) return;
-  state.item = row; setUrl(); $('#review-title').textContent = row.title; $('#review-universe').textContent = `${row.universe} / ${laneNames[row.lane] || row.lane}`; $('#continuity').textContent = row.continuity;
+  state.item = row; setUrl(); $('#review-title').textContent = row.title; $('#review-universe').textContent = `${row.batch} / ${row.universe} / ${laneNames[row.lane] || row.lane}`; $('#continuity').textContent = row.continuity;
   $('#evidence').replaceChildren(...(row.evidence || []).map((text) => node('li', display(text))));
   $('#notes').replaceChildren(...(row.review?.notes || []).map((text) => node('li', display(text))));
   $('#approval').textContent = `${String(row.review?.visualFit || '').startsWith('failed') ? 'Écart visuel constaté : cette proposition doit être reprise. ' : ''}Fidélité canonique approuvée : ${row.canonicalFidelityApproved === true ? 'oui' : 'non'}. Intégration dans le jeu : ${row.runtimeIntegrated === true ? 'oui' : 'non'}. ${row.generation.status === 'blocked' ? `Refus : ${row.generation.reason || 'voir le journal de génération'}` : ''}`;
-  const { prompt, ...generation } = row.generation; $('#generation').textContent = JSON.stringify({ ...generation, sourceCommit: row.sourceCommit || state.data.sourceCommit, actorId: row.actorId, stageId: row.stageId, classification: row.classification }, null, 2);
+  const { prompt, ...generation } = row.generation; $('#generation').textContent = JSON.stringify({ ...generation, events: row.generationEvents, sourceCommit: row.sourceCommit || state.data.sourceCommit, actorId: row.actorId, stageId: row.stageId, classification: row.classification }, null, 2);
   $('#prompt').textContent = typeof prompt === 'string' ? prompt : display(prompt || 'Aucune consigne enregistrée.'); $('#technical').textContent = display(row.technical || {});
   $('#downloads').replaceChildren(); download(row.old, 'Ancien fichier original ↓'); download(row.candidate, 'PNG généré original ↓');
   $('#attempts-section').hidden = !row.attempts?.length;
@@ -146,14 +158,16 @@ for (const button of document.querySelectorAll('[data-background] button,button[
 for (const [selector, delta] of [['#previous-item', -1], ['#next-item', 1]]) $(selector).addEventListener('click', () => { const index = state.rows.indexOf(state.item); const row = state.rows[index + delta]; if (row) { $('#review').scrollTop = 0; void openReview(row.id); } });
 $('#filters').addEventListener('submit', (event) => event.preventDefault());
 for (const selector of ['#search', '#lane', '#universe', '#status']) $(selector).addEventListener(selector === '#search' ? 'input' : 'change', () => { state.page = 1; renderCards(); });
-$('#reset').addEventListener('click', () => { HTMLFormElement.prototype.reset.call($('#filters')); state.page = 1; renderCards(); });
+$('#reset').addEventListener('click', () => { HTMLFormElement.prototype.reset.call($('#filters')); $('#batch').value = state.data.defaultBatch; state.page = 1; renderCounts(); renderCards(); renderRoster(); });
+$('#batch').addEventListener('change', () => { state.page = 1; renderCounts(); renderCards(); renderRoster(); });
 for (const [selector, delta] of [['#previous', -1], ['#next', 1]]) $(selector).addEventListener('click', () => { state.page += delta; renderCards(); });
 $('#reload').addEventListener('click', () => location.reload());
 const rosterState = { data: null, page: 1, loading: false };
+function rosterCandidates(row) { return (row.candidates || []).filter((candidate) => !$('#batch').value || candidate.batch === $('#batch').value); }
 function renderRoster() {
   if (!rosterState.data) return;
   const query = $('#roster-search').value.trim().toLocaleLowerCase('fr'); const issue = $('#roster-issue').value;
-  const rows = rosterState.data.entries.filter((row) => (!query || [row.name, row.actorId, row.universe, row.continuity].join(' ').toLocaleLowerCase('fr').includes(query)) && (issue === 'all' || (issue === 'missing' ? row.missingPaths.length > 0 : issue === 'quarantined' ? row.quarantinedPaths.length > 0 : !!row.selectedCandidate)));
+  const rows = rosterState.data.entries.filter((row) => (!query || [row.name, row.actorId, row.universe, row.continuity].join(' ').toLocaleLowerCase('fr').includes(query)) && (issue === 'all' || (issue === 'missing' ? row.missingPaths.length > 0 : issue === 'quarantined' ? row.quarantinedPaths.length > 0 : rosterCandidates(row).length > 0)));
   rosterState.page = Math.min(rosterState.page, Math.max(1, Math.ceil(rows.length / 25)));
   $('#roster-results').textContent = `${rows.length} acteurs / ${rosterState.data.totals.actors}. Source ${rosterState.data.sourceCommit.slice(0, 12)}. Aucune certification visuelle globale.`;
   $('#roster-rows').replaceChildren(...rows.slice((rosterState.page - 1) * 25, rosterState.page * 25).map((row) => {
@@ -161,8 +175,9 @@ function renderRoster() {
     const status = node('td', row.missingPaths.length ? 'Chemin résolu absent' : row.quarantinedPaths.length ? 'En quarantaine' : 'Pas d’absence détectée par cet audit');
     for (const path of [...row.missingPaths, ...row.quarantinedPaths]) status.append(node('small', path));
     const batch = node('td');
-    if (row.selectedCandidate) { const link = node('a', statusNames[row.generationStatus] || row.generationStatus); link.href = `./bulk-review.html?item=${encodeURIComponent(row.selectedCandidate)}`; link.addEventListener('click', (event) => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey && event.button === 0) { event.preventDefault(); state.opener = link; void openReview(row.selectedCandidate); } }); batch.append(link); }
-    else batch.textContent = 'Hors du lot courant'; tr.append(identity, status, batch); return tr;
+    const candidates = rosterCandidates(row);
+    for (const candidate of candidates) { const paragraph = node('p'); const link = node('a', `${candidate.batch} · ${statusNames[candidate.status] || candidate.status}`); link.href = `./bulk-review.html?batch=${encodeURIComponent(candidate.batch)}&item=${encodeURIComponent(candidate.id)}`; link.addEventListener('click', (event) => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey && event.button === 0) { event.preventDefault(); state.opener = link; void openReview(candidate.id); } }); paragraph.append(link); batch.append(paragraph); }
+    if (!candidates.length) batch.textContent = 'Hors de la sélection courante'; tr.append(identity, status, batch); return tr;
   }));
   $('#roster-page').textContent = `Page ${rosterState.page} / ${Math.max(1, Math.ceil(rows.length / 25))}`; $('#roster-previous').disabled = rosterState.page <= 1; $('#roster-next').disabled = rosterState.page * 25 >= rows.length;
 }
@@ -177,6 +192,10 @@ for (const selector of ['#roster-search', '#roster-issue']) $(selector).addEvent
 for (const [selector, delta] of [['#roster-previous', -1], ['#roster-next', 1]]) $(selector).addEventListener('click', () => { rosterState.page += delta; renderRoster(); });
 try {
   const response = await fetch('./bulk-production.json'); if (!response.ok) throw new Error('Registre introuvable'); state.data = await response.json();
+  options('#batch', state.data.batches.map((batch) => batch.id), Object.fromEntries(state.data.batches.map((batch) => [batch.id, batch.title])));
+  const linked = state.data.entries.find((row) => row.id === params.get('item'));
+  const requestedBatch = params.get('batch');
+  $('#batch').value = requestedBatch === 'all' ? '' : state.data.batches.some((batch) => batch.id === requestedBatch) ? requestedBatch : linked?.batch || state.data.defaultBatch;
   options('#lane', state.data.lanes.map((lane) => lane.id), laneNames); options('#universe', state.data.entries.map((row) => row.universe));
   for (const [key, selector] of [['q', '#search'], ['lane', '#lane'], ['universe', '#universe'], ['status', '#status']]) if (params.get(key)) $(selector).value = params.get(key);
   renderCounts(); renderCards(); if (params.get('item')) await openReview(params.get('item'));

@@ -1,13 +1,14 @@
 # Atelier visuel de développement
 
-Les [grands lots de la vague 05](bulk-review.html) répartissent 64 cibles entre
-trois agents : 24 sprites dont le chemin résolu est absent, 24 personnages à
-reprendre et 16 études de décors. Cette page possède ses propres compteurs,
-filtres, comparaisons d’anciens atlas et aperçus de silhouettes à 72 px.
+Les [grands lots](bulk-review.html) conservent les vagues 05 et 06. Chaque vague
+répartit 64 cibles entre trois agents : 24 sprites dont le chemin résolu est
+absent, 24 personnages à reprendre et 16 études de décors. Le sélecteur conserve
+les compteurs par vague et permet de consulter leur cumul. Cette page possède
+ses filtres, comparaisons d’anciens atlas et aperçus de silhouettes à 72 px.
 Le panneau des acteurs charge à la demande les 4 937 identités actives ; il
 filtre les chemins absents, les quarantaines et les candidats du lot courant.
-Le [registre fusionné](bulk-production.json), la [bible des consignes exactes](bible-wave-05.md)
-et le [bilan](integration-wave-05.md) conservent les sources, les limites des
+Le [registre fusionné](bulk-production.json), la [bible récente](bible-wave-06.md)
+et le [bilan récent](integration-wave-06.md) conservent les sources, les limites des
 références, les refus et les écarts visuels. Les anciennes collections restent
 inchangées. Ce lot ne transforme pas automatiquement ses poses en animations,
 ses images en cartes jouables ou ses fichiers en assets approuvés pour le jeu.
@@ -43,7 +44,7 @@ Dans ce cas, ouvrir `http://127.0.0.1:49665/`. La page n’appelle aucun CDN et
 n’utilise aucune police distante. Les catalogues JSON se téléchargent localement.
 Les outils de régénération et de contrôle navigateur s’exécutent depuis le dépôt.
 
-Les trois registres de la vague 05 se trouvent dans `bulk/wave-05/`.
+Les registres des vagues se trouvent dans `bulk/wave-05/` et `bulk/wave-06/`.
 Après leur mise à jour, les commandes suivantes reconstruisent le catalogue,
 la bible et le registre des acteurs, puis vérifient leur reproductibilité.
 
@@ -65,6 +66,12 @@ Le script relit les profils courants, les manifestes et les fichiers réels,
 vérifie leurs révisions et compare le résultat à `stage-global-audit.json`.
 Un checkout partiel doit désigner une copie complète avec `--source-files`.
 
+Les pages tierces collectées comme preuves restent des sources brutes
+`.source.txt`, sans exécution de leur HTML ou de leurs lecteurs externes.
+`source-captures.json` conserve leurs noms initiaux et leurs empreintes exactes.
+Les registres originaux de génération restent inchangés ; le catalogue résout
+leurs captures vers ces fichiers de texte autonomes.
+
 Le [bilan de la troisième vague](integration-wave-03.md) détaille ses treize
 images, ses trois refus et la correction du cadre Portal. Sa
 [bible de production](bible-wave-03.md) conserve les seize prompts exacts, leurs
@@ -75,7 +82,7 @@ Pour exporter la collection complète avec ses références et ses rapports,
 exécuter depuis la racine du dépôt la commande suivante.
 
 ```bash
-python3 scripts/artReview/packageGallery.py --output /tmp/Multiverse-Breach-grands-lots-vague-05.zip
+python3 scripts/artReview/packageGallery.py --output /tmp/Multiverse-Breach-grands-lots-vague-06.zip
 ```
 
 L’export vérifie les empreintes des fichiers et relit l’archive produite. Son

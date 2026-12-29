@@ -4,6 +4,7 @@
 import argparse
 import hashlib
 import json
+import math
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -23,9 +24,14 @@ def run(args):
     gallery = root / 'docs/dev/art-review'
     snapshot = (gallery / 'bulk-production.json').read_bytes()
     data = json.loads(snapshot)
-    entries = data['entries']
+    all_entries = data['entries']
+    entries = [row for row in all_entries if row['batch'] == data['defaultBatch']]
     generated = [row for row in entries if row['generation']['status'] == 'generated']
     blocked = [row for row in entries if row['generation']['status'] == 'blocked']
+    for batch in data['batches']:
+        value = batch['totals']
+        assert value['toolCalls'] == value['rawOutputs'] + value['blockedEvents'], batch['id']
+        assert value['generated'] + value['blocked'] + value['notStarted'] == value['planned'], batch['id']
     args.output.mkdir(parents=True, exist_ok=True)
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=str(gallery)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -45,11 +51,13 @@ def run(args):
                 page.on('response', lambda response: bad.append(response.url) if response.status >= 400 else None)
                 page.on('request', lambda request: external.append(request.url) if urlparse(request.url).hostname not in ['127.0.0.1', 'localhost'] else None)
                 page.goto(base + 'bulk-review.html', wait_until='networkidle')
+                expect(page.locator('#batch')).to_have_value(data['defaultBatch'])
                 expect(page.locator('.card')).to_have_count(min(12, len(entries)))
-                for key, expected in [('generated', len(generated)), ('approved', 0), ('integrated', 0), ('blocked', len(blocked)), ('visualFailures', data['totals']['visualFailures'])]:
+                current = next(batch for batch in data['batches'] if batch['id'] == data['defaultBatch'])
+                for key, expected in [('generated', len(generated)), ('approved', 0), ('integrated', 0), ('blocked', len(blocked)), ('visualFailures', current['totals']['visualFailures'])]:
                     expect(page.locator(f'[data-metric="{key}"] strong')).to_have_text(str(expected))
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width, 'page overflow')
-                for resource in ['integration-wave-05.md', 'bible-wave-05.md', 'bulk-backlog.json', 'index.html', 'workshop.html']:
+                for resource in [*[batch[key] for batch in data['batches'] for key in ['report', 'bible']], 'bulk-backlog.json', 'index.html', 'workshop.html']:
                     assert context.request.get(base + resource).ok, resource
                 page.screenshot(path=str(args.output / f'bulk-{width}.png'), full_page=False)
                 # The complete actor backlog is loaded only when its panel opens.
@@ -67,7 +75,25 @@ def run(args):
                 page.locator('#roster-search').fill('')
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width, 'roster overflow')
                 page.locator('#roster-panel > summary').click()
-                for lane in data['lanes']:
+                # Each wave restores its own counts, reports, cards and URL state.
+                for batch in data['batches']:
+                    page.locator('#batch').select_option(batch['id'])
+                    expect(page.locator('[data-metric="generated"] strong')).to_have_text(str(batch['totals']['generated']))
+                    expect(page.locator('.card')).to_have_count(min(12, batch['totals']['planned']))
+                    assert page.locator('.card').evaluate_all('(rows) => rows.every(row => row.dataset.batch === document.querySelector("#batch").value)')
+                    page.reload(wait_until='networkidle')
+                    expect(page.locator('#batch')).to_have_value(batch['id'])
+                    assert page.locator('#batch-report').get_attribute('href').endswith(batch['report'])
+                    assert page.locator('#batch-bible').get_attribute('href').endswith(batch['bible'])
+                page.locator('#batch').select_option('')
+                expect(page.locator('[data-metric="generated"] strong')).to_have_text(str(data['totals']['generated']))
+                expect(page.locator('.lane')).to_have_count(3)
+                page.reload(wait_until='networkidle')
+                expect(page.locator('#batch')).to_have_value('')
+                assert 'batch=all' in page.url
+                page.locator('#reset').click()
+                expect(page.locator('#batch')).to_have_value(data['defaultBatch'])
+                for lane in current['lanes']:
                     rows = [row for row in entries if row['lane'] == lane['id']]
                     page.locator('#lane').select_option(lane['id'])
                     expect(page.locator('.card')).to_have_count(min(12, len(rows)))
@@ -112,13 +138,15 @@ def run(args):
                     lambda row: row['category'] != 'sprite' and row.get('candidate'),
                     lambda row: row['generation']['status'] == 'blocked',
                 ]:
-                    row = next((row for row in entries if predicate(row)), None)
-                    if row and row not in chosen:
-                        chosen.append(row)
+                    for batch in data['batches']:
+                        row = next((row for row in all_entries if row['batch'] == batch['id'] and predicate(row)), None)
+                        if row and row not in chosen:
+                            chosen.append(row)
                 for index, row in enumerate(chosen):
                     page.goto(base + 'bulk-review.html?item=' + row['id'], wait_until='networkidle')
                     expect(page.locator('#review')).to_be_visible()
                     expect(page.locator('#review-title')).to_have_text(row['title'])
+                    expect(page.locator('#batch')).to_have_value(row['batch'])
                     expected_canvases = int(bool(row.get('old'))) + int(bool(row.get('candidate')))
                     expect(page.locator('#comparison canvas')).to_have_count(expected_canvases)
                     assert not page.locator('#review').evaluate('(element) => element.scrollWidth > element.clientWidth'), (width, row['id'], 'dialog overflow')
@@ -136,7 +164,7 @@ def run(args):
                     if frame_count > 1:
                         page.locator('#frame').select_option(str(frame_count - 1))
                         expect(page.locator('#comparison canvas')).to_have_count(expected_canvases)
-                        assert page.locator('#comparison canvas').first.evaluate('(element) => element.width') == row['old']['width'] // layout.get('columns', 1)
+                        assert page.locator('#comparison canvas').first.evaluate('(element) => element.width') == math.floor(row['old']['width'] / layout.get('columns', 1) + 0.5)
                         page.locator('#full-atlas').check()
                         page.wait_for_function('(width) => document.querySelector("#comparison canvas")?.width === width', arg=row['old']['width'])
                         page.locator('#full-atlas').uncheck()
@@ -146,9 +174,24 @@ def run(args):
                     if index < 3:
                         page.screenshot(path=str(args.output / f'comparison-{index}-{width}.png'))
                     page.keyboard.press('Escape')
+                # Corrections keep their old image and refusals without becoming extra targets.
+                corrections = [row for row in entries if row.get('generationEvents') and row['generation'].get('attempts', 0) > 1]
+                for row in corrections:
+                    page.goto(base + 'bulk-review.html?item=' + row['id'], wait_until='networkidle')
+                    expect(page.locator('#review')).to_be_visible()
+                    expect(page.locator('#attempts img')).to_have_count(len(row.get('attempts', [])))
+                    for index, attempt in enumerate(row.get('attempts', [])):
+                        assert page.locator('#attempts img').nth(index).get_attribute('src').endswith(attempt['src'])
+                        assert context.request.get(page.locator('#attempts a').nth(index).get_attribute('href')).ok
+                    log = page.locator('#generation').text_content()
+                    for event in row['generationEvents']:
+                        record = event.get('generation') or event
+                        if record.get('status') == 'blocked':
+                            assert record.get('requestId') in log, row['id']
+                    page.keyboard.press('Escape')
                 # Decode the actual candidates and reference images without consulting remote sites.
                 assets = {}
-                for row in entries:
+                for row in all_entries:
                     for asset in [row.get('old'), row.get('candidate'), *row.get('references', [])]:
                         if asset and asset.get('src') and asset.get('width'):
                             assets[asset['src']] = {key: asset[key] for key in ['src', 'width', 'height']}
@@ -158,7 +201,7 @@ def run(args):
                 assert not errors, errors
                 assert not bad, bad
                 assert not external, external
-                results.append({'viewport': [width, height], 'decodedImages': len(decoded), 'comparisons': len(chosen), 'javascriptErrors': errors, 'httpErrors': bad, 'externalRequests': external, 'passed': True})
+                results.append({'viewport': [width, height], 'decodedImages': len(decoded), 'comparisons': len(chosen), 'correctionHistories': len(corrections), 'javascriptErrors': errors, 'httpErrors': bad, 'externalRequests': external, 'passed': True})
                 context.close()
             browser.close()
         assert (gallery / 'bulk-production.json').read_bytes() == snapshot, 'Manifest mutated during browser verification'
