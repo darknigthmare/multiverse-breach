@@ -202,8 +202,8 @@ export default function CollectionHome({
         {collisionCount > 0 ? (
           <div className="tcg-data-warning" role="status">
             {lang === 'fr'
-              ? `${collisionCount} identite(s) de recompense ambigue(s) restent A VERIFIER; aucune signature canonique n'a ete inventee.`
-              : `${collisionCount} ambiguous reward identity record(s) remain TO VERIFY; no canonical signature was invented.`}
+              ? `${collisionCount} récompense(s) ne peuvent pas encore être associées à une carte. Tes cartes et ta progression sont conservées.`
+              : `${collisionCount} reward(s) cannot yet be matched to a card. Your cards and progress are preserved.`}
           </div>
         ) : null}
 

@@ -12,6 +12,7 @@ import {
 } from '../../game/cg/cgSchema';
 import { cgCharacterSeries, cgGalleryStart, cgSearchText, cgSlot, cgSwipeStep, hasCgArtwork, normalizeCgSearch } from '../../game/cg/cgGallerySelection';
 import { progressLabel, progressRatio } from '../../game/traceProgress.js';
+import { developerToolsEnabled } from '../../game/developerWorkspace.js';
 import './cgGallery.css';
 import './cgImmersion.css';
 
@@ -102,6 +103,7 @@ export default function CgGallery({
   initialArtworkId,
   onClose
 }) {
+  const developerWorkspace = developerToolsEnabled(import.meta.env.DEV, globalThis.location?.search);
   const locale = lang === 'en' ? 'en' : 'fr';
   const fullCatalog = useMemo(() => (Array.isArray(entries) ? entries : []), [entries]);
   const catalog = useMemo(() => filterCgCatalogByRegulation(fullCatalog, {
@@ -786,23 +788,25 @@ export default function CgGallery({
                     ? (locale === 'fr' ? 'Création originale du projet.' : 'Original project creation.')
                     : (locale === 'fr' ? 'Fan-art original non officiel. Cette illustration n’est pas un visuel éditeur.' : 'Original unofficial fan art. This illustration is not publisher artwork.')}
                 </p>
-                <section>
+                {developerWorkspace && <section>
                   <h2>{locale === 'fr' ? 'Résumé du prompt' : 'Prompt summary'}</h2>
                   <p>{getText(selectedVersion.promptSummary, locale)}</p>
-                </section>
+                </section>}
                 <dl>
+                  {developerWorkspace && <>
                   <div><dt>{locale === 'fr' ? 'Continuité' : 'Continuity'}</dt><dd>{selectedCg.continuityId}</dd></div>
                   <div><dt>{locale === 'fr' ? 'Statut' : 'Status'}</dt><dd>{selectedCg.canonStatus}</dd></div>
                   <div><dt>{locale === 'fr' ? 'Âge' : 'Age'}</dt><dd>{selectedCg.ageStatus}</dd></div>
                   <div><dt>{locale === 'fr' ? 'Consentement' : 'Consent'}</dt><dd>{selectedCg.consentStatus}</dd></div>
+                  </>}
                   <div><dt>Date</dt><dd>{selectedVersion.publishedAt}</dd></div>
                   <div><dt>{locale === 'fr' ? 'Crédits' : 'Credits'}</dt><dd>{getText(selectedCg.credits, locale)}</dd></div>
-                  <div><dt>Prompt ID</dt><dd>{selectedVersion.promptId}</dd></div>
+                  {developerWorkspace && <div><dt>Prompt ID</dt><dd>{selectedVersion.promptId}</dd></div>}
                 </dl>
                 <section>
                   <h2>{locale === 'fr' ? 'Références documentaires' : 'Documentary references'}</h2>
                   <ul className="cg-lightbox__references">
-                    {selectedVersion.sourceRefs.map((reference) => (
+                    {selectedVersion.sourceRefs.filter(reference => developerWorkspace || isExternalReference(reference)).map((reference) => (
                       <li key={reference}>
                         {isExternalReference(reference) ? (
                           <a href={reference} target="_blank" rel="noreferrer noopener">{reference}</a>

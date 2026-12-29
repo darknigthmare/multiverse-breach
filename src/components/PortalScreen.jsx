@@ -57,9 +57,11 @@ import {
 } from '../game/cards/cardCollectionEngine';
 import { migrateCardSaveWithDiagnostics } from '../game/cards/cardSaveMigration';
 import PortalAtlas from './visuals/PortalAtlas';
+import { developerToolsEnabled } from '../game/developerWorkspace.js';
 
 const CollectionHome = React.lazy(() => import('./collection/CollectionHome'));
-const PortalLab = React.lazy(() => import('./admin/PortalLab'));
+const PortalLab = import.meta.env.DEV && developerToolsEnabled(import.meta.env.DEV, globalThis.location?.search)
+  ? React.lazy(() => import('./admin/PortalLab')) : null;
 
 const PORTAL_RARITIES = {
   common: { id: 'common', label: { fr: 'Stable', en: 'Stable' }, color: '#9fb6bb', weight: 58, duplicateRefund: 12 },
@@ -784,6 +786,7 @@ export default function PortalScreen({
   onOpenAnchorProfile,
   onBack
 }) {
+  const developerWorkspace = developerToolsEnabled(import.meta.env.DEV, globalThis.location?.search) && Boolean(PortalLab);
   const [activeBanner, setActiveBanner] = useState(DEFAULT_OC_BOOSTER_ID);
   const [packQuery, setPackQuery] = useState('');
   const [packView, setPackView] = useState('all');
@@ -1904,7 +1907,7 @@ export default function PortalScreen({
           <summary>{lang === 'fr' ? 'MENU' : 'MENU'}</summary>
           <div>
           <button type="button" className="btn-retro" disabled={openingLocked} aria-haspopup="dialog" onClick={() => setResourcesOpen(true)}>{lang === 'fr' ? 'COLLECTION ET PERSONNALISATION' : 'COLLECTION AND CUSTOMIZATION'}</button>
-        <button
+        {developerWorkspace && <button
           type="button"
           className="btn-retro"
           data-open-portal-lab="true"
@@ -1915,7 +1918,7 @@ export default function PortalScreen({
           }}
         >
           {lang === 'fr' ? 'OUTILS AVANCÉS · PORTAL LAB' : 'ADVANCED TOOLS · PORTAL LAB'}
-        </button>
+        </button>}
           </div>
         </details>
         <div className="portal-shard-counter">
@@ -2509,7 +2512,7 @@ export default function PortalScreen({
         </React.Suspense>
       ) : null}
 
-      {portalLabOpen ? (
+      {developerWorkspace && portalLabOpen ? (
         <React.Suspense fallback={null}>
           <PortalLab
             isOpen

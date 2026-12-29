@@ -125,3 +125,13 @@ refusés, le registre des univers et l’inventaire des sources. Les captures
 et le bilan JSON sont écrits dans le dossier choisi. Il s’agit du contrôle de la
 galerie de développement. La fidélité artistique et le rendu dans le jeu se
 jugent lors de leurs revues dédiées.
+
+Le [bilan de livraison](integration.md) précise les pourcentages du lot, les
+limites de fidélité et la séparation des outils internes. Les vérifications du
+garde développeur et de la présentation existante sont reproductibles depuis le
+dépôt avec les fichiers DLC nécessaires.
+
+```bash
+node --test scripts/developerWorkspace.test.mjs scripts/developerWorkspacePresentation.test.mjs
+node --test scripts/shellImmersionPresentation.test.mjs
+```

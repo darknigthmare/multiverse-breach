@@ -1,3 +1,4 @@
+import { developerToolsEnabled } from '../game/developerWorkspace.js';
 import { festivalBook } from '../game/windowFestivals.js';
 import { lightStage } from '../game/stageLighting.js';
 import { WindowPortal } from './WindowLine.jsx';
@@ -13204,7 +13205,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
           <div className="glass-panel hub-archive-body hub-regulation-body" style={{ padding: '20px' }}>
 
 
-            <details className="hub-regulation-diagnostics">
+            {developerToolsEnabled(import.meta.env.DEV, globalThis.location?.search) && <details className="hub-regulation-diagnostics">
               <summary>{lang === 'fr' ? 'Installation, progression et diagnostics' : 'Installation, progress and diagnostics'}</summary>
             <div
               data-dlc-installation-mode={installationSummary.mode}
@@ -13316,7 +13317,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
               </div>
             </div>
 
-            </details>
+            </details>}
 
             <label className="hub-regulation-search" htmlFor="hub-regulation-search">{lang === 'fr' ? 'Rechercher une Trame' : 'Find a Thread'}</label>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '16px' }}>
@@ -13387,7 +13388,7 @@ insertBeforeMetaStage(SOURCE_SCENE_STAGES);
                     <button onClick={onToggle} className="btn-retro" title={hidden ? (lang === 'fr' ? 'Reactive cet element dans l application.' : 'Reactivate this element in the app.') : (lang === 'fr' ? 'Masque cet element sans supprimer ses donnees.' : 'Hide this element without deleting its data.')} style={assetToggleStyle(hidden)}>
                       {hidden ? (lang === 'fr' ? 'ACTIVER' : 'ENABLE') : (lang === 'fr' ? 'MASQUER' : 'DISABLE')}
                     </button>
-                    {spriteInfo ? (
+                    {developerToolsEnabled(import.meta.env.DEV, globalThis.location?.search) && spriteInfo ? (
                       <button
                         type="button"
                         title={spriteInfo.reviewRejected ? (lang === 'fr' ? 'Archive de sprite non conforme — revue administrateur uniquement' : 'Rejected sprite archive — administrator review only') : spriteInfo.ready ? (lang === 'fr' ? 'Sprite OpenAI disponible' : 'OpenAI sprite available') : (lang === 'fr' ? 'Pas encore de sprite OpenAI' : 'No OpenAI sprite yet')}

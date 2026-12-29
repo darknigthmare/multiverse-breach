@@ -74,7 +74,7 @@ function RigDrawer({item,stock,lang,change}) {
         {row.map((pair,n)=><option key={n} value={n}>{n+1} · {pair[i]}</option>)}
       </select>
     </label>)}
-    <label>{fr?'Code de la Bible':'Pattern book code'}
+    <label>{fr?'Code de montage':'Assembly code'}
       <input type="text" spellCheck={false} autoComplete="off" maxLength={7} data-fit-code
         placeholder="01-12-8" value={input} aria-invalid={!valid}
         onChange={e=>setInput(e.target.value)}

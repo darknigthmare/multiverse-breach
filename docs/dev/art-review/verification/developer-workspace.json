@@ -1,0 +1,20 @@
+{
+  "scope": "Developer tools visibility and existing interface presentation",
+  "guardAndProductionTests": {
+    "passed": 6,
+    "failed": 0,
+    "commands": [
+      "node --test scripts/developerWorkspace.test.mjs scripts/developerWorkspacePresentation.test.mjs"
+    ]
+  },
+  "existingPresentationTests": {
+    "passed": 8,
+    "failed": 0,
+    "command": "node --test scripts/shellImmersionPresentation.test.mjs"
+  },
+  "jsxComponentsParsed": 5,
+  "productionPortalLabImport": "removed",
+  "creditsAndPublicWebReferences": "preserved",
+  "fullProductionBuild": "not-run",
+  "runtimeArtworkReplacement": false
+}
