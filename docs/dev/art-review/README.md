@@ -1,5 +1,39 @@
 # Atelier visuel de développement
 
+La [production continue](production.html) suit les 4 937 acteurs runtime, les
+1 469 chemins de raster absents et les 525 quartiers du commit source épinglé.
+Ses checkpoints immuables conservent les journaux, les PNG natifs, les références,
+les tentatives et leurs empreintes pendant que les trois chantiers poursuivent
+leur file. Une correction enrichit la même cible ; une arme séparée constitue
+un fichier supplémentaire, jamais un personnage supplémentaire.
+
+Le banc lit les régions natives des séquences réellement produites, sans
+interpolation de dessins, avec une échelle commune. Les flèches ou WASD déplacent
+l’avatar uniquement sur les surfaces mesurées des images candidates. Les props
+placés dans ce prototype et les appuis approximatifs restent signalés. Les
+copies historiques ne sont pas modifiées. Ce banc ne valide ni une animation,
+ni une carte canonique entière, ni une intégration dans le jeu principal.
+
+Les journaux de travail `continuous/{missing-actors,combat-families,stages}.json`
+peuvent évoluer entre deux checkpoints. Le registre publié
+[continuous-production.json](continuous-production.json) pointe exclusivement
+vers les copies figées de `continuous/checkpoints/`. Il distingue les candidats
+produits, les appels en cours, les refus clos et les approbations encore absentes.
+Les [mentions additionnelles](continuous/source/additional-mentions.json)
+séparent les instances de rencontre des archétypes partagés et des compagnons
+non combattants ; leur nombre n’augmente pas artificiellement le roster.
+
+```bash
+python3 scripts/artReview/buildContinuous.py --checkpoint checkpoint-NNNN
+node --test scripts/artReview/continuousRuntime.test.mjs
+python3 scripts/artReview/browserContinuous.py --output /tmp/continuous-check
+```
+
+La construction vérifie les empreintes des fichiers, les copies Git et les
+pointeurs LFS, puis écrit `/tmp/mb-continuous-paths.nul` pour indexer exactement
+les fichiers de ce checkpoint. Elle refuse d’écraser un checkpoint existant.
+Les PNG qui ont encore un défaut technique sont conservés avec ce défaut ouvert.
+
 Les [grands lots](bulk-review.html) conservent les vagues 05 à 07. Chaque vague
 répartit 64 cibles entre trois agents : 24 sprites dont le chemin résolu est
 absent, 24 personnages à reprendre et 16 études de décors. Le sélecteur conserve

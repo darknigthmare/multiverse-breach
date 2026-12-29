@@ -190,6 +190,9 @@ def build(identity):
     for row in rows:
         if row.get('actorKey') in blocked_keys and row['generation'].get('attempts', 0):
             raise ValueError('Closed provider refusal re-entered production: ' + row['id'])
+    # Current refusals close the same identity across subsequent checkpoints.
+    current_blocked_keys = {row.get('actorKey') for row in rows
+                            if any(generation(event).get('status') == 'blocked' for event in events(row))}
     missing_queue = {row['actorKey']: row for row in journals['missing-actors'][1].get('queueAudit', [])}
     coverage = []
     for actor in actors:
@@ -198,7 +201,7 @@ def build(identity):
         coverage.append({'actorKey': actor['actorKey'], 'actorId': actor['actorId'], 'name': actor['actorName'],
                          'universe': actor['universe'], 'kind': actor['kind'], 'sourceScope': actor['sourceScope'],
                          'missingRaster': bool(actor['missingRasterPaths']), 'quarantined': bool(actor['quarantinedRasterPaths']),
-                         'status': 'combat-candidate' if current else 'provider-refused' if actor['actorKey'] in blocked_keys else missing_queue.get(actor['actorKey'], {}).get('status', 'source-review-pending'),
+                         'status': 'provider-refused' if actor['actorKey'] in blocked_keys | current_blocked_keys else 'combat-candidate' if current else missing_queue.get(actor['actorKey'], {}).get('status', 'source-review-pending'),
                          'candidateIds': [row['id'] for row in current],
                          'canonicalFidelityApproved': False, 'runtimeIntegrated': False})
     unknown = {key for key in by_actor if key not in {actor['actorKey'] for actor in actors}}

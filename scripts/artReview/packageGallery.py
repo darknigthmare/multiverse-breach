@@ -17,6 +17,9 @@ def archive_gallery(root, output):
     workshop = json.loads(workshop_file.read_text(encoding='utf-8')) if workshop_file.is_file() else None
     bulk_file = gallery / 'bulk-production.json'
     bulk = json.loads(bulk_file.read_text(encoding='utf-8')) if bulk_file.is_file() else None
+    continuous_file = gallery / 'continuous-production.json'
+    continuous = json.loads(continuous_file.read_text()) if continuous_file.is_file() else None
+    frozen_assets = set()
     groups = []
     for entry in catalogue['entries']:
         required = [entry.get('old'), entry.get('reference'),
@@ -44,6 +47,14 @@ def archive_gallery(root, output):
         groups.append(('index des captures source', bulk.get('sourceCaptureIndexes', [])))
         groups.append(('registre de tous les acteurs', [bulk.get('actorBacklog')]))
         groups.append(('suivi des reprises', [bulk.get('retryAudit')]))
+    if continuous:
+        # Workers can keep writing. Export only assets named by immutable checkpoints.
+        for snapshot in (gallery / 'continuous/checkpoints').glob('*/production.json'):
+            frozen = json.loads(snapshot.read_text())
+            groups.append((snapshot.parent.name, frozen['files']))
+            frozen_assets.update(item['src'] for item in frozen['files'])
+            groups.append(('registres figés', [{'src': lane['registry'], 'sha256': lane['registrySha256']} for lane in frozen['lanes']]))
+            groups.append(('couverture figée', [frozen['coverage']]))
     for identity, required in groups:
         for asset in required:
             if not asset or not asset.get('src'):
@@ -55,10 +66,18 @@ def archive_gallery(root, output):
                 raise ValueError(f"Empreinte différente pour {identity} et {asset['src']}")
 
     output = output.resolve()
-    files = sorted(file for file in gallery.rglob('*')
-                   if file.is_file() and file.resolve() != output
-                   and not any(part.endswith('.chunks') or part == '__pycache__'
-                               for part in file.relative_to(gallery).parts))
+    def included(file):
+        relative = file.relative_to(gallery).as_posix()
+        if not file.is_file() or file.resolve() == output:
+            return False
+        if any(part.endswith('.chunks') or part == '__pycache__' for part in file.relative_to(gallery).parts) or file.suffix in ('.lock', '.tmp'):
+            return False
+        if continuous and relative.startswith('assets/continuous/'):
+            return relative in frozen_assets or file.name == '.gitattributes'
+        if continuous and relative.startswith('continuous/'):
+            return relative.startswith(('continuous/checkpoints/', 'continuous/source/'))
+        return True
+    files = sorted(file for file in gallery.rglob('*') if included(file))
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
     dirty = bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=root, text=True))
     manifest = {'repositoryHead': commit, 'workingTreeDirty': dirty,
@@ -68,6 +87,8 @@ def archive_gallery(root, output):
     if bulk:
         manifest['bulkAssets'] = {**bulk['totals'], 'sourceManifestSha256': hashlib.sha256(bulk_file.read_bytes()).hexdigest()}
         manifest['bulkBatches'] = [{'id': batch['id'], 'sourceCommit': batch['sourceCommit'], 'totals': batch['totals']} for batch in bulk.get('batches', [])]
+    if continuous:
+        manifest['continuousAssets'] = {**continuous['totals'], 'checkpoint': continuous['checkpoint'], 'sourceManifestSha256': hashlib.sha256(continuous_file.read_bytes()).hexdigest()}
     readme = (
         'Atelier visuel de Multiverse Breach\n\n'
         f"Collection historique : {len(generated)} propositions générées pour {len(catalogue['entries'])} entrées.\n"
@@ -98,6 +119,11 @@ def archive_gallery(root, output):
             'L’audit global des fichiers se distingue de la revue visuelle des cibles sélectionnées.\n'
             'Sprites statiques et études de décors restent sans intégration automatique au jeu.\n'
         )
+    if continuous:
+        readme += ('\nProduction continue : http://127.0.0.1:49665/production.html\n'
+                   f"Checkpoint {continuous['checkpoint']} : {continuous['totals']['currentCandidates']} propositions produites.\n"
+                   'Journaux figés inclus ; fichiers de travail en mutation exclus.\n'
+                   'Les séquences natives et surfaces mesurées restent des candidats de développement.\n')
     output.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(output, 'w', ZIP_DEFLATED, compresslevel=6) as archive:
         archive.writestr('LIRE.txt', readme)
