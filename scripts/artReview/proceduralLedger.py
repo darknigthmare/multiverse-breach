@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Ledger for original procedural-model raster studies; PNG bytes stay native."""
 import argparse,hashlib,json,os,tempfile
+from copy import deepcopy
 from datetime import datetime,timezone
 from pathlib import Path
 from PIL import Image
@@ -21,21 +22,36 @@ def init():
     save({'lane':'procedural-actors','sourceCommit':captures['sourceCommit'],'scope':captures['scope'],'sources':captures['sources'],'entries':rows})
 def update(identity,action,path=None):
     d=json.loads(JOURNAL.read_text());r=next(r for r in d['entries'] if r['id']==identity);g=r['generation']
-    if action=='start':
+    if action=='correct':
+        if g['status']!='generated' or any(e['generation']['status']=='blocked' for e in r.get('attempts',[])):raise ValueError('Only a successful non-refused output can receive a quality correction')
+        history=r.setdefault('attempts',[])
+        if not history:
+            previous={k:deepcopy(r.get(k)) for k in ['generation','candidate','references','review','frameRegistration','qa']}
+            previous['generation']['attempts']=1
+            previous['review']['contactSheet']=deepcopy(d.get('qaContact'))
+            history.append(previous)
+        correction=json.loads(Path(path).read_text());count=g['attempts']+1
+        r['references']=correction['references'];r['generation']={'status':'not-started','attempts':count,'tool':'image_gen.imagegen','prompt':correction['prompt'],'promptSha256':sha(correction['prompt'].encode()),'transparentBackgroundRequested':True,'startedAtUtc':now()}
+        g=r['generation'];history.append({'generation':{**deepcopy(g),'attempts':1},'candidate':None,'references':deepcopy(r['references'])})
+        r['review']={'status':'quality-correction-in-progress','visualFit':'failed-source-detail','notes':[correction['reason']]}
+    elif action=='start':
         if g['attempts'] or g['status']=='blocked':raise ValueError('Already attempted; review history before any correction')
         g.update(attempts=1,startedAtUtc=now())
     elif action=='success':
-        if g['attempts']!=1 or g['status']=='blocked':raise ValueError('No active allowed call')
-        raw=Path(path).read_bytes();dest=GALLERY/'assets/continuous/procedural'/f'{identity}-candidate.png'
+        if not g['attempts'] or g['status']=='blocked':raise ValueError('No active allowed call')
+        suffix=f'-attempt{g["attempts"]:02d}' if g['attempts']>1 else ''
+        raw=Path(path).read_bytes();dest=GALLERY/'assets/continuous/procedural'/f'{identity}{suffix}-candidate.png'
         if dest.exists():raise ValueError('Never overwrite native output')
         dest.write_bytes(raw)
         with Image.open(dest) as im:
             im.load();assert im.format=='PNG';a=im.convert('RGBA').getchannel('A')
             r['candidate']={'src':str(dest.relative_to(GALLERY)),'sha256':sha(raw),'bytes':len(raw),'width':im.width,'height':im.height,'alphaExtrema':list(a.getextrema()),'transparentPixels':a.histogram()[0],'originalToolPngPreserved':True}
         g.update(status='generated',completedAtUtc=now(),originalToolPngPreserved=True)
+        if r.get('attempts'):
+            r['attempts'][-1].update(generation={**deepcopy(g),'attempts':1},candidate=deepcopy(r['candidate']))
     elif action=='refused':g.update(status='blocked',completedAtUtc=now(),closure='Provider refusal; no retry or variant request permitted.')
     save(d);print(json.dumps({'id':identity,'status':g['status']}))
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['init','start','success','refused']);p.add_argument('identity',nargs='?');p.add_argument('path',nargs='?');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['init','start','success','refused','correct']);p.add_argument('identity',nargs='?');p.add_argument('path',nargs='?');a=p.parse_args()
     if a.action=='init':init()
     else:update(a.identity,a.action,a.path)

@@ -11,6 +11,7 @@ let manifest, rows = [], selected = null, actor = null, family = null, layers = 
 let page = 0, playing = false, paused = false, time = 0, frame = 0, facing = 1;
 let foot = { x: .5, y: .75 }, surfaces = [], obstacles = [], coverage = null, coveragePage = 0;
 let loadTicket = 0, stageNotice = '', blockedMove = false;
+let priorAttempt = null;
 const keyActions = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down' };
 function node(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
 function safeUrl(src) { const u = new URL(src, document.baseURI); if (!['http:', 'https:'].includes(u.protocol)) throw new Error('URL de source non prise en charge'); return u.href; }
@@ -23,17 +24,18 @@ function image(src) {
 }
 function stopInput() { inputs.clear(); clock.reset(); }
 function suspend() { stopInput(); paused = true; playing = false; updatePlayback(); }
-function currentAsset(row = selected) { return $('old-version').checked ? row?.old : row?.candidate; }
+function currentAsset(row = selected) { return $('old-version').checked ? row?.old : row === selected && priorAttempt ? priorAttempt.candidate : row?.candidate; }
+function benchActor() { return selected?.lane === 'stages' && !priorAttempt ? actor : selected; }
 function fallbackContract(asset, old = false) {
   if (!asset?.width || !asset?.height) return null;
   const l = asset.layout || { columns: 1, rows: 1, frames: 1 }, w = asset.width / (l.columns || 1), h = asset.height / (l.rows || 1);
   // An old atlas's unrelated animation rows are deliberately not played as one move.
   return { frames: [{ index: 0, sourceRect: { x: 0, y: 0, width: w, height: h }, pivot: { x: w / 2, y: h * .88 } }], commonBodyHeight: h * .82, normalization: old ? 'Ancien appui approximatif, premier frame seulement.' : 'Appui approximatif : contrat de rendu absent.' };
 }
-function contract(row = selected) { const asset = currentAsset(row); return $('old-version').checked ? row?.oldRenderContract || fallbackContract(asset, true) : row?.renderContract || fallbackContract(asset); }
+function contract(row = selected) { const asset = currentAsset(row); if (!$('old-version').checked && row === selected && priorAttempt) return fallbackContract(asset, true); return $('old-version').checked ? row?.oldRenderContract || fallbackContract(asset, true) : row?.renderContract || fallbackContract(asset); }
 function durations(row = actor || selected) { const count = contract(row)?.frames.length || 1; const d = row?.animation?.durationsMs; return Array.isArray(d) && d.length === count ? d : Array(count).fill(160); }
 function updatePlayback() {
-  const row = selected?.lane === 'stages' ? actor : selected;
+  const row = benchActor();
   const count = contract(row)?.frames.length || 0;
   $('play').disabled = count < 2; $('step').disabled = count < 2;
   $('play').textContent = playing ? 'Pause' : paused ? 'Reprendre les frames' : 'Lire les vrais frames';
@@ -77,11 +79,19 @@ async function setFamily(id, ticket) {
 }
 async function select(row) {
   const ticket = ++loadTicket; selected = row; time = 0; frame = 0; playing = false; paused = false; stopInput();
+  priorAttempt = null;
+  const url = new URL(location.href); url.searchParams.set('item', row.id); history.replaceState(null, '', url);
+  const versions = [...(row.attempts || row.generationEvents || []), ...(row.candidateHistory || [])].filter(e => e.candidate && e.candidate.sha256 !== row.candidate?.sha256);
+  const version = $('attempt-version'); version.replaceChildren(new Option('Proposition actuelle', ''));
+  versions.forEach((e, i) => version.add(new Option(`Tentative conservée ${i + 1} · ${e.candidate.sha256.slice(0, 8)}`, String(i))));
+  version.disabled = !versions.length || $('old-version').checked;
+  version.onchange = async () => { priorAttempt = version.value === '' ? null : versions[Number(version.value)]; suspend(); frame = 0; if (priorAttempt) await readyImage(priorAttempt.candidate.src); updatePlayback(); draw(); };
   layers = []; surfaces = []; obstacles = []; stageNotice = 'Chargement des couches…';
   $('bench-name').textContent = `${row.title || row.id} · ${row.universe || ''}`;
-  $('bench-details').textContent = JSON.stringify({ continuity: row.continuity, state: row.state, animation: row.animation, generation: row.generation, attempts: row.attempts, references: row.references, review: row.review, technical: row.technical, renderContract: row.renderContract, geometry: row.candidateGeometry }, null, 2);
+  $('bench-details').textContent = JSON.stringify({ continuity: row.continuity, state: row.state, animation: row.animation, generation: row.generation, attempts: row.attempts, candidateHistory: row.candidateHistory, references: row.references, review: row.review, technical: row.technical, renderContract: row.renderContract, geometry: row.candidateGeometry }, null, 2);
   const links = $('bench-links'); links.replaceChildren();
   for (const [asset, label] of [[row.candidate, 'PNG natif proposé'], [row.old, 'Ancien fichier natif']]) if (asset?.src) links.append(link(asset.src, label, true));
+  versions.forEach((e, i) => links.append(link(e.candidate.src, `PNG de tentative ${i + 1}`, true)));
   for (const [i, ref] of (row.references || []).entries()) { if (ref.src) links.append(link(ref.src, `Référence ${i + 1}`)); if (ref.url) links.append(link(ref.url, `Source publiée ${i + 1}`)); }
   try {
     if (row.lane === 'stages') {
@@ -108,35 +118,37 @@ function draw() {
   if (!ctx) return; backdrop(); ctx.imageSmoothingEnabled = false;
   const old = $('old-version').checked;
   if (selected?.lane === 'stages') {
-    if (old) { const a = selected.old, i = a && available(a.src); if (i) ctx.drawImage(i, 0, 0, 960, 640); }
+    if (old || priorAttempt) { const a = currentAsset(), i = a && available(a.src); if (i) { const f = fitImage(i); ctx.drawImage(i, f.x, f.y, f.width, f.height); } }
     else for (const row of layers) {
       const i = available(row.candidate.src); if (!i) continue;
       if (/prop/.test(row.role || '')) { ctx.drawImage(i, 704, 356, 230, 155); }
       else { const f = fitImage(i); ctx.drawImage(i, f.x, f.y, f.width, f.height); }
     }
-    if ($('guides').checked && !old) for (const p of surfaces) { ctx.beginPath(); p.forEach(([x, y], i) => i ? ctx.lineTo(x * 960, y * 640) : ctx.moveTo(x * 960, y * 640)); ctx.closePath(); ctx.strokeStyle = '#75e4c2'; ctx.lineWidth = 2; ctx.stroke(); }
+    if ($('guides').checked && !old && !priorAttempt) for (const p of surfaces) { ctx.beginPath(); p.forEach(([x, y], i) => i ? ctx.lineTo(x * 960, y * 640) : ctx.moveTo(x * 960, y * 640)); ctx.closePath(); ctx.strokeStyle = '#75e4c2'; ctx.lineWidth = 2; ctx.stroke(); }
     const a = currentAsset(actor), img = a && available(a.src), con = contract(actor);
-    if (img && con) drawFrame(ctx, img, con, frame % con.frames.length, foot.x * 960, foot.y * 640, Number($('body-size').value), facing);
+    if (img && con && !priorAttempt) drawFrame(ctx, img, con, frame % con.frames.length, foot.x * 960, foot.y * 640, Number($('body-size').value), facing);
   } else {
     const asset = currentAsset(), img = asset && available(asset.src), con = contract();
     if (img && con) drawFrame(ctx, img, con, frame % con.frames.length, 480, 540, selected?.category === 'prop' ? 270 : Number($('body-size').value));
   }
   const x = selected?.lane === 'stages' ? foot.x * 960 : 480, y = selected?.lane === 'stages' ? foot.y * 640 : 540;
   if ($('guides').checked) { ctx.strokeStyle = '#f2bb79'; ctx.beginPath(); ctx.moveTo(x - 12, y); ctx.lineTo(x + 12, y); ctx.moveTo(x, y - 8); ctx.lineTo(x, y + 8); ctx.stroke(); }
-  const row = selected?.lane === 'stages' ? actor : selected;
+  const row = benchActor();
   const con = contract(row), count = con?.frames.length || 0;
   canvas.dataset.item = selected?.id || '';
   canvas.dataset.frame = String(count ? frame % count : 0);
   canvas.dataset.footX = String(foot.x); canvas.dataset.footY = String(foot.y);
-  canvas.dataset.movingSurface = String(selected?.lane === 'stages' && !old && surfaces.length > 0);
+  canvas.dataset.movingSurface = String(selected?.lane === 'stages' && !old && !priorAttempt && surfaces.length > 0);
+  canvas.dataset.source = currentAsset(row)?.src || '';
   canvas.dataset.paused = String(paused);
   $('bench-status').textContent = selected ? `${old ? 'Ancien fichier · ' : ''}Frame ${count ? frame % count + 1 : 0}/${count} · ${paused ? 'en pause · ' : ''}animation non validée. ${old && !currentAsset(row) ? 'Ancien fichier absent pour cette proposition. ' : ''}${selected.lane === 'stages' ? stageNotice + (old ? ' Ancien sol non mesuré : déplacement bloqué.' : blockedMove ? ' Bord de surface atteint.' : '') : old && !row.oldRenderContract ? 'Appui ancien approximatif.' : ''}` : 'Sélectionner une proposition.';
+  if (priorAttempt && !old) $('bench-status').textContent = 'Tentative conservée · PNG isolé ou premier frame natif seulement. Appui approximatif, déplacement désactivé pour ce décor. Proposition non approuvée.';
 }
 function tick(timestamp) {
   const steps = clock.advance(timestamp, { paused: paused || document.hidden });
   for (let i = 0; i < steps; i++) {
     if (playing) { time += COMBAT_STEP_MS; frame = frameAt(time, durations()); }
-    if (selected?.lane === 'stages' && !$('old-version').checked && surfaces.length) {
+    if (selected?.lane === 'stages' && !$('old-version').checked && !priorAttempt && surfaces.length) {
       const held = inputs.snapshot(); let x = Number(!!held.right) - Number(!!held.left), y = Number(!!held.down) - Number(!!held.up); const length = Math.hypot(x, y);
       if (length) { x /= length; y /= length; const moved = moveFoot(foot, { x: x * .17 / 60, y: y * .17 / 60 }, surfaces, obstacles); foot = { x: moved.x, y: moved.y }; blockedMove = moved.blocked; if (x) facing = x < 0 ? -1 : 1; }
     }
@@ -210,13 +222,13 @@ for (const id of ['coverage-search', 'coverage-kind', 'coverage-filter']) $(id).
 $('coverage-prev').onclick = () => { coveragePage--; coverageCards(); }; $('coverage-next').onclick = () => { coveragePage++; coverageCards(); };
 $('play').onclick = togglePlay;
 $('pause-scene').onclick = () => { if (paused) { paused = false; stopInput(); updatePlayback(); } else suspend(); draw(); };
-$('step').onclick = () => { suspend(); const count = contract(selected?.lane === 'stages' ? actor : selected)?.frames.length || 1; frame = (frame + 1) % count; draw(); };
+$('step').onclick = () => { suspend(); const count = contract(benchActor())?.frames.length || 1; frame = (frame + 1) % count; draw(); };
 for (const id of ['background', 'body-size', 'guides']) $(id).addEventListener('change', draw);
 try { $('old-version').checked = localStorage.getItem('mb-art-review-old-version') === 'true'; } catch { /* Optional display preference. */ }
-$('old-version').addEventListener('change', () => { try { localStorage.setItem('mb-art-review-old-version', String($('old-version').checked)); } catch { /* Storage may be denied. */ } suspend(); frame = 0; updatePlayback(); draw(); });
+$('old-version').addEventListener('change', () => { try { localStorage.setItem('mb-art-review-old-version', String($('old-version').checked)); } catch { /* Storage may be denied. */ } $('attempt-version').disabled = $('old-version').checked || $('attempt-version').options.length < 2; suspend(); frame = 0; updatePlayback(); draw(); });
 $('expand').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await $('bench').requestFullscreen(); } catch (e) { $('bench-status').textContent = `Plein écran indisponible : ${e.message}`; } };
 canvas.addEventListener('keydown', e => {
-  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) { if ((contract(selected?.lane === 'stages' ? actor : selected)?.frames.length || 0) > 1) togglePlay(); else { paused = !paused; stopInput(); updatePlayback(); } } return; }
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) { if ((contract(benchActor())?.frames.length || 0) > 1) togglePlay(); else { paused = !paused; stopInput(); updatePlayback(); } } return; }
   const action = keyActions[e.code]; if (!action) return; e.preventDefault(); if (!e.repeat && !paused) inputs.hold(`key:${e.code}`, action);
 });
 window.addEventListener('keyup', e => inputs.release(`key:${e.code}`));
@@ -229,7 +241,7 @@ window.addEventListener('blur', suspend);
 document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); else clock.reset(); });
 window.addEventListener('pagehide', suspend);
 async function boot() {
-  try { manifest = await json('./continuous-production.json'); rows = manifest.entries || []; renderMetrics(); cards(); const first = rows.find(r => r.candidate && r.renderContract); if (first) await select(first); requestAnimationFrame(tick); }
+  try { manifest = await json('./continuous-production.json'); rows = manifest.entries || []; renderMetrics(); const requested = rows.find(r => r.id === new URL(location.href).searchParams.get('item')); if (requested) { $('search').value = requested.id; $('status').value = 'all'; } cards(); const first = requested || rows.find(r => r.candidate && r.renderContract); if (first) await select(first); requestAnimationFrame(tick); }
   catch (e) { error(`Chargement impossible : ${e.message}`); $('checkpoint').textContent = 'Le checkpoint ne peut pas être chargé. Aucun résultat de production n’est inventé.'; }
 }
 boot();

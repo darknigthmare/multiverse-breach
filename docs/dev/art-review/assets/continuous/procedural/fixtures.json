@@ -1,0 +1,2358 @@
+{
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "sources": [
+    {
+      "src": "assets/continuous/procedural/source/huntArt.js",
+      "sha256": "20779ae9ce12e624ebf41460b0d3da358bb81a1bf73f6206cf74c4d90ec29574",
+      "sourcePath": "src/game/huntArt.js",
+      "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f"
+    },
+    {
+      "src": "assets/continuous/procedural/source/sutureArt.js",
+      "sha256": "f822613bacadf8d82561ec3c9339eb6cb922798e9a17d99d0a0ee83acd443115",
+      "sourcePath": "src/game/sutureArt.js",
+      "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f"
+    },
+    {
+      "src": "assets/continuous/procedural/source/districtHunts.js",
+      "sha256": "08b0ba43863138bfdd5d762e611335826624aa758c09d8d65f1b74716ba4baa1",
+      "sourcePath": "src/game/districtHunts.js",
+      "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f"
+    },
+    {
+      "src": "assets/continuous/procedural/source/districtRpgSites.js",
+      "sha256": "e2db78e82b007f82cbc832c2065910b1663cafe0cd62502f9b0e7e283cf643d8",
+      "sourcePath": "src/game/districtRpgSites.js",
+      "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f"
+    },
+    {
+      "src": "assets/continuous/procedural/source/districtRoutes.json",
+      "sha256": "b431d4bf53f1a509a865a8a67e09954c7dee8a1f1f2ffa73e99b5a1778dabc06",
+      "sourcePath": "src/game/districtRoutes.json",
+      "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f"
+    },
+    {
+      "src": "assets/continuous/procedural/source/mosaicInterior.js",
+      "sha256": "3baa5881874327489adeffad1d15d1ad2a9c430ac4c71ec8e396f3ede77a5c4d",
+      "sourcePath": "src/game/mosaicInterior.js",
+      "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f"
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "hunt-outage-phase1",
+      "designKey": "nexus-hunt-outage",
+      "name": "Lanterne des puits",
+      "phase": 1,
+      "model": "hunt",
+      "site": {
+        "id": "district/28 Days Later",
+        "universe": "28 Days Later",
+        "biome": "metro",
+        "mode": "outage",
+        "title": [
+          "Dernier bus pour la Tamise",
+          "Last Bus to the Thames"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Escalier des quais",
+              "Embankment steps"
+            ],
+            "place": [
+              "Escalier des quais",
+              "Embankment steps"
+            ],
+            "x": 0.3472163194444444,
+            "y": 0.7189511111111112,
+            "next": 1,
+            "reset": true
+          },
+          {
+            "label": [
+              "Extrémité du pont",
+              "Bridge end"
+            ],
+            "place": [
+              "Extrémité du pont",
+              "Bridge end"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7782888888888889,
+            "next": 2,
+            "charge": 22,
+            "pressure": 14
+          },
+          {
+            "label": [
+              "Gare centrale",
+              "Central station"
+            ],
+            "place": [
+              "Gare centrale · Westminster désert",
+              "Central station · Empty Westminster"
+            ],
+            "x": 0.661564236111111,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "delay": 20
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "atb": 28
+        },
+        "color": "#92cee7",
+        "material": {
+          "surface": "compass",
+          "light": "#354462",
+          "base": "#385471",
+          "shade": "#0a1928",
+          "metal": "#bbccde",
+          "accent": "#92cee7"
+        }
+      },
+      "seed": 63895
+    },
+    {
+      "id": "hunt-outage-phase2",
+      "designKey": "nexus-hunt-outage",
+      "name": "Lanterne des puits",
+      "phase": 2,
+      "model": "hunt",
+      "site": {
+        "id": "district/28 Days Later",
+        "universe": "28 Days Later",
+        "biome": "metro",
+        "mode": "outage",
+        "title": [
+          "Dernier bus pour la Tamise",
+          "Last Bus to the Thames"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Escalier des quais",
+              "Embankment steps"
+            ],
+            "place": [
+              "Escalier des quais",
+              "Embankment steps"
+            ],
+            "x": 0.3472163194444444,
+            "y": 0.7189511111111112,
+            "next": 1,
+            "reset": true
+          },
+          {
+            "label": [
+              "Extrémité du pont",
+              "Bridge end"
+            ],
+            "place": [
+              "Extrémité du pont",
+              "Bridge end"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7782888888888889,
+            "next": 2,
+            "charge": 22,
+            "pressure": 14
+          },
+          {
+            "label": [
+              "Gare centrale",
+              "Central station"
+            ],
+            "place": [
+              "Gare centrale · Westminster désert",
+              "Central station · Empty Westminster"
+            ],
+            "x": 0.661564236111111,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "delay": 20
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "atb": 28
+        },
+        "color": "#92cee7",
+        "material": {
+          "surface": "compass",
+          "light": "#354462",
+          "base": "#385471",
+          "shade": "#0a1928",
+          "metal": "#bbccde",
+          "accent": "#92cee7"
+        }
+      },
+      "seed": 63895
+    },
+    {
+      "id": "hunt-outage-phase3",
+      "designKey": "nexus-hunt-outage",
+      "name": "Lanterne des puits",
+      "phase": 3,
+      "model": "hunt",
+      "site": {
+        "id": "district/28 Days Later",
+        "universe": "28 Days Later",
+        "biome": "metro",
+        "mode": "outage",
+        "title": [
+          "Dernier bus pour la Tamise",
+          "Last Bus to the Thames"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Escalier des quais",
+              "Embankment steps"
+            ],
+            "place": [
+              "Escalier des quais",
+              "Embankment steps"
+            ],
+            "x": 0.3472163194444444,
+            "y": 0.7189511111111112,
+            "next": 1,
+            "reset": true
+          },
+          {
+            "label": [
+              "Extrémité du pont",
+              "Bridge end"
+            ],
+            "place": [
+              "Extrémité du pont",
+              "Bridge end"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7782888888888889,
+            "next": 2,
+            "charge": 22,
+            "pressure": 14
+          },
+          {
+            "label": [
+              "Gare centrale",
+              "Central station"
+            ],
+            "place": [
+              "Gare centrale · Westminster désert",
+              "Central station · Empty Westminster"
+            ],
+            "x": 0.661564236111111,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "delay": 20
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "atb": 28
+        },
+        "color": "#92cee7",
+        "material": {
+          "surface": "compass",
+          "light": "#354462",
+          "base": "#385471",
+          "shade": "#0a1928",
+          "metal": "#bbccde",
+          "accent": "#92cee7"
+        }
+      },
+      "seed": 63895
+    },
+    {
+      "id": "hunt-signal-phase1",
+      "designKey": "nexus-hunt-signal",
+      "name": "Cigale de verre",
+      "phase": 1,
+      "model": "hunt",
+      "site": {
+        "id": "district/ASMRZ",
+        "universe": "ASMRZ",
+        "biome": "manor",
+        "mode": "signal",
+        "title": [
+          "Le bal à pas feutrés",
+          "Soft Step Waltz"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Horloge à balancier",
+              "Pendulum clock"
+            ],
+            "place": [
+              "Horloge à balancier",
+              "Pendulum clock"
+            ],
+            "x": 0.34958437499999995,
+            "y": 0.7026244444444445,
+            "next": 1,
+            "reset": true
+          },
+          {
+            "label": [
+              "Piano droit",
+              "Upright piano"
+            ],
+            "place": [
+              "Piano droit",
+              "Upright piano"
+            ],
+            "x": 0.5056388888888889,
+            "y": 0.7015711111111111,
+            "next": 2,
+            "delay": 19
+          },
+          {
+            "label": [
+              "Cour des fêtes",
+              "Ballroom court"
+            ],
+            "place": [
+              "Cour des fêtes · Manoir de Good Night",
+              "Ballroom court · Good Night mansion"
+            ],
+            "x": 0.6622100694444444,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "charge": 25,
+            "pressure": 13
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "heal": 23
+        },
+        "color": "#e2b283",
+        "material": {
+          "surface": "seals",
+          "light": "#473343",
+          "base": "#58384a",
+          "shade": "#201924",
+          "metal": "#bde3cf",
+          "accent": "#e2b283"
+        }
+      },
+      "seed": 63767
+    },
+    {
+      "id": "hunt-signal-phase2",
+      "designKey": "nexus-hunt-signal",
+      "name": "Cigale de verre",
+      "phase": 2,
+      "model": "hunt",
+      "site": {
+        "id": "district/ASMRZ",
+        "universe": "ASMRZ",
+        "biome": "manor",
+        "mode": "signal",
+        "title": [
+          "Le bal à pas feutrés",
+          "Soft Step Waltz"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Horloge à balancier",
+              "Pendulum clock"
+            ],
+            "place": [
+              "Horloge à balancier",
+              "Pendulum clock"
+            ],
+            "x": 0.34958437499999995,
+            "y": 0.7026244444444445,
+            "next": 1,
+            "reset": true
+          },
+          {
+            "label": [
+              "Piano droit",
+              "Upright piano"
+            ],
+            "place": [
+              "Piano droit",
+              "Upright piano"
+            ],
+            "x": 0.5056388888888889,
+            "y": 0.7015711111111111,
+            "next": 2,
+            "delay": 19
+          },
+          {
+            "label": [
+              "Cour des fêtes",
+              "Ballroom court"
+            ],
+            "place": [
+              "Cour des fêtes · Manoir de Good Night",
+              "Ballroom court · Good Night mansion"
+            ],
+            "x": 0.6622100694444444,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "charge": 25,
+            "pressure": 13
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "heal": 23
+        },
+        "color": "#e2b283",
+        "material": {
+          "surface": "seals",
+          "light": "#473343",
+          "base": "#58384a",
+          "shade": "#201924",
+          "metal": "#bde3cf",
+          "accent": "#e2b283"
+        }
+      },
+      "seed": 63767
+    },
+    {
+      "id": "hunt-signal-phase3",
+      "designKey": "nexus-hunt-signal",
+      "name": "Cigale de verre",
+      "phase": 3,
+      "model": "hunt",
+      "site": {
+        "id": "district/ASMRZ",
+        "universe": "ASMRZ",
+        "biome": "manor",
+        "mode": "signal",
+        "title": [
+          "Le bal à pas feutrés",
+          "Soft Step Waltz"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Horloge à balancier",
+              "Pendulum clock"
+            ],
+            "place": [
+              "Horloge à balancier",
+              "Pendulum clock"
+            ],
+            "x": 0.34958437499999995,
+            "y": 0.7026244444444445,
+            "next": 1,
+            "reset": true
+          },
+          {
+            "label": [
+              "Piano droit",
+              "Upright piano"
+            ],
+            "place": [
+              "Piano droit",
+              "Upright piano"
+            ],
+            "x": 0.5056388888888889,
+            "y": 0.7015711111111111,
+            "next": 2,
+            "delay": 19
+          },
+          {
+            "label": [
+              "Cour des fêtes",
+              "Ballroom court"
+            ],
+            "place": [
+              "Cour des fêtes · Manoir de Good Night",
+              "Ballroom court · Good Night mansion"
+            ],
+            "x": 0.6622100694444444,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "charge": 25,
+            "pressure": 13
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "heal": 23
+        },
+        "color": "#e2b283",
+        "material": {
+          "surface": "seals",
+          "light": "#473343",
+          "base": "#58384a",
+          "shade": "#201924",
+          "metal": "#bde3cf",
+          "accent": "#e2b283"
+        }
+      },
+      "seed": 63767
+    },
+    {
+      "id": "hunt-defense-phase1",
+      "designKey": "nexus-hunt-defense",
+      "name": "Scarabée des remparts",
+      "phase": 1,
+      "model": "hunt",
+      "site": {
+        "id": "district/Adoprixtoxis",
+        "universe": "Adoprixtoxis",
+        "biome": "orbital",
+        "mode": "defense",
+        "title": [
+          "Débarquement en catastrophe",
+          "Crash Landing"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Balise d’approche",
+              "Approach beacon"
+            ],
+            "place": [
+              "Balise d’approche",
+              "Approach beacon"
+            ],
+            "x": 0.3486048611111111,
+            "y": 0.704818888888889,
+            "next": 1,
+            "atb": 20
+          },
+          {
+            "label": [
+              "Cour du fret",
+              "Cargo yard"
+            ],
+            "place": [
+              "Cour du fret",
+              "Cargo yard"
+            ],
+            "x": 0.5082329861111111,
+            "y": 0.7058722222222222,
+            "next": 2,
+            "charge": 18,
+            "pressure": 14
+          },
+          {
+            "label": [
+              "Sas civil",
+              "Passenger lock"
+            ],
+            "place": [
+              "Sas civil · Aire d’Adoprixtoxis",
+              "Passenger lock · Adoprixtoxis landing site"
+            ],
+            "x": 0.661564236111111,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "heal": 18
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "shield": 62
+        },
+        "color": "#80f0ff",
+        "material": {
+          "surface": "alloy",
+          "light": "#385267",
+          "base": "#276176",
+          "shade": "#081c29",
+          "metal": "#e4b66a",
+          "accent": "#80f0ff"
+        }
+      },
+      "seed": 18366
+    },
+    {
+      "id": "hunt-defense-phase2",
+      "designKey": "nexus-hunt-defense",
+      "name": "Scarabée des remparts",
+      "phase": 2,
+      "model": "hunt",
+      "site": {
+        "id": "district/Adoprixtoxis",
+        "universe": "Adoprixtoxis",
+        "biome": "orbital",
+        "mode": "defense",
+        "title": [
+          "Débarquement en catastrophe",
+          "Crash Landing"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Balise d’approche",
+              "Approach beacon"
+            ],
+            "place": [
+              "Balise d’approche",
+              "Approach beacon"
+            ],
+            "x": 0.3486048611111111,
+            "y": 0.704818888888889,
+            "next": 1,
+            "atb": 20
+          },
+          {
+            "label": [
+              "Cour du fret",
+              "Cargo yard"
+            ],
+            "place": [
+              "Cour du fret",
+              "Cargo yard"
+            ],
+            "x": 0.5082329861111111,
+            "y": 0.7058722222222222,
+            "next": 2,
+            "charge": 18,
+            "pressure": 14
+          },
+          {
+            "label": [
+              "Sas civil",
+              "Passenger lock"
+            ],
+            "place": [
+              "Sas civil · Aire d’Adoprixtoxis",
+              "Passenger lock · Adoprixtoxis landing site"
+            ],
+            "x": 0.661564236111111,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "heal": 18
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "shield": 62
+        },
+        "color": "#80f0ff",
+        "material": {
+          "surface": "alloy",
+          "light": "#385267",
+          "base": "#276176",
+          "shade": "#081c29",
+          "metal": "#e4b66a",
+          "accent": "#80f0ff"
+        }
+      },
+      "seed": 18366
+    },
+    {
+      "id": "hunt-defense-phase3",
+      "designKey": "nexus-hunt-defense",
+      "name": "Scarabée des remparts",
+      "phase": 3,
+      "model": "hunt",
+      "site": {
+        "id": "district/Adoprixtoxis",
+        "universe": "Adoprixtoxis",
+        "biome": "orbital",
+        "mode": "defense",
+        "title": [
+          "Débarquement en catastrophe",
+          "Crash Landing"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Balise d’approche",
+              "Approach beacon"
+            ],
+            "place": [
+              "Balise d’approche",
+              "Approach beacon"
+            ],
+            "x": 0.3486048611111111,
+            "y": 0.704818888888889,
+            "next": 1,
+            "atb": 20
+          },
+          {
+            "label": [
+              "Cour du fret",
+              "Cargo yard"
+            ],
+            "place": [
+              "Cour du fret",
+              "Cargo yard"
+            ],
+            "x": 0.5082329861111111,
+            "y": 0.7058722222222222,
+            "next": 2,
+            "charge": 18,
+            "pressure": 14
+          },
+          {
+            "label": [
+              "Sas civil",
+              "Passenger lock"
+            ],
+            "place": [
+              "Sas civil · Aire d’Adoprixtoxis",
+              "Passenger lock · Adoprixtoxis landing site"
+            ],
+            "x": 0.661564236111111,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "heal": 18
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "shield": 62
+        },
+        "color": "#80f0ff",
+        "material": {
+          "surface": "alloy",
+          "light": "#385267",
+          "base": "#276176",
+          "shade": "#081c29",
+          "metal": "#e4b66a",
+          "accent": "#80f0ff"
+        }
+      },
+      "seed": 18366
+    },
+    {
+      "id": "hunt-freight-phase1",
+      "designKey": "nexus-hunt-freight",
+      "name": "Crabe des treuils",
+      "phase": 1,
+      "model": "hunt",
+      "site": {
+        "id": "district/Aegea: War of the Moirai",
+        "universe": "Aegea: War of the Moirai",
+        "biome": "shrine",
+        "mode": "freight",
+        "title": [
+          "Le fil des trois Moires",
+          "Thread of the Three Fates"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Rive du fil perdu",
+              "Lost thread shore"
+            ],
+            "place": [
+              "Rive du fil perdu",
+              "Lost thread shore"
+            ],
+            "x": 0.34793749999999996,
+            "y": 0.7782888888888889,
+            "next": 1,
+            "reset": true
+          },
+          {
+            "label": [
+              "Porte des bobines",
+              "Spindle gate"
+            ],
+            "place": [
+              "Porte des bobines",
+              "Spindle gate"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7085055555555556,
+            "next": 2,
+            "charge": 25,
+            "pressure": 8
+          },
+          {
+            "label": [
+              "Croisée des trois fuseaux",
+              "Three spindles crossing"
+            ],
+            "place": [
+              "Croisée des trois fuseaux",
+              "Three spindles crossing"
+            ],
+            "x": 0.661564236111111,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "heal": 18
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "delay": 24
+        },
+        "color": "#ffaca7",
+        "material": {
+          "surface": "seals",
+          "light": "#553848",
+          "base": "#6d394a",
+          "shade": "#2b1923",
+          "metal": "#bbccde",
+          "accent": "#ffaca7"
+        }
+      },
+      "seed": 3139
+    },
+    {
+      "id": "hunt-freight-phase2",
+      "designKey": "nexus-hunt-freight",
+      "name": "Crabe des treuils",
+      "phase": 2,
+      "model": "hunt",
+      "site": {
+        "id": "district/Aegea: War of the Moirai",
+        "universe": "Aegea: War of the Moirai",
+        "biome": "shrine",
+        "mode": "freight",
+        "title": [
+          "Le fil des trois Moires",
+          "Thread of the Three Fates"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Rive du fil perdu",
+              "Lost thread shore"
+            ],
+            "place": [
+              "Rive du fil perdu",
+              "Lost thread shore"
+            ],
+            "x": 0.34793749999999996,
+            "y": 0.7782888888888889,
+            "next": 1,
+            "reset": true
+          },
+          {
+            "label": [
+              "Porte des bobines",
+              "Spindle gate"
+            ],
+            "place": [
+              "Porte des bobines",
+              "Spindle gate"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7085055555555556,
+            "next": 2,
+            "charge": 25,
+            "pressure": 8
+          },
+          {
+            "label": [
+              "Croisée des trois fuseaux",
+              "Three spindles crossing"
+            ],
+            "place": [
+              "Croisée des trois fuseaux",
+              "Three spindles crossing"
+            ],
+            "x": 0.661564236111111,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "heal": 18
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "delay": 24
+        },
+        "color": "#ffaca7",
+        "material": {
+          "surface": "seals",
+          "light": "#553848",
+          "base": "#6d394a",
+          "shade": "#2b1923",
+          "metal": "#bbccde",
+          "accent": "#ffaca7"
+        }
+      },
+      "seed": 3139
+    },
+    {
+      "id": "hunt-freight-phase3",
+      "designKey": "nexus-hunt-freight",
+      "name": "Crabe des treuils",
+      "phase": 3,
+      "model": "hunt",
+      "site": {
+        "id": "district/Aegea: War of the Moirai",
+        "universe": "Aegea: War of the Moirai",
+        "biome": "shrine",
+        "mode": "freight",
+        "title": [
+          "Le fil des trois Moires",
+          "Thread of the Three Fates"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Rive du fil perdu",
+              "Lost thread shore"
+            ],
+            "place": [
+              "Rive du fil perdu",
+              "Lost thread shore"
+            ],
+            "x": 0.34793749999999996,
+            "y": 0.7782888888888889,
+            "next": 1,
+            "reset": true
+          },
+          {
+            "label": [
+              "Porte des bobines",
+              "Spindle gate"
+            ],
+            "place": [
+              "Porte des bobines",
+              "Spindle gate"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7085055555555556,
+            "next": 2,
+            "charge": 25,
+            "pressure": 8
+          },
+          {
+            "label": [
+              "Croisée des trois fuseaux",
+              "Three spindles crossing"
+            ],
+            "place": [
+              "Croisée des trois fuseaux",
+              "Three spindles crossing"
+            ],
+            "x": 0.661564236111111,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "heal": 18
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "delay": 24
+        },
+        "color": "#ffaca7",
+        "material": {
+          "surface": "seals",
+          "light": "#553848",
+          "base": "#6d394a",
+          "shade": "#2b1923",
+          "metal": "#bbccde",
+          "accent": "#ffaca7"
+        }
+      },
+      "seed": 3139
+    },
+    {
+      "id": "hunt-stealth-phase1",
+      "designKey": "nexus-hunt-stealth",
+      "name": "Noctule de suie",
+      "phase": 1,
+      "model": "hunt",
+      "site": {
+        "id": "district/Aetherion: Seven Laws of Magic",
+        "universe": "Aetherion: Seven Laws of Magic",
+        "biome": "manor",
+        "mode": "stealth",
+        "title": [
+          "Chemin des marges interdites",
+          "Trail of Forbidden Margins"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Escalier des copistes",
+              "Scribes’ stair"
+            ],
+            "place": [
+              "Escalier des copistes",
+              "Scribes’ stair"
+            ],
+            "x": 0.34728090277777773,
+            "y": 0.7782888888888889,
+            "next": 1,
+            "delay": 21
+          },
+          {
+            "label": [
+              "Réserve des licences",
+              "Licence repository"
+            ],
+            "place": [
+              "Réserve des licences",
+              "Licence repository"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7085055555555556,
+            "next": 2,
+            "heal": 12
+          },
+          {
+            "label": [
+              "Salle des sept visas",
+              "Seven permits hall"
+            ],
+            "place": [
+              "Salle des sept visas",
+              "Seven permits hall"
+            ],
+            "x": 0.6622100694444444,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "charge": 17,
+            "pressure": 8
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "reset": true
+        },
+        "color": "#e2b283",
+        "material": {
+          "surface": "seals",
+          "light": "#473343",
+          "base": "#58384a",
+          "shade": "#201924",
+          "metal": "#bbccde",
+          "accent": "#e2b283"
+        }
+      },
+      "seed": 15868
+    },
+    {
+      "id": "hunt-stealth-phase2",
+      "designKey": "nexus-hunt-stealth",
+      "name": "Noctule de suie",
+      "phase": 2,
+      "model": "hunt",
+      "site": {
+        "id": "district/Aetherion: Seven Laws of Magic",
+        "universe": "Aetherion: Seven Laws of Magic",
+        "biome": "manor",
+        "mode": "stealth",
+        "title": [
+          "Chemin des marges interdites",
+          "Trail of Forbidden Margins"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Escalier des copistes",
+              "Scribes’ stair"
+            ],
+            "place": [
+              "Escalier des copistes",
+              "Scribes’ stair"
+            ],
+            "x": 0.34728090277777773,
+            "y": 0.7782888888888889,
+            "next": 1,
+            "delay": 21
+          },
+          {
+            "label": [
+              "Réserve des licences",
+              "Licence repository"
+            ],
+            "place": [
+              "Réserve des licences",
+              "Licence repository"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7085055555555556,
+            "next": 2,
+            "heal": 12
+          },
+          {
+            "label": [
+              "Salle des sept visas",
+              "Seven permits hall"
+            ],
+            "place": [
+              "Salle des sept visas",
+              "Seven permits hall"
+            ],
+            "x": 0.6622100694444444,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "charge": 17,
+            "pressure": 8
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "reset": true
+        },
+        "color": "#e2b283",
+        "material": {
+          "surface": "seals",
+          "light": "#473343",
+          "base": "#58384a",
+          "shade": "#201924",
+          "metal": "#bbccde",
+          "accent": "#e2b283"
+        }
+      },
+      "seed": 15868
+    },
+    {
+      "id": "hunt-stealth-phase3",
+      "designKey": "nexus-hunt-stealth",
+      "name": "Noctule de suie",
+      "phase": 3,
+      "model": "hunt",
+      "site": {
+        "id": "district/Aetherion: Seven Laws of Magic",
+        "universe": "Aetherion: Seven Laws of Magic",
+        "biome": "manor",
+        "mode": "stealth",
+        "title": [
+          "Chemin des marges interdites",
+          "Trail of Forbidden Margins"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Escalier des copistes",
+              "Scribes’ stair"
+            ],
+            "place": [
+              "Escalier des copistes",
+              "Scribes’ stair"
+            ],
+            "x": 0.34728090277777773,
+            "y": 0.7782888888888889,
+            "next": 1,
+            "delay": 21
+          },
+          {
+            "label": [
+              "Réserve des licences",
+              "Licence repository"
+            ],
+            "place": [
+              "Réserve des licences",
+              "Licence repository"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7085055555555556,
+            "next": 2,
+            "heal": 12
+          },
+          {
+            "label": [
+              "Salle des sept visas",
+              "Seven permits hall"
+            ],
+            "place": [
+              "Salle des sept visas",
+              "Seven permits hall"
+            ],
+            "x": 0.6622100694444444,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "charge": 17,
+            "pressure": 8
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "reset": true
+        },
+        "color": "#e2b283",
+        "material": {
+          "surface": "seals",
+          "light": "#473343",
+          "base": "#58384a",
+          "shade": "#201924",
+          "metal": "#bbccde",
+          "accent": "#e2b283"
+        }
+      },
+      "seed": 15868
+    },
+    {
+      "id": "hunt-duel-phase1",
+      "designKey": "nexus-hunt-duel",
+      "name": "Mante du miroir",
+      "phase": 1,
+      "model": "hunt",
+      "site": {
+        "id": "district/Alien 3",
+        "universe": "Alien 3",
+        "biome": "foundry",
+        "mode": "duel",
+        "title": [
+          "Détour des coulées rouges",
+          "Red Foundry Detour"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Talus du laitier",
+              "Slag bank"
+            ],
+            "place": [
+              "Talus du laitier",
+              "Slag bank"
+            ],
+            "x": 0.34702256944444443,
+            "y": 0.7782888888888889,
+            "next": 1,
+            "atb": 17
+          },
+          {
+            "label": [
+              "Treuil du gueulard",
+              "Furnace hoist"
+            ],
+            "place": [
+              "Treuil du gueulard",
+              "Furnace hoist"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7085055555555556,
+            "next": 2,
+            "reset": true
+          },
+          {
+            "label": [
+              "Halle des coulées",
+              "Casting hall"
+            ],
+            "place": [
+              "Halle des coulées · Fonderie de Fiorina 161",
+              "Casting hall · Fiorina 161 leadworks"
+            ],
+            "x": 0.6609184027777777,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "charge": 25,
+            "pressure": 15
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "shield": 63
+        },
+        "color": "#ffb36b",
+        "material": {
+          "surface": "alloy",
+          "light": "#654737",
+          "base": "#704229",
+          "shade": "#221915",
+          "metal": "#e4b66a",
+          "accent": "#ffb36b"
+        }
+      },
+      "seed": 59100
+    },
+    {
+      "id": "hunt-duel-phase2",
+      "designKey": "nexus-hunt-duel",
+      "name": "Mante du miroir",
+      "phase": 2,
+      "model": "hunt",
+      "site": {
+        "id": "district/Alien 3",
+        "universe": "Alien 3",
+        "biome": "foundry",
+        "mode": "duel",
+        "title": [
+          "Détour des coulées rouges",
+          "Red Foundry Detour"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Talus du laitier",
+              "Slag bank"
+            ],
+            "place": [
+              "Talus du laitier",
+              "Slag bank"
+            ],
+            "x": 0.34702256944444443,
+            "y": 0.7782888888888889,
+            "next": 1,
+            "atb": 17
+          },
+          {
+            "label": [
+              "Treuil du gueulard",
+              "Furnace hoist"
+            ],
+            "place": [
+              "Treuil du gueulard",
+              "Furnace hoist"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7085055555555556,
+            "next": 2,
+            "reset": true
+          },
+          {
+            "label": [
+              "Halle des coulées",
+              "Casting hall"
+            ],
+            "place": [
+              "Halle des coulées · Fonderie de Fiorina 161",
+              "Casting hall · Fiorina 161 leadworks"
+            ],
+            "x": 0.6609184027777777,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "charge": 25,
+            "pressure": 15
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "shield": 63
+        },
+        "color": "#ffb36b",
+        "material": {
+          "surface": "alloy",
+          "light": "#654737",
+          "base": "#704229",
+          "shade": "#221915",
+          "metal": "#e4b66a",
+          "accent": "#ffb36b"
+        }
+      },
+      "seed": 59100
+    },
+    {
+      "id": "hunt-duel-phase3",
+      "designKey": "nexus-hunt-duel",
+      "name": "Mante du miroir",
+      "phase": 3,
+      "model": "hunt",
+      "site": {
+        "id": "district/Alien 3",
+        "universe": "Alien 3",
+        "biome": "foundry",
+        "mode": "duel",
+        "title": [
+          "Détour des coulées rouges",
+          "Red Foundry Detour"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Talus du laitier",
+              "Slag bank"
+            ],
+            "place": [
+              "Talus du laitier",
+              "Slag bank"
+            ],
+            "x": 0.34702256944444443,
+            "y": 0.7782888888888889,
+            "next": 1,
+            "atb": 17
+          },
+          {
+            "label": [
+              "Treuil du gueulard",
+              "Furnace hoist"
+            ],
+            "place": [
+              "Treuil du gueulard",
+              "Furnace hoist"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7085055555555556,
+            "next": 2,
+            "reset": true
+          },
+          {
+            "label": [
+              "Halle des coulées",
+              "Casting hall"
+            ],
+            "place": [
+              "Halle des coulées · Fonderie de Fiorina 161",
+              "Casting hall · Fiorina 161 leadworks"
+            ],
+            "x": 0.6609184027777777,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "charge": 25,
+            "pressure": 15
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "shield": 63
+        },
+        "color": "#ffb36b",
+        "material": {
+          "surface": "alloy",
+          "light": "#654737",
+          "base": "#704229",
+          "shade": "#221915",
+          "metal": "#e4b66a",
+          "accent": "#ffb36b"
+        }
+      },
+      "seed": 59100
+    },
+    {
+      "id": "hunt-glide-phase1",
+      "designKey": "nexus-hunt-glide",
+      "name": "Raie des courants",
+      "phase": 1,
+      "model": "hunt",
+      "site": {
+        "id": "district/Alien Resurrection",
+        "universe": "Alien Resurrection",
+        "biome": "lab",
+        "mode": "glide",
+        "title": [
+          "Galerie des reflets noyés",
+          "Gallery of Drowned Reflections"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Poste de quarantaine",
+              "Quarantine station"
+            ],
+            "place": [
+              "Poste de quarantaine",
+              "Quarantine station"
+            ],
+            "x": 0.34793749999999996,
+            "y": 0.7085055555555556,
+            "next": 1,
+            "heal": 17
+          },
+          {
+            "label": [
+              "Puisard des analyses",
+              "Analysis sump"
+            ],
+            "place": [
+              "Puisard des analyses",
+              "Analysis sump"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7782888888888889,
+            "next": 2,
+            "atb": 21
+          },
+          {
+            "label": [
+              "Serre témoin",
+              "Control greenhouse"
+            ],
+            "place": [
+              "Serre témoin · Laboratoire de l’Auriga",
+              "Control greenhouse · Auriga laboratory"
+            ],
+            "x": 0.6622100694444444,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "delay": 24
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "charge": 32
+        },
+        "color": "#83ffe2",
+        "material": {
+          "surface": "clock",
+          "light": "#385561",
+          "base": "#265e60",
+          "shade": "#0c1f24",
+          "metal": "#bde3cf",
+          "accent": "#83ffe2"
+        }
+      },
+      "seed": 40622
+    },
+    {
+      "id": "hunt-glide-phase2",
+      "designKey": "nexus-hunt-glide",
+      "name": "Raie des courants",
+      "phase": 2,
+      "model": "hunt",
+      "site": {
+        "id": "district/Alien Resurrection",
+        "universe": "Alien Resurrection",
+        "biome": "lab",
+        "mode": "glide",
+        "title": [
+          "Galerie des reflets noyés",
+          "Gallery of Drowned Reflections"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Poste de quarantaine",
+              "Quarantine station"
+            ],
+            "place": [
+              "Poste de quarantaine",
+              "Quarantine station"
+            ],
+            "x": 0.34793749999999996,
+            "y": 0.7085055555555556,
+            "next": 1,
+            "heal": 17
+          },
+          {
+            "label": [
+              "Puisard des analyses",
+              "Analysis sump"
+            ],
+            "place": [
+              "Puisard des analyses",
+              "Analysis sump"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7782888888888889,
+            "next": 2,
+            "atb": 21
+          },
+          {
+            "label": [
+              "Serre témoin",
+              "Control greenhouse"
+            ],
+            "place": [
+              "Serre témoin · Laboratoire de l’Auriga",
+              "Control greenhouse · Auriga laboratory"
+            ],
+            "x": 0.6622100694444444,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "delay": 24
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "charge": 32
+        },
+        "color": "#83ffe2",
+        "material": {
+          "surface": "clock",
+          "light": "#385561",
+          "base": "#265e60",
+          "shade": "#0c1f24",
+          "metal": "#bde3cf",
+          "accent": "#83ffe2"
+        }
+      },
+      "seed": 40622
+    },
+    {
+      "id": "hunt-glide-phase3",
+      "designKey": "nexus-hunt-glide",
+      "name": "Raie des courants",
+      "phase": 3,
+      "model": "hunt",
+      "site": {
+        "id": "district/Alien Resurrection",
+        "universe": "Alien Resurrection",
+        "biome": "lab",
+        "mode": "glide",
+        "title": [
+          "Galerie des reflets noyés",
+          "Gallery of Drowned Reflections"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Poste de quarantaine",
+              "Quarantine station"
+            ],
+            "place": [
+              "Poste de quarantaine",
+              "Quarantine station"
+            ],
+            "x": 0.34793749999999996,
+            "y": 0.7085055555555556,
+            "next": 1,
+            "heal": 17
+          },
+          {
+            "label": [
+              "Puisard des analyses",
+              "Analysis sump"
+            ],
+            "place": [
+              "Puisard des analyses",
+              "Analysis sump"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7782888888888889,
+            "next": 2,
+            "atb": 21
+          },
+          {
+            "label": [
+              "Serre témoin",
+              "Control greenhouse"
+            ],
+            "place": [
+              "Serre témoin · Laboratoire de l’Auriga",
+              "Control greenhouse · Auriga laboratory"
+            ],
+            "x": 0.6622100694444444,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "delay": 24
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "charge": 32
+        },
+        "color": "#83ffe2",
+        "material": {
+          "surface": "clock",
+          "light": "#385561",
+          "base": "#265e60",
+          "shade": "#0c1f24",
+          "metal": "#bde3cf",
+          "accent": "#83ffe2"
+        }
+      },
+      "seed": 40622
+    },
+    {
+      "id": "hunt-ascent-phase1",
+      "designKey": "nexus-hunt-ascent",
+      "name": "Grand-duc des cimes",
+      "phase": 1,
+      "model": "hunt",
+      "site": {
+        "id": "district/Alien: Covenant",
+        "universe": "Alien: Covenant",
+        "biome": "ruins",
+        "mode": "ascent",
+        "title": [
+          "Parvis des statues de cendre",
+          "Court of Ashen Statues"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Promontoire effondré",
+              "Fallen overlook"
+            ],
+            "place": [
+              "Promontoire effondré",
+              "Fallen overlook"
+            ],
+            "x": 0.3478298611111111,
+            "y": 0.7782888888888889,
+            "next": 1,
+            "delay": 16
+          },
+          {
+            "label": [
+              "Aile des offrandes",
+              "Offering wing"
+            ],
+            "place": [
+              "Aile des offrandes",
+              "Offering wing"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7085055555555556,
+            "next": 2,
+            "reset": true
+          },
+          {
+            "label": [
+              "Forum brisé",
+              "Broken forum"
+            ],
+            "place": [
+              "Forum brisé · Nécropole des Ingénieurs",
+              "Broken forum · Engineer necropolis"
+            ],
+            "x": 0.6609184027777777,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "atb": 15
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "charge": 27
+        },
+        "color": "#e9bc83",
+        "material": {
+          "surface": "temple",
+          "light": "#54413b",
+          "base": "#6b5641",
+          "shade": "#261d19",
+          "metal": "#bde3cf",
+          "accent": "#e9bc83"
+        }
+      },
+      "seed": 65462
+    },
+    {
+      "id": "hunt-ascent-phase2",
+      "designKey": "nexus-hunt-ascent",
+      "name": "Grand-duc des cimes",
+      "phase": 2,
+      "model": "hunt",
+      "site": {
+        "id": "district/Alien: Covenant",
+        "universe": "Alien: Covenant",
+        "biome": "ruins",
+        "mode": "ascent",
+        "title": [
+          "Parvis des statues de cendre",
+          "Court of Ashen Statues"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Promontoire effondré",
+              "Fallen overlook"
+            ],
+            "place": [
+              "Promontoire effondré",
+              "Fallen overlook"
+            ],
+            "x": 0.3478298611111111,
+            "y": 0.7782888888888889,
+            "next": 1,
+            "delay": 16
+          },
+          {
+            "label": [
+              "Aile des offrandes",
+              "Offering wing"
+            ],
+            "place": [
+              "Aile des offrandes",
+              "Offering wing"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7085055555555556,
+            "next": 2,
+            "reset": true
+          },
+          {
+            "label": [
+              "Forum brisé",
+              "Broken forum"
+            ],
+            "place": [
+              "Forum brisé · Nécropole des Ingénieurs",
+              "Broken forum · Engineer necropolis"
+            ],
+            "x": 0.6609184027777777,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "atb": 15
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "charge": 27
+        },
+        "color": "#e9bc83",
+        "material": {
+          "surface": "temple",
+          "light": "#54413b",
+          "base": "#6b5641",
+          "shade": "#261d19",
+          "metal": "#bde3cf",
+          "accent": "#e9bc83"
+        }
+      },
+      "seed": 65462
+    },
+    {
+      "id": "hunt-ascent-phase3",
+      "designKey": "nexus-hunt-ascent",
+      "name": "Grand-duc des cimes",
+      "phase": 3,
+      "model": "hunt",
+      "site": {
+        "id": "district/Alien: Covenant",
+        "universe": "Alien: Covenant",
+        "biome": "ruins",
+        "mode": "ascent",
+        "title": [
+          "Parvis des statues de cendre",
+          "Court of Ashen Statues"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Promontoire effondré",
+              "Fallen overlook"
+            ],
+            "place": [
+              "Promontoire effondré",
+              "Fallen overlook"
+            ],
+            "x": 0.3478298611111111,
+            "y": 0.7782888888888889,
+            "next": 1,
+            "delay": 16
+          },
+          {
+            "label": [
+              "Aile des offrandes",
+              "Offering wing"
+            ],
+            "place": [
+              "Aile des offrandes",
+              "Offering wing"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7085055555555556,
+            "next": 2,
+            "reset": true
+          },
+          {
+            "label": [
+              "Forum brisé",
+              "Broken forum"
+            ],
+            "place": [
+              "Forum brisé · Nécropole des Ingénieurs",
+              "Broken forum · Engineer necropolis"
+            ],
+            "x": 0.6609184027777777,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "atb": 15
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "charge": 27
+        },
+        "color": "#e9bc83",
+        "material": {
+          "surface": "temple",
+          "light": "#54413b",
+          "base": "#6b5641",
+          "shade": "#261d19",
+          "metal": "#bde3cf",
+          "accent": "#e9bc83"
+        }
+      },
+      "seed": 65462
+    },
+    {
+      "id": "hunt-surge-phase1",
+      "designKey": "nexus-hunt-surge",
+      "name": "Méduse des crues",
+      "phase": 1,
+      "model": "hunt",
+      "site": {
+        "id": "district/BRINK",
+        "universe": "BRINK",
+        "biome": "harbor",
+        "mode": "surge",
+        "title": [
+          "Raccourci des conteneurs",
+          "Container Shortcut"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Treuil de coque",
+              "Hull winch"
+            ],
+            "place": [
+              "Treuil de coque",
+              "Hull winch"
+            ],
+            "x": 0.3491430555555555,
+            "y": 0.6986744444444445,
+            "next": 1,
+            "charge": 20,
+            "pressure": 7
+          },
+          {
+            "label": [
+              "Ponton des douanes",
+              "Customs pier"
+            ],
+            "place": [
+              "Ponton des douanes",
+              "Customs pier"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7582755555555556,
+            "next": 2,
+            "heal": 14
+          },
+          {
+            "label": [
+              "Criée",
+              "Fish auction"
+            ],
+            "place": [
+              "Criée · Cité des conteneurs de l’Arche",
+              "Fish auction · Ark Container City"
+            ],
+            "x": 0.6609184027777777,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "atb": 21
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "delay": 23
+        },
+        "color": "#ffdc9a",
+        "material": {
+          "surface": "deck",
+          "light": "#514a40",
+          "base": "#375f70",
+          "shade": "#091c28",
+          "metal": "#e4b66a",
+          "accent": "#ffdc9a"
+        }
+      },
+      "seed": 12660
+    },
+    {
+      "id": "hunt-surge-phase2",
+      "designKey": "nexus-hunt-surge",
+      "name": "Méduse des crues",
+      "phase": 2,
+      "model": "hunt",
+      "site": {
+        "id": "district/BRINK",
+        "universe": "BRINK",
+        "biome": "harbor",
+        "mode": "surge",
+        "title": [
+          "Raccourci des conteneurs",
+          "Container Shortcut"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Treuil de coque",
+              "Hull winch"
+            ],
+            "place": [
+              "Treuil de coque",
+              "Hull winch"
+            ],
+            "x": 0.3491430555555555,
+            "y": 0.6986744444444445,
+            "next": 1,
+            "charge": 20,
+            "pressure": 7
+          },
+          {
+            "label": [
+              "Ponton des douanes",
+              "Customs pier"
+            ],
+            "place": [
+              "Ponton des douanes",
+              "Customs pier"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7582755555555556,
+            "next": 2,
+            "heal": 14
+          },
+          {
+            "label": [
+              "Criée",
+              "Fish auction"
+            ],
+            "place": [
+              "Criée · Cité des conteneurs de l’Arche",
+              "Fish auction · Ark Container City"
+            ],
+            "x": 0.6609184027777777,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "atb": 21
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "delay": 23
+        },
+        "color": "#ffdc9a",
+        "material": {
+          "surface": "deck",
+          "light": "#514a40",
+          "base": "#375f70",
+          "shade": "#091c28",
+          "metal": "#e4b66a",
+          "accent": "#ffdc9a"
+        }
+      },
+      "seed": 12660
+    },
+    {
+      "id": "hunt-surge-phase3",
+      "designKey": "nexus-hunt-surge",
+      "name": "Méduse des crues",
+      "phase": 3,
+      "model": "hunt",
+      "site": {
+        "id": "district/BRINK",
+        "universe": "BRINK",
+        "biome": "harbor",
+        "mode": "surge",
+        "title": [
+          "Raccourci des conteneurs",
+          "Container Shortcut"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Treuil de coque",
+              "Hull winch"
+            ],
+            "place": [
+              "Treuil de coque",
+              "Hull winch"
+            ],
+            "x": 0.3491430555555555,
+            "y": 0.6986744444444445,
+            "next": 1,
+            "charge": 20,
+            "pressure": 7
+          },
+          {
+            "label": [
+              "Ponton des douanes",
+              "Customs pier"
+            ],
+            "place": [
+              "Ponton des douanes",
+              "Customs pier"
+            ],
+            "x": 0.5097291666666667,
+            "y": 0.7582755555555556,
+            "next": 2,
+            "heal": 14
+          },
+          {
+            "label": [
+              "Criée",
+              "Fish auction"
+            ],
+            "place": [
+              "Criée · Cité des conteneurs de l’Arche",
+              "Fish auction · Ark Container City"
+            ],
+            "x": 0.6609184027777777,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "atb": 21
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "delay": 23
+        },
+        "color": "#ffdc9a",
+        "material": {
+          "surface": "deck",
+          "light": "#514a40",
+          "base": "#375f70",
+          "shade": "#091c28",
+          "metal": "#e4b66a",
+          "accent": "#ffdc9a"
+        }
+      },
+      "seed": 12660
+    },
+    {
+      "id": "suture-shard",
+      "designKey": "nexus-rift-shard",
+      "name": "Éclat",
+      "model": "suture",
+      "shard": 0,
+      "site": {
+        "id": "district/ASMRZ",
+        "universe": "ASMRZ",
+        "biome": "manor",
+        "mode": "signal",
+        "title": [
+          "Le bal à pas feutrés",
+          "Soft Step Waltz"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Horloge à balancier",
+              "Pendulum clock"
+            ],
+            "place": [
+              "Horloge à balancier",
+              "Pendulum clock"
+            ],
+            "x": 0.34958437499999995,
+            "y": 0.7026244444444445,
+            "next": 1,
+            "reset": true
+          },
+          {
+            "label": [
+              "Piano droit",
+              "Upright piano"
+            ],
+            "place": [
+              "Piano droit",
+              "Upright piano"
+            ],
+            "x": 0.5056388888888889,
+            "y": 0.7015711111111111,
+            "next": 2,
+            "delay": 19
+          },
+          {
+            "label": [
+              "Cour des fêtes",
+              "Ballroom court"
+            ],
+            "place": [
+              "Cour des fêtes · Manoir de Good Night",
+              "Ballroom court · Good Night mansion"
+            ],
+            "x": 0.6622100694444444,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "charge": 25,
+            "pressure": 13
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "heal": 23
+        },
+        "color": "#e2b283",
+        "material": {
+          "surface": "seals",
+          "light": "#473343",
+          "base": "#58384a",
+          "shade": "#201924",
+          "metal": "#bde3cf",
+          "accent": "#e2b283"
+        }
+      },
+      "seed": 63767
+    },
+    {
+      "id": "suture-core",
+      "designKey": "nexus-rift-core",
+      "name": "Cœur",
+      "model": "suture",
+      "shard": 3,
+      "site": {
+        "id": "district/ASMRZ",
+        "universe": "ASMRZ",
+        "biome": "manor",
+        "mode": "signal",
+        "title": [
+          "Le bal à pas feutrés",
+          "Soft Step Waltz"
+        ],
+        "limit": 2,
+        "nodes": [
+          {
+            "label": [
+              "Horloge à balancier",
+              "Pendulum clock"
+            ],
+            "place": [
+              "Horloge à balancier",
+              "Pendulum clock"
+            ],
+            "x": 0.34958437499999995,
+            "y": 0.7026244444444445,
+            "next": 1,
+            "reset": true
+          },
+          {
+            "label": [
+              "Piano droit",
+              "Upright piano"
+            ],
+            "place": [
+              "Piano droit",
+              "Upright piano"
+            ],
+            "x": 0.5056388888888889,
+            "y": 0.7015711111111111,
+            "next": 2,
+            "delay": 19
+          },
+          {
+            "label": [
+              "Cour des fêtes",
+              "Ballroom court"
+            ],
+            "place": [
+              "Cour des fêtes · Manoir de Good Night",
+              "Ballroom court · Good Night mansion"
+            ],
+            "x": 0.6622100694444444,
+            "y": 0.8204222222222223,
+            "next": 0,
+            "charge": 25,
+            "pressure": 13
+          }
+        ],
+        "hint": [
+          "Deux bornes. Suis la flèche dorée pour les enchaîner.",
+          "Two markers. Follow the gold arrow to link them."
+        ],
+        "link": {
+          "heal": 23
+        },
+        "color": "#e2b283",
+        "material": {
+          "surface": "seals",
+          "light": "#473343",
+          "base": "#58384a",
+          "shade": "#201924",
+          "metal": "#bde3cf",
+          "accent": "#e2b283"
+        }
+      },
+      "seed": 63767
+    }
+  ],
+  "scope": "Read-only captures of exact project Canvas renderers. 11 shared body models, 29 form examples; district palettes are fixtures, not unique franchise characters."
+}

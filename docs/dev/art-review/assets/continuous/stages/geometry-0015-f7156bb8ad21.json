@@ -1,0 +1,586 @@
+{
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "scope": "Read-only QA of manually traced current-output visible floor polygons. Low-alpha coverage does not prove top-surface planarity, canonical topology, occlusion, metric dimensions, final prop access or gameplay correctness. QA overlays do not modify native PNG assets.",
+  "counts": {
+    "polygons": 15,
+    "alphaCoveragePass": 15,
+    "canonicalMapApproved": 0,
+    "runtimeIntegrated": 0
+  },
+  "records": [
+    {
+      "entryId": "continuous-stage-cell-games-retake-walkable-platform",
+      "candidateSha256": "1873a7a440b68c6ce6cf723d7e97cd90467a9e4999af5f72d43107e5e61a21b3",
+      "supportPolygon": [
+        [
+          0.156,
+          0.223
+        ],
+        [
+          0.758,
+          0.223
+        ],
+        [
+          0.963,
+          0.744
+        ],
+        [
+          0.041,
+          0.744
+        ]
+      ],
+      "polygonPixels": 625848,
+      "lowAlpha128Pixels": 0,
+      "alphaCoveragePass": true,
+      "scope": "Approximate visible TOP surface of current image only; thin front edge excluded; not metric map.",
+      "canonicalMapApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "continuous-stage-ishimura-workshop-ground",
+      "candidateSha256": "739a5f76932d7f962b42b005dc8eacbbaef1324e68ad97385f2aa6e44866cf43",
+      "supportPolygon": [
+        [
+          0.031,
+          0.637
+        ],
+        [
+          0.636,
+          0.54
+        ],
+        [
+          0.965,
+          0.61
+        ],
+        [
+          0.939,
+          0.934
+        ],
+        [
+          0.078,
+          0.934
+        ]
+      ],
+      "polygonPixels": 497278,
+      "lowAlpha128Pixels": 0,
+      "alphaCoveragePass": true,
+      "scope": "Approximate inset polygon on the visible TOP metal floor only. Perspective is pictorial; trim thickness and reflections do not establish elevation or real dimensions.",
+      "canonicalMapApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "continuous-stage-rpd-main-hall-ground",
+      "candidateSha256": "f5871298554cf8883742b8c49b9228e2f1ea12424593efdf204649c36d56aa24",
+      "supportPolygon": [
+        [
+          0.019,
+          0.783
+        ],
+        [
+          0.265,
+          0.658
+        ],
+        [
+          0.733,
+          0.658
+        ],
+        [
+          0.979,
+          0.783
+        ],
+        [
+          0.979,
+          0.979
+        ],
+        [
+          0.019,
+          0.979
+        ]
+      ],
+      "polygonPixels": 438061,
+      "lowAlpha128Pixels": 0,
+      "alphaCoveragePass": true,
+      "scope": "Conservative central/front marble plane only. Rear wings and both staircase entrances deliberately excluded; no correspondence to unseen rooms is established.",
+      "canonicalMapApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "continuous-stage-spacesuit-airlock-ground",
+      "candidateSha256": "04799b10b9f549d7dfa1233adc46e4b9ac5c7810f0d6617d1852686a5edbdb33",
+      "supportPolygon": [
+        [
+          0.25,
+          0.704
+        ],
+        [
+          0.75,
+          0.704
+        ],
+        [
+          0.688,
+          0.876
+        ],
+        [
+          0.312,
+          0.876
+        ]
+      ],
+      "polygonPixels": 119560,
+      "lowAlpha128Pixels": 0,
+      "alphaCoveragePass": true,
+      "scope": "Conservative FRONT panel of corrected floor ring only. The centre is transparent because source equipment obscures that footprint; never bridge it as a pit-free full floor. Side/rear strips not yet included.",
+      "canonicalMapApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "continuous-stage-wrecked-airliner-outpost-ground",
+      "candidateSha256": "82ef1140eb5197953dfe9f6b0ed08df1faf5d04379d5fbeb64e9526fad00a4d4",
+      "supportPolygon": [
+        [
+          0.112,
+          0.549
+        ],
+        [
+          0.287,
+          0.529
+        ],
+        [
+          0.423,
+          0.605
+        ],
+        [
+          0.569,
+          0.665
+        ],
+        [
+          0.714,
+          0.603
+        ],
+        [
+          0.896,
+          0.581
+        ],
+        [
+          0.92,
+          0.7
+        ],
+        [
+          0.905,
+          0.78
+        ],
+        [
+          0.806,
+          0.843
+        ],
+        [
+          0.454,
+          0.868
+        ],
+        [
+          0.165,
+          0.825
+        ],
+        [
+          0.055,
+          0.706
+        ]
+      ],
+      "polygonPixels": 324705,
+      "lowAlpha128Pixels": 0,
+      "alphaCoveragePass": true,
+      "scope": "Conservative front dirt area only; rear mound, large rocks and dry brush excluded by inset approximation. No unseen outpost routes or driving metric map inferred.",
+      "canonicalMapApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "continuous-stage-zeffo-village-view-ground",
+      "candidateSha256": "d5666ab28833386033a082e859c14d2704a80d03b47ff6f12cef0a7c8bc8b1ef",
+      "supportPolygon": [
+        [
+          0.11,
+          0.63
+        ],
+        [
+          0.3,
+          0.54
+        ],
+        [
+          0.46,
+          0.51
+        ],
+        [
+          0.6,
+          0.53
+        ],
+        [
+          0.76,
+          0.62
+        ],
+        [
+          0.68,
+          0.79
+        ],
+        [
+          0.5,
+          0.9
+        ],
+        [
+          0.32,
+          0.88
+        ],
+        [
+          0.17,
+          0.82
+        ]
+      ],
+      "polygonPixels": 282975,
+      "lowAlpha128Pixels": 0,
+      "alphaCoveragePass": true,
+      "scope": "Conservative central/front visible rock ledge only. Upper-right stepped rocks and peripheral drops excluded. Roughness, step heights and off-camera village connections are not surveyed.",
+      "canonicalMapApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "continuous-stage-city17-square-ground",
+      "candidateSha256": "6b3bdd67b31fe726b6e2df20334cb261b10232689622d1552baa1c94a578d73a",
+      "supportPolygon": [
+        [
+          0.17,
+          0.448
+        ],
+        [
+          0.64,
+          0.448
+        ],
+        [
+          0.97,
+          0.533
+        ],
+        [
+          0.887,
+          0.904
+        ],
+        [
+          0.264,
+          0.904
+        ]
+      ],
+      "polygonPixels": 494797,
+      "lowAlpha128Pixels": 0,
+      "alphaCoveragePass": true,
+      "scope": "Visible flat plaza inset only. Left staircase and high/rear surfaces excluded, with no inferred stair traversal or City17 city-map topology.",
+      "canonicalMapApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "continuous-stage-dilapidated-exit-chamber-ground",
+      "candidateSha256": "dfa5e5b75be3ddcd7ec47bc52756535bfe30480e7b380253bd8fc3b383c07dbe",
+      "supportPolygon": [
+        [
+          0.12,
+          0.52
+        ],
+        [
+          0.29,
+          0.5
+        ],
+        [
+          0.35,
+          0.59
+        ],
+        [
+          0.28,
+          0.65
+        ],
+        [
+          0.24,
+          0.715
+        ],
+        [
+          0.14,
+          0.8
+        ],
+        [
+          0.04,
+          0.8
+        ]
+      ],
+      "polygonPixels": 85710,
+      "lowAlpha128Pixels": 0,
+      "alphaCoveragePass": true,
+      "scope": "Small conservative clear LEFT floor patch only. Right-hand pit, isolated rear slab, open joists and debris mound excluded. No invisible floor bridges or whole test-chamber reconstruction.",
+      "canonicalMapApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "continuous-stage-foundry-gantries-catwalk",
+      "candidateSha256": "c26775ff4aec4b6e7f55c5d0c762b8e245ca58d5d962473876124ea0762ef121",
+      "supportPolygon": [
+        [
+          0.16,
+          0.27
+        ],
+        [
+          0.39,
+          0.27
+        ],
+        [
+          0.418,
+          0.294
+        ],
+        [
+          0.555,
+          0.294
+        ],
+        [
+          0.584,
+          0.27
+        ],
+        [
+          0.75,
+          0.27
+        ],
+        [
+          0.769,
+          0.318
+        ],
+        [
+          0.57,
+          0.318
+        ],
+        [
+          0.5,
+          0.402
+        ],
+        [
+          0.43,
+          0.318
+        ],
+        [
+          0.16,
+          0.318
+        ]
+      ],
+      "polygonPixels": 49818,
+      "lowAlpha128Pixels": 0,
+      "alphaCoveragePass": true,
+      "scope": "Approximate top horizontal catwalk surface only. Right-hand descending stairs and railings excluded from the walkable outline; visible floor behind integral foreground railing needs proper actor occlusion before runtime approval. Surrounding alpha is real shaft void, never a hidden solid floor.",
+      "canonicalMapApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "continuous-stage-stone-gate-tower-ground",
+      "candidateSha256": "3676c1dc7895c67939bf44d47229c89748d15d8a0f259b7b8ce9dc7a80db122c",
+      "supportPolygon": [
+        [
+          0.443,
+          0.303
+        ],
+        [
+          0.565,
+          0.303
+        ],
+        [
+          0.894,
+          0.862
+        ],
+        [
+          0.105,
+          0.862
+        ]
+      ],
+      "polygonPixels": 401940,
+      "lowAlpha128Pixels": 0,
+      "alphaCoveragePass": true,
+      "scope": "Approximate TOP stone approach slab only. Front vertical trim excluded; no inferred continuation through the separate gate or to the unseen castle interior.",
+      "canonicalMapApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "continuous-stage-hogwarts-crest-hall-ground",
+      "candidateSha256": "9bb36ff853f2a89cb2599acf5f517b473820deb317a378a2e2d7ec884737f7c7",
+      "supportPolygon": [
+        [
+          0.237,
+          0.401
+        ],
+        [
+          0.76,
+          0.401
+        ],
+        [
+          0.966,
+          0.854
+        ],
+        [
+          0.033,
+          0.854
+        ]
+      ],
+      "polygonPixels": 520084,
+      "lowAlpha128Pixels": 0,
+      "alphaCoveragePass": true,
+      "scope": "Visible foreground hall stone floor TOP only. Separate stairway architecture, landings, doors and unseen rooms excluded. Pattern perspective is pictorial, no surveyed metric scale.",
+      "canonicalMapApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "continuous-stage-timekeepers-gate-platform-ground",
+      "candidateSha256": "4e5fa72d54f2dcc27c376b22436e850962b0679c00cd550503ab819a18a0cc81",
+      "supportPolygon": [
+        [
+          0.67,
+          0.24
+        ],
+        [
+          0.82,
+          0.25
+        ],
+        [
+          0.91,
+          0.38
+        ],
+        [
+          0.946,
+          0.56
+        ],
+        [
+          0.915,
+          0.72
+        ],
+        [
+          0.84,
+          0.82
+        ],
+        [
+          0.7,
+          0.9
+        ],
+        [
+          0.59,
+          0.88
+        ],
+        [
+          0.61,
+          0.71
+        ],
+        [
+          0.67,
+          0.54
+        ]
+      ],
+      "polygonPixels": 252903,
+      "lowAlpha128Pixels": 0,
+      "alphaCoveragePass": true,
+      "scope": "Conservative RIGHT flat apron only. Raised central ramp, perimeter handrails, left access spur and separate gate/controller placements excluded. No metric dimensions or unseen gate network topology inferred.",
+      "canonicalMapApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "continuous-oc-stage-neon_rainline_bazaar-ground",
+      "candidateSha256": "925ba22ec37ac3fd82abe0f4befd36b00f3c6cd71d9302ab801816e43aad7a0b",
+      "supportPolygon": [
+        [
+          0.267,
+          0.7
+        ],
+        [
+          0.646,
+          0.7
+        ],
+        [
+          0.688,
+          0.749
+        ],
+        [
+          0.665,
+          0.776
+        ],
+        [
+          0.243,
+          0.776
+        ],
+        [
+          0.229,
+          0.751
+        ]
+      ],
+      "polygonPixels": 52091,
+      "lowAlpha128Pixels": 0,
+      "alphaCoveragePass": true,
+      "scope": "Main polygon is a conservative inset on the foreground CENTRAL platform top only. Additional polygons mark detached top-surface patches for future Smash tests; vertical heights, jumps, moving platform paths and world collisions remain unverified. No floor across transparent gaps or acid hazard.",
+      "canonicalMapApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "continuous-oc-stage-neon_helix_memory_vault-ground",
+      "candidateSha256": "2788655c46da07dff2daaa4d06eac092609b473732ad1e9334ab05cd05125122",
+      "supportPolygon": [
+        [
+          0.5,
+          0.1
+        ],
+        [
+          0.965,
+          0.542
+        ],
+        [
+          0.553,
+          0.945
+        ],
+        [
+          0.427,
+          0.945
+        ],
+        [
+          0.035,
+          0.547
+        ]
+      ],
+      "polygonPixels": 658346,
+      "lowAlpha128Pixels": 0,
+      "alphaCoveragePass": true,
+      "scope": "Current candidate visible floor slab only, before separate server/terminal/cover placement. Source-occluded pedestal/cover areas have been filled by the model and remain inferred, not canon-certified. Final tactical access and obstruction graph require actual prop placement and gameplay tests.",
+      "canonicalMapApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "continuous-oc-stage-neon_omnia_cathedral-ground",
+      "candidateSha256": "8cabde36d03847a51a6c371655291f37688593ad3575a2753ee0b28f06254073",
+      "supportPolygon": [
+        [
+          0.305,
+          0.684
+        ],
+        [
+          0.694,
+          0.684
+        ],
+        [
+          0.835,
+          0.907
+        ],
+        [
+          0.157,
+          0.907
+        ]
+      ],
+      "polygonPixels": 188317,
+      "lowAlpha128Pixels": 0,
+      "alphaCoveragePass": true,
+      "scope": "Conservative inset on the foreground cyan-grid battle plane only. Front notch, rim, rear stairs, beacons and architectural void excluded. No coordinates of original boss, hidden full map or unseen rear circulation inferred.",
+      "canonicalMapApproved": false,
+      "runtimeIntegrated": false
+    }
+  ],
+  "previews": [
+    {
+      "src": "assets/continuous/stages/geometry-0015-f7156bb8ad21-page01-contact.jpg",
+      "sha256": "adac58f714bcf626e78aa9d11d6eb36d83d57942742b225810debcee4bbbcc75"
+    },
+    {
+      "src": "assets/continuous/stages/geometry-0015-f7156bb8ad21-page02-contact.jpg",
+      "sha256": "3b8f42684b3cf0f5955a6b940aee628e41f960c1e449b31707ab94786615e614"
+    }
+  ]
+}

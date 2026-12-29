@@ -46,6 +46,9 @@ def events(row):
     history = row.get('generationEvents') or row.get('attempts') or row['generation'].get('events') or []
     if history:
         return history
+    # Stage journals retain prior native attempts separately from the current one.
+    if row.get('candidateHistory'):
+        return [*row['candidateHistory'], {'generation': row['generation'], 'candidate': row.get('candidate')}]
     return [{'generation': row['generation'], 'candidate': row.get('candidate')}]
 
 

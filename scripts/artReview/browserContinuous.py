@@ -38,6 +38,7 @@ def run(args):
                 page.screenshot(path=str(args.output/f'production-{width}.png'))
                 check_roster(page)
                 check_frames(page,data['entries'])
+                check_history(page,data['entries'])
                 check_floor(page,data['entries'])
                 page.screenshot(path=str(args.output/f'floor-{width}.png'))
                 assets = sorted({r['candidate']['src'] for r in data['entries'] if r.get('candidate')})
@@ -145,6 +146,29 @@ def check_floor(page,rows):
     page.wait_for_timeout(100)
     assert abs(float(bench.get_attribute('data-foot-x'))-stopped)<.001,'repeat relatched input'
     page.keyboard.up('ArrowRight')
+
+def check_history(page,rows):
+    def versions(row):return [e for e in [*(row.get('attempts') or row.get('generationEvents') or []),*row.get('candidateHistory',[])] if e.get('candidate') and e['candidate']['sha256']!=row.get('candidate',{}).get('sha256')]
+    for row in [next(r for r in rows if r['category']=='sprite' and versions(r)),next(r for r in rows if r['lane']=='stages' and versions(r))]:
+        old=versions(row)[0]['candidate']
+        page.locator('#search').fill(row['id'])
+        page.locator('.card button').click()
+        page.locator('#attempt-version').select_option('0')
+        expect(page.locator('#bench-canvas')).to_have_attribute('data-source',old['src'])
+        expect(page.locator('#play')).to_be_disabled()
+        expect(page.locator('#bench-status')).to_contain_text('Tentative conservée')
+        if row['lane']=='stages':expect(page.locator('#bench-canvas')).to_have_attribute('data-moving-surface','false')
+        page.wait_for_timeout(80)
+        expect(page.locator('#bench-canvas')).to_have_attribute('data-source',old['src'])
+        page.locator('#attempt-version').select_option('')
+    atlas=next(r for r in rows if r.get('candidate') and r.get('layout',{}).get('columns')==2 and len(r.get('renderContract',{}).get('frames',[]))==4)
+    page.locator('#search').fill(atlas['id'])
+    page.locator('.card button').click()
+    page.locator('#step').click();page.locator('#step').click()
+    expect(page.locator('#bench-canvas')).to_have_attribute('data-frame','2')
+    assert atlas['renderContract']['frames'][2]['sourceRect']['y']>0
+    page.reload(wait_until='networkidle')
+    expect(page.locator('#bench-canvas')).to_have_attribute('data-item',atlas['id'])
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)
