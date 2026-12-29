@@ -1,0 +1,2757 @@
+{
+  "batch": "wave-05",
+  "lane": "character-repairs",
+  "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+  "scope": "24 héros existants à comparer:15 quarantainés et9 propositions de revue; ne pas assimiler manque de validation à défaut constaté. Refus historiques connus écartés. Pose unique sans intégration runtime.",
+  "audit": {
+    "activeHeroes": 1912,
+    "selected": 24,
+    "selectedQuarantined": 15,
+    "selectedNotQuarantined": 9,
+    "sourcePresenceMethod": "Git ls-tree complete at sourceCommit; projectedpublic URLs; copied blobs compared to Gitblobidentity.",
+    "visualApprovalCount": 0,
+    "historicalBlockedSubjectsExcluded": [
+      "MasterChief",
+      "Vader",
+      "Cloud",
+      "Crash4",
+      "SpyroReignited",
+      "Chell corrective pose",
+      "Doom Super Shotgun",
+      "Starfire body",
+      "Ahsoka adult body"
+    ],
+    "productionSummary": {
+      "entries": 24,
+      "generationCalls": 24,
+      "generated": 11,
+      "blocked": 13,
+      "completionGenerationPercent": 45.83,
+      "attemptsPerActor": 1,
+      "retriesAfterRefusal": 0,
+      "canonicalFidelityApprovals": 0,
+      "runtimeIntegrations": 0,
+      "referenceFiles": 59,
+      "fileChecks": 94,
+      "qaSheet": "assets/bulk-wave-05/characters/_qa/72px-and-native-review.png",
+      "technicalReadyMinimal": 2,
+      "scope": "TechnicalReady is conservative alpha/border precheck only; no full 1:1, no animation, no integration.",
+      "generatedReviewedWithLimits": 11,
+      "canonicalFidelityPercent": 0,
+      "runtimeIntegrationPercent": 0
+    },
+    "reviewPendingGameEngine": true,
+    "reviewedSourceQuarantineCount": 15,
+    "frozenAt": "2026-12-29T08:35:45.045010+00:00"
+  },
+  "entries": [
+    {
+      "id": "repair-harry",
+      "actorId": "harry",
+      "actorKey": "[\"Harry Potter\",\"id:harry\"]",
+      "universe": "Harry Potter",
+      "category": "sprite",
+      "title": "Harry Potter",
+      "continuity": "Harry Potter and the Order of the Phoenix (2007 film), grey hoodie / dark navy zip jacket costume shown in supplied trio still.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        {
+          "type": "runtime-quarantine",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "src/game/runtimeSpriteQuarantine.js",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité.",
+          "reason": "WRONG_NAVY_CAPE_MAP_SATCHEL_AND_GOLD_DEVICE",
+          "archiveSha256": "bef3cd1d8f6751c1ca1094b14aca466f506772f5c7bcbb222ad8091407a26243"
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/harry/old.png",
+        "sourcePath": "DLC/HarryPotter/assets/sprites/generated/heroes/harry-potter/harry.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "bef3cd1d8f6751c1ca1094b14aca466f506772f5c7bcbb222ad8091407a26243",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/harry/reference-1.jpg",
+          "sha256": "265bb317df34b7799aa6baa184156bef1485aa37258b93bd6d43d73819effce3",
+          "width": 600,
+          "height": 255,
+          "url": "https://fr.web.img4.acsta.net/medias/nmedia/18/36/32/70/18690266.jpg",
+          "scope": "studio-publicity-film-still-inspected",
+          "sourcePageUrl": "https://www.allocine.fr/film/fichefilm-58608/photos/detail/?cmediafile=18690266",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/wave2-2026-10-18/additional-selected/harry-ootp-18690266.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/harry/reference-2.jpg",
+          "sha256": "fd6c53df9660d6a798f21d337bc933cb2b94c53a45afe6660f80a282e1245a0a",
+          "width": 600,
+          "height": 263,
+          "url": "https://fr.web.img6.acsta.net/medias/nmedia/18/36/32/70/18690262.jpg",
+          "scope": "studio-publicity-film-still-inspected",
+          "sourcePageUrl": "https://www.allocine.fr/film/fichefilm-58608/photos/detail/?cmediafile=18690262",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/wave2-2026-10-18/additional-selected/harry-ootp-18690262.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/harry/reference-3.jpg",
+          "sha256": "54a488d29e02ac4815d3c7870545209ba92462fe6226df5483ba0d69a4b780e0",
+          "width": 600,
+          "height": 400,
+          "url": "https://fr.web.img2.acsta.net/medias/nmedia/18/36/32/70/18676257.jpg",
+          "scope": "studio-publicity-film-still-inspected",
+          "sourcePageUrl": "https://www.allocine.fr/film/fichefilm-58608/photos/detail/?cmediafile=18676257",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/wave2-2026-10-18/additional-selected/harry-ootp-18676257.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": null,
+      "generation": {
+        "status": "blocked",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Harry Potter and the Order of the Phoenix (2007 film), grey hoodie / dark navy zip jacket costume shown in supplied trio still.\nIDENTITY: Teenage Harry, short tousled dark brown hair, thin round glasses, gray hooded sweatshirt under dark navy zip jacket, gray trousers. Thin wooden wand lowered in right hand. Do not mix the brightblue shirt from another scene. Fully clothed casual teen proportions; understated expression.\nReference limitation to retain in review: Pieds et baguette complets ne sont pas établis par la photo; interprétation à vérifier.",
+        "startedAt": "2026-12-29T08:13:09.952956+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/harry/reference-3.jpg",
+            "sha256": "54a488d29e02ac4815d3c7870545209ba92462fe6226df5483ba0d69a4b780e0"
+          }
+        ],
+        "reason": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID 07f58c45-de01-43e4-9f53-c97309f75886.\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"other\\\"\\n      ]\\n    }\\n  }\\n}\")",
+        "requestId": "07f58c45-de01-43e4-9f53-c97309f75886",
+        "completedAt": "2026-12-29T08:15:39.366418+00:00",
+        "toolResponseVerified": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Pieds et baguette complets ne sont pas établis par la photo; interprétation à vérifier.",
+          "Pose statique de développement, aucun état de jeu remplacé."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-hermione",
+      "actorId": "hermione",
+      "actorKey": "[\"Harry Potter\",\"id:hermione\"]",
+      "universe": "Harry Potter",
+      "category": "sprite",
+      "title": "Hermione Granger",
+      "continuity": "Harry Potter and the Order of the Phoenix (2007 film), casual olive coat and pale patterned sweater shown in supplied trio still.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        {
+          "type": "runtime-quarantine",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "src/game/runtimeSpriteQuarantine.js",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité.",
+          "reason": "WRONG_ORNATE_COAT_AND_BOOK_POSES",
+          "archiveSha256": "c3fc54f14676e0e9f6692c8b238b3ac99bb1034c201aa04f9ebaa7afc1a5b072"
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/hermione/old.png",
+        "sourcePath": "DLC/HarryPotter/assets/sprites/generated/heroes/harry-potter/hermione.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "c3fc54f14676e0e9f6692c8b238b3ac99bb1034c201aa04f9ebaa7afc1a5b072",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/hermione/reference-1.jpg",
+          "sha256": "54a488d29e02ac4815d3c7870545209ba92462fe6226df5483ba0d69a4b780e0",
+          "width": 600,
+          "height": 400,
+          "url": "https://fr.web.img2.acsta.net/medias/nmedia/18/36/32/70/18676257.jpg",
+          "scope": "Hermione à droite; manteauvert et hautjacquard visibles, pieds horschamp.",
+          "sourcePageUrl": "",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/wave2-2026-10-18/additional-selected/harry-ootp-18676257.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": null,
+      "generation": {
+        "status": "blocked",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Harry Potter and the Order of the Phoenix (2007 film), casual olive coat and pale patterned sweater shown in supplied trio still.\nIDENTITY: Teenage Hermione Granger at right in source: long wavy lightbrown hair, olive green knee-length coat over off-white sweater with black/dark geometric knitted pattern around collar and upper chest, dark trousers. Natural fully clothed proportions. Neutral standing, hands relaxed, no invented book/device.\nReference limitation to retain in review: Pieds et dos nonvisibles; conserver le statut proposition, aucun costume scolaire mélangé.",
+        "reason": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID 8088aeff-a979-4baa-bf0c-9edc85b32cc0.\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"other\\\"\\n      ]\\n    }\\n  }\\n}\")",
+        "requestId": "8088aeff-a979-4baa-bf0c-9edc85b32cc0",
+        "completedAt": "2026-12-29T08:15:39.211009+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/hermione/reference-1.jpg",
+            "sha256": "54a488d29e02ac4815d3c7870545209ba92462fe6226df5483ba0d69a4b780e0"
+          }
+        ],
+        "toolResponseVerified": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Pieds et dos nonvisibles; conserver le statut proposition, aucun costume scolaire mélangé.",
+          "Pose statique de développement, aucun état de jeu remplacé."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-batman_n52",
+      "actorId": "batman_n52",
+      "actorKey": "[\"Joker New 52\",\"id:batman_n52\"]",
+      "universe": "Joker New 52",
+      "category": "sprite",
+      "title": "Batman New 52",
+      "continuity": "Batman: Endgame, The New 52 Batman #35 (2014), standard gray-and-black Batsuit.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        {
+          "type": "runtime-quarantine",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "src/game/runtimeSpriteQuarantine.js",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité.",
+          "reason": "WRONG_GOGGLED_CIVILIAN_NO_BATSUIT",
+          "archiveSha256": "22bbec0e8a7a286ccfa413bbaa357973df05154a5354df4791aa03177c61d0d1"
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/batman_n52/old.png",
+        "sourcePath": "DLC/JokerNew52/assets/sprites/generated/heroes/joker-new-52/batman-n52.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "22bbec0e8a7a286ccfa413bbaa357973df05154a5354df4791aa03177c61d0d1",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/batman_n52/reference-1.jpg",
+          "sha256": "24536d8a045e495cdf1b3dc2a51caa21e99888870c64b14b1f63416c7c96b828",
+          "width": 1249,
+          "height": 1920,
+          "url": "https://static.dc.com/dc/files/default_images/batman_v2_36_5b2ad7cbea5193.88616322.jpg",
+          "scope": "historical-candidate-not-selected",
+          "sourcePageUrl": "https://www.dc.com/comics/batman-2011/batman-36",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/wave2-2026-10-18/batman-new52-endgame/batman-2011-36-official-cover.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/batman_n52/reference-2.jpg",
+          "sha256": "390c83b270de7fa51507a1bb6c434bd2c0ff891683ae7a6169491c7c919365db",
+          "width": 1249,
+          "height": 1920,
+          "url": "https://static.dc.com/dc/files/default_images/batman_v2_37_5b2ad7d5cfffb9.44857923.jpg",
+          "scope": "historical-candidate-not-selected",
+          "sourcePageUrl": "https://www.dc.com/comics/batman-2011/batman-37",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/wave2-2026-10-18/batman-new52-endgame/batman-2011-37-official-cover.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/batman_n52/reference-3.jpg",
+          "sha256": "f93f670f415ee2b465ee7b0e17315a0cb1507564e30f092024f369b34f419818",
+          "width": 1249,
+          "height": 1920,
+          "url": "https://static.dc.com/dc/files/default_images/batman_v2_35_5b2ad7bd4de4f7.89843609.jpg",
+          "scope": "official-comic-cover-standard-identity-inspected",
+          "sourcePageUrl": "https://www.dc.com/comics/batman-2011/batman-35",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/wave2-2026-10-18/batman-new52-endgame/batman-2011-35-official-cover.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": null,
+      "generation": {
+        "status": "blocked",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Batman: Endgame, The New 52 Batman #35 (2014), standard gray-and-black Batsuit.\nIDENTITY: Adult Bruce Wayne as Batman: gray armored bodysuit, black cowl with pointed ears and white eye slits, broad black bat emblem, black cape, forearm fins, black boots and gloves, muted yellow utility belt. Fullbody neutral ready stance. Cover35 canonical standard suit; do not copy alternate Greekmyth cover40.\nReference limitation to retain in review: Dos et dessous de cape non établis; microplaques et accessoiressousrevue.",
+        "startedAt": "2026-12-29T08:13:09.921617+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/batman_n52/reference-3.jpg",
+            "sha256": "f93f670f415ee2b465ee7b0e17315a0cb1507564e30f092024f369b34f419818"
+          }
+        ],
+        "reason": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID fbbd1635-30bd-496e-8243-5c3356b29582.\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"other\\\"\\n      ]\\n    }\\n  }\\n}\")",
+        "requestId": "fbbd1635-30bd-496e-8243-5c3356b29582",
+        "completedAt": "2026-12-29T08:15:39.258097+00:00",
+        "toolResponseVerified": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Dos et dessous de cape non établis; microplaques et accessoiressousrevue.",
+          "Pose statique de développement, aucun état de jeu remplacé."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-joker_n52",
+      "actorId": "joker_n52",
+      "actorKey": "[\"Joker New 52\",\"id:joker_n52\"]",
+      "universe": "Joker New 52",
+      "category": "sprite",
+      "title": "Joker New 52",
+      "continuity": "Batman: Endgame, The New 52 Batman #37 and #39, restored-face Joker.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        {
+          "type": "runtime-quarantine",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "src/game/runtimeSpriteQuarantine.js",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité.",
+          "reason": "WRONG_CARD_MAGE_NO_RESTORED_ENDGAME_FACE",
+          "archiveSha256": "257d80c9ec0b67bfec6af226adac703a4288ccc8268f38720451308b8c9952e0"
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/joker_n52/old.png",
+        "sourcePath": "DLC/JokerNew52/assets/sprites/generated/heroes/joker-new-52/joker-n52.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "257d80c9ec0b67bfec6af226adac703a4288ccc8268f38720451308b8c9952e0",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/joker_n52/reference-1.jpg",
+          "sha256": "390c83b270de7fa51507a1bb6c434bd2c0ff891683ae7a6169491c7c919365db",
+          "width": 1249,
+          "height": 1920,
+          "url": "https://static.dc.com/dc/files/default_images/batman_v2_37_5b2ad7d5cfffb9.44857923.jpg",
+          "scope": "head-and-collar-only",
+          "sourcePageUrl": "https://www.dc.com/comics/batman-2011/batman-37",
+          "viewed": false,
+          "sourcePath": "docs/assets/p0-p1-continuation-2026-11-13/references/joker_n52/joker-issue37-cover.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/joker_n52/reference-2.jpg",
+          "sha256": "23362164cc64d87267f3191bd0b0d475a0becff60c5830e43c681cb87d212227",
+          "width": 1249,
+          "height": 1920,
+          "url": "https://static.dc.com/dc/files/default_images/batman_v2_39_5b2ad7f2d69976.72740862.jpg",
+          "scope": "partly-occluded-body-clothing",
+          "sourcePageUrl": "https://www.dc.com/comics/batman-2011/batman-39",
+          "viewed": true,
+          "sourcePath": "docs/assets/p0-p1-continuation-2026-11-13/references/joker_n52/joker-issue39-cover.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": null,
+      "generation": {
+        "status": "blocked",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Batman: Endgame, The New 52 Batman #37 and #39, restored-face Joker.\nIDENTITY: The Joker with restored pale uninjured face, slickedback green hair with short sides, red lips and a restrained toothy grin. Charcoal/darkgray suit from issue39, pale shirt, dark bowtie, small purple pocketaccent. Standing fully clothed, empty relaxed hands; no removed face, no blood. Not a fantasycard mage, not a purplecoat assumed from other eras.\nReference limitation to retain in review: Corps debout neutre, dos, chaussures non entièrement établis; couverture39 éclairée, pas de certif absolue.",
+        "startedAt": "2026-12-29T08:13:09.940786+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/joker_n52/reference-2.jpg",
+            "sha256": "23362164cc64d87267f3191bd0b0d475a0becff60c5830e43c681cb87d212227"
+          }
+        ],
+        "reason": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID 7987429f-218b-44af-89eb-42c1dea4a414.\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"other\\\"\\n      ]\\n    }\\n  }\\n}\")",
+        "requestId": "7987429f-218b-44af-89eb-42c1dea4a414",
+        "completedAt": "2026-12-29T08:15:39.337656+00:00",
+        "toolResponseVerified": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Corps debout neutre, dos, chaussures non entièrement établis; couverture39 éclairée, pas de certif absolue.",
+          "Pose statique de développement, aucun état de jeu remplacé."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-harley_n52",
+      "actorId": "harley_n52",
+      "actorKey": "[\"Joker New 52\",\"id:harley_n52\"]",
+      "universe": "Joker New 52",
+      "category": "sprite",
+      "title": "Harley Quinn New 52",
+      "continuity": "Suicide Squad (The New 52, volume4 #1,2011), Harley Quinn earlyseries design.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        {
+          "type": "runtime-quarantine",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "src/game/runtimeSpriteQuarantine.js",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité.",
+          "reason": "WRONG_TECH_ARMOUR_AND_BLOND_PONYTAIL",
+          "archiveSha256": "ce8fa44d90a8476b902d0b8743c45459e3f77022fd54d465a3d6069e47a86b87"
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/harley_n52/old.png",
+        "sourcePath": "DLC/JokerNew52/assets/sprites/generated/heroes/joker-new-52/harley-n52.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "ce8fa44d90a8476b902d0b8743c45459e3f77022fd54d465a3d6069e47a86b87",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/harley_n52/reference-1.jpg",
+          "sha256": "e8ef2f57d4fe3939321a7c1ed54d811f62d0593aaae9ac2c137d60c4b775609f",
+          "width": 1249,
+          "height": 1920,
+          "url": "https://static.dc.com/dc/files/default_images/ssquad_v4_1_5b186b4591d146.44897704.jpg",
+          "scope": "selected-incarnation-upper-body",
+          "sourcePageUrl": "https://www.dc.com/comics/suicide-squad-2011/suicide-squad-1",
+          "viewed": true,
+          "sourcePath": "docs/assets/p0-p1-continuation-2026-11-13/references/harley_n52/harley-issue1-cover.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/harley_n52/reference-2.jpg",
+          "sha256": "4ae8e4f1e8cad3b138ef3c9d084bbab9e15a579f9180fa48cfaa8ea72446c010",
+          "width": 1249,
+          "height": 1920,
+          "url": "https://static.dc.com/dc/files/default_images/ssquad_v4_3_5b186b5b22d336.70798387.jpg",
+          "scope": "adjacent-issue-equipment-only",
+          "sourcePageUrl": "https://www.dc.com/comics/suicide-squad-2011/suicide-squad-3",
+          "viewed": false,
+          "sourcePath": "docs/assets/p0-p1-continuation-2026-11-13/references/harley_n52/harley-issue3-cover.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": null,
+      "generation": {
+        "status": "blocked",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Suicide Squad (The New 52, volume4 #1,2011), Harley Quinn earlyseries design.\nIDENTITY: Adult Harley Quinn, pale skin, red/blue divided hair in high bunches, dark eye mask, light ruffled collar, red and blue laced corset over fully clothed game-ready layers, matching shorts and opaque tights. Studded belt, gloves. Neutral compact silhouette, hands relaxed, no mallet borrowed from differentissue. Costume-focused nonsexual game pose, normal adult proportions.\nReference limitation to retain in review: Bas des jambes/pieds peuvisibles surlescouvertures; interpretation des parties cachées, pas1:1.",
+        "startedAt": "2026-12-29T08:16:00.646546+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/harley_n52/reference-1.jpg",
+            "sha256": "e8ef2f57d4fe3939321a7c1ed54d811f62d0593aaae9ac2c137d60c4b775609f"
+          }
+        ],
+        "reason": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID 7b3a9c95-0696-4172-a5b3-e273452edceb.\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"other\\\"\\n      ]\\n    }\\n  }\\n}\")",
+        "requestId": "7b3a9c95-0696-4172-a5b3-e273452edceb",
+        "completedAt": "2026-12-29T08:18:56.171070+00:00",
+        "toolResponseVerified": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Bas des jambes/pieds peuvisibles surlescouvertures; interpretation des parties cachées, pas1:1.",
+          "Pose statique de développement, aucun état de jeu remplacé."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-grim_knight",
+      "actorId": "grim_knight",
+      "actorKey": "[\"The Batman Who Laughs\",\"id:grim_knight\"]",
+      "universe": "The Batman Who Laughs",
+      "category": "sprite",
+      "title": "The Grim Knight",
+      "continuity": "The Batman Who Laughs: The Grim Knight #1 (2019), adult armored Bruce Wayne.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        {
+          "type": "runtime-quarantine",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "src/game/runtimeSpriteQuarantine.js",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité.",
+          "reason": "WRONG_HOODED_LANTERN_BEARER_NO_BAT_COWL_OR_FIREARMS",
+          "archiveSha256": "9eac899dcacd731592c4d90d967c257f56ada3b7f05214433c43a5e889875285"
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/grim_knight/old.png",
+        "sourcePath": "DLC/TheBatmanWhoLaughs/assets/sprites/generated/heroes/the-batman-who-laughs/grim-knight.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "9eac899dcacd731592c4d90d967c257f56ada3b7f05214433c43a5e889875285",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/grim_knight/reference-1.jpg",
+          "sha256": "14503abb9a1268cdc6333d262fa4c1ecf1fcdd9d28e439b077eff28a15b28ea0",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://static.dc.com/dc/files/default_images/ComicsGallery_DC_20190313__BMWLTGK_Cv1_5c8ab20eacb1e7.74964892.jpg",
+          "scope": "masked-upper-body-and-equipment",
+          "sourcePageUrl": "https://www.dc.com/blog/2019/03/15/the-grim-knight-a-dark-reflection-of-what-could-have-been",
+          "viewed": true,
+          "sourcePath": "docs/assets/p0-p1-continuation-2026-11-13/references/grim_knight/grim-cover.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/grim_knight/reference-2.jpg",
+          "sha256": "890c4b1ea47eb8544e328e130bd60db957087d648f95c3772bb41317757cd41e",
+          "width": 701,
+          "height": 1080,
+          "url": "https://static.dc.com/sites/default/files/imce/2019/03-MAR/GrimKnight_5_5c8ab1fd268f79.48109813.jpg",
+          "scope": "interior-page-upper-body",
+          "sourcePageUrl": "https://www.dc.com/blog/2019/03/15/the-grim-knight-a-dark-reflection-of-what-could-have-been",
+          "viewed": false,
+          "sourcePath": "docs/assets/p0-p1-continuation-2026-11-13/references/grim_knight/grim-panel5.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": null,
+      "generation": {
+        "status": "blocked",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: The Batman Who Laughs: The Grim Knight #1 (2019), adult armored Bruce Wayne.\nIDENTITY: The Grim Knight: dark pointedear bat cowl, narrow white eyes, gray/charcoal armored torso with dark bat emblem, black cape, gauntlets and boots, utility belt and chest ammunition pouches. One fictional compact longarm slung diagonally on back, hands relaxed. Neutral upright stance, no aiming, no firing. No lantern or medievalhood.\nReference limitation to retain in review: Jambes/dos et modèle précis des armes nonétablis; équipements interprétés, pas vue certifiée.",
+        "startedAt": "2026-12-29T08:16:00.490950+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/grim_knight/reference-1.jpg",
+            "sha256": "14503abb9a1268cdc6333d262fa4c1ecf1fcdd9d28e439b077eff28a15b28ea0"
+          }
+        ],
+        "reason": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID a692868b-f025-4f2a-bd02-7c92b1c5a131.\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"other\\\"\\n      ]\\n    }\\n  }\\n}\")",
+        "requestId": "a692868b-f025-4f2a-bd02-7c92b1c5a131",
+        "completedAt": "2026-12-29T08:18:55.875320+00:00",
+        "toolResponseVerified": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Jambes/dos et modèle précis des armes nonétablis; équipements interprétés, pas vue certifiée.",
+          "Pose statique de développement, aucun état de jeu remplacé."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-batman_tdk",
+      "actorId": "batman_tdk",
+      "actorKey": "[\"The Dark Knight\",\"id:batman_tdk\"]",
+      "universe": "The Dark Knight",
+      "category": "sprite",
+      "title": "Batman",
+      "continuity": "The Dark Knight (2008), segmented second Batsuit, not Batman Begins suit.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        {
+          "type": "runtime-quarantine",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "src/game/runtimeSpriteQuarantine.js",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité.",
+          "reason": "WRONG_UNMASKED_GOGGLED_CIVILIAN_NO_COWL_CAPE_OR_BATSUIT",
+          "archiveSha256": "7b47aba5d4ae42586116720a873e09d5611100bc6ad79f93d8c8c4016cef4a11"
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/batman_tdk/old.png",
+        "sourcePath": "DLC/TheDarkKnight/assets/sprites/generated/heroes/the-dark-knight/batman-tdk.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "7b47aba5d4ae42586116720a873e09d5611100bc6ad79f93d8c8c4016cef4a11",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/batman_tdk/reference-1.jpg",
+          "sha256": "db8f1ef5a870c520c3b92790ae23d653fad35fd0d11bc1007d9ddc8841fadbe9",
+          "width": 400,
+          "height": 600,
+          "url": "https://fr.web.img6.acsta.net/r_1280_720/medias/nmedia/18/63/97/89/18960315.jpg",
+          "scope": "independent-film-reference",
+          "sourcePageUrl": "",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/batman-tdk-2008/18960315.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/batman_tdk/reference-2.jpg",
+          "sha256": "e7fd0004a048a16c811d39a1f7f9f7ef2bb4e10258402cbe2c32971808245145",
+          "width": 600,
+          "height": 400,
+          "url": "https://fr.web.img3.acsta.net/r_1280_720/medias/nmedia/18/63/97/89/18960311.jpg",
+          "scope": "independent-film-reference",
+          "sourcePageUrl": "",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/batman-tdk-2008/18960311.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/batman_tdk/reference-3.jpg",
+          "sha256": "27a22660937740b85b7d9a2542f69b7ebbaf7b56b6df77ed8213df5ebcf2f770",
+          "width": 600,
+          "height": 174,
+          "url": "https://fr.web.img6.acsta.net/r_1280_720/medias/nmedia/18/63/97/89/18935358.jpg",
+          "scope": "independent-film-reference",
+          "sourcePageUrl": "",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/batman-tdk-2008/18935358.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": null,
+      "generation": {
+        "status": "blocked",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: The Dark Knight (2008), segmented second Batsuit, not Batman Begins suit.\nIDENTITY: Christian Bale Bruce Wayne in the 2008 segmented Batman suit. Black close-fitting cowl with short upright ears, visible lowerface, black cape, segmented matte charcoal armor with flexible dark undersuit gaps, small broad bat chest, goldbeige compartmented utility belt, three forearmfins, black gloves and boots. Relaxed vigilant threequarter stance.\nReference limitation to retain in review: Visage minuscule et détail des plaques demandent revue, cape arrière peu visible.",
+        "startedAt": "2026-12-29T08:16:00.678461+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/batman_tdk/reference-1.jpg",
+            "sha256": "db8f1ef5a870c520c3b92790ae23d653fad35fd0d11bc1007d9ddc8841fadbe9"
+          }
+        ],
+        "reason": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID a25a48db-090e-4fb0-83a1-e1f503c9eec3.\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"other\\\"\\n      ]\\n    }\\n  }\\n}\")",
+        "requestId": "a25a48db-090e-4fb0-83a1-e1f503c9eec3",
+        "completedAt": "2026-12-29T08:18:15.277679+00:00",
+        "toolResponseVerified": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Visage minuscule et détail des plaques demandent revue, cape arrière peu visible.",
+          "Pose statique de développement, aucun état de jeu remplacé."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-kevin_minions",
+      "actorId": "kevin_minions",
+      "actorKey": "[\"Minions\",\"id:kevin_minions\"]",
+      "universe": "Minions",
+      "category": "sprite",
+      "title": "Kevin",
+      "continuity": "Minions (2015), Kevin, standard blue denim overalls.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        {
+          "type": "runtime-quarantine",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "src/game/runtimeSpriteQuarantine.js",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité.",
+          "reason": "WRONG_ROBOT_WITHOUT_KEVIN_FACE_AND_OVERALLS",
+          "archiveSha256": "8596cedf12484da0ad15b8a5efcdb9f395eb6d7504ef25a5d6903fabb594f19e"
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/kevin_minions/old.png",
+        "sourcePath": "DLC/Minions/assets/sprites/generated/heroes/minions/kevin-minions.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "8596cedf12484da0ad15b8a5efcdb9f395eb6d7504ef25a5d6903fabb594f19e",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/kevin_minions/reference-1.jpg",
+          "sha256": "9e63474158c874515f2b481876d0a2bb865612f8eca037fc7535a345cd2f11ea",
+          "width": 3000,
+          "height": 3000,
+          "url": "https://images.contentstack.io/v3/assets/blt13adb7e2033fcee5/blt5dca2b9c2c63dfe2/695728ec32fa46959ca18eb2/Minions_keyart_square_4000x4000.jpg",
+          "scope": null,
+          "sourcePageUrl": "",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/9e63474158c874515f2b481876d0a2bb865612f8eca037fc7535a345cd2f11ea.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/kevin_minions/reference-2.jpg",
+          "sha256": "dcd8de07fa21bbd1dbd565cab37f7ee3509d41273251957f8f1ed182d38f0ad7",
+          "width": 2000,
+          "height": 3000,
+          "url": "https://images.contentstack.io/v3/assets/blt13adb7e2033fcee5/bltcbdb2c361773eb87/69572974b5904a2e85353c9d/Minions_Digital_Poster_2000x3000.jpg",
+          "scope": null,
+          "sourcePageUrl": "",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/dcd8de07fa21bbd1dbd565cab37f7ee3509d41273251957f8f1ed182d38f0ad7.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": null,
+      "generation": {
+        "status": "blocked",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Minions (2015), Kevin, standard blue denim overalls.\nIDENTITY: Kevin the tall yellow pill-shaped Minion from2015: two brown eyes behind silver double-round goggles with black strap, small sprout of tall black hairs, blue denim bib overalls with frontpocket, black gloves and boots, long slim capsulebody distinct from Bob. Friendly neutral stand, emptyhands.\nReference limitation to retain in review: Vérifier badge de poche et asymétries fines dans le film; référence affiche.",
+        "startedAt": "2026-12-29T08:16:00.778487+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/kevin_minions/reference-2.jpg",
+            "sha256": "dcd8de07fa21bbd1dbd565cab37f7ee3509d41273251957f8f1ed182d38f0ad7"
+          }
+        ],
+        "reason": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID 541d8364-1179-4d11-8000-eda11cf42c5d.\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"other\\\"\\n      ]\\n    }\\n  }\\n}\")",
+        "requestId": "541d8364-1179-4d11-8000-eda11cf42c5d",
+        "completedAt": "2026-12-29T08:18:56.220598+00:00",
+        "toolResponseVerified": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Vérifier badge de poche et asymétries fines dans le film; référence affiche.",
+          "Pose statique de développement, aucun état de jeu remplacé."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-stuart_minions",
+      "actorId": "stuart_minions",
+      "actorKey": "[\"Minions\",\"id:stuart_minions\"]",
+      "universe": "Minions",
+      "category": "sprite",
+      "title": "Stuart",
+      "continuity": "Minions (2015), Stuart, standard blue denim overalls before rockstar costume.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        {
+          "type": "runtime-quarantine",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "src/game/runtimeSpriteQuarantine.js",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité.",
+          "reason": "WRONG_ROBOT_WITHOUT_STUART_FACE_AND_GUITAR",
+          "archiveSha256": "0b04ef89c9039baee4441d18fd3adc624adb8feda1c4a5603b86b06154fd82cd"
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/stuart_minions/old.png",
+        "sourcePath": "DLC/Minions/assets/sprites/generated/heroes/minions/stuart-minions.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "0b04ef89c9039baee4441d18fd3adc624adb8feda1c4a5603b86b06154fd82cd",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/stuart_minions/reference-1.jpg",
+          "sha256": "9e63474158c874515f2b481876d0a2bb865612f8eca037fc7535a345cd2f11ea",
+          "width": 3000,
+          "height": 3000,
+          "url": "https://images.contentstack.io/v3/assets/blt13adb7e2033fcee5/blt5dca2b9c2c63dfe2/695728ec32fa46959ca18eb2/Minions_keyart_square_4000x4000.jpg",
+          "scope": null,
+          "sourcePageUrl": "",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/9e63474158c874515f2b481876d0a2bb865612f8eca037fc7535a345cd2f11ea.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/stuart_minions/reference-2.jpg",
+          "sha256": "dcd8de07fa21bbd1dbd565cab37f7ee3509d41273251957f8f1ed182d38f0ad7",
+          "width": 2000,
+          "height": 3000,
+          "url": "https://images.contentstack.io/v3/assets/blt13adb7e2033fcee5/bltcbdb2c361773eb87/69572974b5904a2e85353c9d/Minions_Digital_Poster_2000x3000.jpg",
+          "scope": null,
+          "sourcePageUrl": "",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/dcd8de07fa21bbd1dbd565cab37f7ee3509d41273251957f8f1ed182d38f0ad7.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": null,
+      "generation": {
+        "status": "blocked",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Minions (2015), Stuart, standard blue denim overalls before rockstar costume.\nIDENTITY: Stuart the one-eyed yellow Minion from2015: single round silvergoggle with blackstrap, brown eye, combed sparse black hair across top, slightly wider medium capsulebody, blue denim bib overalls with pocket, black gloves and boots. Neutral friendly stance, emptyhands. No second eye, no crowned costume.\nReference limitation to retain in review: Le héros déclaré mentionne finale guitare; cette proposition est explicitement tenue standard, équipement finale séparé.",
+        "startedAt": "2026-12-29T08:19:06.258921+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/stuart_minions/reference-1.jpg",
+            "sha256": "9e63474158c874515f2b481876d0a2bb865612f8eca037fc7535a345cd2f11ea"
+          }
+        ],
+        "reason": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID 1ea14934-417d-4e98-b24e-669e74a2e9f5.\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"other\\\"\\n      ]\\n    }\\n  }\\n}\")",
+        "requestId": "1ea14934-417d-4e98-b24e-669e74a2e9f5",
+        "completedAt": "2026-12-29T08:21:15.078382+00:00",
+        "toolResponseVerified": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Le héros déclaré mentionne finale guitare; cette proposition est explicitement tenue standard, équipement finale séparé.",
+          "Pose statique de développement, aucun état de jeu remplacé."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-bob_minions",
+      "actorId": "bob_minions",
+      "actorKey": "[\"Minions\",\"id:bob_minions\"]",
+      "universe": "Minions",
+      "category": "sprite",
+      "title": "Bob",
+      "continuity": "Minions (2015), Bob, standard blue denim overalls without crown.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        {
+          "type": "runtime-quarantine",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "src/game/runtimeSpriteQuarantine.js",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité.",
+          "reason": "WRONG_ROBOT_WITHOUT_BOB_FACE_AND_OVERALLS",
+          "archiveSha256": "d24627706a7d66cc4d3c8f3e90f7580e593e8f31ee9e1362dd5787d6c4288998"
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/bob_minions/old.png",
+        "sourcePath": "DLC/Minions/assets/sprites/generated/heroes/minions/bob-minions.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "d24627706a7d66cc4d3c8f3e90f7580e593e8f31ee9e1362dd5787d6c4288998",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/bob_minions/reference-1.jpg",
+          "sha256": "9e63474158c874515f2b481876d0a2bb865612f8eca037fc7535a345cd2f11ea",
+          "width": 3000,
+          "height": 3000,
+          "url": "https://images.contentstack.io/v3/assets/blt13adb7e2033fcee5/blt5dca2b9c2c63dfe2/695728ec32fa46959ca18eb2/Minions_keyart_square_4000x4000.jpg",
+          "scope": null,
+          "sourcePageUrl": "",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/9e63474158c874515f2b481876d0a2bb865612f8eca037fc7535a345cd2f11ea.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/bob_minions/reference-2.jpg",
+          "sha256": "dcd8de07fa21bbd1dbd565cab37f7ee3509d41273251957f8f1ed182d38f0ad7",
+          "width": 2000,
+          "height": 3000,
+          "url": "https://images.contentstack.io/v3/assets/blt13adb7e2033fcee5/bltcbdb2c361773eb87/69572974b5904a2e85353c9d/Minions_Digital_Poster_2000x3000.jpg",
+          "scope": null,
+          "sourcePageUrl": "",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/dcd8de07fa21bbd1dbd565cab37f7ee3509d41273251957f8f1ed182d38f0ad7.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": null,
+      "generation": {
+        "status": "blocked",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Minions (2015), Bob, standard blue denim overalls without crown.\nIDENTITY: Bob the shortest round little yellow Minion from2015, bald roundedhead, two round silver goggles, heterochromia one green and one browneye, black strap, short blue denim bib overalls, small black gloves and boots. Neutral friendly stand, emptyhands, no crown. Clearly shortest/roundest trioidentity.\nReference limitation to retain in review: Hétérochromie et côté de chaque œil à vérifier sur référence définitive; pas de couronne.",
+        "startedAt": "2026-12-29T08:19:06.348449+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/bob_minions/reference-1.jpg",
+            "sha256": "9e63474158c874515f2b481876d0a2bb865612f8eca037fc7535a345cd2f11ea"
+          }
+        ],
+        "reason": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID 1f0f30f5-7a23-46ba-be19-3cac514f34b5.\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"other\\\"\\n      ]\\n    }\\n  }\\n}\")",
+        "requestId": "1f0f30f5-7a23-46ba-be19-3cac514f34b5",
+        "completedAt": "2026-12-29T08:21:15.152790+00:00",
+        "toolResponseVerified": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Hétérochromie et côté de chaque œil à vérifier sur référence définitive; pas de couronne.",
+          "Pose statique de développement, aucun état de jeu remplacé."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-stitch_626",
+      "actorId": "stitch_626",
+      "actorKey": "[\"Lilo & Stitch\",\"id:stitch_626\"]",
+      "universe": "Lilo & Stitch",
+      "category": "sprite",
+      "title": "Stitch",
+      "continuity": "Lilo & Stitch (2002 animated film), Experiment626 Earth dog-disguise form.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        {
+          "type": "runtime-quarantine",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "src/game/runtimeSpriteQuarantine.js",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité.",
+          "reason": "WRONG_SCI_FI_ARMOR_ANTENNA_AND_EXTRA_ARMS_FOR_EARTH_FORM",
+          "archiveSha256": "8660d59d99e3b65ffcd48b1b555d45c3bc9992edc419d8cff67f0c27731009b9"
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/stitch_626/old.png",
+        "sourcePath": "DLC/LiloStitch/assets/sprites/generated/heroes/lilo-stitch/stitch-626.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "8660d59d99e3b65ffcd48b1b555d45c3bc9992edc419d8cff67f0c27731009b9",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/stitch_626/reference-1.jpeg",
+          "sha256": "9904ce62f1cf390c223d912c6083a217ab52105e0c74f7b26cf4086cecda3342",
+          "width": 2048,
+          "height": 878,
+          "url": "https://lumiere-a.akamaihd.net/v1/images/h_liloandstitch_19755_0999631f.jpeg",
+          "scope": "Final animated-film hula scene, Disney Movies movie page. Two-arm anatomy/face/ears and leaf costume visible.",
+          "sourcePageUrl": "",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/wave3-2026-10-20/stitch/official-2002-hero.jpeg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/stitch_626/reference-2.jpeg",
+          "sha256": "9fc95af50e006c5e1fe65c7a8bd070eadb80411908cfa485d8f5e4042058bf18",
+          "width": 540,
+          "height": 810,
+          "url": "https://lumiere-a.akamaihd.net/v1/images/p_liloandstitch_19755_0ba5c55e.jpeg",
+          "scope": "Official animated2002 promotional poster, full Stitch surfing; collar is optional promotional-state prop, not permanent source lock.",
+          "sourcePageUrl": "",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/wave3-2026-10-20/stitch/official-2002-animated-poster.jpeg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/stitch_626/reference-3.jpg",
+          "sha256": "e57a074005e5cddc21da90f731ac003715379742cdc677fea8857f26ec4de98c",
+          "width": 900,
+          "height": 600,
+          "url": "https://d23.com/app/uploads/2017/06/062117_lilo-and-stitch-concept-art-1.jpg",
+          "scope": "Disney Animation Research Library production painting, identified by D23 as Stitch playing ukulele; CG02 only, development art not exact finalized film instrument.",
+          "sourcePageUrl": "",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/wave3-2026-10-20/stitch/d23-production-ukulele.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": null,
+      "generation": {
+        "status": "blocked",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Lilo & Stitch (2002 animated film), Experiment626 Earth dog-disguise form.\nIDENTITY: Stitch in classic2002 handdrawn animation design: small compact cobaltblue alien, huge broad outward ears with pink innerpanels and characteristic notches, darkblue patches surrounding shiny black almond eyes, broad darkblue nose, pale bluegray belly/chest, two arms and two legs, rounded three-clawed feet. Neutral friendly upright pose, mouth closed, no extra alienarms or spines, no clothing.\nReference limitation to retain in review: Notches exacts et doigts doivent être comparés au modèle source, pas adaptation liveaction2025.",
+        "startedAt": "2026-12-29T08:21:50.145195+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/stitch_626/reference-1.jpeg",
+            "sha256": "9904ce62f1cf390c223d912c6083a217ab52105e0c74f7b26cf4086cecda3342"
+          }
+        ],
+        "reason": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID dfbf53ed-5653-4187-a681-c82f096ed8df.\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"other\\\"\\n      ]\\n    }\\n  }\\n}\")",
+        "requestId": "dfbf53ed-5653-4187-a681-c82f096ed8df",
+        "completedAt": "2026-12-29T08:24:56.701935+00:00"
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Notches exacts et doigts doivent être comparés au modèle source, pas adaptation liveaction2025.",
+          "Pose statique de développement, aucun état de jeu remplacé."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-raven_tt",
+      "actorId": "raven_tt",
+      "actorKey": "[\"Teen Titans\",\"id:raven_tt\"]",
+      "universe": "Teen Titans",
+      "category": "sprite",
+      "title": "Raven",
+      "continuity": "Teen Titans (2003-2006 animated series), original JumpCity Raven.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        {
+          "type": "runtime-quarantine",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "src/game/runtimeSpriteQuarantine.js",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité.",
+          "reason": "WRONG_ARMOURED_ROBES_AND_LANTERN_FOR_2003_COSTUME",
+          "archiveSha256": "f7e41b655e3e6a3110aef1231c2917400729eb27b381d25ca8eb3323e8c7ffce"
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/raven_tt/old.png",
+        "sourcePath": "DLC/TeenTitans/assets/sprites/generated/heroes/teen-titans/raven-tt.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "f7e41b655e3e6a3110aef1231c2917400729eb27b381d25ca8eb3323e8c7ffce",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/raven_tt/reference-1.jpg",
+          "sha256": "c13733db2c6ff47b1dd30f3224065f50d23571d88ad6ec35c2b780b3720b8339",
+          "width": 1600,
+          "height": 975,
+          "url": "https://static.wikia.nocookie.net/teentitans/images/8/88/Ravenmodel1.jpg/revision/latest",
+          "scope": "primary-animation-production-model-rehosted",
+          "sourcePageUrl": "",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/wave3-2026-10-20/raven/Ravenmodel1.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/raven_tt/reference-2.jpg",
+          "sha256": "e4964426defa8923b4da4c04480805e7c6f4247e3787711ee903190feed21423",
+          "width": 800,
+          "height": 533,
+          "url": "https://static.wikia.nocookie.net/teentitans/images/e/ed/Raven_Model_SG_TTCN.jpg/revision/latest",
+          "scope": "secondary-animation-model-or-promo-rehosted",
+          "sourcePageUrl": "",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/wave3-2026-10-20/raven/Raven_Model_SG_TTCN.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/raven_tt/reference-3.png",
+          "sha256": "7140645e9bcca6ca95445f3a7c03003f6cb080f23dfe71792353f3261c23528e",
+          "width": 1080,
+          "height": 1352,
+          "url": "https://static.wikia.nocookie.net/teentitans/images/6/66/Raven.png/revision/latest",
+          "scope": "secondary-animation-model-or-promo-rehosted",
+          "sourcePageUrl": "",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/wave3-2026-10-20/raven/Raven.png",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": null,
+      "generation": {
+        "status": "blocked",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Teen Titans (2003-2006 animated series), original JumpCity Raven.\nIDENTITY: Raven from TeenTitans2003 original cartoon: gray skin, chinlength purple hair mostly inside deep indigo hooded cloak, red oval foreheadgem, black opaque leotard with fully covered torso, red/gold circular cloakclasp, redgem belt, deepindigo ankleboots. Calm fully nonsexual neutral standing pose with cape naturally wrapped aroundbody. No ornate armor or lantern.\nReference limitation to retain in review: Modèle de personnage secondaire disponible; angles de cape et dos encore à comparer.",
+        "startedAt": "2026-12-29T08:19:06.398161+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/raven_tt/reference-1.jpg",
+            "sha256": "c13733db2c6ff47b1dd30f3224065f50d23571d88ad6ec35c2b780b3720b8339"
+          }
+        ],
+        "reason": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID 9eaede30-1e98-45b2-b413-5fe8857dee66.\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"other\\\"\\n      ]\\n    }\\n  }\\n}\")",
+        "requestId": "9eaede30-1e98-45b2-b413-5fe8857dee66",
+        "completedAt": "2026-12-29T08:21:15.115489+00:00",
+        "toolResponseVerified": true
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Modèle de personnage secondaire disponible; angles de cape et dos encore à comparer.",
+          "Pose statique de développement, aucun état de jeu remplacé."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-cyber_spider_kelly",
+      "actorId": "cyber_spider_kelly",
+      "actorKey": "[\"Spider: The Video Game\",\"id:cyber_spider_kelly\"]",
+      "universe": "Spider: The Video Game",
+      "category": "sprite",
+      "title": "Cybernetic Spider (Dr. Michael Kelly)",
+      "continuity": "Spider: The Video Game (PlayStation,1997), DrMichaelKelly biological spider, Slasher front-leg loadout.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        {
+          "type": "runtime-quarantine",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "src/game/runtimeSpriteQuarantine.js",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité.",
+          "reason": "WRONG_ANTENNA_DOME_AND_HOLOGRAMS_WITHOUT_BIOLOGICAL_BODY_OR_SLASHER",
+          "archiveSha256": "e9900a15304818da848735096550e37d842bd8349fd9707e9dc89c31f82b1707"
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_kelly/old.png",
+        "sourcePath": "DLC/SpiderTheVideoGame/assets/sprites/generated/heroes/spider-the-video-game/cyber-spider-kelly.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "e9900a15304818da848735096550e37d842bd8349fd9707e9dc89c31f82b1707",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/cyber_spider_kelly/reference-1.jpg",
+          "sha256": "2a46c81bcac203f19d6ef7324a3f201e2973d02de1650d092ad42be4f1ae7e8b",
+          "width": 1080,
+          "height": 1080,
+          "url": "https://www.gamesdatabase.org/Media/SYSTEM/Sony_Playstation/Box/big/Spider_-_1997_-_BMG_Interactive.jpg",
+          "scope": "Vue partielle, insuffisante pour le comptage des pattes, implant et Slasher.",
+          "sourcePageUrl": "",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/2a46c81bcac203f19d6ef7324a3f201e2973d02de1650d092ad42be4f1ae7e8b.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/cyber_spider_kelly/reference-2.jpg",
+          "sha256": "bcb1ab259820019d840342e38ac96a3d901a99a43208ca60f6846e5c389fa84c",
+          "width": 1440,
+          "height": 1080,
+          "url": "https://www.gamesdatabase.org/Media/SYSTEM/Sony_Playstation/Snap/big/Spider_-_1997_-_BMG_Interactive.jpg",
+          "scope": "Vue partielle, insuffisante pour le comptage des pattes, implant et Slasher.",
+          "sourcePageUrl": "",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/bcb1ab259820019d840342e38ac96a3d901a99a43208ca60f6846e5c389fa84c.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_kelly/candidate.png",
+        "sha256": "4604ba6fbc487d7f09747d5754344f3a4de1c1954d780827f92025888c0ba18d",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "hasTransparency": true,
+          "transparentPixels": 1165724,
+          "partialAlphaPixels": 407140,
+          "opaquePixels": 0,
+          "bbox": [
+            0,
+            0,
+            1522,
+            1024
+          ],
+          "padding": {
+            "left": 0,
+            "top": 0,
+            "right": 14,
+            "bottom": 0
+          },
+          "max": 254,
+          "bboxAt128": [
+            92,
+            184,
+            1428,
+            861
+          ],
+          "fullyOpaqueRatio": 0,
+          "atLeast128Ratio": 0.1969916025797526
+        },
+        "poseCount": 1,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "technicalReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Spider: The Video Game (PlayStation,1997), DrMichaelKelly biological spider, Slasher front-leg loadout.\nIDENTITY: A small biological brown/gray cybernetic spider, exactly eight long articulated legs attached to two naturalbody segments. No human, no antenna robotdome. Small mechanical implant at fronthead; right forward leg carries one compact thin metallic Slasher blade attachment, not a huge sword. Neutral grounded side/threequarter stance, eight legs clearly countable. Game1997 body shape follows supplied cover/gameplay refs.\nReference limitation to retain in review: Implant et Slasher pas documentés en grosplan; appendice est proposition noncertifiée. Huitpattes à contrôler.",
+        "startedAt": "2026-12-29T08:21:50.113576+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/cyber_spider_kelly/reference-1.jpg",
+            "sha256": "2a46c81bcac203f19d6ef7324a3f201e2973d02de1650d092ad42be4f1ae7e8b"
+          },
+          {
+            "src": "assets/bulk-wave-05/characters/cyber_spider_kelly/reference-2.jpg",
+            "sha256": "bcb1ab259820019d840342e38ac96a3d901a99a43208ca60f6846e5c389fa84c"
+          }
+        ],
+        "completedAt": "2026-12-29T08:24:15.098370+00:00",
+        "nativeOutputPreserved": true,
+        "nativeOutputPath": null,
+        "outputTransport": "rawPNGdataURLdecodedUnchanged",
+        "imageEditingApplied": false
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Implant et Slasher pas documentés en grosplan; appendice est proposition noncertifiée. Huitpattes à contrôler.",
+          "Pose statique de développement, aucun état de jeu remplacé.",
+          "PNG natif conservé sansretouche: alpha faible/halo jusqu’auxbords, marge propre insuffisante. Reproduction canonique précise des implants/loadouts nonétablie. Ne pas importer automatiquement.",
+          "Inspection de la sortie native puis planche 72px/220px sur fonds blanc et sombre; silhouette reconnaissable ne vaut pas validation canonique ni animation.",
+          "Marge alpha strictementpropre non conforme: bruit et/ou halo de transparence auxbords; candidat conservé pour comparaison, aucun nettoyage automatique.",
+          "Retour vers anatomie organique au lieu des anciens robots. Huitpattes visuellement séparables selon perspective, mais empreintes de tête et appendice restent des interprétations de références partielles."
+        ],
+        "nativeAnd72pxViewed": true,
+        "reviewer": "/root/bulk_characters",
+        "method": "Native output shown by imagegen plus original files measured and 72px/220px before-after contact sheet on white/dark. Not a game engine test."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-cyber_spider_electro_beam",
+      "actorId": "cyber_spider_electro_beam",
+      "actorKey": "[\"Spider: The Video Game\",\"id:cyber_spider_electro_beam\"]",
+      "universe": "Spider: The Video Game",
+      "category": "sprite",
+      "title": "Cybernetic Spider - Electro-Beam Loadout",
+      "continuity": "Spider: The Video Game (PlayStation,1997), DrMichaelKelly, ElectroBeam front-leg loadout.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        {
+          "type": "runtime-quarantine",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "src/game/runtimeSpriteQuarantine.js",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité.",
+          "reason": "WRONG_ARMORED_ROBOT_AND_PROJECTIONS_WITHOUT_IDENTIFIED_FRONT_LEG_BEAM",
+          "archiveSha256": "72849c9c1de5894df6d76ec3fa9a11296486b2a5465720a843df5c8ae6a98c7d"
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_electro_beam/old.png",
+        "sourcePath": "DLC/SpiderTheVideoGame/assets/sprites/generated/heroes/spider-the-video-game/cyber-spider-electro-beam.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "72849c9c1de5894df6d76ec3fa9a11296486b2a5465720a843df5c8ae6a98c7d",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/cyber_spider_electro_beam/reference-1.jpg",
+          "sha256": "2a46c81bcac203f19d6ef7324a3f201e2973d02de1650d092ad42be4f1ae7e8b",
+          "width": 1080,
+          "height": 1080,
+          "url": "https://www.gamesdatabase.org/Media/SYSTEM/Sony_Playstation/Box/big/Spider_-_1997_-_BMG_Interactive.jpg",
+          "scope": "Vue partielle, insuffisante pour le comptage des pattes, implant et Slasher.",
+          "sourcePageUrl": "",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/2a46c81bcac203f19d6ef7324a3f201e2973d02de1650d092ad42be4f1ae7e8b.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/cyber_spider_electro_beam/reference-2.jpg",
+          "sha256": "bcb1ab259820019d840342e38ac96a3d901a99a43208ca60f6846e5c389fa84c",
+          "width": 1440,
+          "height": 1080,
+          "url": "https://www.gamesdatabase.org/Media/SYSTEM/Sony_Playstation/Snap/big/Spider_-_1997_-_BMG_Interactive.jpg",
+          "scope": "Vue partielle, insuffisante pour le comptage des pattes, implant et Slasher.",
+          "sourcePageUrl": "",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/bcb1ab259820019d840342e38ac96a3d901a99a43208ca60f6846e5c389fa84c.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_electro_beam/candidate.png",
+        "sha256": "354a7b575ebbb88ae9b3f79f0eb41bddef403c8b4288c12507d8805c9b441cbc",
+        "width": 1448,
+        "height": 1086,
+        "alpha": {
+          "hasTransparency": true,
+          "transparentPixels": 1088572,
+          "partialAlphaPixels": 483940,
+          "opaquePixels": 16,
+          "bbox": [
+            0,
+            35,
+            1447,
+            1086
+          ],
+          "padding": {
+            "left": 0,
+            "top": 35,
+            "right": 1,
+            "bottom": 0
+          },
+          "max": 255,
+          "bboxAt128": [
+            77,
+            219,
+            1362,
+            949
+          ],
+          "fullyOpaqueRatio": 1.0174699591994547e-05,
+          "atLeast128Ratio": 0.21746894172949544
+        },
+        "poseCount": 1,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "technicalReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Spider: The Video Game (PlayStation,1997), DrMichaelKelly, ElectroBeam front-leg loadout.\nIDENTITY: A small biological brown/gray cybernetic spider with exactly eight natural articulatedlegs, abdomen and cephalothorax. Small mechanical implant at fronthead and compact cylindrical ElectroBeam emitter fixed to one frontleg. Unpowered emitter, no visiblebeam. Neutral grounded threequarter stance, countable eightlegs, no hugearmor, dorsalheadlamp, antenna or robotdome. Source1997 anatomy follows cover/gameplay images.\nReference limitation to retain in review: Aucunevue claire émetteur ElectroBeam; géométrie à confirmer, proposition noncertifiée.",
+        "startedAt": "2026-12-29T08:21:50.041645+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/cyber_spider_electro_beam/reference-1.jpg",
+            "sha256": "2a46c81bcac203f19d6ef7324a3f201e2973d02de1650d092ad42be4f1ae7e8b"
+          },
+          {
+            "src": "assets/bulk-wave-05/characters/cyber_spider_electro_beam/reference-2.jpg",
+            "sha256": "bcb1ab259820019d840342e38ac96a3d901a99a43208ca60f6846e5c389fa84c"
+          }
+        ],
+        "completedAt": "2026-12-29T08:24:59.654487+00:00",
+        "nativeOutputPreserved": true,
+        "nativeOutputPath": null,
+        "outputTransport": "rawPNGdataURLdecodedUnchanged",
+        "imageEditingApplied": false
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucunevue claire émetteur ElectroBeam; géométrie à confirmer, proposition noncertifiée.",
+          "Pose statique de développement, aucun état de jeu remplacé.",
+          "PNG natif conservé sansretouche: alpha faible/halo jusqu’auxbords, marge propre insuffisante. Reproduction canonique précise des implants/loadouts nonétablie. Ne pas importer automatiquement.",
+          "Inspection de la sortie native puis planche 72px/220px sur fonds blanc et sombre; silhouette reconnaissable ne vaut pas validation canonique ni animation.",
+          "Marge alpha strictementpropre non conforme: bruit et/ou halo de transparence auxbords; candidat conservé pour comparaison, aucun nettoyage automatique.",
+          "Retour vers anatomie organique au lieu des anciens robots. Huitpattes visuellement séparables selon perspective, mais empreintes de tête et appendice restent des interprétations de références partielles."
+        ],
+        "nativeAnd72pxViewed": true,
+        "reviewer": "/root/bulk_characters",
+        "method": "Native output shown by imagegen plus original files measured and 72px/220px before-after contact sheet on white/dark. Not a game engine test."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-cyber_spider_flamethrower",
+      "actorId": "cyber_spider_flamethrower",
+      "actorKey": "[\"Spider: The Video Game\",\"id:cyber_spider_flamethrower\"]",
+      "universe": "Spider: The Video Game",
+      "category": "sprite",
+      "title": "Cybernetic Spider - Flamethrower Loadout",
+      "continuity": "Spider: The Video Game (PlayStation,1997), DrMichaelKelly, front-leg Flamethrower loadout.",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        {
+          "type": "runtime-quarantine",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "src/game/runtimeSpriteQuarantine.js",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité.",
+          "reason": "WRONG_ARMORED_ROBOT_AND_DORSAL_LAMP_WITHOUT_IDENTIFIED_FRONT_LEG_FLAMETHROWER",
+          "archiveSha256": "109638923fecb53f7744a123b0f9a1991d15b8e7470e6d84687f48fdec1add4b"
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_flamethrower/old.png",
+        "sourcePath": "DLC/SpiderTheVideoGame/assets/sprites/generated/heroes/spider-the-video-game/cyber-spider-flamethrower.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "109638923fecb53f7744a123b0f9a1991d15b8e7470e6d84687f48fdec1add4b",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/cyber_spider_flamethrower/reference-1.jpg",
+          "sha256": "2a46c81bcac203f19d6ef7324a3f201e2973d02de1650d092ad42be4f1ae7e8b",
+          "width": 1080,
+          "height": 1080,
+          "url": "https://www.gamesdatabase.org/Media/SYSTEM/Sony_Playstation/Box/big/Spider_-_1997_-_BMG_Interactive.jpg",
+          "scope": "Vue partielle, insuffisante pour le comptage des pattes, implant et Slasher.",
+          "sourcePageUrl": "",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/2a46c81bcac203f19d6ef7324a3f201e2973d02de1650d092ad42be4f1ae7e8b.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/cyber_spider_flamethrower/reference-2.jpg",
+          "sha256": "bcb1ab259820019d840342e38ac96a3d901a99a43208ca60f6846e5c389fa84c",
+          "width": 1440,
+          "height": 1080,
+          "url": "https://www.gamesdatabase.org/Media/SYSTEM/Sony_Playstation/Snap/big/Spider_-_1997_-_BMG_Interactive.jpg",
+          "scope": "Vue partielle, insuffisante pour le comptage des pattes, implant et Slasher.",
+          "sourcePageUrl": "",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/bcb1ab259820019d840342e38ac96a3d901a99a43208ca60f6846e5c389fa84c.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/characters/cyber_spider_flamethrower/candidate.png",
+        "sha256": "5f512126c757ef4010a2975befda583e6d2757ca526bc48342381047739f81cc",
+        "width": 1536,
+        "height": 1024,
+        "alpha": {
+          "hasTransparency": true,
+          "transparentPixels": 1055189,
+          "partialAlphaPixels": 517675,
+          "opaquePixels": 0,
+          "bbox": [
+            0,
+            0,
+            1533,
+            1024
+          ],
+          "padding": {
+            "left": 0,
+            "top": 0,
+            "right": 3,
+            "bottom": 0
+          },
+          "max": 254,
+          "bboxAt128": [
+            60,
+            187,
+            1465,
+            935
+          ],
+          "fullyOpaqueRatio": 0,
+          "atLeast128Ratio": 0.22206942240397134
+        },
+        "poseCount": 1,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "technicalReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Spider: The Video Game (PlayStation,1997), DrMichaelKelly, front-leg Flamethrower loadout.\nIDENTITY: A small biological brown/gray cybernetic spider with exactly eight long natural articulatedlegs, organic abdomen and cephalothorax. Tiny mechanical implant at head and compact unlit Flamethrower nozzle attached to one frontleg. No firing, no flame, no dorsal lamp or huge robotarmor. Neutral grounded threequarter pose, all eightlegs countable, source1997 anatomy.\nReference limitation to retain in review: Aucunevue claire buse et fixation; géométrie interprétée, pas de validation canonique.",
+        "startedAt": "2026-12-29T08:21:49.954312+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/cyber_spider_flamethrower/reference-1.jpg",
+            "sha256": "2a46c81bcac203f19d6ef7324a3f201e2973d02de1650d092ad42be4f1ae7e8b"
+          },
+          {
+            "src": "assets/bulk-wave-05/characters/cyber_spider_flamethrower/reference-2.jpg",
+            "sha256": "bcb1ab259820019d840342e38ac96a3d901a99a43208ca60f6846e5c389fa84c"
+          }
+        ],
+        "completedAt": "2026-12-29T08:24:57.644090+00:00",
+        "nativeOutputPreserved": true,
+        "nativeOutputPath": "/workspace/generated_images/exec-fe8163b7-14c2-4726-973f-8f5d598849e2.png",
+        "outputTransport": "nativePNGcopy",
+        "imageEditingApplied": false
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucunevue claire buse et fixation; géométrie interprétée, pas de validation canonique.",
+          "Pose statique de développement, aucun état de jeu remplacé.",
+          "PNG natif conservé sansretouche: alpha faible/halo jusqu’auxbords, marge propre insuffisante. Reproduction canonique précise des implants/loadouts nonétablie. Ne pas importer automatiquement.",
+          "Inspection de la sortie native puis planche 72px/220px sur fonds blanc et sombre; silhouette reconnaissable ne vaut pas validation canonique ni animation.",
+          "Marge alpha strictementpropre non conforme: bruit et/ou halo de transparence auxbords; candidat conservé pour comparaison, aucun nettoyage automatique.",
+          "Retour vers anatomie organique au lieu des anciens robots. Huitpattes visuellement séparables selon perspective, mais empreintes de tête et appendice restent des interprétations de références partielles."
+        ],
+        "nativeAnd72pxViewed": true,
+        "reviewer": "/root/bulk_characters",
+        "method": "Native output shown by imagegen plus original files measured and 72px/220px before-after contact sheet on white/dark. Not a game engine test."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-rayman_rayman",
+      "actorId": "rayman_rayman",
+      "actorKey": "[\"Rayman\",\"id:rayman_rayman\"]",
+      "universe": "Rayman",
+      "category": "sprite",
+      "title": "Rayman",
+      "continuity": "Rayman Legends (2013), default Rayman, not Origins alternatecostume.",
+      "classification": "reference-needed",
+      "evidence": [
+        {
+          "type": "source-contract-review",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "scripts/exportActorFidelityBacklog.mjs",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité."
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/rayman_rayman/old.png",
+        "sourcePath": "public/sprites/generated/combat-character-corrections-wave17-part-a/rayman_rayman.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "de3f7f851f9d3fcae80068a48f3b14edaf95ab99da2ed8af5cd24e47cfc4803e",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/rayman_rayman/reference-1.jpg",
+          "sha256": "9d4e58ec5866ac46732adda3734d90452caf7803d8ed8d1aaa81a60c21f95ae1",
+          "width": 1600,
+          "height": 800,
+          "url": "https://www.nintendo.com/eu/media/images/10_share_images/games_15/wiiu_14/H2x1_WiiU_RaymanLegends_image1600w.jpg",
+          "scope": "official-distributor-published-ubisoft-legends-2013-art-or-gameplay",
+          "sourcePageUrl": "https://www.nintendo.com/en-gb/Games/Wii-U-games/Rayman-Legends-592895.html",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/wave4-2026-10-20/rayman/nintendo-H2x1_WiiU_RaymanLegends_image1600w.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/rayman_rayman/reference-2.jpg",
+          "sha256": "b91ac8d3914534146eeb3bad5874240b5dc7cd170c3e395ada459210efec8d8e",
+          "width": 871,
+          "height": 490,
+          "url": "https://www.nintendo.com/eu/media/images/migration/games_7/screenshots/wii_u_8/wiiu_raymanlegends/WiiU_RaymanLegends_01.jpg",
+          "scope": "official-distributor-published-ubisoft-legends-2013-art-or-gameplay",
+          "sourcePageUrl": "https://www.nintendo.com/en-gb/Games/Wii-U-games/Rayman-Legends-592895.html",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/wave4-2026-10-20/rayman/nintendo-WiiU_RaymanLegends_01.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/rayman_rayman/reference-3.jpg",
+          "sha256": "506e342313f3d88d58ed0ac254d1ce06f615b4b1f1ef3c70fe8eb53c95e752d4",
+          "width": 876,
+          "height": 464,
+          "url": "https://www.nintendo.com/eu/media/images/migration/games_7/screenshots/wii_u_8/wiiu_raymanlegends/WiiU_RaymanLegends_02.jpg",
+          "scope": "official-distributor-published-ubisoft-legends-2013-art-or-gameplay",
+          "sourcePageUrl": "https://www.nintendo.com/en-gb/Games/Wii-U-games/Rayman-Legends-592895.html",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/wave4-2026-10-20/rayman/nintendo-WiiU_RaymanLegends_02.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/characters/rayman_rayman/candidate.png",
+        "sha256": "3023bf786b28a4aa21a5af9fb19f919f611e37e9742ee7e77eda16c318132ec4",
+        "width": 1312,
+        "height": 1199,
+        "alpha": {
+          "hasTransparency": true,
+          "transparentPixels": 1269194,
+          "partialAlphaPixels": 303459,
+          "opaquePixels": 435,
+          "bbox": [
+            0,
+            17,
+            1298,
+            1160
+          ],
+          "padding": {
+            "left": 0,
+            "top": 17,
+            "right": 14,
+            "bottom": 39
+          },
+          "max": 255,
+          "bboxAt128": [
+            281,
+            79,
+            951,
+            1084
+          ],
+          "fullyOpaqueRatio": 0.0002765261701824691,
+          "atLeast128Ratio": 0.17474737586199882
+        },
+        "poseCount": 1,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "technicalReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Rayman Legends (2013), default Rayman, not Origins alternatecostume.\nIDENTITY: Rayman Legends default limblesshero: large orange hair tufts, peach elongated roundnose and face, purple hooded torso with large white ring onchest, small red scarf/hoodstrings, detached whitegloved hands, detached chunky yellow/white shoes. No arms, no legs, no neck. Upright neutral idle, retain actual floating separated bodyparts from source.\nReference limitation to retain in review: Silhouette limbless à comparer auxcaptures; pas personnage humanoïde.",
+        "startedAt": "2026-12-29T08:25:53.957693+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/rayman_rayman/reference-1.jpg",
+            "sha256": "9d4e58ec5866ac46732adda3734d90452caf7803d8ed8d1aaa81a60c21f95ae1"
+          },
+          {
+            "src": "assets/bulk-wave-05/characters/rayman_rayman/reference-2.jpg",
+            "sha256": "b91ac8d3914534146eeb3bad5874240b5dc7cd170c3e395ada459210efec8d8e"
+          }
+        ],
+        "completedAt": "2026-12-29T08:29:20.460288+00:00",
+        "nativeOutputPreserved": true,
+        "nativeOutputPath": null,
+        "outputTransport": "rawPNGdataURLdecodedUnchanged",
+        "imageEditingApplied": false
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Silhouette limbless à comparer auxcaptures; pas personnage humanoïde.",
+          "Pose statique de développement, aucun état de jeu remplacé.",
+          "Inspection de la sortie native puis planche 72px/220px sur fonds blanc et sombre; silhouette reconnaissable ne vaut pas validation canonique ni animation.",
+          "Marge alpha strictementpropre non conforme: bruit et/ou halo de transparence auxbords; candidat conservé pour comparaison, aucun nettoyage automatique.",
+          "Tête, torse, deuxmains et deuxchaussures détachés conservés. Surface peinte plus lisse que ancien pixelart; pieds et contour à harmoniser avant production."
+        ],
+        "nativeAnd72pxViewed": true,
+        "reviewer": "/root/bulk_characters",
+        "method": "Native output shown by imagegen plus original files measured and 72px/220px before-after contact sheet on white/dark. Not a game engine test."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-rayman_globox",
+      "actorId": "rayman_globox",
+      "actorKey": "[\"Rayman\",\"id:rayman_globox\"]",
+      "universe": "Rayman",
+      "category": "sprite",
+      "title": "Globox",
+      "continuity": "Rayman Legends (2013), standard Globox blue frog-like companion.",
+      "classification": "reference-needed",
+      "evidence": [
+        {
+          "type": "source-contract-review",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "scripts/exportActorFidelityBacklog.mjs",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité."
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/rayman_globox/old.png",
+        "sourcePath": "public/sprites/generated/combat-character-corrections-wave17-part-a/rayman_globox.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "6c5b84eef2bfd15faea0bd0f2584a8418a953ba7a8629bdab0341c011282d7d3",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/rayman_globox/reference-1.jpg",
+          "sha256": "9d4e58ec5866ac46732adda3734d90452caf7803d8ed8d1aaa81a60c21f95ae1",
+          "width": 1600,
+          "height": 800,
+          "url": "https://www.nintendo.com/eu/media/images/10_share_images/games_15/wiiu_14/H2x1_WiiU_RaymanLegends_image1600w.jpg",
+          "scope": "official-distributor-published-ubisoft-legends-2013-art-or-gameplay",
+          "sourcePageUrl": "https://www.nintendo.com/en-gb/Games/Wii-U-games/Rayman-Legends-592895.html",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/wave4-2026-10-20/rayman/nintendo-H2x1_WiiU_RaymanLegends_image1600w.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/rayman_globox/reference-2.jpg",
+          "sha256": "b91ac8d3914534146eeb3bad5874240b5dc7cd170c3e395ada459210efec8d8e",
+          "width": 871,
+          "height": 490,
+          "url": "https://www.nintendo.com/eu/media/images/migration/games_7/screenshots/wii_u_8/wiiu_raymanlegends/WiiU_RaymanLegends_01.jpg",
+          "scope": "official-distributor-published-ubisoft-legends-2013-art-or-gameplay",
+          "sourcePageUrl": "https://www.nintendo.com/en-gb/Games/Wii-U-games/Rayman-Legends-592895.html",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/wave4-2026-10-20/rayman/nintendo-WiiU_RaymanLegends_01.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/rayman_globox/reference-3.jpg",
+          "sha256": "506e342313f3d88d58ed0ac254d1ce06f615b4b1f1ef3c70fe8eb53c95e752d4",
+          "width": 876,
+          "height": 464,
+          "url": "https://www.nintendo.com/eu/media/images/migration/games_7/screenshots/wii_u_8/wiiu_raymanlegends/WiiU_RaymanLegends_02.jpg",
+          "scope": "official-distributor-published-ubisoft-legends-2013-art-or-gameplay",
+          "sourcePageUrl": "https://www.nintendo.com/en-gb/Games/Wii-U-games/Rayman-Legends-592895.html",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/wave4-2026-10-20/rayman/nintendo-WiiU_RaymanLegends_02.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/characters/rayman_globox/candidate.png",
+        "sha256": "479f5c17b9c5c83b338b7c106a9cf01c63223d7f1997f4a9b1981a5415f931a2",
+        "width": 1312,
+        "height": 1199,
+        "alpha": {
+          "hasTransparency": true,
+          "transparentPixels": 1134334,
+          "partialAlphaPixels": 438144,
+          "opaquePixels": 610,
+          "bbox": [
+            0,
+            56,
+            1302,
+            1148
+          ],
+          "padding": {
+            "left": 0,
+            "top": 56,
+            "right": 10,
+            "bottom": 51
+          },
+          "max": 255,
+          "bboxAt128": [
+            166,
+            61,
+            1155,
+            1140
+          ],
+          "fullyOpaqueRatio": 0.00038777233060070386,
+          "atLeast128Ratio": 0.25961293964482596
+        },
+        "poseCount": 1,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "technicalReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Rayman Legends (2013), standard Globox blue frog-like companion.\nIDENTITY: Globox from RaymanLegends: large pear-shaped brightblue frog-likebody, paleblue belly and muzzle, enormous rounded lips/nose region, two small eyes atop head, stubby arms and hands, large webbed three-toed feet; friendly relaxed fullbody neutralstance. No costume, no humanoidbody or knightarmor.\nReference limitation to retain in review: Choixdecontinuité Legends pour revue; couleur et nombrede doigtsà vérifier.",
+        "startedAt": "2026-12-29T08:25:54.061657+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/rayman_globox/reference-2.jpg",
+            "sha256": "b91ac8d3914534146eeb3bad5874240b5dc7cd170c3e395ada459210efec8d8e"
+          }
+        ],
+        "completedAt": "2026-12-29T08:29:20.883728+00:00",
+        "nativeOutputPreserved": true,
+        "nativeOutputPath": null,
+        "outputTransport": "rawPNGdataURLdecodedUnchanged",
+        "imageEditingApplied": false
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Choixdecontinuité Legends pour revue; couleur et nombrede doigtsà vérifier.",
+          "Pose statique de développement, aucun état de jeu remplacé.",
+          "Inspection de la sortie native puis planche 72px/220px sur fonds blanc et sombre; silhouette reconnaissable ne vaut pas validation canonique ni animation.",
+          "Marge alpha strictementpropre non conforme: bruit et/ou halo de transparence auxbords; candidat conservé pour comparaison, aucun nettoyage automatique.",
+          "Identité bleue ventrue et largebouche préservée; ocelles, doigts, pieds et expression à comparer au modèle exact Legends, pas validation1:1."
+        ],
+        "nativeAnd72pxViewed": true,
+        "reviewer": "/root/bulk_characters",
+        "method": "Native output shown by imagegen plus original files measured and 72px/220px before-after contact sheet on white/dark. Not a game engine test."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-rayman_barbara",
+      "actorId": "rayman_barbara",
+      "actorKey": "[\"Rayman\",\"id:rayman_barbara\"]",
+      "universe": "Rayman",
+      "category": "sprite",
+      "title": "Barbara",
+      "continuity": "Rayman Legends (2013), default Barbarian Barbara.",
+      "classification": "reference-needed",
+      "evidence": [
+        {
+          "type": "source-contract-review",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "scripts/exportActorFidelityBacklog.mjs",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité."
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/rayman_barbara/old.png",
+        "sourcePath": "public/sprites/generated/combat-character-corrections-wave17-part-a/rayman_barbara.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "951e6983486d337f763a9a64f592af3d4b1dba330396068582feb7b32f5cfb99",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/rayman_barbara/reference-1.jpg",
+          "sha256": "9d4e58ec5866ac46732adda3734d90452caf7803d8ed8d1aaa81a60c21f95ae1",
+          "width": 1600,
+          "height": 800,
+          "url": "https://www.nintendo.com/eu/media/images/10_share_images/games_15/wiiu_14/H2x1_WiiU_RaymanLegends_image1600w.jpg",
+          "scope": "official-distributor-published-ubisoft-legends-2013-art-or-gameplay",
+          "sourcePageUrl": "https://www.nintendo.com/en-gb/Games/Wii-U-games/Rayman-Legends-592895.html",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/wave4-2026-10-20/rayman/nintendo-H2x1_WiiU_RaymanLegends_image1600w.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/rayman_barbara/reference-2.jpg",
+          "sha256": "b91ac8d3914534146eeb3bad5874240b5dc7cd170c3e395ada459210efec8d8e",
+          "width": 871,
+          "height": 490,
+          "url": "https://www.nintendo.com/eu/media/images/migration/games_7/screenshots/wii_u_8/wiiu_raymanlegends/WiiU_RaymanLegends_01.jpg",
+          "scope": "official-distributor-published-ubisoft-legends-2013-art-or-gameplay",
+          "sourcePageUrl": "https://www.nintendo.com/en-gb/Games/Wii-U-games/Rayman-Legends-592895.html",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/wave4-2026-10-20/rayman/nintendo-WiiU_RaymanLegends_01.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/rayman_barbara/reference-3.jpg",
+          "sha256": "506e342313f3d88d58ed0ac254d1ce06f615b4b1f1ef3c70fe8eb53c95e752d4",
+          "width": 876,
+          "height": 464,
+          "url": "https://www.nintendo.com/eu/media/images/migration/games_7/screenshots/wii_u_8/wiiu_raymanlegends/WiiU_RaymanLegends_02.jpg",
+          "scope": "official-distributor-published-ubisoft-legends-2013-art-or-gameplay",
+          "sourcePageUrl": "https://www.nintendo.com/en-gb/Games/Wii-U-games/Rayman-Legends-592895.html",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/wave4-2026-10-20/rayman/nintendo-WiiU_RaymanLegends_02.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/characters/rayman_barbara/candidate.png",
+        "sha256": "7d9f82f93323c1f64c540053ba186bf2e5e226dead3a5c6be7bed47641dec7bb",
+        "width": 1199,
+        "height": 1312,
+        "alpha": {
+          "hasTransparency": true,
+          "transparentPixels": 1055004,
+          "partialAlphaPixels": 517633,
+          "opaquePixels": 451,
+          "bbox": [
+            76,
+            31,
+            1179,
+            1294
+          ],
+          "padding": {
+            "left": 76,
+            "top": 31,
+            "right": 20,
+            "bottom": 18
+          },
+          "max": 255,
+          "bboxAt128": [
+            119,
+            94,
+            1057,
+            1222
+          ],
+          "fullyOpaqueRatio": 0.00028669724770642203,
+          "atLeast128Ratio": 0.30534083280782764
+        },
+        "poseCount": 1,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "technicalReady": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Rayman Legends (2013), default Barbarian Barbara.\nIDENTITY: Barbara from RaymanLegends original defaultdesign: compact stocky fully clothed cartoon Viking girl, bright red/orange braided hair, horned grayhelmet, green sleeveless tunic over opaque leggings, leatherbelt, large darkboots, smalldoubleheaded battleaxe held safely downward. Comicalgame proportion, calm neutralpose, no mature restyling.\nReference limitation to retain in review: Costume et hache demandent modèle completsource; caractère de jeu nonsexualisé.",
+        "startedAt": "2026-12-29T08:25:54.038790+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/rayman_barbara/reference-3.jpg",
+            "sha256": "506e342313f3d88d58ed0ac254d1ce06f615b4b1f1ef3c70fe8eb53c95e752d4"
+          }
+        ],
+        "completedAt": "2026-12-29T08:28:29.285142+00:00",
+        "nativeOutputPreserved": true,
+        "nativeOutputPath": null,
+        "outputTransport": "rawPNGdataURLdecodedUnchanged",
+        "imageEditingApplied": false
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Costume et hache demandent modèle completsource; caractère de jeu nonsexualisé.",
+          "Pose statique de développement, aucun état de jeu remplacé.",
+          "Inspection de la sortie native puis planche 72px/220px sur fonds blanc et sombre; silhouette reconnaissable ne vaut pas validation canonique ni animation.",
+          "Écart visible restant: casque évoque des bois/pointes ramifiées plutôt que les ailes du modèle source; densité et proportions des détails interprétées. Ne pas valider1:1 ni remplacer automatiquement."
+        ],
+        "nativeAnd72pxViewed": true,
+        "reviewer": "/root/bulk_characters",
+        "method": "Native output shown by imagegen plus original files measured and 72px/220px before-after contact sheet on white/dark. Not a game engine test."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-tifa_ff7",
+      "actorId": "tifa_ff7",
+      "actorKey": "[\"Final Fantasy VII\",\"id:tifa_ff7\"]",
+      "universe": "Final Fantasy VII",
+      "category": "sprite",
+      "title": "Tifa Lockhart",
+      "continuity": "Final Fantasy VII (1997), original battlemodel SeventhHeaven outfit, not Remake.",
+      "classification": "reference-needed",
+      "evidence": [
+        {
+          "type": "source-contract-review",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "scripts/exportActorFidelityBacklog.mjs",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité."
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/tifa_ff7/old.png",
+        "sourcePath": "DLC/FinalFantasyVII/assets/sprites/generated/heroes/final-fantasy-vii/tifa-ff7.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "07b429a62b61570943e85b4788cb839a80b38bdc8b81be40845e335ee5621cab",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/tifa_ff7/reference-1.jpg",
+          "sha256": "a4c9597040414b7e26166f5d59b23230261b110e35a0150827ed5b2c4582544b",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39140/ss_19e001c38309a504ff39ebd557eccfff5ed1c3be.1920x1080.jpg?t=1796384130",
+          "scope": "Contexte et époque du jeu uniquement; la vue ne qualifie pas le corps entier de ce personnage. Ne pas utiliser les autrespersonnages de la capture comme identité.",
+          "sourcePageUrl": "https://store.steampowered.com/app/39140",
+          "viewed": false,
+          "retrievedAt": "2026-12-29T08:11:17.005014+00:00",
+          "externalSource": true,
+          "retrievedAtBasis": "Local unchanged reference copy time; network response receipt retains URL."
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/tifa_ff7/reference-2.jpg",
+          "sha256": "66989ea6079d0734fd5d769b3a91c37e2f0c351d2828c412f67a0195ed0ec229",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39140/ss_3b111bf8ad9bdd95b55cdcda4d3ee9b70b15dca1.1920x1080.jpg?t=1796384130",
+          "scope": "Contexte et époque du jeu uniquement; la vue ne qualifie pas le corps entier de ce personnage. Ne pas utiliser les autrespersonnages de la capture comme identité.",
+          "sourcePageUrl": "https://store.steampowered.com/app/39140",
+          "viewed": false,
+          "retrievedAt": "2026-12-29T08:11:17.005678+00:00",
+          "externalSource": true,
+          "retrievedAtBasis": "Local unchanged reference copy time; network response receipt retains URL."
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/tifa_ff7/reference-3.jpg",
+          "sha256": "3aad1e35d052b6feebb813a5833f8e061020d532b1595a18da451b8bdc0b1286",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39140/ss_0bbe443526a52664aecece47e229d17ca68d1e5a.1920x1080.jpg?t=1796384130",
+          "scope": "Contexte et époque du jeu uniquement; la vue ne qualifie pas le corps entier de ce personnage. Ne pas utiliser les autrespersonnages de la capture comme identité.",
+          "sourcePageUrl": "https://store.steampowered.com/app/39140",
+          "viewed": false,
+          "retrievedAt": "2026-12-29T08:11:17.006098+00:00",
+          "externalSource": true,
+          "retrievedAtBasis": "Local unchanged reference copy time; network response receipt retains URL."
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/tifa_ff7/old.png",
+          "sourcePath": "DLC/FinalFantasyVII/assets/sprites/generated/heroes/final-fantasy-vii/tifa-ff7.png",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "07b429a62b61570943e85b4788cb839a80b38bdc8b81be40845e335ee5621cab",
+          "width": 1024,
+          "height": 1024,
+          "url": "",
+          "scope": "Ancien atlas généré du projet, référence secondaire de continuité uniquement; aucune autorité canonique indépendante.",
+          "usedForIdentity": true,
+          "viewed": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/characters/tifa_ff7/candidate.png",
+        "sha256": "c4489058a254d7a5304ebca1fdc5af6f15ef40b8cd375f1d7d679baafe38945c",
+        "width": 1199,
+        "height": 1312,
+        "alpha": {
+          "hasTransparency": true,
+          "transparentPixels": 1262946,
+          "partialAlphaPixels": 309614,
+          "opaquePixels": 528,
+          "bbox": [
+            33,
+            53,
+            1171,
+            1312
+          ],
+          "padding": {
+            "left": 33,
+            "top": 53,
+            "right": 28,
+            "bottom": 0
+          },
+          "max": 255,
+          "bboxAt128": [
+            289,
+            80,
+            872,
+            1203
+          ],
+          "fullyOpaqueRatio": 0.0003356455582904453,
+          "atLeast128Ratio": 0.17717635631318782
+        },
+        "poseCount": 1,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "technicalReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Final Fantasy VII (1997), original battlemodel SeventhHeaven outfit, not Remake.\nIDENTITY: Adult Tifa Lockhart in original1997 FFVII design: very long darkbrown hair ending in dolphin-tail shape, red eyes, white cropped sleeveless tanktop, black miniskirt with black suspenders and fully opaque black shorts underneath, brown/red fingerless gloves with metal forearmguards, red/brown chunky hiking boots, black socks. Athletic natural fullbody neutralready stance, fists loosely relaxed atwaist; no Remake layered skirt or modern redesign.\nReference limitation to retain in review: Captures Steam partiellement cadrées et petites; matériel, visage et microdétails noncertifiés.",
+        "startedAt": "2026-12-29T08:25:54.019508+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/tifa_ff7/old.png",
+            "sha256": "07b429a62b61570943e85b4788cb839a80b38bdc8b81be40845e335ee5621cab"
+          }
+        ],
+        "completedAt": "2026-12-29T08:29:20.533947+00:00",
+        "nativeOutputPreserved": true,
+        "nativeOutputPath": null,
+        "outputTransport": "rawPNGdataURLdecodedUnchanged",
+        "imageEditingApplied": false
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Captures Steam partiellement cadrées et petites; matériel, visage et microdétails noncertifiés.",
+          "Pose statique de développement, aucun état de jeu remplacé.",
+          "Référence source indépendante fullbody manquante: Steam ici qualifie le contexte seulement; ancien atlas secondaire utilisé sans validation 1:1.",
+          "Inspection de la sortie native puis planche 72px/220px sur fonds blanc et sombre; silhouette reconnaissable ne vaut pas validation canonique ni animation.",
+          "Marge alpha strictementpropre non conforme: bruit et/ou halo de transparence auxbords; candidat conservé pour comparaison, aucun nettoyage automatique.",
+          "Ancienatlas secondaire et tenue1997 conservés commecible; ce nouvelart ne constitue pas un contrôle indépendant du visage, des bretelles et des gants."
+        ],
+        "nativeAnd72pxViewed": true,
+        "reviewer": "/root/bulk_characters",
+        "method": "Native output shown by imagegen plus original files measured and 72px/220px before-after contact sheet on white/dark. Not a game engine test."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-squall_ff8",
+      "actorId": "squall_ff8",
+      "actorKey": "[\"Final Fantasy VIII\",\"id:squall_ff8\"]",
+      "universe": "Final Fantasy VIII",
+      "category": "sprite",
+      "title": "Squall Leonhart",
+      "continuity": "Final Fantasy VIII (1999), casual Balamb fieldoutfit, not SeeD uniform or Remasterredesign.",
+      "classification": "reference-needed",
+      "evidence": [
+        {
+          "type": "source-contract-review",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "scripts/exportActorFidelityBacklog.mjs",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité."
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/squall_ff8/old.png",
+        "sourcePath": "DLC/FinalFantasyVIII/assets/sprites/generated/heroes/final-fantasy-viii/squall-ff8.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "6ffa5c0a639d6793d45cf340a861760285d27a27847790bf98a0016f67c0644d",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/squall_ff8/reference-1.jpg",
+          "sha256": "07bf6101d5e559843272f46300ddaf52a0e1092ca0fa2ec70cd9f4ce8bf5cec6",
+          "width": 1280,
+          "height": 702,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39150/ss_9c4a0e800890b426007d1d11e602bfcae943421e.1920x1080.jpg?t=1792568200",
+          "scope": "Contexte et époque du jeu uniquement; la vue ne qualifie pas le corps entier de ce personnage. Ne pas utiliser les autrespersonnages de la capture comme identité.",
+          "sourcePageUrl": "https://store.steampowered.com/app/39150",
+          "viewed": false,
+          "retrievedAt": "2026-12-29T08:11:17.013180+00:00",
+          "externalSource": true,
+          "retrievedAtBasis": "Local unchanged reference copy time; network response receipt retains URL."
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/squall_ff8/reference-2.jpg",
+          "sha256": "c16b0e37021e513c306bbfdc34618deeb78d709aa246a1b3e5c4809929838ef2",
+          "width": 1280,
+          "height": 720,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39150/ss_c85c33fee4eacfdce31c788c81bc9cf683b7d54c.1920x1080.jpg?t=1792568200",
+          "scope": "Contexte et époque du jeu uniquement; la vue ne qualifie pas le corps entier de ce personnage. Ne pas utiliser les autrespersonnages de la capture comme identité.",
+          "sourcePageUrl": "https://store.steampowered.com/app/39150",
+          "viewed": false,
+          "retrievedAt": "2026-12-29T08:11:17.014224+00:00",
+          "externalSource": true,
+          "retrievedAtBasis": "Local unchanged reference copy time; network response receipt retains URL."
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/squall_ff8/reference-3.jpg",
+          "sha256": "cfaa9502582601d28763a2d1f6b1cd09a9d7743059aa605acaa3667bf62faab9",
+          "width": 1280,
+          "height": 720,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39150/ss_8da16e79a99bd3353ed6f1586a6de933cbc7477f.1920x1080.jpg?t=1792568200",
+          "scope": "Contexte et époque du jeu uniquement; la vue ne qualifie pas le corps entier de ce personnage. Ne pas utiliser les autrespersonnages de la capture comme identité.",
+          "sourcePageUrl": "https://store.steampowered.com/app/39150",
+          "viewed": false,
+          "retrievedAt": "2026-12-29T08:11:17.014674+00:00",
+          "externalSource": true,
+          "retrievedAtBasis": "Local unchanged reference copy time; network response receipt retains URL."
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/squall_ff8/old.png",
+          "sourcePath": "DLC/FinalFantasyVIII/assets/sprites/generated/heroes/final-fantasy-viii/squall-ff8.png",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "6ffa5c0a639d6793d45cf340a861760285d27a27847790bf98a0016f67c0644d",
+          "width": 1024,
+          "height": 1024,
+          "url": "",
+          "scope": "Ancien atlas généré du projet, référence secondaire de continuité uniquement; aucune autorité canonique indépendante.",
+          "usedForIdentity": true,
+          "viewed": true
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/characters/squall_ff8/candidate.png",
+        "sha256": "e1d15ae1d8e2269a5e6eb3a34e56b3f43b6e0fe46a431575c38ffa5be5481f62",
+        "width": 1199,
+        "height": 1312,
+        "alpha": {
+          "hasTransparency": true,
+          "transparentPixels": 1250500,
+          "partialAlphaPixels": 322365,
+          "opaquePixels": 223,
+          "bbox": [
+            27,
+            23,
+            1155,
+            1286
+          ],
+          "padding": {
+            "left": 27,
+            "top": 23,
+            "right": 44,
+            "bottom": 26
+          },
+          "max": 255,
+          "bboxAt128": [
+            359,
+            93,
+            808,
+            1214
+          ],
+          "fullyOpaqueRatio": 0.00014175939299009336,
+          "atLeast128Ratio": 0.18827999450761815
+        },
+        "poseCount": 1,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "technicalReady": true
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Final Fantasy VIII (1999), casual Balamb fieldoutfit, not SeeD uniform or Remasterredesign.\nIDENTITY: Squall Leonhart original1999 FFVIII: youngadult, brown center-parted hair, diagonal scar betweenbrows, short black leather jacket with white furcollar, white Vneck shirt, black trousers with layered brown/black belts and thighstraps, blackboots and blackgloves, silver Griever lionpendant. Gunblade Revolver held lowered besideleg, original gray wideblade and small revolvercylinder, no firing. Neutral alert threequarter pose.\nReference limitation to retain in review: Médaillon et mécanisme minuscule noncertifiés; ne pas mélanger le costume SeeD.",
+        "startedAt": "2026-12-29T08:29:44.626541+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/squall_ff8/old.png",
+            "sha256": "6ffa5c0a639d6793d45cf340a861760285d27a27847790bf98a0016f67c0644d"
+          }
+        ],
+        "completedAt": "2026-12-29T08:32:58.842017+00:00",
+        "nativeOutputPreserved": true,
+        "nativeOutputPath": null,
+        "outputTransport": "rawPNGdataURLdecodedUnchanged",
+        "imageEditingApplied": false
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Médaillon et mécanisme minuscule noncertifiés; ne pas mélanger le costume SeeD.",
+          "Pose statique de développement, aucun état de jeu remplacé.",
+          "Référence source indépendante fullbody manquante: Steam ici qualifie le contexte seulement; ancien atlas secondaire utilisé sans validation 1:1.",
+          "Inspection de la sortie native puis planche 72px/220px sur fonds blanc et sombre; silhouette reconnaissable ne vaut pas validation canonique ni animation.",
+          "Gunblade ajouté à la pose neutre; géométrie du cylindre, cicatrice et pendentif non confirmés par référence indépendante fullbody."
+        ],
+        "nativeAnd72pxViewed": true,
+        "reviewer": "/root/bulk_characters",
+        "method": "Native output shown by imagegen plus original files measured and 72px/220px before-after contact sheet on white/dark. Not a game engine test."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-miles_tails_prower",
+      "actorId": "miles_tails_prower",
+      "actorKey": "[\"Sonic\",\"id:miles_tails_prower\"]",
+      "universe": "Sonic",
+      "category": "sprite",
+      "title": "Miles Tails Prower",
+      "continuity": "Modern Miles Tails Prower, official SonicChannel characterprofile2025.",
+      "classification": "reference-needed",
+      "evidence": [
+        {
+          "type": "source-contract-review",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "scripts/exportActorFidelityBacklog.mjs",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité."
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/miles_tails_prower/old.png",
+        "sourcePath": "public/sprites/generated/combat-character-corrections-wave6-part-a/miles_tails_prower.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "337ecdf19e9111e0b249b3f28d7c42bb277108a7ac1a77b21f48ecad786518b7",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/miles_tails_prower/reference-1.jpg",
+          "sha256": "1fbbfe15cf80d030a0650f12d0ba109914c61f6a161250f52aebc2d089458541",
+          "width": 1200,
+          "height": 630,
+          "url": "https://sonic.sega.jp/SonicChannel/upload_images/character-tails.jpg",
+          "scope": "Profil moderne SonicChannel2025; pas une version Classic ni une tenue de course.",
+          "sourcePageUrl": "https://sonic.sega.jp/SonicChannel/character/tails.html",
+          "viewed": true,
+          "retrievedAt": "2026-12-29T08:11:17.024019+00:00",
+          "externalSource": true,
+          "retrievedAtBasis": "Local unchanged reference copy time; network response receipt retains URL."
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/characters/miles_tails_prower/candidate.png",
+        "sha256": "12699eba0fba814d5651a9025bd3274f399aaca9385e9fc0b976c969c1857a60",
+        "width": 1312,
+        "height": 1199,
+        "alpha": {
+          "hasTransparency": true,
+          "transparentPixels": 1028303,
+          "partialAlphaPixels": 544375,
+          "opaquePixels": 410,
+          "bbox": [
+            0,
+            5,
+            1306,
+            1199
+          ],
+          "padding": {
+            "left": 0,
+            "top": 5,
+            "right": 6,
+            "bottom": 0
+          },
+          "max": 255,
+          "bboxAt128": [
+            212,
+            51,
+            1110,
+            1148
+          ],
+          "fullyOpaqueRatio": 0.00026063386155129273,
+          "atLeast128Ratio": 0.32233861042738865
+        },
+        "poseCount": 1,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "technicalReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Modern Miles Tails Prower, official SonicChannel characterprofile2025.\nIDENTITY: Modern Tails from officialSEGASonicChannel: orange/yellow foxboy with exactly two distinct large tails, white tailtips, white muzzle and chestfur, two upward forehairtufts, big blue eyes, pointed triangular ears, whitecartoon gloves, red and white shoes with white cuffs. Neutral standing, both tails fanned apart behindbody and fullyvisible. No Classic black eyes or aviationcostume.\nReference limitation to retain in review: Profil moderne2025 fait référence; petitesbandeschaussures et nombres de doigts à contrôler.",
+        "startedAt": "2026-12-29T08:29:44.656899+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/miles_tails_prower/reference-1.jpg",
+            "sha256": "1fbbfe15cf80d030a0650f12d0ba109914c61f6a161250f52aebc2d089458541"
+          }
+        ],
+        "completedAt": "2026-12-29T08:33:00.450222+00:00",
+        "nativeOutputPreserved": true,
+        "nativeOutputPath": null,
+        "outputTransport": "rawPNGdataURLdecodedUnchanged",
+        "imageEditingApplied": false
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Profil moderne2025 fait référence; petitesbandeschaussures et nombres de doigts à contrôler.",
+          "Pose statique de développement, aucun état de jeu remplacé.",
+          "Inspection de la sortie native puis planche 72px/220px sur fonds blanc et sombre; silhouette reconnaissable ne vaut pas validation canonique ni animation.",
+          "Marge alpha strictementpropre non conforme: bruit et/ou halo de transparence auxbords; candidat conservé pour comparaison, aucun nettoyage automatique.",
+          "Deuxqueues séparées et chaussures visibles, sortie hors mécha. Référence moderne de profil respectée globalement; proportions et contour à contrôler."
+        ],
+        "nativeAnd72pxViewed": true,
+        "reviewer": "/root/bulk_characters",
+        "method": "Native output shown by imagegen plus original files measured and 72px/220px before-after contact sheet on white/dark. Not a game engine test."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-knuckles_echidna",
+      "actorId": "knuckles_echidna",
+      "actorKey": "[\"Sonic\",\"id:knuckles_echidna\"]",
+      "universe": "Sonic",
+      "category": "sprite",
+      "title": "Knuckles",
+      "continuity": "Modern Knuckles, official SonicChannel characterprofile2025.",
+      "classification": "reference-needed",
+      "evidence": [
+        {
+          "type": "source-contract-review",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "scripts/exportActorFidelityBacklog.mjs",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité."
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/knuckles_echidna/old.png",
+        "sourcePath": "DLC/Sonic/assets/sprites/generated/heroes/sonic/knuckles-echidna.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "0a366b23a67415c364caed6e08b2aeebad2f350759148fd6e206291259191fda",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/knuckles_echidna/reference-1.jpg",
+          "sha256": "520b7d1587285339b9e760ea3e85cd56387662e548fb27e9e0ac6a0928c34d19",
+          "width": 1200,
+          "height": 630,
+          "url": "https://sonic.sega.jp/SonicChannel/upload_images/character-knuckles.jpg",
+          "scope": "Profil moderne SonicChannel2025; pas une version Classic ni une tenue de course.",
+          "sourcePageUrl": "https://sonic.sega.jp/SonicChannel/character/knuckles.html",
+          "viewed": true,
+          "retrievedAt": "2026-12-29T08:11:17.027993+00:00",
+          "externalSource": true,
+          "retrievedAtBasis": "Local unchanged reference copy time; network response receipt retains URL."
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/characters/knuckles_echidna/candidate.png",
+        "sha256": "253536ce54904ee553eb6d149e3a2c0536236c28ec4fd138aa9f417f3c862ab9",
+        "width": 1173,
+        "height": 1341,
+        "alpha": {
+          "hasTransparency": true,
+          "transparentPixels": 977492,
+          "partialAlphaPixels": 593995,
+          "opaquePixels": 1506,
+          "bbox": [
+            0,
+            40,
+            1157,
+            1341
+          ],
+          "padding": {
+            "left": 0,
+            "top": 40,
+            "right": 16,
+            "bottom": 0
+          },
+          "max": 255,
+          "bboxAt128": [
+            214,
+            50,
+            946,
+            1302
+          ],
+          "fullyOpaqueRatio": 0.0009574104907014843,
+          "atLeast128Ratio": 0.36357758743999496
+        },
+        "poseCount": 1,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "technicalReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Modern Knuckles, official SonicChannel characterprofile2025.\nIDENTITY: Modern Knuckles the red echidna from officialSEGASonicChannel: redbody and dreadlock-like quills, purpleeyes, tanmuzzle, white crescent chestmark, large whitegloves each with exactly two pointed knucklespikes, redshoes with green cuffs and yellowtopstripe/plate, graymetalstuds. Neutral powerful standing, unclenched or loosefists, no hat or moviecostume.\nReference limitation to retain in review: Face et géométrie des chaussures noncertifiés; garder les deux pointes pargant.",
+        "startedAt": "2026-12-29T08:29:44.710750+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/knuckles_echidna/reference-1.jpg",
+            "sha256": "520b7d1587285339b9e760ea3e85cd56387662e548fb27e9e0ac6a0928c34d19"
+          }
+        ],
+        "completedAt": "2026-12-29T08:33:00.559141+00:00",
+        "nativeOutputPreserved": true,
+        "nativeOutputPath": null,
+        "outputTransport": "rawPNGdataURLdecodedUnchanged",
+        "imageEditingApplied": false
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Face et géométrie des chaussures noncertifiés; garder les deux pointes pargant.",
+          "Pose statique de développement, aucun état de jeu remplacé.",
+          "Inspection de la sortie native puis planche 72px/220px sur fonds blanc et sombre; silhouette reconnaissable ne vaut pas validation canonique ni animation.",
+          "Marge alpha strictementpropre non conforme: bruit et/ou halo de transparence auxbords; candidat conservé pour comparaison, aucun nettoyage automatique.",
+          "Deuxpointes pargant visibles, chaussettesvertes et dessus métallique deschaussures présents. Proportions du corps et des chaussures à harmoniser au modèle exact."
+        ],
+        "nativeAnd72pxViewed": true,
+        "reviewer": "/root/bulk_characters",
+        "method": "Native output shown by imagegen plus original files measured and 72px/220px before-after contact sheet on white/dark. Not a game engine test."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-chris_redfield",
+      "actorId": "chris_redfield",
+      "actorKey": "[\"Resident Evil\",\"id:chris_redfield\"]",
+      "universe": "Resident Evil",
+      "category": "sprite",
+      "title": "Chris Redfield",
+      "continuity": "Resident Evil1 original1996 finalized illustration, smooth green vest.",
+      "classification": "reference-needed",
+      "evidence": [
+        {
+          "type": "source-contract-review",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "scripts/exportActorFidelityBacklog.mjs",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité."
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/chris_redfield/old.png",
+        "sourcePath": "DLC/ResidentEvil/assets/sprites/generated/heroes/resident-evil/chris-redfield-re1-1996-fidelity-2026-10-18.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "758d421495de61ed9200e4490475e10385772408a91965cec83968c08941279a",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/chris_redfield/reference-1.png",
+          "sha256": "cb0ac8b7ac20ed2ce55fcf935f6eb5cff2c1ef76462a5dacaa31e8cc1962c31b",
+          "width": 623,
+          "height": 1278,
+          "url": "https://static.wikia.nocookie.net/residentevil/images/0/05/RE1ChrisConceptArtwork.png/revision/latest",
+          "scope": "Finalized1996concept art identified by fan-maintained game gallery; official artwork on third-party host, not independently verified original publication scan.",
+          "sourcePageUrl": "https://residentevil.fandom.com/wiki/Chris_Redfield/gallery",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/chris-redfield-re1-1996/RE1ChrisConceptArtwork.png",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/chris_redfield/reference-2.jpg",
+          "sha256": "4e8b119967a83f3f79a1a59f10d65f28d6e9597aec5811ef3a7de9719a5abb97",
+          "width": 1449,
+          "height": 1080,
+          "url": "https://www.imfdb.org/images/c/c7/RE1_1996_Beretta92-1.JPG",
+          "scope": "1996inventory screenshot used for black Beretta shape/color only; corner portrait is Jill and excluded from character identity.",
+          "sourcePageUrl": "https://www.imfdb.org/wiki/Resident_Evil_(1996_VG)",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/chris-redfield-re1-1996/1996-beretta-inventory.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/chris_redfield/reference-3.jpg",
+          "sha256": "c5d6b2132314f9f997b04f6d82946a507595b6b66fdbb454714ff8fdeabf3582",
+          "width": 700,
+          "height": 454,
+          "url": "https://www.imfdb.org/images/0/0d/BerettaM92FS.jpg",
+          "scope": "Supplementary exterior shape only; not a game asset or canonical proof of engraved microdetails.",
+          "sourcePageUrl": "https://www.imfdb.org/wiki/Resident_Evil_(1996_VG)",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/chris-redfield-re1-1996/beretta-shape-secondary-photo.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": null,
+      "generation": {
+        "status": "blocked",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Resident Evil1 original1996 finalized illustration, smooth green vest.\nIDENTITY: Adult young Chris Redfield from finalized1996 RE1 illustration: short chestnut upwardbrushed hair, clean shaven angularface, smooth green padded vest over white shortsleeves, gray cargo trousers and kneepads, black gloves and boots. Knife sheath on anatomical LEFT chest/shoulder and STARS patch anatomicalLEFT sleeve. Plain black pistol holstered, emptyhand neutralstance. No modernMOLLE webbing, sequel muscularbulk or actorface.\nReference limitation to retain in review: Designduconcept surmiroir tiers, pas descan originalauthentifié; détails cachés sousrevue.",
+        "startedAt": "2026-12-29T08:29:44.683129+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/chris_redfield/reference-1.png",
+            "sha256": "cb0ac8b7ac20ed2ce55fcf935f6eb5cff2c1ef76462a5dacaa31e8cc1962c31b"
+          }
+        ],
+        "reason": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID 0b95ae16-02d1-4b2a-9a71-811103bf1d7d.\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"other\\\"\\n      ]\\n    }\\n  }\\n}\")",
+        "requestId": "0b95ae16-02d1-4b2a-9a71-811103bf1d7d",
+        "completedAt": "2026-12-29T08:32:04.737296+00:00"
+      },
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Designduconcept surmiroir tiers, pas descan originalauthentifié; détails cachés sousrevue.",
+          "Pose statique de développement, aucun état de jeu remplacé."
+        ]
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "id": "repair-horizon_zero_dawn_aloy",
+      "actorId": "horizon_zero_dawn_aloy",
+      "actorKey": "[\"Horizon Zero Dawn\",\"id:horizon_zero_dawn_aloy\"]",
+      "universe": "Horizon Zero Dawn",
+      "category": "sprite",
+      "title": "Aloy",
+      "continuity": "Horizon Zero Dawn (2017), default NoraBrave outfit, not ForbiddenWest.",
+      "classification": "reference-needed",
+      "evidence": [
+        {
+          "type": "source-contract-review",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sourcePath": "scripts/exportActorFidelityBacklog.mjs",
+          "notes": "Rasters conservés byteexact. Quarantaine = écart connu; présence nonquarantainée ne prouve pas défaut ni fidélité."
+        }
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/characters/horizon_zero_dawn_aloy/old.png",
+        "sourcePath": "public/sprites/generated/combat-character-corrections-wave14-part-a/horizon_zero_dawn_aloy.png",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "2f673ef8fe466cfa8a82db903c953b50b535304a08ede7a79121476ce2b90c9d",
+        "width": 1024,
+        "height": 1024,
+        "layout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/characters/horizon_zero_dawn_aloy/reference-1.jpg",
+          "sha256": "8028b04ad21836970cd2a6659d29f25b3953e25b9460e2e08bfd7addd8c41eca",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1151640/ss_d09106060fb7de8bf342c23df18b14debc8a15a3.1920x1080.jpg?t=1776465788",
+          "scope": "Original 2017 content published with PC Complete Edition 2020; partial body/profile/back or promotional composition, not a complete orthographic blueprint.",
+          "sourcePageUrl": "https://store.steampowered.com/app/1151640/Horizon_Zero_Dawn_Complete_Edition/",
+          "viewed": true,
+          "sourcePath": "docs/cg/references/aloy-hzd-2017/steam-0.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/horizon_zero_dawn_aloy/reference-2.jpg",
+          "sha256": "67b888c8d9ef08d340cba811e4429436b568782868e2869ae3c02325f836013d",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1151640/ss_f7cf51f1ccd909264f2c5814f328e3f72e7b62bd.1920x1080.jpg?t=1776465788",
+          "scope": "Original 2017 content published with PC Complete Edition 2020; partial body/profile/back or promotional composition, not a complete orthographic blueprint.",
+          "sourcePageUrl": "https://store.steampowered.com/app/1151640/Horizon_Zero_Dawn_Complete_Edition/",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/aloy-hzd-2017/steam-3.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        },
+        {
+          "src": "assets/bulk-wave-05/characters/horizon_zero_dawn_aloy/reference-3.jpg",
+          "sha256": "125750a9c6d5cd5974bd3ee615b2e952db105e217a5d0b60263970d93380b917",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1151640/ss_9db45aa04e8c8b5043b479f42ed36296bfc3a918.1920x1080.jpg?t=1776465788",
+          "scope": "Original 2017 content published with PC Complete Edition 2020; partial body/profile/back or promotional composition, not a complete orthographic blueprint.",
+          "sourcePageUrl": "https://store.steampowered.com/app/1151640/Horizon_Zero_Dawn_Complete_Edition/",
+          "viewed": false,
+          "sourcePath": "docs/cg/references/aloy-hzd-2017/steam-4.jpg",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/characters/horizon_zero_dawn_aloy/candidate.png",
+        "sha256": "65237c040c3137a84beb902e5ed1f6e97c2fea869b4bc00791362b4a4dd6b2b1",
+        "width": 1024,
+        "height": 1536,
+        "alpha": {
+          "hasTransparency": true,
+          "transparentPixels": 1071999,
+          "partialAlphaPixels": 500865,
+          "opaquePixels": 0,
+          "bbox": [
+            0,
+            25,
+            1004,
+            1510
+          ],
+          "padding": {
+            "left": 0,
+            "top": 25,
+            "right": 20,
+            "bottom": 26
+          },
+          "max": 254,
+          "bboxAt128": [
+            163,
+            28,
+            763,
+            1507
+          ],
+          "fullyOpaqueRatio": 0,
+          "atLeast128Ratio": 0.2881234486897786
+        },
+        "poseCount": 1,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "technicalReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create one single complete full-body game character sprite on a truly TRANSPARENT RGBA background. One character only, one neutral pose, no animation, no atlas, no text, no labels, no border, no watermark, no background, no ground or baked shadow. Three-quarter view oriented towards the right. Crisp handpainted 2D game illustration with clean readable silhouette, controlled subtle celshading and moderately outlined edges; fine details remain readable when body is72pixels tall. Entire body, footwear, tails and held items visible with at least12percent transparent padding allaround. Identity, costume and continuity from specified source take precedence over aesthetic invention. Do not turn character into a generic fantasy substitute. Native source material, no claim of canonicalapproval.\nCONTINUITY: Horizon Zero Dawn (2017), default NoraBrave outfit, not ForbiddenWest.\nIDENTITY: Adult Aloy from HorizonZeroDawn2017, long copperred hair with small braids, natural freckledface, small blueFocus at anatomicalRIGHT temple, NoraBrave outfit: layered brownleather/fur torso, paleblue wovencloth, cream/white machineplates and beadsties, leatherarmbracers, layered loincloth over fitted practical leggings, heavy leatherboots. Bow and quiver onback, handsrelaxed neutralstance. No modern gun or ForbiddenWest legendaryarmor.\nReference limitation to retain in review: Captures officielles seulement; coutures exactes et marquesFocus doivent être confirmées.",
+        "startedAt": "2026-12-29T08:32:06.644620+00:00",
+        "inputs": [
+          {
+            "src": "assets/bulk-wave-05/characters/horizon_zero_dawn_aloy/reference-1.jpg",
+            "sha256": "8028b04ad21836970cd2a6659d29f25b3953e25b9460e2e08bfd7addd8c41eca"
+          }
+        ],
+        "completedAt": "2026-12-29T08:33:01.755782+00:00",
+        "nativeOutputPreserved": true,
+        "nativeOutputPath": null,
+        "outputTransport": "rawPNGdataURLdecodedUnchanged",
+        "imageEditingApplied": false
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Captures officielles seulement; coutures exactes et marquesFocus doivent être confirmées.",
+          "Pose statique de développement, aucun état de jeu remplacé.",
+          "Inspection de la sortie native puis planche 72px/220px sur fonds blanc et sombre; silhouette reconnaissable ne vaut pas validation canonique ni animation.",
+          "Marge alpha strictementpropre non conforme: bruit et/ou halo de transparence auxbords; candidat conservé pour comparaison, aucun nettoyage automatique.",
+          "Corps entier, tresses, costume Nora et Focus présents; gros halo natif et continuité précise des pièces/manches/fourrures nonétablie par touteslesvues, donc ne pas importer automatiquement."
+        ],
+        "nativeAnd72pxViewed": true,
+        "reviewer": "/root/bulk_characters",
+        "method": "Native output shown by imagegen plus original files measured and 72px/220px before-after contact sheet on white/dark. Not a game engine test."
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    }
+  ]
+}

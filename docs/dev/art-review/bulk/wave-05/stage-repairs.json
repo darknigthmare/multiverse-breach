@@ -1,0 +1,1813 @@
+{
+  "batch": "wave-05",
+  "lane": "stage-repairs",
+  "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+  "scope": "16 études graphiques de stages, isolées du jeu et conservant leurs anciens décors. Aucune reconstruction de géométrie jouable ou approbation canonique automatique.",
+  "audit": {
+    "selectedStages": 16,
+    "verifiedSourceFiles": 16,
+    "missingSourceFiles": 0,
+    "globalStageAuditCompleted": false,
+    "independentCaptureEntries": 13,
+    "note": "Échantillon ciblé et inventaire de fichiers, pas audit visuel exhaustif des 525 univers.",
+    "sourceProfilesRead": 16,
+    "generatedStageCandidates": 16,
+    "blockedStageRequests": 0,
+    "reviewedWithLimits": 16,
+    "canonicalFidelityApproved": 0,
+    "runtimeIntegrated": 0,
+    "knownFailedLocationCandidates": 1,
+    "globalTechnicalAudit": "bulk/wave-05/stage-global-audit.json",
+    "productionPercent": 100,
+    "canonicalApprovalPercent": 0,
+    "productionRuntimeIntegrationPercent": 0,
+    "scopeNote": "100% = seize sorties produites sur seize prévues, incluant un essai rejeté de lieu. Aucun100% de fidélité ni de contenu global du jeu."
+  },
+  "entries": [
+    {
+      "id": "naruto-konoha",
+      "stageId": "bulk-stage-naruto-konoha",
+      "universe": "Naruto",
+      "category": "decor",
+      "title": "Konoha — rue vers la tour Hokage",
+      "continuity": "Naruto première partie, quatre visages des Hokage, avant Shippuden",
+      "classification": "reviewed-mismatch",
+      "evidence": [
+        "Ancien fichier rpg.webp réellement présent et identique au blob Git 6fd2cd429ebddc27bf3b55adeee8aaefe300b358.",
+        "Étude de scène pour lisibilité du sol et architecture; validation du plan jouable et des références canoniques non acquise.",
+        "Profil de scène relu: DLC/Naruto/data/stageLoreProfiles.js",
+        "Inspection de l’ancien: intérieur monumental et statue, aucun panorama urbain de Konoha. Reprise ciblée pour le nouveau lieu, sans invalider tous les usages de l’ancien intérieur."
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/stages/naruto-konoha-old.webp",
+        "sourcePath": "DLC/Naruto/assets/backgrounds/lore-stages/naruto/rpg.webp",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sourceGitBlob": "6fd2cd429ebddc27bf3b55adeee8aaefe300b358",
+        "sha256": "eaebd24c658dc0ba7ea7218ae6fc8801f7cf85642ba4a4953ab11e4fa8dc3fac",
+        "width": 1672,
+        "height": 941,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/stages/naruto-konoha-old.webp",
+          "sourcePath": "DLC/Naruto/assets/backgrounds/lore-stages/naruto/rpg.webp",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "eaebd24c658dc0ba7ea7218ae6fc8801f7cf85642ba4a4953ab11e4fa8dc3fac",
+          "width": 1672,
+          "height": 941,
+          "url": "https://naruto-official.com/en/anime/naruto",
+          "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/naruto-konoha-steam-0.jpg",
+          "sha256": "34f02cf6c556cc8593b875752200e94096febe9d00b25cd95e12638d85d4b6d3",
+          "width": 1280,
+          "height": 720,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/495140/ss_6a91e2b4402d57d6c06e29762453c77cf76caf77.1920x1080.jpg?t=1701305352",
+          "scope": "Capture du produit Steam 495140 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/495140/"
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/naruto-konoha-steam-1.jpg",
+          "sha256": "cddf6af5a69eed6f0e42aea091b0e05fbf9aa725457eacf485df6a6eab9013ca",
+          "width": 1280,
+          "height": 720,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/495140/ss_bc6558c49d36f4fd1b4ecec9f01e7d99f74b335e.1920x1080.jpg?t=1701305352",
+          "scope": "Capture du produit Steam 495140 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/495140/"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/stages/naruto-konoha-candidate.png",
+        "sha256": "509bf7b1f9f4e61ac4296ea351cafb1a63892d7ebeea6206105fdb158b0622bc",
+        "bytes": 2929586,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "runtimeReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: one finished environment concept candidate for the Multiverse Breach developer art review, a readable 2D game stage. SUBJECT AND CONTINUITY: Konoha — rue vers la tour Hokage. Naruto première partie, quatre visages des Hokage, avant Shippuden. Warm cream plaster cylindrical buildings, red and green tiled roofs, wooden awnings, broad dirt street, Hokage administrative round red-roof tower in the midground, carved mountain with exactly four broad stone faces far behind, dense forest perimeter; no modern skyscrapers. VIEW: wide landscape 3:2, camera roughly human eye level with mild three-quarter depth, show a wide continuous walkable ground across the bottom 28 percent of the image, no giant foreground prop blocking traversal. ART DIRECTION: polished detailed hand-painted 2D game environment, faithful recognizable architecture and material vocabulary of this exact setting, coherent directional lighting, crisp structural edges and restrained atmospheric depth. GAME-SCALE READ: keep center-left and center-right floor unobstructed, clear distinction between background and floor, moderate contrast behind 72px-high characters, reserve upper 12 percent for future HUD overlay. TECHNICAL OUTPUT: one opaque landscape image, no panels or collage, no written labels, no UI, no lettering or invented logos, no characters or monsters, no watermarks, no fake gameplay screenshot. LOCKS: preserve the named continuity and important landmarks, do not mix universes. Reference inputs: the old project image is a composition comparison only; official game screenshots if included guide materials, not a copied exact camera. Produce an original coherent single scene. This is a visual draft, not an assertion of measured one-to-one map reconstruction.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-05/stages/naruto-konoha-old.webp",
+            "sourcePath": "DLC/Naruto/assets/backgrounds/lore-stages/naruto/rpg.webp",
+            "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+            "sha256": "eaebd24c658dc0ba7ea7218ae6fc8801f7cf85642ba4a4953ab11e4fa8dc3fac",
+            "width": 1672,
+            "height": 941,
+            "url": "https://naruto-official.com/en/anime/naruto",
+            "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+          }
+        ],
+        "expectedOutput": "one opaque landscape, one frame, no runtime integration",
+        "outputHint": null
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucune approbation 1:1; aucune géométrie de niveau ni collision modifiée.",
+          "Inspection: sol en terre lisible, tour cylindrique et quatre visages visibles. Proportions des sculptures et disposition urbaine non mesurées; géographie du village non certifiée.",
+          "Sol visible examiné dans le fichier natif et la planche 384px: ni collision ni route jouable testée."
+        ],
+        "visualFit": "partial-unverified",
+        "foregroundFloorVisible": true,
+        "nativeDimensionsInspected": [
+          1536,
+          1024
+        ],
+        "gameScalePreviewWidth": 384
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "sourceProfile": {
+        "sourcePath": "DLC/Naruto/data/stageLoreProfiles.js",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "9daa74b6b38c638dc3a3cc540d24e1c8c6ef6c57dea9eb4a01c1829237a6d8aa",
+        "text": "// Naruto — definitions consumed by src/game/stageLoreProfiles.js.\n// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.\n\nexport function createFullCoverageProfileDefinitions() {\n  return ([\"Naruto\", \"P1\", \"A-VERIFIER\", \"Chunin Exams Forest of Death, Konoha rooftops and Valley of the End\", [\"https://naruto-official.com/en/anime/naruto1\"], \"Forest of Death roots and moss, Konoha rooftop tile, Valley of the End wet stone and river-worn combat ground\"]);\n}\n"
+      }
+    },
+    {
+      "id": "dragonball-cell",
+      "stageId": "bulk-stage-dragonball-cell",
+      "universe": "Dragon Ball Z",
+      "category": "decor",
+      "title": "Cell Games — aire de combat",
+      "continuity": "Dragon Ball Z, Cell Games, avant destruction de l’arène",
+      "classification": "reference-needed",
+      "evidence": [
+        "Ancien fichier rpg.webp réellement présent et identique au blob Git c2a0b051518d1f6ac6203f750b4cc275cb1bd898.",
+        "Étude de scène pour lisibilité du sol et architecture; validation du plan jouable et des références canoniques non acquise.",
+        "Profil de scène relu: DLC/DragonBallZ/data/stageLoreProfiles.js"
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/stages/dragonball-cell-old.webp",
+        "sourcePath": "DLC/DragonBallZ/assets/backgrounds/lore-stages/dragon-ball-z/rpg.webp",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sourceGitBlob": "c2a0b051518d1f6ac6203f750b4cc275cb1bd898",
+        "sha256": "48d1e1de5e249001e0584a08937dc151dc446c8363d4cff7f6c8de5d09cbc1b7",
+        "width": 1672,
+        "height": 941,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/stages/dragonball-cell-old.webp",
+          "sourcePath": "DLC/DragonBallZ/assets/backgrounds/lore-stages/dragon-ball-z/rpg.webp",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "48d1e1de5e249001e0584a08937dc151dc446c8363d4cff7f6c8de5d09cbc1b7",
+          "width": 1672,
+          "height": 941,
+          "url": "https://en.dragon-ball-official.com/",
+          "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/dragonball-cell-steam-0.jpg",
+          "sha256": "c0f623c5fd47a3ab3b5deca0c5a60fc2c93c6d93486f072a2a5b1d73bd6afcd6",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/851850/ss_bfda57d08727dd5281892e13b594121b897ea407.1920x1080.jpg?t=1769139697",
+          "scope": "Capture du produit Steam 851850 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/851850/"
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/dragonball-cell-steam-1.jpg",
+          "sha256": "a4158c7db21b8c311fdfd077702fde0fc7bafb502285dc70439e5afddfb755d6",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/851850/ss_04e44a1a23446c5ab3fa2a32320ae7abde77ff6a.1920x1080.jpg?t=1769139697",
+          "scope": "Capture du produit Steam 851850 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/851850/"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/stages/dragonball-cell-candidate.png",
+        "sha256": "df40308dcff1be3bc9553a0414566cad8a5e2d0a10f5fb1a7996318d079564ea",
+        "bytes": 2415999,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "technicalReady": false,
+        "runtimeReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: one finished environment concept candidate for the Multiverse Breach developer art review, a readable 2D game stage. SUBJECT AND CONTINUITY: Cell Games — aire de combat. Dragon Ball Z, Cell Games, avant destruction de l’arène. A single square ring of pale stone tiles slightly raised over a flat dry ochre plateau, four short square corner posts, distant low rocky mesas and blue sky, sparse tufts of grass, no stadium grandstands, no spectators, no futuristic city. VIEW: wide landscape 3:2, camera roughly human eye level with mild three-quarter depth, show a wide continuous walkable ground across the bottom 28 percent of the image, no giant foreground prop blocking traversal. ART DIRECTION: polished detailed hand-painted 2D game environment, faithful recognizable architecture and material vocabulary of this exact setting, coherent directional lighting, crisp structural edges and restrained atmospheric depth. GAME-SCALE READ: keep center-left and center-right floor unobstructed, clear distinction between background and floor, moderate contrast behind 72px-high characters, reserve upper 12 percent for future HUD overlay. TECHNICAL OUTPUT: one opaque landscape image, no panels or collage, no written labels, no UI, no lettering or invented logos, no characters or monsters, no watermarks, no fake gameplay screenshot. LOCKS: preserve the named continuity and important landmarks, do not mix universes. Reference inputs: the old project image is a composition comparison only; official game screenshots if included guide materials, not a copied exact camera. Produce an original coherent single scene. This is a visual draft, not an assertion of measured one-to-one map reconstruction.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-05/stages/dragonball-cell-old.webp",
+            "sourcePath": "DLC/DragonBallZ/assets/backgrounds/lore-stages/dragon-ball-z/rpg.webp",
+            "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+            "sha256": "48d1e1de5e249001e0584a08937dc151dc446c8363d4cff7f6c8de5d09cbc1b7",
+            "width": 1672,
+            "height": 941,
+            "url": "https://en.dragon-ball-official.com/",
+            "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+          }
+        ],
+        "expectedOutput": "one opaque landscape, one frame, no runtime integration",
+        "outputHint": "Generated images are saved to /workspace/generated_images as /workspace/generated_images/exec-1d492786-1ac7-4a92-824e-131ce6ac274e.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+        "correctionStatus": "reference-needed"
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucune approbation 1:1; aucune géométrie de niveau ni collision modifiée.",
+          "Échec visuel constaté: le résultat a repris le bâtiment et les sabliers de la salle de l’Esprit et du Temps depuis l’ancien, alors que le prompt demande Cell Games. Ne pas utiliser pour Cell Games. Ancien et résultat gardés, pas de relance.",
+          "Échec de lieu: présence de palais et sabliers au lieu de dalle isolée Cell Games. Essai rejeté conservé, correction conditionnée à vraie référence.",
+          "Sol visible examiné dans le fichier natif et la planche 384px: ni collision ni route jouable testée."
+        ],
+        "visualFit": "failed-location",
+        "foregroundFloorVisible": true,
+        "nativeDimensionsInspected": [
+          1536,
+          1024
+        ],
+        "gameScalePreviewWidth": 384,
+        "correctionPending": true
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "sourceProfile": {
+        "sourcePath": "DLC/DragonBallZ/data/stageLoreProfiles.js",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "e37da5eeb65ccef662b5fd6510831fe90133e1a968eaf892563765a925cda32f",
+        "text": "// Dragon Ball Z — definitions consumed by src/game/stageLoreProfiles.js.\n// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.\n\nexport function createFullCoverageProfileDefinitions() {\n  return ([\"Dragon Ball Z\", \"P3\", \"DEJA-FAIT\", \"Cell Games arena, Namek battlefield and Hyperbolic Time Chamber\", [\"https://en.dragon-ball-official.com/news/01_1258.html\"], \"Cell Games square stone tiles in a barren plain, fractured Namek ground and water, Hyperbolic Time Chamber white ceramic floor\"]);\n}\n"
+      },
+      "attempts": [
+        {
+          "src": "assets/bulk-wave-05/stages/dragonball-cell-candidate.png",
+          "sha256": "df40308dcff1be3bc9553a0414566cad8a5e2d0a10f5fb1a7996318d079564ea",
+          "bytes": 2415999,
+          "width": 1536,
+          "height": 1024,
+          "alpha": false,
+          "layout": {
+            "columns": 1,
+            "rows": 1,
+            "frames": 1
+          },
+          "technicalReady": false,
+          "runtimeReady": false,
+          "label": "Essai 1 rejeté — palais/sabliers non conformes à Cell Games",
+          "notes": [
+            "Lieu incompatible: ne pas utiliser pour l’arène Cell Games. PNG natif conservé sans modification."
+          ]
+        }
+      ],
+      "referenceSearch": {
+        "outcome": "no-reliable-arena-overview-found",
+        "sources": [
+          {
+            "url": "https://store.steampowered.com/app/851850/DRAGON_BALL_Z_KAKAROT/",
+            "inspectedCaptures": 10,
+            "result": "Images de combat et paysages; pas de vue claire de l’arène Cell Games."
+          },
+          {
+            "url": "https://store.steampowered.com/app/678950/DRAGON_BALL_FighterZ/",
+            "inspectedCaptures": 10,
+            "result": "Pas de vue d’ensemble de l’arène demandée dans les captures proposées."
+          },
+          {
+            "url": "https://store.steampowered.com/app/454650/DRAGON_BALL_XENOVERSE_2/",
+            "inspectedCaptures": 6,
+            "result": "Pas de vue claire de l’arène Cell Games."
+          },
+          {
+            "url": "https://en.dragon-ball-official.com/news/01_1258.html",
+            "inspectedImages": 9,
+            "result": "Article officiel Perfect Cell: panneaux manga de techniques, pas vue d’ensemble de la topologie."
+          },
+          {
+            "url": "https://dragonball.fandom.com/wiki/Cell_Games_Arena",
+            "result": "Accès réseau refusé403; aucune image récupérée."
+          }
+        ],
+        "localMisleadingSource": "public/images/rift-dossiers/openai/expanded/stage-334-cell-games-arena-v1.webp",
+        "localMisleadingSourceResult": "Root a inspecté: KidBuu, failleNexus et palaislointain; ce nom de fichier ne prouve pas une référence canonique."
+      }
+    },
+    {
+      "id": "sor-wood-oak",
+      "stageId": "bulk-stage-sor-wood-oak",
+      "universe": "Streets of Rage",
+      "category": "decor",
+      "title": "Wood Oak — rue de Chinatown",
+      "continuity": "Streets of Rage 4, Wood Oak City, quartier de Chinatown",
+      "classification": "reference-needed",
+      "evidence": [
+        "Ancien fichier rpg.webp réellement présent et identique au blob Git 51ed695abb66dd5ba427ae92a102e993d1ba37d5.",
+        "Étude de scène pour lisibilité du sol et architecture; validation du plan jouable et des références canoniques non acquise.",
+        "Profil de scène relu: DLC/StreetsOfRage/data/stageLoreProfiles.js"
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/stages/sor-wood-oak-old.webp",
+        "sourcePath": "DLC/StreetsOfRage/assets/backgrounds/lore-stages/streets-of-rage/rpg.webp",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sourceGitBlob": "51ed695abb66dd5ba427ae92a102e993d1ba37d5",
+        "sha256": "a20e9df27874f802fb2ed79f9ac7f2dd51d1548cbf4af5a15158a961a327240d",
+        "width": 1672,
+        "height": 941,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/stages/sor-wood-oak-old.webp",
+          "sourcePath": "DLC/StreetsOfRage/assets/backgrounds/lore-stages/streets-of-rage/rpg.webp",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "a20e9df27874f802fb2ed79f9ac7f2dd51d1548cbf4af5a15158a961a327240d",
+          "width": 1672,
+          "height": 941,
+          "url": "https://www.streets-of-rage-4.com/",
+          "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/sor-wood-oak-steam-0.jpg",
+          "sha256": "cf0a18da4005f93b5e8d44988173b12f4e3d30c61714bcd4f46c12b0bb524047",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/985890/ss_0cbc51b8ec12859e9f180217bee8b973f9b99924.1920x1080.jpg?t=1763718423",
+          "scope": "Capture du produit Steam 985890 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/985890/"
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/sor-wood-oak-steam-1.jpg",
+          "sha256": "c7c4f1df98d48b5c6fea48ae861cc885158449dad7338389f8aa4ee7889e59e6",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/985890/ss_1f48943ea994936e2a75463b46ea635f72ba3a0a.1920x1080.jpg?t=1763718423",
+          "scope": "Capture du produit Steam 985890 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/985890/"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/stages/sor-wood-oak-candidate.png",
+        "sha256": "87b6fc148a7edc5275ed8c3a0373a9270abcac75955c33688f84a15c65ee0f87",
+        "bytes": 2695179,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "runtimeReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: one finished environment concept candidate for the Multiverse Breach developer art review, a readable 2D game stage. SUBJECT AND CONTINUITY: Wood Oak — rue de Chinatown. Streets of Rage 4, Wood Oak City, quartier de Chinatown. A nighttime side-scrolling Chinatown street, deep blue and purple façades, strong red paper lanterns and warm orange restaurant interiors, wet asphalt with reflections, shuttered storefronts and fire escapes, stylized bold comic urban shapes, readable empty road. VIEW: wide landscape 3:2, camera roughly human eye level with mild three-quarter depth, show a wide continuous walkable ground across the bottom 28 percent of the image, no giant foreground prop blocking traversal. ART DIRECTION: polished detailed hand-painted 2D game environment, faithful recognizable architecture and material vocabulary of this exact setting, coherent directional lighting, crisp structural edges and restrained atmospheric depth. GAME-SCALE READ: keep center-left and center-right floor unobstructed, clear distinction between background and floor, moderate contrast behind 72px-high characters, reserve upper 12 percent for future HUD overlay. TECHNICAL OUTPUT: one opaque landscape image, no panels or collage, no written labels, no UI, no lettering or invented logos, no characters or monsters, no watermarks, no fake gameplay screenshot. LOCKS: preserve the named continuity and important landmarks, do not mix universes. Reference inputs: the old project image is a composition comparison only; official game screenshots if included guide materials, not a copied exact camera. Produce an original coherent single scene. This is a visual draft, not an assertion of measured one-to-one map reconstruction.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-05/stages/sor-wood-oak-old.webp",
+            "sourcePath": "DLC/StreetsOfRage/assets/backgrounds/lore-stages/streets-of-rage/rpg.webp",
+            "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+            "sha256": "a20e9df27874f802fb2ed79f9ac7f2dd51d1548cbf4af5a15158a961a327240d",
+            "width": 1672,
+            "height": 941,
+            "url": "https://www.streets-of-rage-4.com/",
+            "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+          },
+          {
+            "src": "assets/bulk-wave-05/stages/sor-wood-oak-steam-0.jpg",
+            "sha256": "cf0a18da4005f93b5e8d44988173b12f4e3d30c61714bcd4f46c12b0bb524047",
+            "width": 1920,
+            "height": 1080,
+            "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/985890/ss_0cbc51b8ec12859e9f180217bee8b973f9b99924.1920x1080.jpg?t=1763718423",
+            "scope": "Capture du produit Steam 985890 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+            "storeUrl": "https://store.steampowered.com/app/985890/"
+          }
+        ],
+        "expectedOutput": "one opaque landscape, one frame, no runtime integration",
+        "outputHint": "Generated images are saved to /workspace/generated_images as /workspace/generated_images/exec-4d3159c2-f797-444e-a416-414fad2fde7d.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link."
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucune approbation 1:1; aucune géométrie de niveau ni collision modifiée.",
+          "Inspection: chaussée dégagée, bois/métal/verre et éclairage urbain cohérents. Plan exact de Chinatown et façades nommées non vérifiés.",
+          "Sol visible examiné dans le fichier natif et la planche 384px: ni collision ni route jouable testée."
+        ],
+        "visualFit": "partial-unverified",
+        "foregroundFloorVisible": true,
+        "nativeDimensionsInspected": [
+          1536,
+          1024
+        ],
+        "gameScalePreviewWidth": 384
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "sourceProfile": {
+        "sourcePath": "DLC/StreetsOfRage/data/stageLoreProfiles.js",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "db3bed008f72341fe33206babd8cf609dbc9706f6acb478e0c3dfbf52b004614",
+        "text": "// Streets of Rage — definitions consumed by src/game/stageLoreProfiles.js.\n// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.\n\nexport function createUniverseProfileDefinitions() {\n  return ([\"Streets of Rage\", \"P1\", \"ABSENT-VISUEL\", \"Streets of Rage 2 downtown waterfront and bar strip\", [\"https://www.sega.com/games/streets-of-rage-4\"]]);\n}\n"
+      }
+    },
+    {
+      "id": "l4d-mercy",
+      "stageId": "bulk-stage-l4d-mercy",
+      "universe": "Left 4 Dead",
+      "category": "decor",
+      "title": "Mercy Hospital — toit de l’hôpital",
+      "continuity": "Left 4 Dead 2008, final No Mercy",
+      "classification": "reference-needed",
+      "evidence": [
+        "Ancien fichier rpg.webp réellement présent et identique au blob Git aeec09eb2b5b8918daf742c913ed41793d53906b.",
+        "Étude de scène pour lisibilité du sol et architecture; validation du plan jouable et des références canoniques non acquise.",
+        "Profil de scène relu: DLC/Left4Dead/data/stageLoreProfiles.js"
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/stages/l4d-mercy-old.webp",
+        "sourcePath": "DLC/Left4Dead/assets/backgrounds/lore-stages/left-4-dead/rpg.webp",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sourceGitBlob": "aeec09eb2b5b8918daf742c913ed41793d53906b",
+        "sha256": "fb189dc552d0286c430141c14b041447a6f361987bdbeee8cd9d015f8a6f2acb",
+        "width": 1672,
+        "height": 941,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/stages/l4d-mercy-old.webp",
+          "sourcePath": "DLC/Left4Dead/assets/backgrounds/lore-stages/left-4-dead/rpg.webp",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "fb189dc552d0286c430141c14b041447a6f361987bdbeee8cd9d015f8a6f2acb",
+          "width": 1672,
+          "height": 941,
+          "url": "https://store.steampowered.com/app/500/Left_4_Dead/",
+          "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/l4d-mercy-steam-0.jpg",
+          "sha256": "910a55f989b48cd9a597511a42e97ae05bb004c5468f0b01f5b880a4717c2fb0",
+          "width": 1600,
+          "height": 1000,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/500/0000006028.1920x1080.jpg?t=1745368560",
+          "scope": "Capture du produit Steam 500 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/500/"
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/l4d-mercy-steam-1.jpg",
+          "sha256": "e7b3a407495a4abd8e67364a0ac495b7ecfeed2ce1e09369cd798c3b4d06c648",
+          "width": 1600,
+          "height": 900,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/500/0000006029.1920x1080.jpg?t=1745368560",
+          "scope": "Capture du produit Steam 500 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/500/"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/stages/l4d-mercy-candidate.png",
+        "sha256": "befb134a3cd96da2ff44d93ae81e72c60d60d93cfc50cc9299b6c7616ae28a8d",
+        "bytes": 2409882,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "runtimeReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: one finished environment concept candidate for the Multiverse Breach developer art review, a readable 2D game stage. SUBJECT AND CONTINUITY: Mercy Hospital — toit de l’hôpital. Left 4 Dead 2008, final No Mercy. A large grim rooftop hospital evacuation arena at night, broad concrete roof, raised square helipad on one side, industrial ventilation housings, low parapet, surrounding dark city buildings, greenish cold floodlights and dull orange distant haze, two clear routes around central ventilation block. VIEW: wide landscape 3:2, camera roughly human eye level with mild three-quarter depth, show a wide continuous walkable ground across the bottom 28 percent of the image, no giant foreground prop blocking traversal. ART DIRECTION: polished detailed hand-painted 2D game environment, faithful recognizable architecture and material vocabulary of this exact setting, coherent directional lighting, crisp structural edges and restrained atmospheric depth. GAME-SCALE READ: keep center-left and center-right floor unobstructed, clear distinction between background and floor, moderate contrast behind 72px-high characters, reserve upper 12 percent for future HUD overlay. TECHNICAL OUTPUT: one opaque landscape image, no panels or collage, no written labels, no UI, no lettering or invented logos, no characters or monsters, no watermarks, no fake gameplay screenshot. LOCKS: preserve the named continuity and important landmarks, do not mix universes. Reference inputs: the old project image is a composition comparison only; official game screenshots if included guide materials, not a copied exact camera. Produce an original coherent single scene. This is a visual draft, not an assertion of measured one-to-one map reconstruction.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-05/stages/l4d-mercy-old.webp",
+            "sourcePath": "DLC/Left4Dead/assets/backgrounds/lore-stages/left-4-dead/rpg.webp",
+            "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+            "sha256": "fb189dc552d0286c430141c14b041447a6f361987bdbeee8cd9d015f8a6f2acb",
+            "width": 1672,
+            "height": 941,
+            "url": "https://store.steampowered.com/app/500/Left_4_Dead/",
+            "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+          }
+        ],
+        "expectedOutput": "one opaque landscape, one frame, no runtime integration",
+        "outputHint": null
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucune approbation 1:1; aucune géométrie de niveau ni collision modifiée.",
+          "Inspection: toit, héliport et équipements lisibles. Nombre/position des accès et coordonnées du final No Mercy non recopiés; carte non certifiée.",
+          "Sol visible examiné dans le fichier natif et la planche 384px: ni collision ni route jouable testée."
+        ],
+        "visualFit": "partial-unverified",
+        "foregroundFloorVisible": true,
+        "nativeDimensionsInspected": [
+          1536,
+          1024
+        ],
+        "gameScalePreviewWidth": 384
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "sourceProfile": {
+        "sourcePath": "DLC/Left4Dead/data/stageLoreProfiles.js",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "32742b0b769255de8aaa5ff8fdc0475657f0962262dca96a95e3a186cc018a18",
+        "text": "// Left 4 Dead — definitions consumed by src/game/stageLoreProfiles.js.\n// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.\n\nexport function createUniverseProfileDefinitions() {\n  return ([\"Left 4 Dead\", \"P1\", \"ABSENT-VISUEL\", \"No Mercy hospital rooftop finale\", [\"https://store.steampowered.com/app/500/Left_4_Dead/\"]]);\n}\n"
+      }
+    },
+    {
+      "id": "prey-bog",
+      "stageId": "bulk-stage-prey-bog",
+      "universe": "Prey",
+      "category": "decor",
+      "title": "Grandes Plaines — piège du marécage",
+      "continuity": "Prey film 2022, territoire comanche en 1719, finale dans la tourbière",
+      "classification": "reference-needed",
+      "evidence": [
+        "Ancien fichier rpg.webp réellement présent et identique au blob Git 9816a8b030b5bee22d4d4608e1ed588ab2d788dd.",
+        "Étude de scène pour lisibilité du sol et architecture; validation du plan jouable et des références canoniques non acquise.",
+        "Profil de scène relu: DLC/Prey/data/stageLoreProfiles.js"
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/stages/prey-bog-old.webp",
+        "sourcePath": "DLC/Prey/assets/backgrounds/lore-stages/prey/rpg.webp",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sourceGitBlob": "9816a8b030b5bee22d4d4608e1ed588ab2d788dd",
+        "sha256": "b0912080bb24c0a6f5159aaf798a65d2428cbddd747384cf6963464f40b2d119",
+        "width": 1672,
+        "height": 941,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/stages/prey-bog-old.webp",
+          "sourcePath": "DLC/Prey/assets/backgrounds/lore-stages/prey/rpg.webp",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "b0912080bb24c0a6f5159aaf798a65d2428cbddd747384cf6963464f40b2d119",
+          "width": 1672,
+          "height": 941,
+          "url": "https://www.20thcenturystudios.com/movies/prey",
+          "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/stages/prey-bog-candidate.png",
+        "sha256": "8e2c9e02c904449e5598d2285e9b2d5b99b49938724add2f4e0eb6246ce9ed82",
+        "bytes": 3109408,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "runtimeReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: one opaque wide 3:2 polished hand-painted 2D game stage candidate. SUBJECT: The mud-bog finale location from Prey, the 2022 film, Comanche territory in 1719, not the unrelated science fiction video game. A shallow dark mud bog crossing a clearing in a burned Great Plains forest, sparse charred trunks, clumps of prairie grass, bent dry branches, low muddy earthen banks and a clear firm walkable shoreline across the bottom 28 percent of the picture. Autumn ochre and brown palette, pale overcast daylight, distant low wooded ridge. Camera at human height, mild three-quarter depth, center unobstructed with two clear approach routes on the banks, distinct ground silhouette. Preserve North American 1719 natural environment, no modern architecture, no spacecraft, no technological props, no people, no Predator figure or aliens, no blood. Restrained fog only far away, no UI, lettering, frames, logos or collage. The old project image is preserved separately for comparison, not supplied as an art input. Produce an original coherent single scene based on this exact setting. This is a visual draft, not a claim of measured one-to-one reconstruction.",
+        "inputReferences": [],
+        "expectedOutput": "one opaque landscape, one frame, no runtime integration",
+        "outputHint": null
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucune approbation 1:1; aucune géométrie de niveau ni collision modifiée.",
+          "Inspection: tourbière et forêt brûlée, absence de technologie, sol de rive lisible. Topologie de la scène du film et flore exacte non établies. Homonyme Prey2017 écarté.",
+          "Sol visible examiné dans le fichier natif et la planche 384px: ni collision ni route jouable testée."
+        ],
+        "visualFit": "partial-unverified",
+        "foregroundFloorVisible": true,
+        "nativeDimensionsInspected": [
+          1536,
+          1024
+        ],
+        "gameScalePreviewWidth": 384
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "sourceProfile": {
+        "sourcePath": "DLC/Prey/data/stageLoreProfiles.js",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "099c9065f7d4500c030cbe666cccf2d7884f83f27c5b3379e380a4564831d897",
+        "text": "// Prey — definitions consumed by src/game/stageLoreProfiles.js.\n// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.\n\nexport function createUniverseProfileDefinitions() {\n  return ([\"Prey\", \"P0\", \"FALLBACK\", \"Great Plains burned forest and mud-bog trap in 1719\", [\"https://www.20thcenturystudios.com/movies/prey\"]]);\n}\n"
+      }
+    },
+    {
+      "id": "unreal-vortex",
+      "stageId": "bulk-stage-unreal-vortex",
+      "universe": "Unreal",
+      "category": "decor",
+      "title": "Vortex Rikers — pont carcéral",
+      "continuity": "Unreal 1998, épave du Vortex Rikers sur Na Pali",
+      "classification": "reference-needed",
+      "evidence": [
+        "Ancien fichier rpg.webp réellement présent et identique au blob Git 1238f4cad1221e35e9ef27f6a17b7a0dca72394d.",
+        "Étude de scène pour lisibilité du sol et architecture; validation du plan jouable et des références canoniques non acquise.",
+        "Profil de scène relu: DLC/Unreal/data/stageLoreProfiles.js"
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/stages/unreal-vortex-old.webp",
+        "sourcePath": "DLC/Unreal/assets/backgrounds/lore-stages/unreal/rpg.webp",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sourceGitBlob": "1238f4cad1221e35e9ef27f6a17b7a0dca72394d",
+        "sha256": "d18eb06e197742248bbe797ae73d9e97710cff44c8287a4c08f302483c7dd7f1",
+        "width": 1536,
+        "height": 864,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/stages/unreal-vortex-old.webp",
+          "sourcePath": "DLC/Unreal/assets/backgrounds/lore-stages/unreal/rpg.webp",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "d18eb06e197742248bbe797ae73d9e97710cff44c8287a4c08f302483c7dd7f1",
+          "width": 1536,
+          "height": 864,
+          "url": "https://www.epicgames.com/unrealtournament/",
+          "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/unreal-vortex-steam-0.jpg",
+          "sha256": "80777e8234c78ef86229fba2a5b5ec0d56bfeace41168c7ae990fdff6eadfeb0",
+          "width": 640,
+          "height": 480,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/13250/0000003762.1920x1080.jpg?t=1671033925",
+          "scope": "Capture du produit Steam 13250 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/13250/"
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/unreal-vortex-steam-1.jpg",
+          "sha256": "ae4f350e049e7e1fbbdb6d690e44a8b5f5144814b8876a35f9dea74aeeb73f53",
+          "width": 640,
+          "height": 480,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/13250/0000003763.1920x1080.jpg?t=1671033925",
+          "scope": "Capture du produit Steam 13250 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/13250/"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/stages/unreal-vortex-candidate.png",
+        "sha256": "c9cd189c96b5d17165a47143f034291669de25bb83e582a9b13bf1d7b427cabb",
+        "bytes": 2949141,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "runtimeReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: one finished environment concept candidate for the Multiverse Breach developer art review, a readable 2D game stage. SUBJECT AND CONTINUITY: Vortex Rikers — pont carcéral. Unreal 1998, épave du Vortex Rikers sur Na Pali. A damaged prison spaceship corridor from the 1998 game Unreal, dark oxidized ribbed steel bulkheads, chunky low-poly proportions, rust orange emergency lights, heavy square doorframes, broken conduits, broad grated floor with clear central passage and side alcoves, faint green alien daylight through hull tear. VIEW: wide landscape 3:2, camera roughly human eye level with mild three-quarter depth, show a wide continuous walkable ground across the bottom 28 percent of the image, no giant foreground prop blocking traversal. ART DIRECTION: polished detailed hand-painted 2D game environment, faithful recognizable architecture and material vocabulary of this exact setting, coherent directional lighting, crisp structural edges and restrained atmospheric depth. GAME-SCALE READ: keep center-left and center-right floor unobstructed, clear distinction between background and floor, moderate contrast behind 72px-high characters, reserve upper 12 percent for future HUD overlay. TECHNICAL OUTPUT: one opaque landscape image, no panels or collage, no written labels, no UI, no lettering or invented logos, no characters or monsters, no watermarks, no fake gameplay screenshot. LOCKS: preserve the named continuity and important landmarks, do not mix universes. Reference inputs, if present, guide environment material language. Do not copy any conflicting layout from the previous project image; follow the named location above. Produce an original coherent single scene. This is a visual draft, not an assertion of measured one-to-one map reconstruction.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-05/stages/unreal-vortex-old.webp",
+            "sourcePath": "DLC/Unreal/assets/backgrounds/lore-stages/unreal/rpg.webp",
+            "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+            "sha256": "d18eb06e197742248bbe797ae73d9e97710cff44c8287a4c08f302483c7dd7f1",
+            "width": 1536,
+            "height": 864,
+            "url": "https://www.epicgames.com/unrealtournament/",
+            "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+          }
+        ],
+        "expectedOutput": "one opaque landscape, one frame, no runtime integration",
+        "outputHint": null
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucune approbation 1:1; aucune géométrie de niveau ni collision modifiée.",
+          "Inspection: métal rouillé, couloirs et brèche vers Na Pali cohérents comme vocabulaire. Architecture spécifique de Vortex Rikers non démontrée; scène générique à revoir.",
+          "Sol visible examiné dans le fichier natif et la planche 384px: ni collision ni route jouable testée."
+        ],
+        "visualFit": "partial-unverified",
+        "foregroundFloorVisible": true,
+        "nativeDimensionsInspected": [
+          1536,
+          1024
+        ],
+        "gameScalePreviewWidth": 384
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "sourceProfile": {
+        "sourcePath": "DLC/Unreal/data/stageLoreProfiles.js",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "cb9e5b04b75860779948ed3076f5492d5192934aa74728a7d39b72ff5bdf7961",
+        "text": "// Unreal — definitions consumed by src/game/stageLoreProfiles.js.\n// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.\n\nexport function createUniverseProfileDefinitions() {\n  return ([\"Unreal\", \"P1\", \"FALLBACK\", \"DM-Deck16 industrial arena adapted to a Liandri tactics grid\", [\"https://www.epicgames.com/unrealtournament/\"]]);\n}\n"
+      }
+    },
+    {
+      "id": "hotd-curien",
+      "stageId": "bulk-stage-hotd-curien",
+      "universe": "The House of the Dead",
+      "category": "decor",
+      "title": "Curien Mansion — hall du manoir",
+      "continuity": "The House of the Dead Remake 2022, manoir Curien",
+      "classification": "reference-needed",
+      "evidence": [
+        "Ancien fichier rpg.webp réellement présent et identique au blob Git 4e20c83ec677d53fd46cc89c208bd9a32bd06970.",
+        "Étude de scène pour lisibilité du sol et architecture; validation du plan jouable et des références canoniques non acquise.",
+        "Profil de scène relu: DLC/HouseOfTheDead/data/stageLoreProfiles.js"
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/stages/hotd-curien-old.webp",
+        "sourcePath": "DLC/HouseOfTheDead/assets/backgrounds/lore-stages/house-of-the-dead/rpg.webp",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sourceGitBlob": "4e20c83ec677d53fd46cc89c208bd9a32bd06970",
+        "sha256": "4bedc661728db4cc9b43efcf0fc255a6c1410d667e56b223ea3927028396dfc0",
+        "width": 1672,
+        "height": 941,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/stages/hotd-curien-old.webp",
+          "sourcePath": "DLC/HouseOfTheDead/assets/backgrounds/lore-stages/house-of-the-dead/rpg.webp",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "4bedc661728db4cc9b43efcf0fc255a6c1410d667e56b223ea3927028396dfc0",
+          "width": 1672,
+          "height": 941,
+          "url": "https://store.steampowered.com/app/1694600/THE_HOUSE_OF_THE_DEAD_Remake/",
+          "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/hotd-curien-steam-0.jpg",
+          "sha256": "030eae50f8a30799436c7d10de9a78538e421c0f3da7e567fd3ccfc67c0da9ff",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1694600/ss_2a9a68648e27a78f9a3a4f9050dba9b65d0b01c7.1920x1080.jpg?t=1784895759",
+          "scope": "Capture du produit Steam 1694600 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/1694600/"
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/hotd-curien-steam-1.jpg",
+          "sha256": "efbcc8dbbe48cd725b90550faa036fcc4a466f568a06a06c7a817641e914b18c",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1694600/ss_8ff9a2382125906320c24e2b8c4ab7e67cd65df3.1920x1080.jpg?t=1784895759",
+          "scope": "Capture du produit Steam 1694600 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/1694600/"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/stages/hotd-curien-candidate.png",
+        "sha256": "d2f0a71b6a0af6146f3a0f1b701050c9147c31d9f8e3f26b222f0b08ff9160ee",
+        "bytes": 2561409,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "runtimeReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: one finished environment concept candidate for the Multiverse Breach developer art review, a readable 2D game stage. SUBJECT AND CONTINUITY: Curien Mansion — hall du manoir. The House of the Dead Remake 2022, manoir Curien. A decaying late-Victorian mansion entrance hall, dark carved wood wall panels, faded burgundy wallpaper, black and cream checkerboard stone floor, grand divided staircase at back, broken chandelier, cold moonlight through high windows, broad clear central approach and two side corridors; no enemies. VIEW: wide landscape 3:2, camera roughly human eye level with mild three-quarter depth, show a wide continuous walkable ground across the bottom 28 percent of the image, no giant foreground prop blocking traversal. ART DIRECTION: polished detailed hand-painted 2D game environment, faithful recognizable architecture and material vocabulary of this exact setting, coherent directional lighting, crisp structural edges and restrained atmospheric depth. GAME-SCALE READ: keep center-left and center-right floor unobstructed, clear distinction between background and floor, moderate contrast behind 72px-high characters, reserve upper 12 percent for future HUD overlay. TECHNICAL OUTPUT: one opaque landscape image, no panels or collage, no written labels, no UI, no lettering or invented logos, no characters or monsters, no watermarks, no fake gameplay screenshot. LOCKS: preserve the named continuity and important landmarks, do not mix universes. Reference inputs, if present, guide environment material language. Do not copy any conflicting layout from the previous project image; follow the named location above. Produce an original coherent single scene. This is a visual draft, not an assertion of measured one-to-one map reconstruction.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-05/stages/hotd-curien-steam-0.jpg",
+            "sha256": "030eae50f8a30799436c7d10de9a78538e421c0f3da7e567fd3ccfc67c0da9ff",
+            "width": 1920,
+            "height": 1080,
+            "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1694600/ss_2a9a68648e27a78f9a3a4f9050dba9b65d0b01c7.1920x1080.jpg?t=1784895759",
+            "scope": "Capture du produit Steam 1694600 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+            "storeUrl": "https://store.steampowered.com/app/1694600/"
+          }
+        ],
+        "expectedOutput": "one opaque landscape, one frame, no runtime integration",
+        "outputHint": null
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucune approbation 1:1; aucune géométrie de niveau ni collision modifiée.",
+          "Inspection: hall victorien, escalier partagé et dallage cohérents. Comptage des marches/portes et correspondance à la route arcade non validés.",
+          "Sol visible examiné dans le fichier natif et la planche 384px: ni collision ni route jouable testée."
+        ],
+        "visualFit": "partial-unverified",
+        "foregroundFloorVisible": true,
+        "nativeDimensionsInspected": [
+          1536,
+          1024
+        ],
+        "gameScalePreviewWidth": 384
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "sourceProfile": {
+        "sourcePath": "DLC/HouseOfTheDead/data/stageLoreProfiles.js",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "a573b520f732c30648a8e5e5f032999cb5827a2294596b2f88972c5e03f8e828",
+        "text": "// House of the Dead — definitions consumed by src/game/stageLoreProfiles.js.\n// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.\n\nexport function createUniverseProfileDefinitions() {\n  return ([\"House of the Dead\", \"P1\", \"ABSENT-VISUEL\", \"Curien Mansion entrance hall and laboratory route\", [\"https://www.sega.com/games/the-house-of-the-dead-remake\"]]);\n}\n"
+      }
+    },
+    {
+      "id": "aliens-hadley",
+      "stageId": "bulk-stage-aliens-hadley",
+      "universe": "Aliens",
+      "category": "decor",
+      "title": "Hadley’s Hope — coursive coloniale",
+      "continuity": "Aliens 1986, Hadley’s Hope avant destruction",
+      "classification": "reference-needed",
+      "evidence": [
+        "Ancien fichier rpg.webp réellement présent et identique au blob Git 514bcb856e3f27356bb29638ab4c1b3e5968bdfa.",
+        "Étude de scène pour lisibilité du sol et architecture; validation du plan jouable et des références canoniques non acquise.",
+        "Profil de scène relu: DLC/Aliens/data/stageLoreProfiles.js"
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/stages/aliens-hadley-old.webp",
+        "sourcePath": "DLC/Aliens/assets/backgrounds/lore-stages/aliens/rpg.webp",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sourceGitBlob": "514bcb856e3f27356bb29638ab4c1b3e5968bdfa",
+        "sha256": "3a850a1c52d0bd195860037f85c82eb66648e6725cab098004214bba3ea1689b",
+        "width": 1536,
+        "height": 864,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/stages/aliens-hadley-old.webp",
+          "sourcePath": "DLC/Aliens/assets/backgrounds/lore-stages/aliens/rpg.webp",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "3a850a1c52d0bd195860037f85c82eb66648e6725cab098004214bba3ea1689b",
+          "width": 1536,
+          "height": 864,
+          "url": "https://www.20thcenturystudios.com/movies/aliens",
+          "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/aliens-hadley-steam-0.jpg",
+          "sha256": "f7cc4943e053a57a7fac274a993ec6751759c4e14a329c02239b0e167c377e77",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1150440/ss_613cab01d11c191e5edf899e45218282ba231b6c.1920x1080.jpg?t=1757943677",
+          "scope": "Capture du produit Steam 1150440 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/1150440/"
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/aliens-hadley-steam-1.jpg",
+          "sha256": "8d4b3d361b0fac91919b723e0f8f65ffd592722623a68df6956982aa085df3e1",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1150440/ss_7947e366afc7b13a627e7773092e00a06a88201f.1920x1080.jpg?t=1757943677",
+          "scope": "Capture du produit Steam 1150440 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/1150440/"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/stages/aliens-hadley-candidate.png",
+        "sha256": "92b40bd2663866ac771cbef562478ee4af29f4dfd45dfc72dac22ab795f2e110",
+        "bytes": 2335063,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "runtimeReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: one finished environment concept candidate for the Multiverse Breach developer art review, a readable 2D game stage. SUBJECT AND CONTINUITY: Hadley’s Hope — coursive coloniale. Aliens 1986, Hadley’s Hope avant destruction. Hadleys Hope colony interior in Aliens 1986, blue-gray ribbed industrial steel corridors, bulky wall conduits and overhead pipe bundles, utilitarian fluorescent ceiling strips, damp grated floor, heavy pressure doors, distant amber hazard light, elbow corridor junction with two clear floor-level approaches, no alien creatures. VIEW: wide landscape 3:2, camera roughly human eye level with mild three-quarter depth, show a wide continuous walkable ground across the bottom 28 percent of the image, no giant foreground prop blocking traversal. ART DIRECTION: polished detailed hand-painted 2D game environment, faithful recognizable architecture and material vocabulary of this exact setting, coherent directional lighting, crisp structural edges and restrained atmospheric depth. GAME-SCALE READ: keep center-left and center-right floor unobstructed, clear distinction between background and floor, moderate contrast behind 72px-high characters, reserve upper 12 percent for future HUD overlay. TECHNICAL OUTPUT: one opaque landscape image, no panels or collage, no written labels, no UI, no lettering or invented logos, no characters or monsters, no watermarks, no fake gameplay screenshot. LOCKS: preserve the named continuity and important landmarks, do not mix universes. Reference inputs, if present, guide environment material language. Do not copy any conflicting layout from the previous project image; follow the named location above. Produce an original coherent single scene. This is a visual draft, not an assertion of measured one-to-one map reconstruction.",
+        "inputReferences": [],
+        "expectedOutput": "one opaque landscape, one frame, no runtime integration",
+        "outputHint": "Generated images are saved to /workspace/generated_images as /workspace/generated_images/exec-b6c8f229-b491-4e9c-b50a-dfcdb0488a4b.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link."
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucune approbation 1:1; aucune géométrie de niveau ni collision modifiée.",
+          "Inspection: coursive industrielle et sol grillagé lisibles. Absence de repère prouvant Hadley’s Hope; décor générique à comparer à des plans du film.",
+          "Sol visible examiné dans le fichier natif et la planche 384px: ni collision ni route jouable testée."
+        ],
+        "visualFit": "partial-unverified",
+        "foregroundFloorVisible": true,
+        "nativeDimensionsInspected": [
+          1536,
+          1024
+        ],
+        "gameScalePreviewWidth": 384
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "sourceProfile": {
+        "sourcePath": "DLC/Aliens/data/stageLoreProfiles.js",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "90e3d465e3f41f72ed5e34b161e25825c70d4029506c8a6e8c0efde6ad4145c3",
+        "text": "// Aliens — definitions consumed by src/game/stageLoreProfiles.js.\n// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.\n\nexport function createUniverseProfileDefinitions() {\n  return ([\"Aliens\", \"P1\", \"FALLBACK\", \"Hadley's Hope Operations and Atmosphere Processor access\", [\"https://www.20thcenturystudios.com/movies/aliens\"]]);\n}\n"
+      }
+    },
+    {
+      "id": "starship-whiskey",
+      "stageId": "bulk-stage-starship-whiskey",
+      "universe": "Starship Troopers",
+      "category": "decor",
+      "title": "Whiskey Outpost — cour du fort",
+      "continuity": "Starship Troopers film 1997, Whiskey Outpost, remparts intacts",
+      "classification": "reference-needed",
+      "evidence": [
+        "Ancien fichier rpg.webp réellement présent et identique au blob Git 01a35cf9bdfd9167ecf14b13d9b016bc51580dce.",
+        "Étude de scène pour lisibilité du sol et architecture; validation du plan jouable et des références canoniques non acquise.",
+        "Profil de scène relu: DLC/StarshipTroopers/data/stageLoreProfiles.js"
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/stages/starship-whiskey-old.webp",
+        "sourcePath": "DLC/StarshipTroopers/assets/backgrounds/lore-stages/starship-troopers/rpg.webp",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sourceGitBlob": "01a35cf9bdfd9167ecf14b13d9b016bc51580dce",
+        "sha256": "211d58c0cce26faae7df9aa4f750629c690cbd18c30471a5bc33a40465b7db4b",
+        "width": 1672,
+        "height": 941,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/stages/starship-whiskey-old.webp",
+          "sourcePath": "DLC/StarshipTroopers/assets/backgrounds/lore-stages/starship-troopers/rpg.webp",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "211d58c0cce26faae7df9aa4f750629c690cbd18c30471a5bc33a40465b7db4b",
+          "width": 1672,
+          "height": 941,
+          "url": "https://www.starshiptroopersgame.com/",
+          "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/starship-whiskey-steam-0.jpg",
+          "sha256": "dee5d0d4414b7ea425165be9e0bd1ee153479512dfb8e02b081d32d545c8b217",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1202130/b9b626ea030a78fc66ad7b3d0013b4581cc905e6/ss_b9b626ea030a78fc66ad7b3d0013b4581cc905e6.1920x1080.jpg?t=1792488369",
+          "scope": "Capture du produit Steam 1202130 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/1202130/"
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/starship-whiskey-steam-1.jpg",
+          "sha256": "439a35935d34c5c6752767eb39831d55129a0b24f6a450364825e23693f991e8",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1202130/2e4d43db75b24c0d404a8e9bc637bcc9ebf09e00/ss_2e4d43db75b24c0d404a8e9bc637bcc9ebf09e00.1920x1080.jpg?t=1792488369",
+          "scope": "Capture du produit Steam 1202130 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/1202130/"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/stages/starship-whiskey-candidate.png",
+        "sha256": "575888fc316eb35f453e684375f83b82fdcf3f5cc0c57cf5b07ce6d2bf0f29ea",
+        "bytes": 2744542,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "runtimeReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: one finished environment concept candidate for the Multiverse Breach developer art review, a readable 2D game stage. SUBJECT AND CONTINUITY: Whiskey Outpost — cour du fort. Starship Troopers film 1997, Whiskey Outpost, remparts intacts. Whiskey Outpost from the 1997 Starship Troopers film, squat gray military prefab fort in a barren ochre desert basin, concrete and steel retaining walls, continuous rampart walkways, square watchtower and wide gate, scattered low supply crates at edges, open central courtyard, dusty sunset, no soldiers or insects. VIEW: wide landscape 3:2, camera roughly human eye level with mild three-quarter depth, show a wide continuous walkable ground across the bottom 28 percent of the image, no giant foreground prop blocking traversal. ART DIRECTION: polished detailed hand-painted 2D game environment, faithful recognizable architecture and material vocabulary of this exact setting, coherent directional lighting, crisp structural edges and restrained atmospheric depth. GAME-SCALE READ: keep center-left and center-right floor unobstructed, clear distinction between background and floor, moderate contrast behind 72px-high characters, reserve upper 12 percent for future HUD overlay. TECHNICAL OUTPUT: one opaque landscape image, no panels or collage, no written labels, no UI, no lettering or invented logos, no characters or monsters, no watermarks, no fake gameplay screenshot. LOCKS: preserve the named continuity and important landmarks, do not mix universes. Reference inputs, if present, guide environment material language. Do not copy any conflicting layout from the previous project image; follow the named location above. Produce an original coherent single scene. This is a visual draft, not an assertion of measured one-to-one map reconstruction.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-05/stages/starship-whiskey-old.webp",
+            "sourcePath": "DLC/StarshipTroopers/assets/backgrounds/lore-stages/starship-troopers/rpg.webp",
+            "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+            "sha256": "211d58c0cce26faae7df9aa4f750629c690cbd18c30471a5bc33a40465b7db4b",
+            "width": 1672,
+            "height": 941,
+            "url": "https://www.starshiptroopersgame.com/",
+            "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+          }
+        ],
+        "expectedOutput": "one opaque landscape, one frame, no runtime integration",
+        "outputHint": null
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucune approbation 1:1; aucune géométrie de niveau ni collision modifiée.",
+          "Inspection: fort désertique et remparts visibles. Structure de la porte et topologie exactes de Whiskey Outpost non validées.",
+          "Sol visible examiné dans le fichier natif et la planche 384px: ni collision ni route jouable testée."
+        ],
+        "visualFit": "partial-unverified",
+        "foregroundFloorVisible": true,
+        "nativeDimensionsInspected": [
+          1536,
+          1024
+        ],
+        "gameScalePreviewWidth": 384
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "sourceProfile": {
+        "sourcePath": "DLC/StarshipTroopers/data/stageLoreProfiles.js",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "d36a51c8498ab4da3e7c9e8447d8ed94ddafc634863fbfbc6b80cb1f5567b7c9",
+        "text": "// Starship Troopers — definitions consumed by src/game/stageLoreProfiles.js.\n// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.\n\nexport function createUniverseProfileDefinitions() {\n  return ([\"Starship Troopers\", \"P1\", \"ABSENT-VISUEL\", \"Klendathu landing zone and Whiskey Outpost wall\", [\"https://www.sonypictures.com/movies/starshiptroopers\"]]);\n}\n"
+      }
+    },
+    {
+      "id": "slender-oakside",
+      "stageId": "bulk-stage-slender-oakside",
+      "universe": "Slender",
+      "category": "decor",
+      "title": "Oakside — chemin forestier",
+      "continuity": "Slender The Arrival 2013, forêt d’Oakside",
+      "classification": "reference-needed",
+      "evidence": [
+        "Ancien fichier rpg.webp réellement présent et identique au blob Git 964142b6a4fb3a24bc912b1a98ab1de3992d870a.",
+        "Étude de scène pour lisibilité du sol et architecture; validation du plan jouable et des références canoniques non acquise.",
+        "Profil de scène relu: DLC/SlenderMan/data/stageLoreProfiles.js"
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/stages/slender-oakside-old.webp",
+        "sourcePath": "DLC/SlenderMan/assets/backgrounds/lore-stages/slender-man/rpg.webp",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sourceGitBlob": "964142b6a4fb3a24bc912b1a98ab1de3992d870a",
+        "sha256": "9e5a1b54e797cd28bbdd08a385c1af45c589abb2f3189bf7fcf3e4d7a974bfce",
+        "width": 1536,
+        "height": 864,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/stages/slender-oakside-old.webp",
+          "sourcePath": "DLC/SlenderMan/assets/backgrounds/lore-stages/slender-man/rpg.webp",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "9e5a1b54e797cd28bbdd08a385c1af45c589abb2f3189bf7fcf3e4d7a974bfce",
+          "width": 1536,
+          "height": 864,
+          "url": "https://www.slenderarrival.com/",
+          "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/slender-oakside-steam-0.jpg",
+          "sha256": "4518da712fd7fb8caac37cf7a38a70da986d59727b4e429bef6e13531e75d5e5",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/252330/ss_3cc97d48443f4237f689bb6cf8ef27377b46b44a.1920x1080.jpg?t=1726514166",
+          "scope": "Capture du produit Steam 252330 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/252330/"
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/slender-oakside-steam-1.jpg",
+          "sha256": "c2675ceb01ead246c592adb099c438da0a3e7c3363ade052ef127a096771401c",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/252330/ss_353e56a20dfc49a01ed4cee4e2014d7b9f2962d0.1920x1080.jpg?t=1726514166",
+          "scope": "Capture du produit Steam 252330 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/252330/"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/stages/slender-oakside-candidate.png",
+        "sha256": "06dd1c1575904f56db6956e63a58668671b249c99aa8d8881fd1281579e095f4",
+        "bytes": 2869459,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "runtimeReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: one finished environment concept candidate for the Multiverse Breach developer art review, a readable 2D game stage. SUBJECT AND CONTINUITY: Oakside — chemin forestier. Slender The Arrival 2013, forêt d’Oakside. A dark temperate pine and birch forest from Slender The Arrival, moonlit narrow gravel path widening into a clearing, low abandoned wooden information shelter off to one side, wooden fence and distant water tower silhouette, fog limited to far background, clear full-width ground strip in foreground, no figures. VIEW: wide landscape 3:2, camera roughly human eye level with mild three-quarter depth, show a wide continuous walkable ground across the bottom 28 percent of the image, no giant foreground prop blocking traversal. ART DIRECTION: polished detailed hand-painted 2D game environment, faithful recognizable architecture and material vocabulary of this exact setting, coherent directional lighting, crisp structural edges and restrained atmospheric depth. GAME-SCALE READ: keep center-left and center-right floor unobstructed, clear distinction between background and floor, moderate contrast behind 72px-high characters, reserve upper 12 percent for future HUD overlay. TECHNICAL OUTPUT: one opaque landscape image, no panels or collage, no written labels, no UI, no lettering or invented logos, no characters or monsters, no watermarks, no fake gameplay screenshot. LOCKS: preserve the named continuity and important landmarks, do not mix universes. Reference inputs, if present, guide environment material language. Do not copy any conflicting layout from the previous project image; follow the named location above. Produce an original coherent single scene. This is a visual draft, not an assertion of measured one-to-one map reconstruction.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-05/stages/slender-oakside-old.webp",
+            "sourcePath": "DLC/SlenderMan/assets/backgrounds/lore-stages/slender-man/rpg.webp",
+            "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+            "sha256": "9e5a1b54e797cd28bbdd08a385c1af45c589abb2f3189bf7fcf3e4d7a974bfce",
+            "width": 1536,
+            "height": 864,
+            "url": "https://www.slenderarrival.com/",
+            "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+          }
+        ],
+        "expectedOutput": "one opaque landscape, one frame, no runtime integration",
+        "outputHint": null
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucune approbation 1:1; aucune géométrie de niveau ni collision modifiée.",
+          "Inspection: sentier, forêt, cabanon et château d’eau lisibles. Cette étude est explicitement The Arrival2013, pas preuve de fidélité au profil Eight Pages2012 du jeu.",
+          "Sol visible examiné dans le fichier natif et la planche 384px: ni collision ni route jouable testée."
+        ],
+        "visualFit": "partial-unverified",
+        "foregroundFloorVisible": true,
+        "nativeDimensionsInspected": [
+          1536,
+          1024
+        ],
+        "gameScalePreviewWidth": 384
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "sourceProfile": {
+        "sourcePath": "DLC/SlenderMan/data/stageLoreProfiles.js",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "43598f286c96b3b814ba4b78ba66452f6e9de7d00a4658a53d8ceccf013777af",
+        "text": "// Slender Man — definitions consumed by src/game/stageLoreProfiles.js.\n// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.\n\nexport function createUniverseProfileDefinitions() {\n  return ([\"Slender Man\", \"P1\", \"FALLBACK\", \"Eight Pages forest trail and abandoned bathhouse clearing\", [\"https://www.mobygames.com/game/54694/slender-the-eight-pages/\"]]);\n}\n"
+      }
+    },
+    {
+      "id": "demon-asakusa",
+      "stageId": "bulk-stage-demon-asakusa",
+      "universe": "Demon Slayer",
+      "category": "decor",
+      "title": "Asakusa — rue Taishō",
+      "continuity": "Demon Slayer, arc Asakusa, Japon Taishō nocturne",
+      "classification": "reference-needed",
+      "evidence": [
+        "Ancien fichier rpg.webp réellement présent et identique au blob Git cfa8addf9e67ce4b6771d6e7af48f98eaef45f41.",
+        "Étude de scène pour lisibilité du sol et architecture; validation du plan jouable et des références canoniques non acquise.",
+        "Profil de scène relu: DLC/DemonSlayer/data/stageLoreProfiles.js"
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/stages/demon-asakusa-old.webp",
+        "sourcePath": "DLC/DemonSlayer/assets/backgrounds/lore-stages/demon-slayer/rpg.webp",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sourceGitBlob": "cfa8addf9e67ce4b6771d6e7af48f98eaef45f41",
+        "sha256": "611eb55602ba6c31b81e895ab2ea094983f01db503f1442f68f6ffe2bade3197",
+        "width": 1672,
+        "height": 941,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/stages/demon-asakusa-old.webp",
+          "sourcePath": "DLC/DemonSlayer/assets/backgrounds/lore-stages/demon-slayer/rpg.webp",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "611eb55602ba6c31b81e895ab2ea094983f01db503f1442f68f6ffe2bade3197",
+          "width": 1672,
+          "height": 941,
+          "url": "https://demonslayer-hinokami.sega.com/",
+          "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/demon-asakusa-steam-0.jpg",
+          "sha256": "1eb63f512189655518e9ce45da56fc9fd26afbaa44f5511a0442b7dd46b6e739",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1490890/ss_098b736d17296bf0d2205795f7e3d5e0210bae42.1920x1080.jpg?t=1762753763",
+          "scope": "Capture du produit Steam 1490890 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/1490890/"
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/demon-asakusa-steam-1.jpg",
+          "sha256": "c6860c25f5e9734bc69a4df98fcbf3de7427b0e87db617b42616262c090652c6",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1490890/ss_c1270311ded5c2268fb0e0ebd66c0c099193fe6f.1920x1080.jpg?t=1762753763",
+          "scope": "Capture du produit Steam 1490890 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/1490890/"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/stages/demon-asakusa-candidate.png",
+        "sha256": "dfe6fb63c340fa57f579f64e666526df3976401287635870ef66e0c60de2aae3",
+        "bytes": 2509743,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "runtimeReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: one finished environment concept candidate for the Multiverse Breach developer art review, a readable 2D game stage. SUBJECT AND CONTINUITY: Asakusa — rue Taishō. Demon Slayer, arc Asakusa, Japon Taishō nocturne. Taisho-era Asakusa in Tokyo at night as depicted in Demon Slayer, wide clean pedestrian street, two-story timber and pale plaster shops, red and orange electric lanterns, early twentieth-century brick western-style buildings in distance, black power lines, warm windows, festive but empty scene, central street unobstructed. VIEW: wide landscape 3:2, camera roughly human eye level with mild three-quarter depth, show a wide continuous walkable ground across the bottom 28 percent of the image, no giant foreground prop blocking traversal. ART DIRECTION: polished detailed hand-painted 2D game environment, faithful recognizable architecture and material vocabulary of this exact setting, coherent directional lighting, crisp structural edges and restrained atmospheric depth. GAME-SCALE READ: keep center-left and center-right floor unobstructed, clear distinction between background and floor, moderate contrast behind 72px-high characters, reserve upper 12 percent for future HUD overlay. TECHNICAL OUTPUT: one opaque landscape image, no panels or collage, no written labels, no UI, no lettering or invented logos, no characters or monsters, no watermarks, no fake gameplay screenshot. LOCKS: preserve the named continuity and important landmarks, do not mix universes. Reference inputs, if present, guide environment material language. Do not copy any conflicting layout from the previous project image; follow the named location above. Produce an original coherent single scene. This is a visual draft, not an assertion of measured one-to-one map reconstruction.",
+        "inputReferences": [],
+        "expectedOutput": "one opaque landscape, one frame, no runtime integration",
+        "outputHint": "Generated images are saved to /workspace/generated_images as /workspace/generated_images/exec-28f4f2ed-504a-410a-ae87-6e2acc045758.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link."
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucune approbation 1:1; aucune géométrie de niveau ni collision modifiée.",
+          "Inspection: matériaux et architecture Taishō cohérents, chaussée dégagée. Rue exacte et repères d’Asakusa à vérifier contre l’anime; scène urbaine générique.",
+          "Sol visible examiné dans le fichier natif et la planche 384px: ni collision ni route jouable testée."
+        ],
+        "visualFit": "partial-unverified",
+        "foregroundFloorVisible": true,
+        "nativeDimensionsInspected": [
+          1536,
+          1024
+        ],
+        "gameScalePreviewWidth": 384
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "sourceProfile": {
+        "sourcePath": "DLC/DemonSlayer/data/stageLoreProfiles.js",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "456dd966d46231b173401c43513906e7e966a23dd252845c6f1ac2f329df20ba",
+        "text": "// Demon Slayer — definitions consumed by src/game/stageLoreProfiles.js.\n// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.\n\nexport function createFullCoverageProfileDefinitions() {\n  return ([\"Demon Slayer\", \"P3\", \"DEJA-FAIT\", \"Infinity Castle, Mount Natagumo and Entertainment District roofs\", [\"https://kimetsu.com/anime/mugenjyohen_movie/\"], \"Infinity Castle lacquered wood and impossible tatami geometry, Mount Natagumo moss and silk, Entertainment District roof tiles\"]);\n}\n"
+      }
+    },
+    {
+      "id": "aot-shiganshina",
+      "stageId": "bulk-stage-aot-shiganshina",
+      "universe": "Attack on Titan",
+      "category": "decor",
+      "title": "Shiganshina — rue sous la muraille",
+      "continuity": "Attack on Titan saison 1, Shiganshina avant chute du mur",
+      "classification": "reference-needed",
+      "evidence": [
+        "Ancien fichier rpg.webp réellement présent et identique au blob Git c761fe884e1e22c40c8580c6150965ab52e186d8.",
+        "Étude de scène pour lisibilité du sol et architecture; validation du plan jouable et des références canoniques non acquise.",
+        "Profil de scène relu: DLC/AttackOnTitan/data/stageLoreProfiles.js"
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/stages/aot-shiganshina-old.webp",
+        "sourcePath": "DLC/AttackOnTitan/assets/backgrounds/lore-stages/attack-on-titan/rpg.webp",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sourceGitBlob": "c761fe884e1e22c40c8580c6150965ab52e186d8",
+        "sha256": "944772d7796b1840ae32adf7d4434d4f7ba8243d65e03df98dd6e1d6a3e6c49c",
+        "width": 1536,
+        "height": 864,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/stages/aot-shiganshina-old.webp",
+          "sourcePath": "DLC/AttackOnTitan/assets/backgrounds/lore-stages/attack-on-titan/rpg.webp",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "944772d7796b1840ae32adf7d4434d4f7ba8243d65e03df98dd6e1d6a3e6c49c",
+          "width": 1536,
+          "height": 864,
+          "url": "https://attackontitan-anime.com/",
+          "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/aot-shiganshina-steam-0.jpg",
+          "sha256": "002089c980b862413d881822fcceac9aba67d19927b4809b6ec32bc9d001b70e",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/449800/ss_d97bb3eee60a98e0a040ac0f351504bb5bd68d15.1920x1080.jpg?t=1792378892",
+          "scope": "Capture du produit Steam 449800 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/449800/"
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/aot-shiganshina-steam-1.jpg",
+          "sha256": "f789ada64cbd7ed1477160a8d6da56311e212648d62201d75b8e4e92cf89e726",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/449800/ss_65512416719232c1f0e9d48ee58c826d69c562c8.1920x1080.jpg?t=1792378892",
+          "scope": "Capture du produit Steam 449800 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/449800/"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/stages/aot-shiganshina-candidate.png",
+        "sha256": "a6f2e0a2b1a66b6d80aadd93bb78aa05afedccb4535061c1d24cfdc719208d6a",
+        "bytes": 3148188,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "runtimeReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: one finished environment concept candidate for the Multiverse Breach developer art review, a readable 2D game stage. SUBJECT AND CONTINUITY: Shiganshina — rue sous la muraille. Attack on Titan saison 1, Shiganshina avant chute du mur. Shiganshina before the wall falls, dense medieval central-European half-timbered houses with steep reddish terracotta roofs, pale plaster and dark timber frames, wide cobbled street toward a massive pale stone defensive wall and centered tunnel gate, broad wall dominating skyline, no titan, no modern architecture. VIEW: wide landscape 3:2, camera roughly human eye level with mild three-quarter depth, show a wide continuous walkable ground across the bottom 28 percent of the image, no giant foreground prop blocking traversal. ART DIRECTION: polished detailed hand-painted 2D game environment, faithful recognizable architecture and material vocabulary of this exact setting, coherent directional lighting, crisp structural edges and restrained atmospheric depth. GAME-SCALE READ: keep center-left and center-right floor unobstructed, clear distinction between background and floor, moderate contrast behind 72px-high characters, reserve upper 12 percent for future HUD overlay. TECHNICAL OUTPUT: one opaque landscape image, no panels or collage, no written labels, no UI, no lettering or invented logos, no characters or monsters, no watermarks, no fake gameplay screenshot. LOCKS: preserve the named continuity and important landmarks, do not mix universes. Reference inputs, if present, guide environment material language. Do not copy any conflicting layout from the previous project image; follow the named location above. Produce an original coherent single scene. This is a visual draft, not an assertion of measured one-to-one map reconstruction.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-05/stages/aot-shiganshina-old.webp",
+            "sourcePath": "DLC/AttackOnTitan/assets/backgrounds/lore-stages/attack-on-titan/rpg.webp",
+            "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+            "sha256": "944772d7796b1840ae32adf7d4434d4f7ba8243d65e03df98dd6e1d6a3e6c49c",
+            "width": 1536,
+            "height": 864,
+            "url": "https://attackontitan-anime.com/",
+            "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+          }
+        ],
+        "expectedOutput": "one opaque landscape, one frame, no runtime integration",
+        "outputHint": null
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucune approbation 1:1; aucune géométrie de niveau ni collision modifiée.",
+          "Inspection: maisons à colombages, rempart et voie centrale lisibles. Silhouette des deux tours et système de porte sont interprétés; ne pas affirmer reproduction exacte de Shiganshina.",
+          "Sol visible examiné dans le fichier natif et la planche 384px: ni collision ni route jouable testée."
+        ],
+        "visualFit": "partial-unverified",
+        "foregroundFloorVisible": true,
+        "nativeDimensionsInspected": [
+          1536,
+          1024
+        ],
+        "gameScalePreviewWidth": 384
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "sourceProfile": {
+        "sourcePath": "DLC/AttackOnTitan/data/stageLoreProfiles.js",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "919e299f98bb62575152786efa5a4374306bf7072a535a8da742a189b7c18b9b",
+        "text": "// Attack on Titan — definitions consumed by src/game/stageLoreProfiles.js.\n// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.\n\nexport function createUniverseProfileDefinitions() {\n  return ([\"Attack on Titan\", \"P1\", \"ABSENT-VISUEL\", \"Shiganshina outer gate and rooftop defense line\", [\"https://shingeki.tv/final/\"]]);\n}\n"
+      }
+    },
+    {
+      "id": "steins-akiba",
+      "stageId": "bulk-stage-steins-akiba",
+      "universe": "Steins;Gate",
+      "category": "decor",
+      "title": "Akihabara — devant le laboratoire",
+      "continuity": "Steins;Gate 2011, été 2010 à Akihabara, bâtiment du laboratoire",
+      "classification": "reference-needed",
+      "evidence": [
+        "Ancien fichier rpg.webp réellement présent et identique au blob Git 4471fc159dd9ec7288b97fb1c4abe7fca472a0a2.",
+        "Étude de scène pour lisibilité du sol et architecture; validation du plan jouable et des références canoniques non acquise.",
+        "Profil de scène relu: DLC/SteinsGate/data/stageLoreProfiles.js"
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/stages/steins-akiba-old.webp",
+        "sourcePath": "DLC/SteinsGate/assets/backgrounds/lore-stages/steins-gate/rpg.webp",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sourceGitBlob": "4471fc159dd9ec7288b97fb1c4abe7fca472a0a2",
+        "sha256": "232a1974b89db51a113c54903b1a3f180f3f97f42810be89eb958bdb082c29d0",
+        "width": 1672,
+        "height": 941,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/stages/steins-akiba-old.webp",
+          "sourcePath": "DLC/SteinsGate/assets/backgrounds/lore-stages/steins-gate/rpg.webp",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "232a1974b89db51a113c54903b1a3f180f3f97f42810be89eb958bdb082c29d0",
+          "width": 1672,
+          "height": 941,
+          "url": "https://steinsgate.jp/",
+          "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/steins-akiba-steam-0.jpg",
+          "sha256": "bbaf1a36115387e8f7fb58aa38db37ebcf8411e8aa06d3078c43748aa0c898f1",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/412830/ss_48523dbba66bc7ea79c8bc46eabaee6190e005e9.1920x1080.jpg?t=1715703398",
+          "scope": "Capture du produit Steam 412830 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/412830/"
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/steins-akiba-steam-1.jpg",
+          "sha256": "e3c57279017a3f95ab25e6674eee3dc07ae80aafa2b435ff383c07fae7b00568",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/412830/ss_56d0a07b2ca57c72eb9c74ca918d49e3cf7a06a6.1920x1080.jpg?t=1715703398",
+          "scope": "Capture du produit Steam 412830 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/412830/"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/stages/steins-akiba-candidate.png",
+        "sha256": "4ef88ec393d54e334487803018a16b555dc6f24ee4b95cba3fef55237bb1fd9f",
+        "bytes": 3061700,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "runtimeReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: one finished environment concept candidate for the Multiverse Breach developer art review, a readable 2D game stage. SUBJECT AND CONTINUITY: Akihabara — devant le laboratoire. Steins;Gate 2011, été 2010 à Akihabara, bâtiment du laboratoire. Akihabara Tokyo in summer 2010, street-level view of modest multi-story beige concrete mixed-use buildings, narrow second-floor future-gadget laboratory windows above small television repair shop, power poles and dense wiring, bicycles parked only at edges, nearby elevated railway and hot blue summer sky, distinct ordinary modern Japanese urban setting. VIEW: wide landscape 3:2, camera roughly human eye level with mild three-quarter depth, show a wide continuous walkable ground across the bottom 28 percent of the image, no giant foreground prop blocking traversal. ART DIRECTION: polished detailed hand-painted 2D game environment, faithful recognizable architecture and material vocabulary of this exact setting, coherent directional lighting, crisp structural edges and restrained atmospheric depth. GAME-SCALE READ: keep center-left and center-right floor unobstructed, clear distinction between background and floor, moderate contrast behind 72px-high characters, reserve upper 12 percent for future HUD overlay. TECHNICAL OUTPUT: one opaque landscape image, no panels or collage, no written labels, no UI, no lettering or invented logos, no characters or monsters, no watermarks, no fake gameplay screenshot. LOCKS: preserve the named continuity and important landmarks, do not mix universes. Reference inputs, if present, guide environment material language. Do not copy any conflicting layout from the previous project image; follow the named location above. Produce an original coherent single scene. This is a visual draft, not an assertion of measured one-to-one map reconstruction.",
+        "inputReferences": [],
+        "expectedOutput": "one opaque landscape, one frame, no runtime integration",
+        "outputHint": null
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucune approbation 1:1; aucune géométrie de niveau ni collision modifiée.",
+          "Inspection: boutique d’électronique et câbles urbains cohérents. Façade, proportions des étages et emplacement de la voie ferrée interprétés, pas copie mesurée du labo.",
+          "Sol visible examiné dans le fichier natif et la planche 384px: ni collision ni route jouable testée."
+        ],
+        "visualFit": "partial-unverified",
+        "foregroundFloorVisible": true,
+        "nativeDimensionsInspected": [
+          1536,
+          1024
+        ],
+        "gameScalePreviewWidth": 384
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "sourceProfile": {
+        "sourcePath": "DLC/SteinsGate/data/stageLoreProfiles.js",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "6a07a0a4567298803c1b4669e23df2c07e808e87669e09c5c5ee8fbe8b9a5c4e",
+        "text": "// Steins;Gate — definitions consumed by src/game/stageLoreProfiles.js.\n// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.\n\nexport function createFullCoverageProfileDefinitions() {\n  return ([\"Steins;Gate\", \"P1\", \"A-VERIFIER\", \"Future Gadget Lab, apartment raid and Radio Kaikan roof as distinct locations\", [\"https://steinsgate.jp/\"], \"Future Gadget Lab worn floor, Akihabara electronics, Radio Kaikan rooftop concrete, amber cathode glow and divergence-meter circuitry\"]);\n}\n"
+      }
+    },
+    {
+      "id": "tokyo-anteiku",
+      "stageId": "bulk-stage-tokyo-anteiku",
+      "universe": "Tokyo Ghoul",
+      "category": "decor",
+      "title": "Anteiku — intérieur du café",
+      "continuity": "Tokyo Ghoul saison 1, café Anteiku avant destruction",
+      "classification": "reference-needed",
+      "evidence": [
+        "Ancien fichier rpg.webp réellement présent et identique au blob Git 2fa8e67a5fd2b00419aa847cbd3c533e5565a10d.",
+        "Étude de scène pour lisibilité du sol et architecture; validation du plan jouable et des références canoniques non acquise.",
+        "Profil de scène relu: DLC/TokyoGhoul/data/stageLoreProfiles.js"
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/stages/tokyo-anteiku-old.webp",
+        "sourcePath": "DLC/TokyoGhoul/assets/backgrounds/lore-stages/tokyo-ghoul/rpg.webp",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sourceGitBlob": "2fa8e67a5fd2b00419aa847cbd3c533e5565a10d",
+        "sha256": "eee35265820a9153a3562ba1774b1a5afe0fa182515631853a59cbf7397b6537",
+        "width": 1672,
+        "height": 941,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/stages/tokyo-anteiku-old.webp",
+          "sourcePath": "DLC/TokyoGhoul/assets/backgrounds/lore-stages/tokyo-ghoul/rpg.webp",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "eee35265820a9153a3562ba1774b1a5afe0fa182515631853a59cbf7397b6537",
+          "width": 1672,
+          "height": 941,
+          "url": "https://www.marv.jp/special/tokyoghoul/",
+          "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/stages/tokyo-anteiku-candidate.png",
+        "sha256": "c6da5d465734068df8cd86f771cb1dccefd25e00c5587001118de85483379a74",
+        "bytes": 2041298,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "runtimeReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: one finished environment concept candidate for the Multiverse Breach developer art review, a readable 2D game stage. SUBJECT AND CONTINUITY: Anteiku — intérieur du café. Tokyo Ghoul saison 1, café Anteiku avant destruction. Anteiku cafe interior from Tokyo Ghoul season one, quiet narrow two-story Japanese neighborhood cafe with warm wooden counter along the left, dark shelves with coffee cups, small round wooden tables positioned along side walls, amber pendant lamps, front glazing, warm subdued brown palette, unobstructed central floor lane, no people. VIEW: wide landscape 3:2, camera roughly human eye level with mild three-quarter depth, show a wide continuous walkable ground across the bottom 28 percent of the image, no giant foreground prop blocking traversal. ART DIRECTION: polished detailed hand-painted 2D game environment, faithful recognizable architecture and material vocabulary of this exact setting, coherent directional lighting, crisp structural edges and restrained atmospheric depth. GAME-SCALE READ: keep center-left and center-right floor unobstructed, clear distinction between background and floor, moderate contrast behind 72px-high characters, reserve upper 12 percent for future HUD overlay. TECHNICAL OUTPUT: one opaque landscape image, no panels or collage, no written labels, no UI, no lettering or invented logos, no characters or monsters, no watermarks, no fake gameplay screenshot. LOCKS: preserve the named continuity and important landmarks, do not mix universes. Reference inputs, if present, guide environment material language. Do not copy any conflicting layout from the previous project image; follow the named location above. Produce an original coherent single scene. This is a visual draft, not an assertion of measured one-to-one map reconstruction.",
+        "inputReferences": [],
+        "expectedOutput": "one opaque landscape, one frame, no runtime integration",
+        "outputHint": null
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucune approbation 1:1; aucune géométrie de niveau ni collision modifiée.",
+          "Inspection: café boisé et circulation centrale cohérents. Salle plus ample que certaines vues de l’anime, mobilier et distribution à revoir; identification Anteiku non certifiée.",
+          "Sol visible examiné dans le fichier natif et la planche 384px: ni collision ni route jouable testée."
+        ],
+        "visualFit": "partial-unverified",
+        "foregroundFloorVisible": true,
+        "nativeDimensionsInspected": [
+          1536,
+          1024
+        ],
+        "gameScalePreviewWidth": 384
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "sourceProfile": {
+        "sourcePath": "DLC/TokyoGhoul/data/stageLoreProfiles.js",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "9315dc17f03a5e01f6fafe2f5f78c51aa0e4f0bfe081d22adf3c3575d8e073d7",
+        "text": "// Tokyo Ghoul — definitions consumed by src/game/stageLoreProfiles.js.\n// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.\n\nexport function createFullCoverageProfileDefinitions() {\n  return ([\"Tokyo Ghoul\", \"P3\", \"DEJA-FAIT\", \"Ward 20 Anteiku, Cochlea and Tokyo rooftops\", [\"https://tokyoghoul-anime10th.jp/\"], \"Anteiku cafe wood and tile, Cochlea prison concrete, rain-dark Tokyo rooftop surfaces with restrained kagune-red reflections\"]);\n}\n"
+      }
+    },
+    {
+      "id": "ghost-firehouse",
+      "stageId": "bulk-stage-ghost-firehouse",
+      "universe": "Ghostbusters",
+      "category": "decor",
+      "title": "Caserne Hook & Ladder 8 — garage",
+      "continuity": "Ghostbusters film 1984, caserne des chasseurs de fantômes",
+      "classification": "reference-needed",
+      "evidence": [
+        "Ancien fichier rpg.webp réellement présent et identique au blob Git 4719645b9a90598c697b7e7875f15f29f910f710.",
+        "Étude de scène pour lisibilité du sol et architecture; validation du plan jouable et des références canoniques non acquise.",
+        "Profil de scène relu: DLC/Ghostbusters/data/stageLoreProfiles.js"
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/stages/ghost-firehouse-old.webp",
+        "sourcePath": "DLC/Ghostbusters/assets/backgrounds/lore-stages/ghostbusters/rpg.webp",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sourceGitBlob": "4719645b9a90598c697b7e7875f15f29f910f710",
+        "sha256": "179a92bd086be2c26befbd8db81f3a65ac8841b4e248aa2377b3ee589324e3c1",
+        "width": 1672,
+        "height": 941,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/stages/ghost-firehouse-old.webp",
+          "sourcePath": "DLC/Ghostbusters/assets/backgrounds/lore-stages/ghostbusters/rpg.webp",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "179a92bd086be2c26befbd8db81f3a65ac8841b4e248aa2377b3ee589324e3c1",
+          "width": 1672,
+          "height": 941,
+          "url": "https://www.ghostbusters.com/",
+          "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/ghost-firehouse-steam-0.jpg",
+          "sha256": "fea966fd68792787c69790443ac34fe6d4d3a7f9b752326ad07bf1224693cb58",
+          "width": 1916,
+          "height": 1055,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1449280/ss_2dbd8ed53fc57d275b6a2a31eab82fdb9e5399aa.1920x1080.jpg?t=1607351334",
+          "scope": "Capture du produit Steam 1449280 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/1449280/"
+        },
+        {
+          "src": "assets/bulk-wave-05/stages/ghost-firehouse-steam-1.jpg",
+          "sha256": "1a2406362ecbbe5758e04f6c35ef3466f30868600652f60a7c0143511ee1df3e",
+          "width": 1920,
+          "height": 1080,
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1449280/ss_fb1fca49612e4b4744bc2b381e085dad64397182.1920x1080.jpg?t=1607351334",
+          "scope": "Capture du produit Steam 1449280 — source de matériaux et ambiance à inspecter; ne prouve pas une carte ni un lieu identiques.",
+          "storeUrl": "https://store.steampowered.com/app/1449280/"
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/stages/ghost-firehouse-candidate.png",
+        "sha256": "4aa8c0ee65550e05d530df78aea23e7c41f7a069dde448151f9b3f3ba9faaa19",
+        "bytes": 2595093,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "runtimeReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: one finished environment concept candidate for the Multiverse Breach developer art review, a readable 2D game stage. SUBJECT AND CONTINUITY: Caserne Hook & Ladder 8 — garage. Ghostbusters film 1984, caserne des chasseurs de fantômes. Interior ground-floor garage of the Ghostbusters 1984 New York firehouse Hook and Ladder 8, deep red brick walls, old concrete floor, tall arched red vehicle door open to street, dark wooden stairs along side wall, vertical brass fire pole, tools and storage shelves along edges, broad empty vehicle bay, no car, no people, no ghost. VIEW: wide landscape 3:2, camera roughly human eye level with mild three-quarter depth, show a wide continuous walkable ground across the bottom 28 percent of the image, no giant foreground prop blocking traversal. ART DIRECTION: polished detailed hand-painted 2D game environment, faithful recognizable architecture and material vocabulary of this exact setting, coherent directional lighting, crisp structural edges and restrained atmospheric depth. GAME-SCALE READ: keep center-left and center-right floor unobstructed, clear distinction between background and floor, moderate contrast behind 72px-high characters, reserve upper 12 percent for future HUD overlay. TECHNICAL OUTPUT: one opaque landscape image, no panels or collage, no written labels, no UI, no lettering or invented logos, no characters or monsters, no watermarks, no fake gameplay screenshot. LOCKS: preserve the named continuity and important landmarks, do not mix universes. Reference inputs, if present, guide environment material language. Do not copy any conflicting layout from the previous project image; follow the named location above. Produce an original coherent single scene. This is a visual draft, not an assertion of measured one-to-one map reconstruction.",
+        "inputReferences": [],
+        "expectedOutput": "one opaque landscape, one frame, no runtime integration",
+        "outputHint": null
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucune approbation 1:1; aucune géométrie de niveau ni collision modifiée.",
+          "Inspection: brique rouge, grande porte, escalier et poteau de descente lisibles. Disposition exacte de Hook & Ladder8 non validée. Nouveau lieu, distinct du toit-temple historique conservé.",
+          "Sol visible examiné dans le fichier natif et la planche 384px: ni collision ni route jouable testée."
+        ],
+        "visualFit": "partial-unverified",
+        "foregroundFloorVisible": true,
+        "nativeDimensionsInspected": [
+          1536,
+          1024
+        ],
+        "gameScalePreviewWidth": 384
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "sourceProfile": {
+        "sourcePath": "DLC/Ghostbusters/data/stageLoreProfiles.js",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "deede7bb5003951bbe1fa5981eb877f4eeb496d958e194def5cc842cd15bc908",
+        "text": "// Ghostbusters — definitions consumed by src/game/stageLoreProfiles.js.\n// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.\n\nexport function createUniverseProfileDefinitions() {\n  return ([\"Ghostbusters\", \"P1\", \"ABSENT-VISUEL\", \"55 Central Park West rooftop temple\", [\"https://www.sonypictures.com/movies/ghostbusters\"]]);\n}\n"
+      }
+    },
+    {
+      "id": "atlantis-gateroom",
+      "stageId": "bulk-stage-atlantis-gateroom",
+      "universe": "Stargate Atlantis",
+      "category": "decor",
+      "title": "Atlantis — salle de la porte",
+      "continuity": "Stargate Atlantis saison 1, salle de contrôle des Anciens",
+      "classification": "reference-needed",
+      "evidence": [
+        "Ancien fichier rpg.webp réellement présent et identique au blob Git cd91b89b960a2f66c8f768d2b6304de4adc4f1a2.",
+        "Étude de scène pour lisibilité du sol et architecture; validation du plan jouable et des références canoniques non acquise.",
+        "Profil de scène relu: DLC/StargateAtlantis/data/stageLoreProfiles.js"
+      ],
+      "old": {
+        "src": "assets/bulk-wave-05/stages/atlantis-gateroom-old.webp",
+        "sourcePath": "DLC/StargateAtlantis/assets/backgrounds/lore-stages/stargate-atlantis/rpg.webp",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sourceGitBlob": "cd91b89b960a2f66c8f768d2b6304de4adc4f1a2",
+        "sha256": "c9bb73b946db8be7a61534784ff23b22b80e23c8e4744453576579592606abc8",
+        "width": 1536,
+        "height": 864,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        }
+      },
+      "references": [
+        {
+          "src": "assets/bulk-wave-05/stages/atlantis-gateroom-old.webp",
+          "sourcePath": "DLC/StargateAtlantis/assets/backgrounds/lore-stages/stargate-atlantis/rpg.webp",
+          "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+          "sha256": "c9bb73b946db8be7a61534784ff23b22b80e23c8e4744453576579592606abc8",
+          "width": 1536,
+          "height": 864,
+          "url": "https://www.mgm.com/television/stargate-atlantis",
+          "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+        }
+      ],
+      "candidate": {
+        "src": "assets/bulk-wave-05/stages/atlantis-gateroom-candidate.png",
+        "sha256": "0ab14e3895c5dc0aba7edb33faae399d2cb85690914df374c0e49c1d4800ac10",
+        "bytes": 2860973,
+        "width": 1536,
+        "height": 1024,
+        "alpha": false,
+        "layout": {
+          "columns": 1,
+          "rows": 1,
+          "frames": 1
+        },
+        "runtimeReady": false
+      },
+      "generation": {
+        "status": "generated",
+        "attempts": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "ROLE/PURPOSE: one finished environment concept candidate for the Multiverse Breach developer art review, a readable 2D game stage. SUBJECT AND CONTINUITY: Atlantis — salle de la porte. Stargate Atlantis saison 1, salle de contrôle des Anciens. Atlantis Ancient city gate room from Stargate Atlantis season one, distinctive tall angular architecture in blue-gray metal and pale stone, dormant circular Pegasus stargate with nine chevrons on a short stair dais at far center, stained-glass geometric windows in warm amber and blue, broad staircase up one side to control balcony, spacious clear floor, no active water portal, no people. VIEW: wide landscape 3:2, camera roughly human eye level with mild three-quarter depth, show a wide continuous walkable ground across the bottom 28 percent of the image, no giant foreground prop blocking traversal. ART DIRECTION: polished detailed hand-painted 2D game environment, faithful recognizable architecture and material vocabulary of this exact setting, coherent directional lighting, crisp structural edges and restrained atmospheric depth. GAME-SCALE READ: keep center-left and center-right floor unobstructed, clear distinction between background and floor, moderate contrast behind 72px-high characters, reserve upper 12 percent for future HUD overlay. TECHNICAL OUTPUT: one opaque landscape image, no panels or collage, no written labels, no UI, no lettering or invented logos, no characters or monsters, no watermarks, no fake gameplay screenshot. LOCKS: preserve the named continuity and important landmarks, do not mix universes. Reference inputs, if present, guide environment material language. Do not copy any conflicting layout from the previous project image; follow the named location above. Produce an original coherent single scene. This is a visual draft, not an assertion of measured one-to-one map reconstruction.",
+        "inputReferences": [
+          {
+            "src": "assets/bulk-wave-05/stages/atlantis-gateroom-old.webp",
+            "sourcePath": "DLC/StargateAtlantis/assets/backgrounds/lore-stages/stargate-atlantis/rpg.webp",
+            "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+            "sha256": "c9bb73b946db8be7a61534784ff23b22b80e23c8e4744453576579592606abc8",
+            "width": 1536,
+            "height": 864,
+            "url": "https://www.mgm.com/television/stargate-atlantis",
+            "scope": "Image générée du projet: référence de composition historique uniquement; le lien externe indique la continuité, pas une capture indépendante."
+          }
+        ],
+        "expectedOutput": "one opaque landscape, one frame, no runtime integration",
+        "outputHint": null
+      },
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "Aucune approbation 1:1; aucune géométrie de niveau ni collision modifiée.",
+          "Inspection: sol dégagé, escalier, vitraux et anneau visibles. Nombre de chevrons, forme de la porte Pegasus et panorama extérieur diffèrent potentiellement des plateaux; décor pas certifié.",
+          "Sol visible examiné dans le fichier natif et la planche 384px: ni collision ni route jouable testée."
+        ],
+        "visualFit": "partial-unverified",
+        "foregroundFloorVisible": true,
+        "nativeDimensionsInspected": [
+          1536,
+          1024
+        ],
+        "gameScalePreviewWidth": 384
+      },
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false,
+      "sourceProfile": {
+        "sourcePath": "DLC/StargateAtlantis/data/stageLoreProfiles.js",
+        "sourceCommit": "957d0a0f5e17242402f9ac411883cca0b89adc80",
+        "sha256": "872350a65530e6f98153767bc17d2bf4382d49a35825a973856f436cf526a989",
+        "text": "// Stargate Atlantis — definitions consumed by src/game/stageLoreProfiles.js.\n// Constructors receive shared builders explicitly, avoiding imports back into the aggregate catalog.\n\nexport function createUniverseProfileDefinitions() {\n  return ([\"Stargate Atlantis\", \"P1\", \"ABSENT-VISUEL\", \"Atlantis Gate Room during a city-shield siege\", [\"https://www.gateworld.net/atlantis/\"]]);\n}\n"
+      }
+    }
+  ]
+}

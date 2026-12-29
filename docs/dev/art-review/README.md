@@ -1,5 +1,17 @@
 # Atelier visuel de développement
 
+Les [grands lots de la vague 05](bulk-review.html) répartissent 64 cibles entre
+trois agents : 24 sprites dont le chemin résolu est absent, 24 personnages à
+reprendre et 16 études de décors. Cette page possède ses propres compteurs,
+filtres, comparaisons d’anciens atlas et aperçus de silhouettes à 72 px.
+Le panneau des acteurs charge à la demande les 4 937 identités actives ; il
+filtre les chemins absents, les quarantaines et les candidats du lot courant.
+Le [registre fusionné](bulk-production.json), la [bible des consignes exactes](bible-wave-05.md)
+et le [bilan](integration-wave-05.md) conservent les sources, les limites des
+références, les refus et les écarts visuels. Les anciennes collections restent
+inchangées. Ce lot ne transforme pas automatiquement ses poses en animations,
+ses images en cartes jouables ou ses fichiers en assets approuvés pour le jeu.
+
 Le [laboratoire jouable](workshop.html) assemble quatre univers avec plans de
 parallaxe, collisions et palettes locales. Le
 [bilan d’assemblage](integration-workshop-wave-04.md) et la
@@ -31,6 +43,28 @@ Dans ce cas, ouvrir `http://127.0.0.1:49665/`. La page n’appelle aucun CDN et
 n’utilise aucune police distante. Les catalogues JSON se téléchargent localement.
 Les outils de régénération et de contrôle navigateur s’exécutent depuis le dépôt.
 
+Les trois registres de la vague 05 se trouvent dans `bulk/wave-05/`.
+Après leur mise à jour, les commandes suivantes reconstruisent le catalogue,
+la bible et le registre des acteurs, puis vérifient leur reproductibilité.
+
+```bash
+python3 scripts/artReview/buildBulk.py
+python3 scripts/artReview/buildBulk.py --check
+python3 scripts/artReview/browserBulk.py --output /tmp/MB-art-bulk-browser --chromium /usr/bin/chromium
+```
+
+L’assembleur vérifie les empreintes, les dimensions, l’alpha réel, les grilles
+d’anciens atlas et les copies issues des révisions Git déclarées. Ces contrôles
+de fichier restent séparés de la revue de ressemblance. Le contrôle navigateur
+exerce les quatre formats, les filtres, le registre complet, les comparaisons,
+les poses d’atlas, les fonds et les liens de téléchargement locaux.
+
+L’inventaire technique des scènes est également reproductible avec
+`scripts/artReview/auditBulkStages.py --source-files CHEMIN_DU_DEPOT_COMPLET --check`.
+Le script relit les profils courants, les manifestes et les fichiers réels,
+vérifie leurs révisions et compare le résultat à `stage-global-audit.json`.
+Un checkout partiel doit désigner une copie complète avec `--source-files`.
+
 Le [bilan de la troisième vague](integration-wave-03.md) détaille ses treize
 images, ses trois refus et la correction du cadre Portal. Sa
 [bible de production](bible-wave-03.md) conserve les seize prompts exacts, leurs
@@ -41,7 +75,7 @@ Pour exporter la collection complète avec ses références et ses rapports,
 exécuter depuis la racine du dépôt la commande suivante.
 
 ```bash
-python3 scripts/artReview/packageGallery.py --output /tmp/Multiverse-Breach-atelier-jouable-vague-04.zip
+python3 scripts/artReview/packageGallery.py --output /tmp/Multiverse-Breach-grands-lots-vague-05.zip
 ```
 
 L’export vérifie les empreintes des fichiers et relit l’archive produite. Son

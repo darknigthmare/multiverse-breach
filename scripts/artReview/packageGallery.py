@@ -15,6 +15,8 @@ def archive_gallery(root, output):
     generated = [entry for entry in catalogue['entries'] if entry['status'] == 'generated']
     workshop_file = gallery / 'workshop-assets.json'
     workshop = json.loads(workshop_file.read_text(encoding='utf-8')) if workshop_file.is_file() else None
+    bulk_file = gallery / 'bulk-production.json'
+    bulk = json.loads(bulk_file.read_text(encoding='utf-8')) if bulk_file.is_file() else None
     groups = []
     for entry in catalogue['entries']:
         required = [entry.get('old'), entry.get('reference'),
@@ -31,6 +33,14 @@ def archive_gallery(root, output):
             groups.append((entry['id'], required))
         provenance = json.loads((gallery / 'runtime/engine-provenance.json').read_text(encoding='utf-8'))
         groups.append(('contrats du moteur', [{'src': 'runtime/' + item['copy'], 'sha256': item['sha256']} for item in provenance['files']]))
+    if bulk:
+        for entry in bulk['entries']:
+            required = [entry.get('old'), entry.get('candidate'), *entry.get('references', []), *entry.get('attempts', []),
+                        *[item for item in entry.get('evidence', []) if isinstance(item, dict) and item.get('src')]]
+            groups.append((entry['id'], required))
+        groups.append(('registres des grands lots', [{'src': lane['registry'], 'sha256': lane['registrySha256']} for lane in bulk['lanes']]))
+        groups.append(('audits globaux', bulk.get('globalAudits', [])))
+        groups.append(('registre de tous les acteurs', [bulk.get('actorBacklog')]))
     for identity, required in groups:
         for asset in required:
             if not asset or not asset.get('src'):
@@ -52,6 +62,8 @@ def archive_gallery(root, output):
                 'generated': len(generated), 'entries': len(catalogue['entries']), 'files': []}
     if workshop:
         manifest['workshopAssets'] = {**workshop['totals'], 'sourceManifestSha256': hashlib.sha256(workshop_file.read_bytes()).hexdigest()}
+    if bulk:
+        manifest['bulkAssets'] = {**bulk['totals'], 'sourceManifestSha256': hashlib.sha256(bulk_file.read_bytes()).hexdigest()}
     readme = (
         'Atelier visuel de Multiverse Breach\n\n'
         f"{len(generated)} propositions générées pour {len(catalogue['entries'])} entrées.\n"
@@ -73,6 +85,13 @@ def archive_gallery(root, output):
             'Quatre parcours de développement, plans séparés et palettes locales.\n'
             'Les animations disponibles dépendent de leurs contrôles et de leur revue.\n'
             'Les parcours ne remplacent pas les niveaux du jeu ni leurs cartes canoniques.\n'
+        )
+    if bulk:
+        readme += (
+            '\nLes grands lots de la vague 05 se consultent à http://127.0.0.1:49665/bulk-review.html\n'
+            f"{bulk['totals']['generated']} images produites pour {bulk['totals']['planned']} cibles réparties entre trois agents.\n"
+            'L’audit global des fichiers se distingue de la revue visuelle des cibles sélectionnées.\n'
+            'Sprites statiques et études de décors restent sans intégration automatique au jeu.\n'
         )
     output.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(output, 'w', ZIP_DEFLATED, compresslevel=6) as archive:
