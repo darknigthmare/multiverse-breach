@@ -64,7 +64,7 @@ import { FACTION_RULES, applyFactionBonuses } from '../game/factionProgression';
 import { createPlayerHero } from '../game/playerHero';
 import { SKIN_CATALOG } from '../game/narrativeSystems';
 import { getBattleItemPoolForStage } from '../game/battleItems';
-import { getEnemySpriteSheetSrc, getHeroSpriteSheetSrc, getItemSpriteSrc } from '../game/spriteAssets';
+import { getEnemySpriteSheetSrc, getHeroSpriteSheetSrc, getItemSpriteSrc, getFieldItemSpriteSrc } from '../game/spriteAssets';
 import { preserveEnemySpriteIdentity } from '../game/enemySpriteIdentity.js';
 import { getSmashPickupPositions } from '../game/smashArenas';
 import { getTacticsBattlefield, getTacticsPickupPositions } from '../game/tacticsBattlefields';
@@ -1242,7 +1242,7 @@ export default function GameCanvas({ lang, playerProfile, activeTeam, stage, her
       ...enemyList.map(enemy => getSourceSceneEnemyPreloadOverride(arenaStage, squadHeroes, enemy)
         || getEnemySpriteSheetSrc(enemy)),
       ...[...squadHeroes, ...enemyList].map(hero => resolveCharacterAnimationAsset(hero)?.sheet),
-      ...battleItemPool.map(getItemSpriteSrc)
+      ...battleItemPool.flatMap(item => [getItemSpriteSrc(item), getFieldItemSpriteSrc(item)])
     ].filter(Boolean);
     setSpriteBootStatus(lang === 'fr'
       ? `Synchronisation de ${spriteSources.length} signatures visuelles…`

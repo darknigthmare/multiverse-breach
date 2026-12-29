@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>Original pickup sprite renderer check</title>
+<style>body{background:#121923;color:#eee;font:16px sans-serif}canvas{max-width:100%;height:auto}p{max-width:60em}</style>
+<h1>Objets de terrain · comparaison de développement</h1><p>Rendu réel drawItemIcon à36px, illustrations historiques à36px, puis rendu réel à72px. Le pulse du moteur reste actif à un instant fixe.</p>
+<canvas width="720" height="420" aria-label="Trois objets sur le terrain et leur illustration historique"></canvas><p id="status">Chargement…</p>
+<script type="module">
+import {drawItemIcon} from '/src/game/renderer.js';
+import {getBattleItemsForUniverse} from '/src/game/battleItems.js';
+import {ORIGINAL_PICKUP_SPRITES} from '/src/game/originalPickupSprites.js';
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const items=getBattleItemsForUniverse('Neon Requiem').filter(i=>Object.hasOwn(ORIGINAL_PICKUP_SPRITES,i.id));
+const before=JSON.stringify(items);
+function render(){
+ ctx.fillStyle='#405c65';ctx.fillRect(0,0,720,420);ctx.fillStyle='#fff';ctx.font='16px sans-serif';
+ let ready=true;const measurements=[];
+ items.forEach((item,index)=>{
+  const x=120+index*240;ctx.fillText(item.name.fr,x-90,35);
+  ready=drawItemIcon(ctx,x,110,item,0,36)&&ready;
+  const legacy={...item,icon:item.icon+'?legacy-review=1'};
+  ready=drawItemIcon(ctx,x,210,legacy,0,36)&&ready;
+  ready=drawItemIcon(ctx,x,330,item,0,72)&&ready;
+  const tile=document.createElement('canvas');tile.width=tile.height=96;const tc=tile.getContext('2d');
+  const drawn=drawItemIcon(tc,48,48,item,0,36),pixels=tc.getImageData(0,0,96,96).data;
+  const corners=[[32,32],[63,32],[32,63],[63,63]].map(([a,b])=>pixels[(b*96+a)*4+3]);
+  const legacyTile=document.createElement('canvas');legacyTile.width=legacyTile.height=96;
+  const lc=legacyTile.getContext('2d');const legacyDrawn=drawItemIcon(lc,48,48,legacy,0,36);
+  const oldPixels=lc.getImageData(0,0,96,96).data;
+  const oldCorners=[[32,32],[63,32],[32,63],[63,63]].map(([a,b])=>oldPixels[(b*96+a)*4+3]);
+  let visible=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i]>=128)visible++;
+  measurements.push({id:item.id,drawn,legacyDrawn,corners,oldCorners,visible,illustration:item.icon});
+ });
+ if(!ready){requestAnimationFrame(render);return;}
+ window.pickupProof={measurements,catalogUnchanged:before===JSON.stringify(items),scope:'Actual renderer helper and catalog; not a full mode playthrough.'};
+ document.querySelector('#status').textContent='Trois silhouettes chargées ; comparaison disponible.';
+ document.documentElement.dataset.ready='true';
+}render();
+</script>

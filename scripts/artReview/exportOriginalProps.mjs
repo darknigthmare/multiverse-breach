@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {ORIGINAL_UNIVERSE_DEFINITIONS as worlds} from '../../src/game/originalUniverseWave.js';
+const pin=process.argv[2];if(!/^[a-f0-9]{40}$/.test(pin||''))throw Error('Pinned commit required');
+const hash=raw=>crypto.createHash('sha256').update(raw).digest('hex');
+const proof=['src/game/originalUniverseWave.js','src/game/originalUniverseProduction.js','src/game/battleItems.js','src/game/renderer.js'].map(path=>{const raw=fs.readFileSync(path);if(!raw.equals(execFileSync('git',['show',pin+':'+path])))throw Error('Source changed: '+path);return{sourcePath:path,sourceCommit:pin,sha256:hash(raw)};});
+const inventory=worlds.flatMap(world=>[...world.gear.map(item=>({item,kind:'gear'})),...world.battleItems.map(item=>({item,kind:item.tier}))].map(({item,kind})=>({itemId:item.id,name:item.name.fr,universe:world.universe,worldKey:world.key,kind,description:item.desc.fr,sourcePath:'public'+world.audiovisual.itemIcons[item.id],sourceCommit:pin,eligiblePhysicalObject:kind==='gear'||kind==='pickup',status:'native-source-review-pending',classification:'existing-opaque-illustration-prop-isolation-study',runtimeCurrentlyUsesIllustration:true,canonicalApproved:false})));
+const out={sourceCommit:pin,scope:'160 original illustrated items already exist; no claim of160 missing images.120 physical-object isolation studies;20summon/20ultimate illustrations require their own entity/effect review.',counts:{illustratedItems:inventory.length,physicalObjects:inventory.filter(x=>x.eligiblePhysicalObject).length,summonIllustrations:inventory.filter(x=>x.kind==='summon').length,effectIllustrations:inventory.filter(x=>x.kind==='ultimate').length},sources:proof,inventory};
+fs.writeFileSync('docs/dev/art-review/continuous/source/original-props.json',JSON.stringify(out,null,2)+'\n');console.log(JSON.stringify(out.counts));

@@ -1,0 +1,24 @@
+(node:243154) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./scripts/sourceSceneTestLoader.mjs", pathToFileURL("./")); register("./scripts/sourceSceneTestLoader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the Minions item is one identified Freeze Ray instead of a Freeze Ray / Fart Gun hybrid (2.026472ms)
+✔ the equipment still uses the saved ID, old sprite path, price and passive stat bonuses (1.335162ms)
+✔ the Minions lore signature and equipment names agree while the other saved equipment remains unchanged (0.476043ms)
+(node:243204) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./scripts/sourceSceneTestLoader.mjs", pathToFileURL("./")); register("./scripts/sourceSceneTestLoader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ real Neon pickups use separate field sprites while menu art and effects remain on their catalog records (33.48744ms)
+✔ custom icons and unrelated content keep their existing resolution (0.412128ms)
+✔ stable source item IDs resolve through saved item wrappers (0.226274ms)
+(node:243406) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./scripts/sourceSceneTestLoader.mjs", pathToFileURL("./")); register("./scripts/sourceSceneTestLoader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sprite tooling loads the complete game graph after content moves into DLC folders (36353.702494ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56778.674089

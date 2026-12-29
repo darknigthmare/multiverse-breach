@@ -114,7 +114,7 @@ import {
   getHeroMeleeSpriteSheetSrcs,
   getHeroSpriteSheetSources,
   getReviewedQuarantinedHeroSprite,
-  getItemSpriteSrc,
+  getFieldItemSpriteSrc,
   getSpriteFrameForLayout,
   getSpriteSheetLayout,
   MIRELLE_COMPLETE_SPRITES
@@ -282,7 +282,7 @@ export function drawStarfireFighterCast(ctx, fighter, height, reducedMotion) {
 }
 
 export const drawItemIcon = (ctx, x, y, item, animTime, targetSize = 36) => {
-  const entry = getCachedSpriteSheet(getItemSpriteSrc(item));
+  const entry = getCachedSpriteSheet(getFieldItemSpriteSrc(item));
   if (!entry || entry.status !== 'ready' || !entry.image.complete || entry.image.naturalWidth === 0) {
     return false;
   }

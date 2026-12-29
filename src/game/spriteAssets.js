@@ -1,4 +1,5 @@
 import { HEROES_DB } from './heroes.js';
+import { getOriginalPickupSpriteSrc } from './originalPickupSprites.js';
 import { KHIPU_WITNESS_ACTOR, KHIPU_WITNESS_SPRITE } from './tacticsKhipuWitness.js';
 import characterSpriteCorrectionsWave17A from './combat/characterSpriteCorrectionsWave17PartA.generated.json' with { type: 'json' };
 import characterSpriteCorrectionsWave17B from './combat/characterSpriteCorrectionsWave17PartB.generated.json' with { type: 'json' };
@@ -1142,6 +1143,11 @@ export const getItemSpriteSrc = (item) => {
   const universe = item.universe || item.sourceUniverse || 'unknown';
   const itemId = item.sourceItemId || item.id;
   return `/sprites/generated/items/${slugifyAsset(universe)}/${slugifyAsset(itemId)}.png`;
+};
+
+export const getFieldItemSpriteSrc = (item) => {
+  if (!item?.id) return '';
+  return getOriginalPickupSpriteSrc(item) || getItemSpriteSrc(item);
 };
 
 // Explicit coarse bindings make movement/attacks readable on the legacy 4-row

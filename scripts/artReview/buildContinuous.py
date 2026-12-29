@@ -14,7 +14,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 GALLERY = ROOT / 'docs/dev/art-review'
-LANES = ('missing-actors', 'combat-families', 'stages', 'procedural-actors')
+LANES = ('missing-actors', 'combat-families', 'stages', 'procedural-actors', 'oc-props')
 
 
 def sha(raw):
@@ -99,7 +99,7 @@ def build(identity):
     if destination.exists():
         raise ValueError('A checkpoint is immutable; choose the next number.')
     journals = {lane: read_live(GALLERY / 'continuous' / (lane + '.json')) for lane in LANES
-                if lane != 'procedural-actors' or (GALLERY / 'continuous' / (lane + '.json')).exists()}
+                if lane not in ('procedural-actors','oc-props') or (GALLERY / 'continuous' / (lane + '.json')).exists()}
     source_commits = {doc['sourceCommit'] for _, doc in journals.values()}
     if len(source_commits) != 1:
         raise ValueError('Worker source commits disagree.')
@@ -195,8 +195,25 @@ def build(identity):
                                            'touchesCellEdge': bool(bounds and (bounds[0] == 0 or bounds[1] == 0 or bounds[2] >= round(w) or bounds[3] >= round(h)))})
                     row['renderContract'] = {'frames': frames, 'commonBodyHeight': max((f['coreBounds'][3] - f['coreBounds'][1] for f in frames if f['coreBounds']), default=ch),
                                              'normalization': 'Shared scale and one declared pivot; original pixels unchanged. Foot anatomy and motion require review.'}
-            if row.get('canonicalFidelityApproved') is not False or row.get('runtimeIntegrated') is not False:
-                raise ValueError('No automatic canonical or main-game approval in this production queue.')
+            if row.get('canonicalFidelityApproved') is not False:
+                raise ValueError('No automatic canonical approval in this production queue.')
+            if row.get('runtimeIntegrated') is True:
+                receipt=row.get('runtimeIntegration') or {}
+                public=(ROOT/receipt.get('runtimeAssetPath','')).resolve()
+                if (lane!='oc-props' or row['category']!='prop' or receipt.get('kind')!='field-item-sprite'
+                    or receipt.get('itemId')!=row.get('itemId') or not row.get('candidate')
+                    or not public.is_relative_to((ROOT/'public/sprites/original-items').resolve())
+                    or not public.is_file() or sha(public.read_bytes())!=row['candidate']['sha256']
+                    or row.get('technical',{}).get('trueAlphaPassed') is not True):
+                    raise ValueError('Unverified runtime field-item integration: '+row['id'])
+                for source_path,digest in receipt.get('codeSha256',{}).items():
+                    path=(ROOT/source_path).resolve()
+                    if not path.is_relative_to(ROOT.resolve()) or sha(path.read_bytes())!=digest:
+                        raise ValueError('Runtime source changed after renderer verification: '+source_path)
+                if not receipt.get('rendererVerification') or not receipt.get('codeSha256'):
+                    raise ValueError('Runtime integration needs concrete renderer evidence')
+            elif row.get('runtimeIntegrated') is not False:
+                raise ValueError('Explicit runtime integration state required')
             rows.append(row)
             compiled_lane.append(row)
         families.extend(document.get('families', []))

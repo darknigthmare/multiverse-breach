@@ -20,9 +20,21 @@ def run(identity,bible_only=False):
     stage=[r for r in available if r['lane']=='stages']
     floors=[r for r in stage if r.get('candidateGeometry',{}).get('supportPolygon')]
     technical=[r for r in available if r.get('technical',{}).get('trueAlphaPassed') is False]
-    stats=[('Registre des acteurs runtime',4937,4937),('Registre des quartiers',525,525),('Gardes candidates pour les rasters absents',len(missing),1469),('Menaces originales avec nouvelle garde',len(original),180),('Héros originaux avec séquence primaire candidate',len(sequences),60),('Équipements séparés produits',len(props),sum(r['lane']=='combat-families' and r['category']=='prop' for r in rows)),('Couches candidates des familles en file',len(stage),sum(r['lane']=='stages' for r in rows)),('Quartiers avec fidélité entière approuvée',0,525)]
+    stats=[('Registre des acteurs runtime',4937,4937),('Registre des quartiers',525,525),('Gardes candidates pour les rasters absents',len(missing),1469),('Menaces originales avec nouvelle garde',len(original),180),('Héros originaux avec séquence primaire candidate',len(sequences),60),('Équipements séparés produits',len(props),sum(r['lane']=='combat-families' and r['category']=='prop' and r.get('actorId') in original_ids for r in rows)),('Couches candidates des familles en file',len(stage),sum(r['lane']=='stages' for r in rows)),('Quartiers avec fidélité entière approuvée',0,525)]
     stats.insert(5,('Héros originaux avec planche et équipement primaire',pairs,60))
     stats[-1]=('Quartiers entiers approuvés dans ce chantier',0,525)
+    props_plan=[r for r in rows if r['lane']=='oc-props']
+    if props_plan:
+        stats.insert(-1,('Objets physiques originaux séparés',sum(bool(r.get('candidate')) for r in props_plan),len(props_plan)))
+        stats.insert(-1,('Objets raccordés au rendu de terrain',sum(r.get('runtimeIntegrated') is True for r in props_plan),len(props_plan)))
+    actors=json.loads((GALLERY/'continuous/source/actors.json').read_text())
+    index={a['actorKey']:a for a in actors}
+    worlds={r['universe'] for r in original_plan['entries']}
+    for kind,label in [('enemy','Ennemis'),('boss','Boss'),('worldBoss','Grands boss')]:
+        for selected,target,title in [(missing,[a for a in actors if a['missingRasterPaths']],label+' externes avec raster absent'),(original,[a for a in actors if a['universe'] in worlds and a['kind']!='hero'],label+' originaux avec nouvelle garde')]:
+            total=sum(a['kind']==kind for a in target)
+            done=sum(index[r['actorKey']]['kind']==kind for r in selected)
+            stats.insert(-1,(title,done,total))
     if bible_only:
         write_bible(data,stats)
         return

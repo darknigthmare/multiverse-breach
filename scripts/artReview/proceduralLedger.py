@@ -7,6 +7,7 @@ from pathlib import Path
 from PIL import Image
 GALLERY=Path(__file__).resolve().parents[2]/'docs/dev/art-review'
 JOURNAL=GALLERY/'continuous/procedural-actors.json'
+ASSET_SUBDIR='procedural'
 def sha(b): return hashlib.sha256(b).hexdigest()
 def save(d):
     with tempfile.NamedTemporaryFile(dir=JOURNAL.parent,delete=False) as f:f.write((json.dumps(d,ensure_ascii=False,indent=2)+'\n').encode());name=f.name
@@ -40,7 +41,7 @@ def update(identity,action,path=None):
     elif action=='success':
         if not g['attempts'] or g['status']=='blocked':raise ValueError('No active allowed call')
         suffix=f'-attempt{g["attempts"]:02d}' if g['attempts']>1 else ''
-        raw=Path(path).read_bytes();dest=GALLERY/'assets/continuous/procedural'/f'{identity}{suffix}-candidate.png'
+        raw=Path(path).read_bytes();dest=GALLERY/f'assets/continuous/{ASSET_SUBDIR}'/f'{identity}{suffix}-candidate.png'
         if dest.exists():raise ValueError('Never overwrite native output')
         dest.write_bytes(raw)
         with Image.open(dest) as im:
@@ -52,6 +53,9 @@ def update(identity,action,path=None):
     elif action=='refused':g.update(status='blocked',completedAtUtc=now(),closure='Provider refusal; no retry or variant request permitted.')
     save(d);print(json.dumps({'id':identity,'status':g['status']}))
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['init','start','success','refused','correct']);p.add_argument('identity',nargs='?');p.add_argument('path',nargs='?');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['init','start','success','refused','correct']);p.add_argument('identity',nargs='?');p.add_argument('path',nargs='?');p.add_argument('--lane',choices=['procedural-actors','oc-props'],default='procedural-actors');a=p.parse_args()
+    JOURNAL=GALLERY/f'continuous/{a.lane}.json'
+    ASSET_SUBDIR='oc-props' if a.lane=='oc-props' else 'procedural'
+    if a.action=='init' and a.lane=='oc-props':raise ValueError('Prepare this lane from its original item inventory, not from creature captures.')
     if a.action=='init':init()
     else:update(a.identity,a.action,a.path)
