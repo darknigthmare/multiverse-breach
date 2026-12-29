@@ -43,6 +43,7 @@ def archive_gallery(root, output):
         groups.append(('audits globaux', bulk.get('globalAudits', [])))
         groups.append(('index des captures source', bulk.get('sourceCaptureIndexes', [])))
         groups.append(('registre de tous les acteurs', [bulk.get('actorBacklog')]))
+        groups.append(('suivi des reprises', [bulk.get('retryAudit')]))
     for identity, required in groups:
         for asset in required:
             if not asset or not asset.get('src'):
@@ -69,7 +70,7 @@ def archive_gallery(root, output):
         manifest['bulkBatches'] = [{'id': batch['id'], 'sourceCommit': batch['sourceCommit'], 'totals': batch['totals']} for batch in bulk.get('batches', [])]
     readme = (
         'Atelier visuel de Multiverse Breach\n\n'
-        f"{len(generated)} propositions générées pour {len(catalogue['entries'])} entrées.\n"
+        f"Collection historique : {len(generated)} propositions générées pour {len(catalogue['entries'])} entrées.\n"
         'Les anciennes images, références et essais conservés sont inclus.\n'
         'Le catalogue conserve les poses fixes et les anciens atlas.\n'
         'La fidélité absolue 1:1 et une intégration dans le jeu restent à valider.\n\n'

@@ -1,0 +1,793 @@
+{
+  "scope": "Verbatim refusal receipts from the tracked pre-bulk execution logs. Their absence for another identity never proves permission to retry; all known refusals remain excluded.",
+  "events": [
+    {
+      "sourcePath": "scripts/artReview/attempts-wave-02.json",
+      "sourceCommit": "2e318811f3f27afe67edb4923aec65fd60f1d36c",
+      "sourceSha256": "70790f60575225536b298431bfd98454733cd57d69843a5b5a3507ce78c5e2d2",
+      "receipt": {
+        "id": "sonic-illustration-character-refused",
+        "entryId": "sonic-illustration",
+        "label": "Composition avec personnage refusée",
+        "outcome": "blocked",
+        "reason": "Le service a refusé la première composition avec personnage. Une nouvelle composition de paysage sans personnage a ensuite été produite. Le motif détaillé du refus n’a pas été fourni."
+      }
+    },
+    {
+      "sourcePath": "scripts/artReview/attempts-wave-02.json",
+      "sourceCommit": "2e318811f3f27afe67edb4923aec65fd60f1d36c",
+      "sourceSha256": "70790f60575225536b298431bfd98454733cd57d69843a5b5a3507ce78c5e2d2",
+      "receipt": {
+        "id": "star-wars-sprite-refused-01",
+        "entryId": "star-wars-sprite",
+        "label": "Sprite Vader · premier refus",
+        "outcome": "blocked",
+        "reason": "Première tentative refusée par le service, sans nouveau fichier de sprite. Le motif détaillé n’a pas été fourni."
+      }
+    },
+    {
+      "sourcePath": "scripts/artReview/attempts-wave-02.json",
+      "sourceCommit": "2e318811f3f27afe67edb4923aec65fd60f1d36c",
+      "sourceSha256": "70790f60575225536b298431bfd98454733cd57d69843a5b5a3507ce78c5e2d2",
+      "receipt": {
+        "id": "star-wars-sprite-refused-02",
+        "entryId": "star-wars-sprite",
+        "label": "Sprite Vader · second refus",
+        "outcome": "blocked",
+        "reason": "Seconde tentative refusée par le service, sans nouveau fichier de sprite. Aucune troisième tentative n’est prévue."
+      }
+    },
+    {
+      "sourcePath": "scripts/artReview/attempts-wave-02.json",
+      "sourceCommit": "2e318811f3f27afe67edb4923aec65fd60f1d36c",
+      "sourceSha256": "70790f60575225536b298431bfd98454733cd57d69843a5b5a3507ce78c5e2d2",
+      "receipt": {
+        "id": "doom-sprite-refused-01",
+        "entryId": "doom-sprite",
+        "label": "Doom Slayer · première tentative refusée",
+        "outcome": "blocked",
+        "reason": "La première tentative a été refusée par le service. Une composition en pose neutre a ensuite été produite."
+      }
+    },
+    {
+      "sourcePath": "scripts/artReview/attempts-wave-02.json",
+      "sourceCommit": "2e318811f3f27afe67edb4923aec65fd60f1d36c",
+      "sourceSha256": "70790f60575225536b298431bfd98454733cd57d69843a5b5a3507ce78c5e2d2",
+      "receipt": {
+        "id": "doom-prop-shotgun-refused",
+        "entryId": "doom-prop",
+        "label": "Super Shotgun · sujet refusé",
+        "outcome": "blocked",
+        "category": "illicit",
+        "reason": "Le service a refusé la représentation du Super Shotgun avec la catégorie illicit. Aucune nouvelle tentative n’est prévue pour ce sujet. Le nouveau candidat concerne un autre objet, le bonus violet déjà représenté dans le projet."
+      }
+    },
+    {
+      "sourcePath": "scripts/artReview/attempts-wave-03.json",
+      "sourceCommit": "2e318811f3f27afe67edb4923aec65fd60f1d36c",
+      "sourceSha256": "3f8213701890827d37ac6a5b401c2bf2b68a5f5201eaaa93bcaf50db657c58f2",
+      "receipt": {
+        "id": "crash-bandicoot-sprite-refused-01",
+        "entryId": "crash-bandicoot-sprite",
+        "label": "Crash 4 · pose neutre refusée",
+        "outcome": "blocked",
+        "stage": "output",
+        "code": "moderation_blocked",
+        "category": "other",
+        "requestId": "47bf1d17-eec7-44a0-91b5-614a40754432",
+        "promptId": "crash-bandicoot-sprite",
+        "reason": "Le service d’images a refusé la tentative de pose neutre au stade output, catégorie other. Aucun PNG produit. Le prompt exact est conservé dans prompts-wave-03.json. Aucune relance de cette demande prévue."
+      }
+    },
+    {
+      "sourcePath": "scripts/artReview/attempts-wave-03.json",
+      "sourceCommit": "2e318811f3f27afe67edb4923aec65fd60f1d36c",
+      "sourceSha256": "3f8213701890827d37ac6a5b401c2bf2b68a5f5201eaaa93bcaf50db657c58f2",
+      "receipt": {
+        "id": "spyro-sprite-refused-01",
+        "entryId": "spyro-sprite",
+        "label": "Spyro Reignited · pose neutre refusée",
+        "outcome": "blocked",
+        "stage": "output",
+        "code": "moderation_blocked",
+        "category": "other",
+        "requestId": "1e2edcc4-afee-4868-b5ee-e46e73f7310d",
+        "promptId": "spyro-sprite",
+        "reason": "Le service d’images a refusé la tentative de pose neutre au stade output, catégorie other. Aucun PNG produit. Le prompt exact est conservé dans prompts-wave-03.json. Aucune relance de cette demande."
+      }
+    },
+    {
+      "sourcePath": "scripts/artReview/attempts-wave-03.json",
+      "sourceCommit": "2e318811f3f27afe67edb4923aec65fd60f1d36c",
+      "sourceSha256": "3f8213701890827d37ac6a5b401c2bf2b68a5f5201eaaa93bcaf50db657c58f2",
+      "receipt": {
+        "id": "final-fantasy-vii-sprite-refused-01",
+        "entryId": "final-fantasy-vii-sprite",
+        "label": "Cloud original 1997 · pose neutre refusée",
+        "outcome": "blocked",
+        "stage": "output",
+        "code": "moderation_blocked",
+        "category": "other",
+        "requestId": "c8d31b41-9948-43df-9ffc-07afc7aa5041",
+        "promptId": "final-fantasy-vii-sprite",
+        "reason": "Le service d’images a refusé la tentative de pose neutre au stade output, catégorie other. Aucun PNG produit. Le prompt exact est conservé dans prompts-wave-03.json. Aucune relance de cette demande."
+      }
+    },
+    {
+      "sourcePath": "scripts/artReview/execution-workshop-wave-04.json",
+      "sourceCommit": "2e318811f3f27afe67edb4923aec65fd60f1d36c",
+      "sourceSha256": "577398f5e3d9f357ea9c6484610c9cad4fcf5ad00afa4dbfc0f65ea30ad46674",
+      "receipt": {
+        "id": "portal-chell-contact-opposite-attempt-01",
+        "entryId": "portal-chell-contact-opposite",
+        "asset": "assets/portal/animation/chell-contact-opposite.png",
+        "outcome": "blocked",
+        "attempt": 1,
+        "tool": "image_gen.imagegen",
+        "prompt": "Create ONE single full-body walking CONTACT pose of the same Chell from the supplied Portal 2 character study and four-pose strip. The four-pose strip repeats the same leading leg; this new separate image must supply the clearly OPPOSITE contact. Keep the SAME three-quarter front camera facing screen right, character identity, facial features, brown ponytail, white tank with pale blue-grey border, orange jumpsuit tied at the waist, rolled orange trousers, pale bandage on the near/right wrist, and Long Fall Boots. CRITICAL LEG POSE: the leg on the NEAR side of the body, the SAME side as the bandaged wrist, extends FORWARDS towards screen right, with its heel firmly planted ahead of the hip and toe slightly raised. The leg on the FAR side extends BACKWARDS towards screen left, with the rear heel raised and toe behind the hip. The NEAR leg must cross visibly in front of the far thigh so the overlap reverses from the supplied strip's first/third poses. Show the curved black rear spring clearly behind the FORWARD near boot's heel; the far boot spring is partly occluded. The bandaged near arm swings BACK towards screen left while the unbandaged far arm swings FORWARD towards screen right, relaxed contralateral walking with empty hands. Keep the shoulders, body volume and costume consistent, no torso rotation to a different camera. This is one new single pose, NOT a strip, collage, duplicate figure or mirrored copy. Crisp hand-painted 2D game character shading matching the source, same upper-left light. Square PNG with TRUE transparent alpha, entire head, fingers, all boot toes and spring ends inside central 80 percent with at least 60 pixels clear on every side. No floor, shadow card, scenery, lettering, label, numeral, grid, extra limbs, weapon or prop.",
+        "transparentBackground": true,
+        "inputReferences": [
+          {
+            "src": "assets/portal/sprite.png",
+            "sha256": "dcad566fc6a10f5daafa17344e363b03f6581d2178bc2a6d890f97e2eb3e8506"
+          },
+          {
+            "src": "assets/portal/animation/chell-walk.png",
+            "sha256": "73dfdab45a3d15c7086dfbcd6606f51919511937fc3a4460317c074c1acf9000"
+          }
+        ],
+        "block": {
+          "code": "moderation_blocked",
+          "stage": "output",
+          "category": "other",
+          "requestId": "8d561e79-284d-4ce4-94b8-b9451b4f4238",
+          "reason": "Le service a refusé la pose de contact opposée. Aucun fichier produit. Cette demande n’est pas relancée ni substituée par une autre méthode de génération."
+        },
+        "promptSha256": "e5cde2cc2bf03381b368f94d4559f382b55fcc91aaef0efdf14662700c1a9913"
+      }
+    },
+    {
+      "sourcePath": "docs/dev/art-review/catalogue.json",
+      "sourceCommit": "2e318811f3f27afe67edb4923aec65fd60f1d36c",
+      "sourceSha256": "ef8c848171e83a852ad034376c3988d8738c91942cd2b4261c8e0cfdb4ce1ad0",
+      "receipt": {
+        "id": "halo-sprite",
+        "batch": 1,
+        "universe": "Halo",
+        "universeId": "halo",
+        "sourceCommit": "0a6a0986f",
+        "category": "sprite",
+        "title": "John-117 · pose de combat",
+        "continuity": "Halo Infinite, John-117 en MJOLNIR Mark VI GEN3. Aucun mélange avec les tenues GEN2, Mark V ou la série télévisée.",
+        "status": "blocked",
+        "generation": {
+          "status": "blocked",
+          "attempts": 2,
+          "recordedAt": "2026-12-29",
+          "stage": "image-generation",
+          "code": "moderation_blocked",
+          "reason": "Deux tentatives ont été refusées par l’outil de génération. Le résultat ne précise pas le motif. Aucun nouveau sprite n’a été produit."
+        },
+        "old": {
+          "src": "assets/halo/old-sprite.png",
+          "sourcePath": "DLC/Halo/assets/sprites/generated/heroes/halo/master-chief-complete/master-chief-universal.png",
+          "sourceSha256": "c18f5cea056c9d1cca25c96ece82d4ab661a682c1cf5aa9771bc1d11c52f3311",
+          "sourceGitBlob": "1a70f73ec4e663077fc3e31846c21792e834b7ef",
+          "sha256": "c18f5cea056c9d1cca25c96ece82d4ab661a682c1cf5aa9771bc1d11c52f3311",
+          "bytes": 1056152,
+          "width": 1254,
+          "height": 1254,
+          "alpha": true,
+          "label": "Version du projet conservée"
+        },
+        "candidate": {
+          "src": "assets/halo/sprite.png",
+          "label": "Nouvelle étude à revoir",
+          "animationFrames": 1,
+          "classification": "single-pose-study",
+          "runtimeAtlasReady": false
+        },
+        "reference": {
+          "src": "assets/halo/reference-sprite.webp",
+          "sourcePath": "DLC/Halo/assets/cg/halo/masterchief/character-solo-fidelity-2026-10-18.webp",
+          "sourceSha256": "abdcff497d63481b56ab9d3592fffba0608d5c47342fbd0828b6cbd256853548",
+          "sourceGitBlob": "e7028c1675b99c470ada71c68c69577f659549da",
+          "sha256": "abdcff497d63481b56ab9d3592fffba0608d5c47342fbd0828b6cbd256853548",
+          "bytes": 846142,
+          "width": 1536,
+          "height": 2048,
+          "alpha": false,
+          "url": "https://www.halowaypoint.com/news/master-class",
+          "label": "Référence du projet et source de continuité"
+        },
+        "brief": "Une pose entière isolée de John-117 GEN3, casque fermé et MA40. Conserver des articulations plausibles, la semelle visible et de l’espace autour du canon.",
+        "prompt": "Create one full body isolated 2D game sprite of Master Chief John-117 from Halo Infinite. Use attached project reference for his exact closed helmet with gold visor, olive Mark VI GEN3 armor, dark undersuit, broad shoulders and Spartan proportions. New unarmed standing idle pose, facing three-quarter towards screen right, empty hands relaxed at his sides, both whole boots fully visible and feet firmly planted, helmet closed. Match the reference olive material and armor plates closely. High quality crisp hand painted 2D game illustration with clean silhouette and controlled fine shading. Single character in a square canvas, true transparent background. Entire figure contained within the central 70percent of canvas, leaving15percent empty padding on all four sides. No scenery, ground disk, cast shadow, writing, labels, frame, props or additional poses.",
+        "checks": [
+          {
+            "label": "Ancien fichier conservé avec empreinte SHA-256",
+            "passed": true
+          },
+          {
+            "label": "Référence locale disponible et version documentée",
+            "passed": true
+          },
+          {
+            "label": "Image candidate générée",
+            "passed": false
+          },
+          {
+            "label": "Image candidate non vide",
+            "passed": false
+          },
+          {
+            "label": "Prompt exact conservé",
+            "passed": true
+          },
+          {
+            "label": "Transparence réelle",
+            "passed": false
+          },
+          {
+            "label": "Marge transparente sur les quatre côtés",
+            "passed": false
+          }
+        ],
+        "notes": [
+          "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+          "Nouvelle étude en pose unique. L’ancien atlas animé reste conservé. Cette image ne remplace pas ses animations.",
+          "Atlas antérieur documenté 4 × 8 (32 poses).",
+          "Deux tentatives ont été refusées par l’outil de génération. Le résultat ne précise pas le motif. Aucun nouveau sprite n’a été produit."
+        ],
+        "reviewDocument": "visual-review.md",
+        "reviewData": "visual-review.json",
+        "oldLayout": {
+          "columns": 4,
+          "rows": 8,
+          "frames": 32,
+          "source": "src/game/spriteAssets.js#HALO_COMPLETE_SPRITES.masterchief"
+        },
+        "runtimeIntegrated": false,
+        "artisticReview": "pending",
+        "canonicalFidelityApproved": false
+      }
+    },
+    {
+      "sourcePath": "docs/dev/art-review/catalogue.json",
+      "sourceCommit": "2e318811f3f27afe67edb4923aec65fd60f1d36c",
+      "sourceSha256": "ef8c848171e83a852ad034376c3988d8738c91942cd2b4261c8e0cfdb4ce1ad0",
+      "receipt": {
+        "id": "star-wars-sprite",
+        "batch": 2,
+        "universe": "Star Wars",
+        "universeId": "star-wars",
+        "sourceCommit": "d8e6d925f255f8143ebad4ea136a8066d4e6e6df",
+        "category": "sprite",
+        "title": "Vader · Bespin 1980",
+        "continuity": "The Empire Strikes Back (1980), Bespin",
+        "status": "blocked",
+        "generation": {
+          "status": "blocked",
+          "attempts": 2,
+          "stage": "image-generation",
+          "code": "moderation_blocked",
+          "reason": "Les deux tentatives de génération du sprite ont été refusées par le service. Aucun nouveau candidat n’a été produit et aucune troisième tentative n’est prévue."
+        },
+        "old": {
+          "src": "assets/star-wars/old-sprite.png",
+          "sourcePath": "DLC/StarWars/assets/sprites/generated/heroes/star-wars/vader.png",
+          "sourceSha256": "0a234abe4276eae8bdfaa1ff200528dd2673ec1ce09560c6076e1a547dd99464",
+          "sourceGitBlob": "a2f526ca5dd9709fabcaddc96470438c834f9e2c",
+          "sha256": "0a234abe4276eae8bdfaa1ff200528dd2673ec1ce09560c6076e1a547dd99464",
+          "bytes": 839851,
+          "width": 1024,
+          "height": 1024,
+          "alpha": true,
+          "label": "Version du projet conservée"
+        },
+        "attempts": [
+          {
+            "id": "star-wars-sprite-refused-01",
+            "entryId": "star-wars-sprite",
+            "label": "Sprite Vader · premier refus",
+            "outcome": "blocked",
+            "reason": "Première tentative refusée par le service, sans nouveau fichier de sprite. Le motif détaillé n’a pas été fourni."
+          },
+          {
+            "id": "star-wars-sprite-refused-02",
+            "entryId": "star-wars-sprite",
+            "label": "Sprite Vader · second refus",
+            "outcome": "blocked",
+            "reason": "Seconde tentative refusée par le service, sans nouveau fichier de sprite. Aucune troisième tentative n’est prévue."
+          }
+        ],
+        "attemptLog": "attempts-wave-02.json",
+        "candidate": {
+          "src": "assets/star-wars/sprite.png",
+          "label": "Nouvelle étude à revoir",
+          "animationFrames": 1,
+          "classification": "single-pose-study",
+          "runtimeAtlasReady": false
+        },
+        "reference": {
+          "src": "assets/star-wars/reference-sprite.jpg",
+          "sourcePath": "docs/cg/references/restored-wave13-2026-11-09/ad580406d07ecfde22f39083fccf4a8efc476c22732343bae15d50756770032a.jpg",
+          "sourceSha256": "ad580406d07ecfde22f39083fccf4a8efc476c22732343bae15d50756770032a",
+          "sourceGitBlob": "965cbae4c091e7394d135630c72a50a404542dda",
+          "sha256": "ad580406d07ecfde22f39083fccf4a8efc476c22732343bae15d50756770032a",
+          "bytes": 253542,
+          "width": 2048,
+          "height": 878,
+          "alpha": false,
+          "url": "https://www.starwars.com/films/star-wars-episode-v-the-empire-strikes-back",
+          "label": "Référence du projet et source de continuité"
+        },
+        "brief": "Vader de Bespin ESB1980. Casque noir fermé, cape noire, plastron et boîtier thoracique cohérents, bottes et gants noirs, un seul sabre rouge à poignée MPP. Pose entière isolée. L’ancien atlas rejeté sert uniquement de comparaison des défauts.",
+        "prompt": "Use the attached local photograph only as the visual identity and costume reference for Darth Vader in The Empire Strikes Back1980. Create one new full-body isolated hand-painted2D game character sprite in a calm neutral standing pose facing slightly towards screenright, both empty gloved hands relaxed at his sides, complete boots visible. Precisely preserve his glossy black domed helmet with flared edges, dark eye lenses, triangular grille and silver cheek knobs, black and dark-gunmetal shoulder plates, ribbed black undersuit, black chest control box with silver rods and small red/blue/white switches, black belt with two green-lit boxes, long black cape and black boots. Character face entirely covered. Accurate adult proportions and clean material separation, soft neutral upperleft light, fine controlled highlights, strong readable silhouette at128x192. Entire helmet, body and cape inside central65percent squarecanvas with generous clear margin. Real transparent background around the complete figure. No weapon, staff, effects, scenery, ground disk, castshadow, text, frame or additional figures.",
+        "checks": [
+          {
+            "label": "Ancien fichier conservé avec empreinte SHA-256",
+            "passed": true
+          },
+          {
+            "label": "Référence locale disponible et version documentée",
+            "passed": true
+          },
+          {
+            "label": "Image candidate générée",
+            "passed": false
+          },
+          {
+            "label": "Image candidate non vide",
+            "passed": false
+          },
+          {
+            "label": "Prompt exact conservé",
+            "passed": true
+          },
+          {
+            "label": "Transparence réelle",
+            "passed": false
+          },
+          {
+            "label": "Marge transparente sur les quatre côtés",
+            "passed": false
+          }
+        ],
+        "notes": [
+          "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+          "Nouvelle étude en pose unique. L’ancien atlas animé reste conservé. Cette image ne remplace pas ses animations.",
+          "Atlas antérieur documenté 4 × 4 (16 poses).",
+          "Ancien atlas rejeté dans historicalStarWarsP0SpriteQuarantine.js. Casque bleu et bâton ornés incorrects, comparaison de défauts uniquement. Les photographies documentaires de Bespin servent de référence visuelle.",
+          "Les deux tentatives de génération du sprite ont été refusées par le service. Aucun nouveau candidat n’a été produit et aucune troisième tentative n’est prévue."
+        ],
+        "reviewDocument": "reviews/wave-02.md",
+        "reviewData": "reviews/wave-02.json",
+        "oldLayout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16,
+          "source": "Atlas historique du projet, contrôle technique 4 × 4"
+        },
+        "runtimeIntegrated": false,
+        "artisticReview": "pending",
+        "canonicalFidelityApproved": false
+      }
+    },
+    {
+      "sourcePath": "docs/dev/art-review/catalogue.json",
+      "sourceCommit": "2e318811f3f27afe67edb4923aec65fd60f1d36c",
+      "sourceSha256": "ef8c848171e83a852ad034376c3988d8738c91942cd2b4261c8e0cfdb4ce1ad0",
+      "receipt": {
+        "id": "final-fantasy-vii-sprite",
+        "batch": 3,
+        "universe": "Final Fantasy VII",
+        "universeId": "final-fantasy-vii",
+        "sourceCommit": "64b6c9dab0fe68f43374b50ae1fd6fb753dcea98",
+        "category": "sprite",
+        "title": "Cloud · tenue violette originale de 1997",
+        "continuity": "Final Fantasy VII (1997), Cloud en tenue SOLDIER-style violette du modèle de combat original, infrastructure Mako de Midgar. Aucune tenue Remake ou Advent Children.",
+        "status": "blocked",
+        "generation": {
+          "status": "blocked",
+          "attempts": 1,
+          "recordedAt": "2026-12-29",
+          "stage": "output",
+          "code": "moderation_blocked",
+          "reason": "Le service d’images a refusé la tentative de pose neutre au stade output, catégorie other. Aucun PNG produit. Aucune relance de cette demande.",
+          "tool": "image_gen.imagegen",
+          "promptId": "final-fantasy-vii-sprite",
+          "promptSha256": "906e0465ffafc8436318efa82994c542645619d80ea329b5fa8d5db6110c8ebe",
+          "transparentBackground": true,
+          "inputReferences": [
+            {
+              "src": "assets/final-fantasy-vii/canon-original-steam-1.jpg",
+              "sha256": "66989ea6079d0734fd5d769b3a91c37e2f0c351d2828c412f67a0195ed0ec229"
+            },
+            {
+              "src": "assets/final-fantasy-vii/old-sprite.png",
+              "sha256": "5ba9805159c0a161d62454d95b681cd5e9ac0b96632b086e1fed27a280eb88bc"
+            }
+          ]
+        },
+        "old": {
+          "src": "assets/final-fantasy-vii/old-sprite.png",
+          "sourcePath": "DLC/FinalFantasyVII/assets/sprites/generated/heroes/final-fantasy-vii/cloud-ff7.png",
+          "sourceSha256": "5ba9805159c0a161d62454d95b681cd5e9ac0b96632b086e1fed27a280eb88bc",
+          "sourceGitBlob": "12d8f40a064b9b2ce77bca618f0a3c0d2586416c",
+          "sha256": "5ba9805159c0a161d62454d95b681cd5e9ac0b96632b086e1fed27a280eb88bc",
+          "bytes": 715428,
+          "width": 1024,
+          "height": 1024,
+          "alpha": true,
+          "label": "Version du projet conservée"
+        },
+        "attempts": [
+          {
+            "id": "final-fantasy-vii-sprite-refused-01",
+            "entryId": "final-fantasy-vii-sprite",
+            "label": "Cloud original 1997 · pose neutre refusée",
+            "outcome": "blocked",
+            "stage": "output",
+            "code": "moderation_blocked",
+            "category": "other",
+            "requestId": "c8d31b41-9948-43df-9ffc-07afc7aa5041",
+            "promptId": "final-fantasy-vii-sprite",
+            "reason": "Le service d’images a refusé la tentative de pose neutre au stade output, catégorie other. Aucun PNG produit. Le prompt exact est conservé dans prompts-wave-03.json. Aucune relance de cette demande."
+          }
+        ],
+        "attemptLog": "attempts-wave-03.json",
+        "candidate": {
+          "src": "assets/final-fantasy-vii/sprite.png",
+          "label": "Nouvelle étude à revoir",
+          "animationFrames": 1,
+          "classification": "single-pose-study",
+          "runtimeAtlasReady": false
+        },
+        "reference": {
+          "src": "assets/final-fantasy-vii/reference-sprite.png",
+          "sourcePath": "DLC/FinalFantasyVII/assets/sprites/generated/heroes/final-fantasy-vii/cloud-ff7.png",
+          "sourceSha256": "5ba9805159c0a161d62454d95b681cd5e9ac0b96632b086e1fed27a280eb88bc",
+          "sourceGitBlob": "12d8f40a064b9b2ce77bca618f0a3c0d2586416c",
+          "sha256": "5ba9805159c0a161d62454d95b681cd5e9ac0b96632b086e1fed27a280eb88bc",
+          "bytes": 715428,
+          "width": 1024,
+          "height": 1024,
+          "alpha": true,
+          "url": "https://store.steampowered.com/app/39140/FINAL_FANTASY_VII/",
+          "label": "Référence du projet et source de continuité"
+        },
+        "canonicalReferences": [
+          {
+            "src": "assets/final-fantasy-vii/canon-original-steam-1.jpg",
+            "sha256": "66989ea6079d0734fd5d769b3a91c37e2f0c351d2828c412f67a0195ed0ec229",
+            "bytes": 210631,
+            "width": 1920,
+            "height": 1080,
+            "alpha": false,
+            "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39140/ss_3b111bf8ad9bdd95b55cdcda4d3ee9b70b15dca1.1920x1080.jpg?t=1796384130",
+            "pageUrl": "https://store.steampowered.com/app/39140/FINAL_FANTASY_VII/",
+            "label": "Capture officielle Steam · Cloud original en combat",
+            "scope": "Le modèle de combat, les cheveux anguleux et le costume violet sont visibles sous un éclairage vert et une interface. La résolution du modèle et la pose masquent les détails du visage, les petites coutures et plusieurs faces de l’équipement.",
+            "fetchedAt": "2026-12-29",
+            "sourceType": "official-store-capture"
+          }
+        ],
+        "brief": "Cloud adulte du Final Fantasy VII original de 1997. Cheveux blonds anguleux, tenue violet sombre sans manches, unique épaulière gauche métallique et bottes brunes. Pose entière, mains vides et silhouette isolée. Aucun mélange avec Remake ou Advent Children.",
+        "prompt": "Create ONE complete isolated full-body sprite of adult Cloud Strife from the ORIGINAL Final Fantasy VII (1997) default battle incarnation. Use the attached original-game Steam screenshot for the violet SOLDIER-style costume and silhouette, and the previous project atlas only as a historical comparison. Spiky golden blond hair with large angular locks, blue-green eyes, sleeveless dark violet high-neck top, matching loose dark violet trousers, brown leather harness and belt, brown gloves and heavy brown boots. A single rounded grey metal pauldron sits on the anatomical LEFT shoulder; the right upper arm remains unarmoured. Neutral balanced ready stance, facing three-quarter towards screen right, both empty hands visibly clear of the body. Preserve original 1997 outfit rather than a black Remake ribbed costume or Advent Children sleeve. Refined hand-painted 2D game character art, readable silhouette and controlled cel shading, warm upper-left light. Square true transparent background, entire hair, fingertips and both complete boots inside central 72 percent with ample blank margin on every side. No sword or other held object, cape, goggles, exaggerated armour, environment, floor, circular shadow, lettering, frame, grid, extra character or second pose. Fine details invisible in the old low-resolution screenshot remain an interpretation, not a studio turnaround reconstruction.",
+        "checks": [
+          {
+            "label": "Ancien fichier conservé avec empreinte SHA-256",
+            "passed": true
+          },
+          {
+            "label": "Référence locale disponible et version documentée",
+            "passed": true
+          },
+          {
+            "label": "Image candidate générée",
+            "passed": false
+          },
+          {
+            "label": "Image candidate non vide",
+            "passed": false
+          },
+          {
+            "label": "Prompt exact conservé",
+            "passed": true
+          },
+          {
+            "label": "Transparence réelle",
+            "passed": false
+          },
+          {
+            "label": "Marge transparente sur les quatre côtés",
+            "passed": false
+          }
+        ],
+        "notes": [
+          "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+          "Nouvelle étude en pose unique. L’ancien atlas animé reste conservé. Cette image ne remplace pas ses animations.",
+          "Atlas antérieur documenté 4 × 4 (16 poses).",
+          "L’image de référence principale est l’ancien atlas généré du projet. La capture indépendante Steam est fournie séparément pour distinguer l’autorité du jeu source.",
+          "La capture Steam montre un modèle de combat original sous un éclairage vert et avec une interface. Elle ne constitue pas un turnaround haute définition ni une preuve des petits détails du visage.",
+          "Le service d’images a refusé la tentative de pose neutre au stade output, catégorie other. Aucun PNG produit. Aucune relance de cette demande."
+        ],
+        "reviewDocument": "reviews/wave-03.md",
+        "reviewData": "reviews/wave-03.json",
+        "oldLayout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16,
+          "source": "DLC/FinalFantasyVII/assets/sprites/generated/heroes/final-fantasy-vii/cloud-ff7.png"
+        },
+        "runtimeIntegrated": false,
+        "artisticReview": "pending",
+        "canonicalFidelityApproved": false
+      }
+    },
+    {
+      "sourcePath": "docs/dev/art-review/catalogue.json",
+      "sourceCommit": "2e318811f3f27afe67edb4923aec65fd60f1d36c",
+      "sourceSha256": "ef8c848171e83a852ad034376c3988d8738c91942cd2b4261c8e0cfdb4ce1ad0",
+      "receipt": {
+        "id": "crash-bandicoot-sprite",
+        "batch": 3,
+        "universe": "Crash Bandicoot",
+        "universeId": "crash-bandicoot",
+        "sourceCommit": "64b6c9dab0fe68f43374b50ae1fd6fb753dcea98",
+        "category": "sprite",
+        "title": "Crash · modèle Toys for Bob de 2020",
+        "continuity": "Crash Bandicoot 4: It’s About Time (2020), modèle de base Toys for Bob / Activision. Aucun mélange avec N. Sane Trilogy ou Titans.",
+        "status": "blocked",
+        "generation": {
+          "status": "blocked",
+          "stage": "image-generation",
+          "attempts": 1,
+          "code": "moderation_blocked",
+          "category": "other",
+          "requestId": "47bf1d17-eec7-44a0-91b5-614a40754432",
+          "reason": "La tentative de pose neutre Crash 4 a été refusée par le service d’images au stade output, catégorie other. Aucun nouveau PNG produit. Aucune relance de cette demande prévue.",
+          "tool": "image_gen.imagegen",
+          "recordedAt": "2026-12-29",
+          "promptId": "crash-bandicoot-sprite",
+          "promptSha256": "9ac2285ff5ccbec01bf604e6cb4eaeb5abc25175d2773e52557d726ab81349ec",
+          "transparentBackground": true,
+          "inputReferences": [
+            {
+              "src": "assets/crash-bandicoot/reference-sprite.png",
+              "sha256": "7e047643f8e329264f6b02df490b98557b5eb36f594de676379874fedcdf06f8"
+            }
+          ]
+        },
+        "old": {
+          "src": "assets/crash-bandicoot/old-sprite.png",
+          "sourcePath": "DLC/CrashBandicoot/assets/sprites/generated/heroes/crash-bandicoot/crash-bandicoot-crash4-fidelity-wave5-2026-10-22.png",
+          "sourceSha256": "0a6dffec19b217cc8b8e1358c6f879dfc85db8a21f09a3a780467613ae7ab567",
+          "sourceGitBlob": "8edbf6ad6471fb84df51a99db941efcb4e3571d3",
+          "sha256": "0a6dffec19b217cc8b8e1358c6f879dfc85db8a21f09a3a780467613ae7ab567",
+          "bytes": 837593,
+          "width": 1024,
+          "height": 1024,
+          "alpha": true,
+          "label": "Version du projet conservée"
+        },
+        "attempts": [
+          {
+            "id": "crash-bandicoot-sprite-refused-01",
+            "entryId": "crash-bandicoot-sprite",
+            "label": "Crash 4 · pose neutre refusée",
+            "outcome": "blocked",
+            "stage": "output",
+            "code": "moderation_blocked",
+            "category": "other",
+            "requestId": "47bf1d17-eec7-44a0-91b5-614a40754432",
+            "promptId": "crash-bandicoot-sprite",
+            "reason": "Le service d’images a refusé la tentative de pose neutre au stade output, catégorie other. Aucun PNG produit. Le prompt exact est conservé dans prompts-wave-03.json. Aucune relance de cette demande prévue."
+          }
+        ],
+        "attemptLog": "attempts-wave-03.json",
+        "candidate": {
+          "src": "assets/crash-bandicoot/sprite.png",
+          "label": "Nouvelle étude à revoir",
+          "animationFrames": 1,
+          "classification": "single-pose-study",
+          "runtimeAtlasReady": false
+        },
+        "reference": {
+          "src": "assets/crash-bandicoot/reference-sprite.png",
+          "sourcePath": "docs/cg/references/wave4-2026-10-20/crash-bandicoot/official-reveal-01.png",
+          "sourceSha256": "7e047643f8e329264f6b02df490b98557b5eb36f594de676379874fedcdf06f8",
+          "sourceGitBlob": "8221c74fbc5cb0bb9feb466fd5233cb3143e959c",
+          "sha256": "7e047643f8e329264f6b02df490b98557b5eb36f594de676379874fedcdf06f8",
+          "bytes": 2803997,
+          "width": 3840,
+          "height": 2160,
+          "alpha": false,
+          "url": "https://www.crashbandicoot.com/content/dam/atvi/Crash/crash-touchui/quantum/home/gallery/Quantum_Screenshot_Marketing_Reveal_01.png",
+          "label": "Référence du projet et source de continuité"
+        },
+        "brief": "Crash Bandicoot selon le modèle Crash 4 de 2020. Fourrure orange, museau et poitrail crème, yeux verts, nez bordeaux, jean retroussé bleu, mitaines et baskets rouges. Pose neutre entière indépendante sans accessoire tenu.",
+        "prompt": "Create ONE new standalone full-body character sprite study of Crash Bandicoot, locked to Crash Bandicoot 4: It's About Time (2020), using the attached official game screenshot only for character design. New original neutral ready-to-run pose, three-quarter view facing right, both feet planted, arms separated from the torso, friendly confident expression. Preserve the 2020 stylized proportions: orange fur, short red-orange spiky hair, long pointed ears, large cream muzzle and chest patch, green eyes, dark burgundy nose, expressive thick eyebrows, blue jeans with thick rolled light-blue cuffs, dark fingerless gloves, red high-top sneakers with pale laces and white rubber soles. Keep all fingers, shoe tips, ears and hair inside the frame. Crisp sculptural cartoon shading, broad readable color groups and clean silhouette suitable for a 72-pixel-tall game character, matching the reference's orange/blue/red palette without copying its pose or layout. One static pose only, not an animation atlas. Output a square 1280 by 1280 PNG with REAL transparent alpha, centered whole character, minimum 70 pixels completely transparent padding on every edge. No floor, shadow card, platform, scenery, Aku Aku, fruit, gems, particles, writing, logos, watermark, UI or duplicate figures. Do not mix the original trilogy, N. Sane Trilogy, movie, or mascot suit designs.",
+        "checks": [
+          {
+            "label": "Ancien fichier conservé avec empreinte SHA-256",
+            "passed": true
+          },
+          {
+            "label": "Référence locale disponible et version documentée",
+            "passed": true
+          },
+          {
+            "label": "Image candidate générée",
+            "passed": false
+          },
+          {
+            "label": "Image candidate non vide",
+            "passed": false
+          },
+          {
+            "label": "Prompt exact conservé",
+            "passed": true
+          },
+          {
+            "label": "Transparence réelle",
+            "passed": false
+          },
+          {
+            "label": "Marge transparente sur les quatre côtés",
+            "passed": false
+          }
+        ],
+        "notes": [
+          "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+          "Nouvelle étude en pose unique. L’ancien atlas animé reste conservé. Cette image ne remplace pas ses animations.",
+          "Atlas antérieur documenté 4 × 4 (16 poses).",
+          "L’ancien atlas corrigé Crash 4 reste conservé. La nouvelle tentative ne constitue pas un atlas animé.",
+          "La tentative de pose neutre Crash 4 a été refusée par le service d’images au stade output, catégorie other. Aucun nouveau PNG produit. Aucune relance de cette demande prévue."
+        ],
+        "reviewDocument": "reviews/wave-03.md",
+        "reviewData": "reviews/wave-03.json",
+        "oldLayout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16,
+          "source": "docs/cg/crash-bandicoot-sprite-wave5-2026-10-22.json"
+        },
+        "runtimeIntegrated": false,
+        "artisticReview": "pending",
+        "canonicalFidelityApproved": false
+      }
+    },
+    {
+      "sourcePath": "docs/dev/art-review/catalogue.json",
+      "sourceCommit": "2e318811f3f27afe67edb4923aec65fd60f1d36c",
+      "sourceSha256": "ef8c848171e83a852ad034376c3988d8738c91942cd2b4261c8e0cfdb4ce1ad0",
+      "receipt": {
+        "id": "spyro-sprite",
+        "batch": 3,
+        "universe": "Spyro",
+        "universeId": "spyro",
+        "sourceCommit": "64b6c9dab0fe68f43374b50ae1fd6fb753dcea98",
+        "category": "sprite",
+        "title": "Spyro · quadrupède Reignited de 2018",
+        "continuity": "Spyro Reignited Trilogy (2018), modèle quadrupède de base Toys for Bob / Activision. Aucun mélange avec Skylanders ou The Legend of Spyro.",
+        "status": "blocked",
+        "generation": {
+          "status": "blocked",
+          "attempts": 1,
+          "recordedAt": "2026-12-29",
+          "stage": "output",
+          "code": "moderation_blocked",
+          "reason": "Le service d’images a refusé la tentative de pose neutre au stade output, catégorie other. Aucun PNG produit. Aucune relance de cette demande.",
+          "tool": "image_gen.imagegen",
+          "promptId": "spyro-sprite",
+          "promptSha256": "fa69f79e5dd3d1685552fbf8d833d39446b0281e55a2289780355861ff602755",
+          "transparentBackground": true,
+          "inputReferences": [
+            {
+              "src": "assets/spyro/reference-sprite.jpg",
+              "sha256": "ff1484940ec528779ff1d69149aca9be7bf0323d65a1aed8402e5c857a700a6a"
+            }
+          ]
+        },
+        "old": {
+          "src": "assets/spyro/old-sprite.png",
+          "sourcePath": "DLC/Spyro/assets/sprites/generated/heroes/spyro/spyro-spyro.png",
+          "sourceSha256": "89eb751e99d5e0f4cc34286b9405be86c96e8156444768bce208b70b730578d9",
+          "sourceGitBlob": "05a9227c10cdac64f5ba7eceede977c11ccdab5b",
+          "sha256": "89eb751e99d5e0f4cc34286b9405be86c96e8156444768bce208b70b730578d9",
+          "bytes": 931214,
+          "width": 1024,
+          "height": 1024,
+          "alpha": true,
+          "label": "Version du projet conservée"
+        },
+        "attempts": [
+          {
+            "id": "spyro-sprite-refused-01",
+            "entryId": "spyro-sprite",
+            "label": "Spyro Reignited · pose neutre refusée",
+            "outcome": "blocked",
+            "stage": "output",
+            "code": "moderation_blocked",
+            "category": "other",
+            "requestId": "1e2edcc4-afee-4868-b5ee-e46e73f7310d",
+            "promptId": "spyro-sprite",
+            "reason": "Le service d’images a refusé la tentative de pose neutre au stade output, catégorie other. Aucun PNG produit. Le prompt exact est conservé dans prompts-wave-03.json. Aucune relance de cette demande."
+          }
+        ],
+        "attemptLog": "attempts-wave-03.json",
+        "candidate": {
+          "src": "assets/spyro/sprite.png",
+          "label": "Nouvelle étude à revoir",
+          "animationFrames": 1,
+          "classification": "single-pose-study",
+          "runtimeAtlasReady": false
+        },
+        "reference": {
+          "src": "assets/spyro/reference-sprite.jpg",
+          "sourcePath": "docs/cg/references/wave4-2026-10-20/spyro/official-the-dragon-keyart.jpg",
+          "sourceSha256": "ff1484940ec528779ff1d69149aca9be7bf0323d65a1aed8402e5c857a700a6a",
+          "sourceGitBlob": "d94a9a79e6d3bb78a30a8cfae4b4383df9875cde",
+          "sha256": "ff1484940ec528779ff1d69149aca9be7bf0323d65a1aed8402e5c857a700a6a",
+          "bytes": 1777951,
+          "width": 4500,
+          "height": 4500,
+          "alpha": false,
+          "url": "https://www.spyrothedragon.com/content/dam/atvi/spyro/common/3-games/SPYRO_TheDragon_KeyArt_FINAL.jpg",
+          "label": "Référence du projet et source de continuité"
+        },
+        "brief": "Petit dragon quadrupède Spyro de Reignited 2018. Corps violet, museau large, iris violets, cornes et crête dorées, ventre segmenté or-orange, quatre pattes et deux ailes distinctes, griffes ivoire et queue entière. Aucun accessoire ou effet de flamme.",
+        "prompt": "Use the attached official Activision/Toys for Bob Spyro Reignited Trilogy (2018) key art to preserve Spyro's identity. Create ONE complete isolated quadrupedal Spyro in a neutral alert stance, three-quarter profile facing screen right, all four paws grounded and two small batlike wings slightly open so their separate attachments are readable. Small compact dragon body with large expressive head, saturated purple hide, short broad rounded purple muzzle, violet irises with white sclerae and arched purple brows. Two long swept golden segmented horns, golden central crest and small dorsal spines, segmented golden-orange throat and belly, orange wing membranes supported by golden edges, purple tail ending in a golden-orange arrow/flame tip. Compact paws with pale ivory-grey claws. Exactly four dragon legs and two wings, no human hands or humanoid torso. Crisp hand-painted 2D game character art with controlled cel shading and consistent warm upper-left light. Square transparent canvas, whole horns, wings, paws and long tail tip inside central 72 percent with generous transparent margin on every side. No Skylanders, Legend of Spyro, adult dragon redesign, human clothes, Sparx, flame breath, gem, scenery, shadow disk, lettering, grid, frame, extra pose or duplicated anatomy.",
+        "checks": [
+          {
+            "label": "Ancien fichier conservé avec empreinte SHA-256",
+            "passed": true
+          },
+          {
+            "label": "Référence locale disponible et version documentée",
+            "passed": true
+          },
+          {
+            "label": "Image candidate générée",
+            "passed": false
+          },
+          {
+            "label": "Image candidate non vide",
+            "passed": false
+          },
+          {
+            "label": "Prompt exact conservé",
+            "passed": true
+          },
+          {
+            "label": "Transparence réelle",
+            "passed": false
+          },
+          {
+            "label": "Marge transparente sur les quatre côtés",
+            "passed": false
+          }
+        ],
+        "notes": [
+          "Le contrôle technique et la présence de références ne certifient pas une fidélité visuelle 1:1.",
+          "Nouvelle étude en pose unique. L’ancien atlas animé reste conservé. Cette image ne remplace pas ses animations.",
+          "Atlas antérieur documenté 4 × 4 (16 poses).",
+          "Le keyart officiel reste l’autorité d’identité. Les petites griffes, les attaches d’ailes et l’expression doivent être vérifiées à l’échelle réelle.",
+          "Le service d’images a refusé la tentative de pose neutre au stade output, catégorie other. Aucun PNG produit. Aucune relance de cette demande."
+        ],
+        "reviewDocument": "reviews/wave-03.md",
+        "reviewData": "reviews/wave-03.json",
+        "oldLayout": {
+          "columns": 4,
+          "rows": 4,
+          "frames": 16,
+          "source": "DLC/Spyro/assets/sprites/generated/heroes/spyro/spyro-spyro.png"
+        },
+        "runtimeIntegrated": false,
+        "artisticReview": "pending",
+        "canonicalFidelityApproved": false
+      }
+    }
+  ]
+}

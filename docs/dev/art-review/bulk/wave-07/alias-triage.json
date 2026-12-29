@@ -1,0 +1,570 @@
+{
+  "sourceCommit": "2e318811f3f27afe67edb4923aec65fd60f1d36c",
+  "sourceAuditSha256": "fdc85a987587f241a3cbf0ea1d71fd538a52c0a5bb62a08527d954d72d2bdb53",
+  "scope": "Exhaustive triage of the25 exact-basename leads in the current actor audit. Franchise/path and role comparison only; no new model-image review and no runtime binding. Revalidated against the unchanged25 alias leads at the new source commit; no new model acceptance.",
+  "counts": {
+    "reviewedAliasLeads": 25,
+    "sameFranchiseLeads": 13,
+    "excludedCrossFranchiseNameMatches": 12,
+    "runtimeBindingsChanged": 0
+  },
+  "rules": [
+    "An identical filename is never identity proof.",
+    "Do not substitute a different franchise’s zombie, dragon, runner, spider, reaper or named villain.",
+    "A face-mask item is not a full-body enemy.",
+    "A same-franchise lead still needs exact edition, character/form, layout and animation checks.",
+    "Archived attempts under docs are not runtime bindings."
+  ],
+  "entries": [
+    {
+      "actorKey": "[\"Alien\",\"name:Skittering Facehugger\"]",
+      "universe": "Alien",
+      "name": "Skittering Facehugger",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/alien/skittering-facehugger.png"
+      ],
+      "classification": "same-franchise-lead-needs-identity-edition-layout-review",
+      "alternatives": [
+        {
+          "sourcePath": "public/sprites/generated/bosses/alien-1979/skittering-facehugger.png",
+          "classification": "same-franchise-lead",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Alien\",\"name:Egg Chamber Sac\"]",
+      "universe": "Alien",
+      "name": "Egg Chamber Sac",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/alien/egg-chamber-sac.png"
+      ],
+      "classification": "same-franchise-lead-needs-identity-edition-layout-review",
+      "alternatives": [
+        {
+          "sourcePath": "public/sprites/generated/bosses/alien-1979/egg-chamber-sac.png",
+          "classification": "same-franchise-lead",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Metal Gear\",\"name:Dwarf Gekko Swarm\"]",
+      "universe": "Metal Gear",
+      "name": "Dwarf Gekko Swarm",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/metal-gear/dwarf-gekko-swarm.png"
+      ],
+      "classification": "same-franchise-lead-needs-identity-edition-layout-review",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/MetalGearRising/assets/sprites/generated/bosses/metal-gear-rising/dwarf-gekko-swarm.png",
+          "classification": "same-franchise-lead",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Metal Gear\",\"name:Liquid Snake\"]",
+      "universe": "Metal Gear",
+      "name": "Liquid Snake",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/metal-gear/liquid-snake.png"
+      ],
+      "classification": "same-franchise-lead-needs-identity-edition-layout-review",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/MetalGear/assets/sprites/generated/heroes/metal-gear/liquid-snake.png",
+          "classification": "same-franchise-lead",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Aliens\",\"name:Alien Queen\"]",
+      "universe": "Aliens",
+      "name": "Alien Queen",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/aliens/alien-queen.png"
+      ],
+      "classification": "same-franchise-lead-needs-identity-edition-layout-review",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/Alien/assets/sprites/generated/bosses/alien/alien-queen.png",
+          "classification": "same-franchise-lead",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        },
+        {
+          "sourcePath": "DLC/DukeNukem/assets/sprites/generated/bosses/duke-nukem/alien-queen.png",
+          "classification": "cross-franchise-name-collision",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        },
+        {
+          "sourcePath": "DLC/GoatSimulator/assets/sprites/generated/bosses/goat-simulator/alien-queen.png",
+          "classification": "cross-franchise-name-collision",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Predator 2\",\"name:City Hunter\"]",
+      "universe": "Predator 2",
+      "name": "City Hunter",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/predator-2/city-hunter.png"
+      ],
+      "classification": "same-franchise-lead-needs-identity-edition-layout-review",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/Predator/assets/sprites/generated/heroes/predator/city-hunter.png",
+          "classification": "same-franchise-lead",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"The Predator\",\"name:Fugitive Predator\"]",
+      "universe": "The Predator",
+      "name": "Fugitive Predator",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/the-predator/fugitive-predator.png"
+      ],
+      "classification": "same-franchise-lead-needs-identity-edition-layout-review",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/ThePredator/assets/sprites/generated/heroes/the-predator/fugitive-predator.png",
+          "classification": "same-franchise-lead",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Prey\",\"name:Feral Predator\"]",
+      "universe": "Prey",
+      "name": "Feral Predator",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/prey/feral-predator.png"
+      ],
+      "classification": "same-franchise-lead-needs-identity-edition-layout-review",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/Predator/assets/sprites/generated/bosses/predator/feral-predator.png",
+          "classification": "same-franchise-lead",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        },
+        {
+          "sourcePath": "DLC/Prey/assets/sprites/generated/heroes/prey/feral-predator.png",
+          "classification": "same-franchise-lead",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Dungeon Meshi\",\"name:Red Dragon\"]",
+      "universe": "Dungeon Meshi",
+      "name": "Red Dragon",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/dungeon-meshi/red-dragon.png"
+      ],
+      "classification": "exclude-cross-franchise-name-match",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/CryptOfTheNecroDancer/assets/sprites/generated/bosses/crypt-of-the-necrodancer/red-dragon.png",
+          "classification": "cross-franchise-name-collision",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Battle Royale\",\"name:Kazuo Kiriyama\"]",
+      "universe": "Battle Royale",
+      "name": "Kazuo Kiriyama",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/battle-royale/kazuo-kiriyama.png"
+      ],
+      "classification": "same-franchise-lead-needs-identity-edition-layout-review",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/BattleRoyale/assets/sprites/generated/heroes/battle-royale/kazuo-kiriyama.png",
+          "classification": "same-franchise-lead",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Moonwalker\",\"name:Zombie\"]",
+      "universe": "Moonwalker",
+      "name": "Zombie",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/moonwalker/zombie.png"
+      ],
+      "classification": "exclude-cross-franchise-name-match",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/CryptOfTheNecroDancer/assets/sprites/generated/bosses/crypt-of-the-necrodancer/zombie.png",
+          "classification": "cross-franchise-name-collision",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        },
+        {
+          "sourcePath": "DLC/DeadRising/assets/sprites/generated/bosses/dead-rising/zombie.png",
+          "classification": "cross-franchise-name-collision",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Moonwalker\",\"name:Mr. Big\"]",
+      "universe": "Moonwalker",
+      "name": "Mr. Big",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/moonwalker/mr-big.png"
+      ],
+      "classification": "exclude-cross-franchise-name-match",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/Zootopia/assets/sprites/generated/bosses/zootopia/mr-big.png",
+          "classification": "cross-franchise-name-collision",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"The Thing\",\"name:Blair-Thing\"]",
+      "universe": "The Thing",
+      "name": "Blair-Thing",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/the-thing/blair-thing.png"
+      ],
+      "classification": "same-franchise-lead-needs-identity-edition-layout-review",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/TheThing/assets/sprites/generated/heroes/the-thing/blair-thing.png",
+          "classification": "same-franchise-lead",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Roger Rabbit\",\"name:Psycho\"]",
+      "universe": "Roger Rabbit",
+      "name": "Psycho",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/roger-rabbit/psycho.png"
+      ],
+      "classification": "exclude-cross-franchise-name-match",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/Borderlands2/assets/sprites/generated/bosses/borderlands-2/psycho.png",
+          "classification": "cross-franchise-name-collision",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"House of 1000 Corpses\",\"name:Captain Spaulding\"]",
+      "universe": "House of 1000 Corpses",
+      "name": "Captain Spaulding",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/house-of-1000-corpses/captain-spaulding.png"
+      ],
+      "classification": "same-franchise-lead-needs-identity-edition-layout-review",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/HouseOf1000Corpses/assets/sprites/generated/heroes/house-of-1000-corpses/captain-spaulding.png",
+          "classification": "same-franchise-lead",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Spider: The Video Game\",\"name:Spider\"]",
+      "universe": "Spider: The Video Game",
+      "name": "Spider",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/spider-the-video-game/spider.png"
+      ],
+      "classification": "exclude-cross-franchise-name-match",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/TheBindingOfIsaacRebirth/assets/sprites/generated/bosses/the-binding-of-isaac-rebirth/spider.png",
+          "classification": "cross-franchise-name-collision",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Yakuza\",\"name:Ryuji Goda\"]",
+      "universe": "Yakuza",
+      "name": "Ryuji Goda",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/yakuza/ryuji-goda.png"
+      ],
+      "classification": "same-franchise-lead-needs-identity-edition-layout-review",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/LikeADragon/assets/sprites/generated/bosses/like-a-dragon/ryuji-goda.png",
+          "classification": "same-franchise-lead",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"The Last of Us\",\"name:Runner\"]",
+      "universe": "The Last of Us",
+      "name": "Runner",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/the-last-of-us/runner.png"
+      ],
+      "classification": "exclude-cross-franchise-name-match",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/Sanctum/assets/sprites/generated/bosses/sanctum/runner.png",
+          "classification": "cross-franchise-name-collision",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"The Last of Us\",\"name:David\"]",
+      "universe": "The Last of Us",
+      "name": "David",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/the-last-of-us/david.png"
+      ],
+      "classification": "exclude-cross-franchise-name-match",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/HouseOfTheDead2/assets/sprites/generated/bosses/house-of-the-dead-2/david.png",
+          "classification": "cross-franchise-name-collision",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Altered Beast\",\"name:Zombie\"]",
+      "universe": "Altered Beast",
+      "name": "Zombie",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/altered-beast/zombie.png"
+      ],
+      "classification": "exclude-cross-franchise-name-match",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/CryptOfTheNecroDancer/assets/sprites/generated/bosses/crypt-of-the-necrodancer/zombie.png",
+          "classification": "cross-franchise-name-collision",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        },
+        {
+          "sourcePath": "DLC/DeadRising/assets/sprites/generated/bosses/dead-rising/zombie.png",
+          "classification": "cross-franchise-name-collision",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Ecco the Dolphin\",\"name:Medusa\"]",
+      "universe": "Ecco the Dolphin",
+      "name": "Medusa",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/ecco-the-dolphin/medusa.png"
+      ],
+      "classification": "exclude-cross-franchise-name-match",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/Daikatana/assets/sprites/generated/bosses/daikatana/medusa.png",
+          "classification": "cross-franchise-name-collision",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Zombies Ate My Neighbors\",\"name:Zombie\"]",
+      "universe": "Zombies Ate My Neighbors",
+      "name": "Zombie",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/zombies-ate-my-neighbors/zombie.png"
+      ],
+      "classification": "exclude-cross-franchise-name-match",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/CryptOfTheNecroDancer/assets/sprites/generated/bosses/crypt-of-the-necrodancer/zombie.png",
+          "classification": "cross-franchise-name-collision",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        },
+        {
+          "sourcePath": "DLC/DeadRising/assets/sprites/generated/bosses/dead-rising/zombie.png",
+          "classification": "cross-franchise-name-collision",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Silent Hill f\",\"name:Fox Mask\"]",
+      "universe": "Silent Hill f",
+      "name": "Fox Mask",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/silent-hill-f/fox-mask.png"
+      ],
+      "classification": "exclude-cross-franchise-name-match",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/Babymetal/assets/sprites/generated/items/babymetal/fox-mask.png",
+          "classification": "cross-franchise-name-collision",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Titanfall 2\",\"name:Reaper\"]",
+      "universe": "Titanfall 2",
+      "name": "Reaper",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/titanfall-2/reaper.png"
+      ],
+      "classification": "exclude-cross-franchise-name-match",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/REPO/assets/sprites/generated/bosses/r-e-p-o/reaper.png",
+          "classification": "cross-franchise-name-collision",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "actorKey": "[\"Asterix & Obelix\",\"name:Roman Legionary\"]",
+      "universe": "Asterix & Obelix",
+      "name": "Roman Legionary",
+      "missingResolvedPaths": [
+        "/sprites/generated/bosses/asterix-obelix/roman-legionary.png"
+      ],
+      "classification": "same-franchise-lead-needs-identity-edition-layout-review",
+      "alternatives": [
+        {
+          "sourcePath": "DLC/AsterixObelix/assets/sprites/generated/bosses/asterix-1992/roman-legionary.png",
+          "classification": "same-franchise-lead",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        },
+        {
+          "sourcePath": "docs/assets/p0-p1-menu-continuation-2026-11-13/raster-lot-003/validation/attempt-before-body-pivot/roman-legionary.png",
+          "classification": "archived-attempt-not-runtime-binding",
+          "imageIdentityReviewed": false,
+          "layoutCompatibilityReviewed": false,
+          "runtimeBound": false
+        }
+      ],
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    }
+  ],
+  "previousTriage": "bulk/wave-06/alias-triage.json"
+}

@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 
 from PIL import Image
+from retryBulk import retry_audit
 
 
 LANES = ('missing-characters', 'character-repairs', 'stage-repairs')
@@ -99,11 +100,19 @@ def bible(manifest):
     if manifest['batch'] != 'wave-05':
         lines += [f"Appels consignés : {manifest['totals']['toolCalls']}. PNG de génération conservés, essais compris : {manifest['totals']['rawOutputs']}.", '',
                   'Une cible dotée d’un PNG courant compte une fois dans la production, même si une correction a été nécessaire.', '']
+    for audit in manifest.get('globalAudits', []):
+        if audit['batch'] == manifest['batch'] and audit['src'].endswith('/reference-deferrals.json'):
+            lines += ['## Références encore à qualifier', '',
+                      f"[Recherches, sources inaccessibles et motifs de report]({audit['src']}). Une page de référence trouvée sans image exploitable ne produit aucun nouveau PNG et ne termine pas l’écart concerné.", '']
     for row in manifest['entries']:
         lines += [f"## {row['title']} — {row['universe']}", '',
                   f"Identité : `{row['id']}`. Continuité : {row['continuity']}.", '',
                   f"Classement : `{row['classification']}`. Génération : `{row['generation']['status']}`.", '',
                   f"[Comparaison](bulk-review.html?item={row['id']}). Fidélité canonique approuvée : non. Intégration : non.", '']
+        if row.get('retryOf'):
+            retry = row['retryOf']
+            lines += [f"Reprise d’un écart de qualité : [{retry['entryId']}](bulk-review.html?item={retry['entryId']}) ({retry['batch']}).", '',
+                      f"Motif : {retry.get('reason', 'Voir la revue antérieure documentée')}. L’ancien PNG reste conservé ; cette nouvelle proposition ne constitue pas une approbation automatique.", '']
         if row.get('old'):
             old = row['old']
             lines += [f"Ancien : [{old['src']}]({old['src']}) — {old.get('width')} × {old.get('height')} — SHA-256 `{old['sha256']}`.", '']
@@ -318,6 +327,24 @@ def build(root, check=False, batches=None):
                 row['technical'] = {'passed': bool(checks) and all(item['passed'] for item in checks),
                                     'scope': 'Fichiers, transparence, provenance et dimensions. Aucun verdict de fidélité canonique ni validation de gameplay.',
                                     'checks': checks, 'warnings': warnings, 'candidate': candidate}
+                if generated and row['category'] == 'sprite':
+                    with Image.open(gallery / row['candidate']['src']) as image:
+                        alpha = image.convert('RGBA').getchannel('A')
+                        core = alpha.point(lambda value: 255 if value >= 128 else 0).getbbox()
+                        nonzero = alpha.getbbox()
+                        def margins(bounds):
+                            return [bounds[0], bounds[1], image.width - bounds[2], image.height - bounds[3]] if bounds else None
+                        core_margins, nonzero_margins = margins(core), margins(nonzero)
+                        limits = [image.width * .08, image.height * .08] * 2
+                        row['technical']['renderMeasurement'] = {
+                            'scope': 'Read-only native measurements. Bottom-center is provisional; not a verified foot anchor, crop instruction, halo certification or runtime integration.',
+                            'coreAlphaThreshold': 128, 'coreBounds': list(core) if core else None,
+                            'allNonzeroBounds': list(nonzero) if nonzero else None,
+                            'coreMargins': core_margins, 'allNonzeroMargins': nonzero_margins,
+                            'coreMarginEightPercent': bool(core_margins and all(value >= limit for value, limit in zip(core_margins, limits))),
+                            'allNonzeroMarginEightPercent': bool(nonzero_margins and all(value >= limit for value, limit in zip(nonzero_margins, limits))),
+                            'provisionalBottomCenter': [(core[0] + core[2]) / 2, core[3]] if core else None,
+                            'sourcePngModified': False, 'verifiedGroundAnchor': False}
                 entries.append(row)
                 lane_entries.append(row)
             registries.append({'id': lane, 'batch': batch, 'scope': registry.get('scope', ''),
@@ -334,6 +361,7 @@ def build(root, check=False, batches=None):
     for batch in batches:
         for name, title in [('missing-global-audit.json', 'l’audit technique des acteurs actifs'),
                             ('stage-global-audit.json', 'l’inventaire technique des décors'),
+                            ('reference-deferrals.json', 'les références encore non qualifiées'),
                             ('alias-triage.json', 'le triage des fichiers homonymes')]:
             path = gallery / 'bulk' / batch / name
             if path.is_file():
@@ -343,12 +371,17 @@ def build(root, check=False, batches=None):
                     raise ValueError('Le triage des homonymes ne correspond plus à son audit source.')
                 global_audits.append({'src': f'bulk/{batch}/' + name, 'sha256': sha(raw), 'title': title, 'batch': batch})
     latest = batches[-1]
+    retry_document = retry_audit(gallery, entries, latest)
+    retry_bytes = (json.dumps(retry_document, ensure_ascii=False, indent=2) + '\n').encode()
+    retry_path = gallery / 'bulk' / latest / 'retry-audit.json'
     manifest = {'schemaVersion': 2, 'batch': 'series', 'defaultBatch': latest, 'batches': waves,
                 'sourceCommit': waves[-1]['sourceCommit'],
                 'scope': 'Propositions statiques suivies par vague de production. Les dénominateurs sont les cibles de l’atelier, pas le jeu entier.',
                 'approvalRule': 'La réussite des contrôles de fichier ne valide jamais la fidélité 1:1, un moveset ou un niveau jouable.',
                 'lanes': registries, 'globalAudits': global_audits, 'totals': totals(entries), 'entries': entries,
                 'sourceCaptureIndexes': capture_indexes,
+                'retryAudit': {'src': retry_path.relative_to(gallery).as_posix(), 'sha256': sha(retry_bytes),
+                               'counts': retry_document['counts']},
                 'verification': {'uniqueReferencedFiles': len(cache), 'gitCopiesVerified': len(git_cache),
                                  'lfsCopiesVerified': sum('pointerSha256' in value for value in git_cache.values()), 'technicalFailures': failures}}
     backlog_bytes = actor_backlog(gallery, entries, latest)
@@ -369,7 +402,10 @@ def build(root, check=False, batches=None):
             raise ValueError('La bible de production n’est pas à jour.')
         if not backlog_output.is_file() or backlog_output.read_bytes() != backlog_bytes:
             raise ValueError('Le registre des acteurs n’est pas à jour.')
+        if not retry_path.is_file() or retry_path.read_bytes() != retry_bytes:
+            raise ValueError('Le suivi des reprises n’est pas à jour.')
     else:
+        write_atomic(retry_path, retry_bytes)
         write_atomic(bible_output, bible_bytes)
         write_atomic(backlog_output, backlog_bytes)
         write_atomic(output, encoded)

@@ -1,8 +1,8 @@
 {
-  "sourceCommit": "de7cc4fe5c91a92a971cd55a06f8e7cfeb7a1c67",
+  "sourceCommit": "2e318811f3f27afe67edb4923aec65fd60f1d36c",
   "source": {
-    "src": "bulk/wave-06/missing-global-audit.json",
-    "sha256": "35f218d1b58fe605f380d16cc66decaa849e6c4ec6df667bb98e85c602587d1b"
+    "src": "bulk/wave-07/missing-global-audit.json",
+    "sha256": "fdc85a987587f241a3cbf0ea1d71fd538a52c0a5bb62a08527d954d72d2bdb53"
   },
   "scope": "Tous les acteurs actifs du résolveur courant. Présence de fichier, quarantaine et sélection de ce lot ; aucune approbation visuelle globale.",
   "totals": {
@@ -10,10 +10,11 @@
     "missingResolvedRaster": 1469,
     "quarantinedRaster": 19,
     "selectedThisBatch": 48,
-    "selectedAcrossBatches": 96,
+    "selectedAcrossBatches": 138,
     "selectedByBatch": {
       "wave-05": 48,
-      "wave-06": 48
+      "wave-06": 48,
+      "wave-07": 48
     }
   },
   "entries": [
@@ -326,9 +327,15 @@
       "continuity": "Half-Life 2 (2004) - HEV Mark V / Citadel",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-freeman",
+      "candidates": [
+        {
+          "id": "w07-repair-freeman",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -802,9 +809,15 @@
       "continuity": "Halo 2",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-arbiter",
+      "candidates": [
+        {
+          "id": "w07-repair-arbiter",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -816,9 +829,15 @@
       "continuity": "Halo 3",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-johnson",
+      "candidates": [
+        {
+          "id": "w07-repair-johnson",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -844,9 +863,15 @@
       "continuity": "Halo: Reach (2010), default adult Noble Six",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-noble_six",
+      "candidates": [
+        {
+          "id": "w07-repair-noble_six",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -858,9 +883,15 @@
       "continuity": "Halo 3: ODST (2009), Buck before Spartan conversion",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-buck_odst",
+      "candidates": [
+        {
+          "id": "w07-repair-buck_odst",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -872,9 +903,15 @@
       "continuity": "Halo 5: Guardians (2015)",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-kelly_087",
+      "candidates": [
+        {
+          "id": "w07-repair-kelly_087",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -886,9 +923,15 @@
       "continuity": "Halo 5: Guardians (2015)",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-linda_058",
+      "candidates": [
+        {
+          "id": "w07-repair-linda_058",
+          "batch": "wave-07",
+          "status": "blocked"
+        }
+      ],
+      "generationStatus": "blocked",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -2220,11 +2263,16 @@
       "continuity": "",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": "w06-repair-rin",
+      "selectedCandidate": "w07-repair-rin",
       "candidates": [
         {
           "id": "w06-repair-rin",
           "batch": "wave-06",
+          "status": "generated"
+        },
+        {
+          "id": "w07-repair-rin",
+          "batch": "wave-07",
           "status": "generated"
         }
       ],
@@ -2240,11 +2288,16 @@
       "continuity": "",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": "w06-repair-luka",
+      "selectedCandidate": "w07-repair-luka",
       "candidates": [
         {
           "id": "w06-repair-luka",
           "batch": "wave-06",
+          "status": "generated"
+        },
+        {
+          "id": "w07-repair-luka",
+          "batch": "wave-07",
           "status": "generated"
         }
       ],
@@ -13360,9 +13413,15 @@
       "continuity": "Valve Team Fortress 2, specifically the RED mercenaries defending Mann Co. in Mann vs. Machine.",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-team_fortress_2_scout",
+      "candidates": [
+        {
+          "id": "w07-repair-team_fortress_2_scout",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -13374,9 +13433,15 @@
       "continuity": "Valve Team Fortress 2, specifically the RED mercenaries defending Mann Co. in Mann vs. Machine.",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-team_fortress_2_soldier",
+      "candidates": [
+        {
+          "id": "w07-repair-team_fortress_2_soldier",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -13388,9 +13453,15 @@
       "continuity": "Valve Team Fortress 2, specifically the RED mercenaries defending Mann Co. in Mann vs. Machine.",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-team_fortress_2_medic",
+      "candidates": [
+        {
+          "id": "w07-repair-team_fortress_2_medic",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -20142,11 +20213,16 @@
       "continuity": "",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": "w06-repair-nyra_vale",
+      "selectedCandidate": "w07-repair-nyra_vale",
       "candidates": [
         {
           "id": "w06-repair-nyra_vale",
           "batch": "wave-06",
+          "status": "generated"
+        },
+        {
+          "id": "w07-repair-nyra_vale",
+          "batch": "wave-07",
           "status": "generated"
         }
       ],
@@ -20244,11 +20320,16 @@
       "continuity": "Protectrice des minutes libres",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": "w06-repair-seraphine_meridius",
+      "selectedCandidate": "w07-repair-seraphine_meridius",
       "candidates": [
         {
           "id": "w06-repair-seraphine_meridius",
           "batch": "wave-06",
+          "status": "generated"
+        },
+        {
+          "id": "w07-repair-seraphine_meridius",
+          "batch": "wave-07",
           "status": "generated"
         }
       ],
@@ -20264,9 +20345,15 @@
       "continuity": "Mécanicien du Méridien et des minutes libres",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-lio_ferrante",
+      "candidates": [
+        {
+          "id": "w07-repair-lio_ferrante",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -20278,9 +20365,15 @@
       "continuity": "Frère horloger des minutes libres",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-brother_ors",
+      "candidates": [
+        {
+          "id": "w07-repair-brother_ors",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -20430,9 +20523,15 @@
       "continuity": "Vestale du Feu civique",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-aurelia_marcellina",
+      "candidates": [
+        {
+          "id": "w07-repair-aurelia_marcellina",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -20444,9 +20543,15 @@
       "continuity": "Centurion de la légion dissoute",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-cassian_varro",
+      "candidates": [
+        {
+          "id": "w07-repair-cassian_varro",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -20458,9 +20563,15 @@
       "continuity": "Augure des présages de la Brèche",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-numa_corvinus",
+      "candidates": [
+        {
+          "id": "w07-repair-numa_corvinus",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -20472,9 +20583,15 @@
       "continuity": "",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-thaleia_naxos",
+      "candidates": [
+        {
+          "id": "w07-repair-thaleia_naxos",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -20486,9 +20603,15 @@
       "continuity": "",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-melantho_seer",
+      "candidates": [
+        {
+          "id": "w07-repair-melantho_seer",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -20500,9 +20623,15 @@
       "continuity": "",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-doros_bronzehand",
+      "candidates": [
+        {
+          "id": "w07-repair-doros_bronzehand",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -20850,9 +20979,15 @@
       "continuity": "",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-seyra_tal",
+      "candidates": [
+        {
+          "id": "w07-repair-seyra_tal",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -20878,9 +21013,15 @@
       "continuity": "",
       "missingPaths": [],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-repair-ixo_9",
+      "candidates": [
+        {
+          "id": "w07-repair-ixo_9",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -28172,11 +28313,16 @@
         "/sprites/generated/bosses/alien/ash-synthetic-saboteur.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": "missing-ash-synthetic-saboteur",
+      "selectedCandidate": "w07-missing-ash-synthetic-saboteur",
       "candidates": [
         {
           "id": "missing-ash-synthetic-saboteur",
           "batch": "wave-05",
+          "status": "generated"
+        },
+        {
+          "id": "w07-missing-ash-synthetic-saboteur",
+          "batch": "wave-07",
           "status": "generated"
         }
       ],
@@ -30164,11 +30310,16 @@
         "/sprites/generated/bosses/portal/defective-red-eye-turret.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": "missing-defective-red-eye-turret",
+      "selectedCandidate": "w07-missing-defective-red-eye-turret",
       "candidates": [
         {
           "id": "missing-defective-red-eye-turret",
           "batch": "wave-05",
+          "status": "generated"
+        },
+        {
+          "id": "w07-missing-defective-red-eye-turret",
+          "batch": "wave-07",
           "status": "generated"
         }
       ],
@@ -33242,9 +33393,15 @@
         "/sprites/generated/bosses/harry-potter/bellatrix-lestrange.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-bellatrix-lestrange",
+      "candidates": [
+        {
+          "id": "w07-missing-bellatrix-lestrange",
+          "batch": "wave-07",
+          "status": "blocked"
+        }
+      ],
+      "generationStatus": "blocked",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -33258,9 +33415,15 @@
         "/sprites/generated/bosses/harry-potter/lord-voldemort.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-lord-voldemort",
+      "candidates": [
+        {
+          "id": "w07-missing-lord-voldemort",
+          "batch": "wave-07",
+          "status": "blocked"
+        }
+      ],
+      "generationStatus": "blocked",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -35970,9 +36133,15 @@
         "/sprites/generated/bosses/prometheus/engineer-pilot.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-engineer-pilot",
+      "candidates": [
+        {
+          "id": "w07-missing-engineer-pilot",
+          "batch": "wave-07",
+          "status": "blocked"
+        }
+      ],
+      "generationStatus": "blocked",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -36082,9 +36251,15 @@
         "/sprites/generated/bosses/aliens/alien-queen.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-alien-queen",
+      "candidates": [
+        {
+          "id": "w07-missing-alien-queen",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -36376,9 +36551,15 @@
         "/sprites/generated/bosses/alien-covenant/praetomorph.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-praetomorph",
+      "candidates": [
+        {
+          "id": "w07-missing-praetomorph",
+          "batch": "wave-07",
+          "status": "blocked"
+        }
+      ],
+      "generationStatus": "blocked",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -36630,9 +36811,15 @@
         "/sprites/generated/bosses/predators/falconer-predator.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-falconer-predator",
+      "candidates": [
+        {
+          "id": "w07-missing-falconer-predator",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -36646,9 +36833,15 @@
         "/sprites/generated/bosses/predators/tracker-predator.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-tracker-predator",
+      "candidates": [
+        {
+          "id": "w07-missing-tracker-predator",
+          "batch": "wave-07",
+          "status": "blocked"
+        }
+      ],
+      "generationStatus": "blocked",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -36662,9 +36855,15 @@
         "/sprites/generated/bosses/predators/berserker-predator-mr-black.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-berserker-predator-mr-black",
+      "candidates": [
+        {
+          "id": "w07-missing-berserker-predator-mr-black",
+          "batch": "wave-07",
+          "status": "blocked"
+        }
+      ],
+      "generationStatus": "blocked",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -36726,9 +36925,15 @@
         "/sprites/generated/bosses/the-predator/fugitive-predator.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-fugitive-predator",
+      "candidates": [
+        {
+          "id": "w07-missing-fugitive-predator",
+          "batch": "wave-07",
+          "status": "blocked"
+        }
+      ],
+      "generationStatus": "blocked",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -36758,9 +36963,15 @@
         "/sprites/generated/bosses/the-predator/assassin-predator-upgrade-predator.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-assassin-predator-upgrade-predator",
+      "candidates": [
+        {
+          "id": "w07-missing-assassin-predator-upgrade-predator",
+          "batch": "wave-07",
+          "status": "blocked"
+        }
+      ],
+      "generationStatus": "blocked",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -37094,9 +37305,15 @@
         "/sprites/generated/bosses/alien-vs-predator/scar-predator-trial.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-scar-predator-trial",
+      "candidates": [
+        {
+          "id": "w07-missing-scar-predator-trial",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -37190,9 +37407,15 @@
         "/sprites/generated/bosses/aliens-vs-predator-requiem/wolf-cleanup-duel.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-wolf-cleanup-duel",
+      "candidates": [
+        {
+          "id": "w07-missing-wolf-cleanup-duel",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -37222,9 +37445,15 @@
         "/sprites/generated/bosses/aliens-vs-predator-requiem/predalien.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-predalien",
+      "candidates": [
+        {
+          "id": "w07-missing-predalien",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -37864,9 +38093,15 @@
         "/sprites/generated/bosses/breaking-bad/gus-fring-operation.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-gus-fring-operation",
+      "candidates": [
+        {
+          "id": "w07-missing-gus-fring-operation",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -39100,9 +39335,15 @@
         "/sprites/generated/bosses/borderlands/handsome-jack-echo.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-handsome-jack-echo",
+      "candidates": [
+        {
+          "id": "w07-missing-handsome-jack-echo",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -41624,9 +41865,15 @@
         "/sprites/generated/bosses/the-grudge/kayako-saeki-onryo.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-kayako-saeki-onryo",
+      "candidates": [
+        {
+          "id": "w07-missing-kayako-saeki-onryo",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -43702,9 +43949,15 @@
         "/sprites/generated/bosses/gremlins/bat-gremlin.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-bat-gremlin",
+      "candidates": [
+        {
+          "id": "w07-missing-bat-gremlin",
+          "batch": "wave-07",
+          "status": "blocked"
+        }
+      ],
+      "generationStatus": "blocked",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -50220,9 +50473,15 @@
         "/sprites/generated/bosses/squid-game/young-hee-doll.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-young-hee-doll",
+      "candidates": [
+        {
+          "id": "w07-missing-young-hee-doll",
+          "batch": "wave-07",
+          "status": "blocked"
+        }
+      ],
+      "generationStatus": "blocked",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -50236,9 +50495,15 @@
         "/sprites/generated/bosses/squid-game/jang-deok-su.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-jang-deok-su",
+      "candidates": [
+        {
+          "id": "w07-missing-jang-deok-su",
+          "batch": "wave-07",
+          "status": "blocked"
+        }
+      ],
+      "generationStatus": "blocked",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -50252,9 +50517,15 @@
         "/sprites/generated/bosses/squid-game/front-man-debt-trial.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-front-man-debt-trial",
+      "candidates": [
+        {
+          "id": "w07-missing-front-man-debt-trial",
+          "batch": "wave-07",
+          "status": "blocked"
+        }
+      ],
+      "generationStatus": "blocked",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -51156,9 +51427,15 @@
         "/sprites/generated/bosses/the-lord-of-the-rings/sauron.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-sauron",
+      "candidates": [
+        {
+          "id": "w07-missing-sauron",
+          "batch": "wave-07",
+          "status": "blocked"
+        }
+      ],
+      "generationStatus": "blocked",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {
@@ -52814,9 +53091,15 @@
         "/sprites/generated/bosses/the-silence-of-the-lambs/hannibal-lecter-escape-pattern.png"
       ],
       "quarantinedPaths": [],
-      "selectedCandidate": null,
-      "candidates": [],
-      "generationStatus": null,
+      "selectedCandidate": "w07-missing-hannibal-lecter-escape-pattern",
+      "candidates": [
+        {
+          "id": "w07-missing-hannibal-lecter-escape-pattern",
+          "batch": "wave-07",
+          "status": "generated"
+        }
+      ],
+      "generationStatus": "generated",
       "canonicalReview": "not-certified-by-this-audit"
     },
     {

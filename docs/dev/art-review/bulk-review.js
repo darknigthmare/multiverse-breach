@@ -49,12 +49,13 @@ function renderCounts() {
   }));
   $('#audit').replaceChildren(...selectedLanes.map((lane) => { const section = node('section'); section.append(node('h3', `${lane.batch} / ${laneNames[lane.id] || lane.id}`), node('p', lane.scope), node('pre', display(lane.audit))); return section; }));
   for (const audit of state.data.globalAudits || []) if (!$('#batch').value || audit.batch === $('#batch').value) { const paragraph = node('p'); const link = node('a', `Télécharger ${audit.title} · ${audit.batch} ↓`); link.href = srcUrl(audit.src); link.download = audit.src.split('/').pop(); paragraph.append(link); $('#audit').append(paragraph); }
+  renderRetries();
 }
 function filterRows() {
   const query = $('#search').value.trim().toLocaleLowerCase('fr');
   state.rows = scopedEntries().filter((row) => {
     const status = $('#status').value;
-    return (!$('#lane').value || row.lane === $('#lane').value) && (!$('#universe').value || row.universe === $('#universe').value) && (!query || [row.title, row.actorId, row.stageId, row.id, row.universe, row.continuity, row.classification].join(' ').toLocaleLowerCase('fr').includes(query)) && (!status || (status === 'comparison' ? !!row.old : status === 'approved' ? row.canonicalFidelityApproved === true : row.generation.status === status));
+    return (!$('#lane').value || row.lane === $('#lane').value) && (!$('#universe').value || row.universe === $('#universe').value) && (!query || [row.title, row.actorId, row.stageId, row.id, row.universe, row.continuity, row.classification].join(' ').toLocaleLowerCase('fr').includes(query)) && (!status || (status === 'comparison' ? !!row.old : status === 'retry' ? !!row.retryOf : status === 'approved' ? row.canonicalFidelityApproved === true : row.generation.status === status));
   });
   state.page = Math.min(state.page, Math.max(1, Math.ceil(state.rows.length / PAGE_SIZE)));
 }
@@ -67,7 +68,7 @@ function renderCards() {
     if (row.candidate?.src) { const image = document.createElement('img'); image.src = srcUrl(row.candidate.src); image.alt = `Proposition : ${row.title}`; image.loading = 'lazy'; image.decoding = 'async'; thumb.append(image); }
     else thumb.append(node('span', row.generation.status === 'blocked' ? 'Génération refusée\nAnciennes ressources conservées' : 'Proposition à produire', 'placeholder'));
     const failed = String(row.review?.visualFit || '').startsWith('failed');
-    thumb.append(node('span', failed ? 'Écart visuel · reprise requise' : statusNames[row.generation.status] || row.generation.status, 'badge'));
+    thumb.append(node('span', failed ? 'Écart visuel · à revoir' : statusNames[row.generation.status] || row.generation.status, 'badge'));
     const copy = node('div', undefined, 'card-copy'); copy.append(node('p', row.universe, 'eyebrow'), node('h3', row.title), node('p', row.continuity));
     const foot = node('div', undefined, 'card-foot'); foot.append(node('span', classificationNames[row.classification] || row.classification), node('span', 'Comparer ↗')); copy.append(foot); button.append(thumb, copy); card.append(button);
     button.addEventListener('click', () => { state.opener = button; void openReview(row.id); }); return card;
@@ -126,9 +127,15 @@ function download(asset, label, container = $('#downloads')) {
 async function openReview(id) {
   const row = state.data.entries.find((entry) => entry.id === id); if (!row) return;
   state.item = row; setUrl(); $('#review-title').textContent = row.title; $('#review-universe').textContent = `${row.batch} / ${row.universe} / ${laneNames[row.lane] || row.lane}`; $('#continuity').textContent = row.continuity;
+  $('#retry-links').replaceChildren();
+  const previous = row.retryOf && state.data.entries.find((item) => item.id === row.retryOf.entryId);
+  const following = state.data.entries.filter((item) => item.retryOf?.entryId === row.id);
+  for (const [item, label] of [...(previous ? [[previous, 'Voir l’essai précédent conservé']] : []), ...following.map((item) => [item, 'Voir la nouvelle proposition'])]) {
+    const link = node('a', `${label} · ${item.batch} ↗`); link.href = `./bulk-review.html?item=${encodeURIComponent(item.id)}`; $('#retry-links').append(link, document.createTextNode(' '));
+  }
   $('#evidence').replaceChildren(...(row.evidence || []).map((text) => node('li', display(text))));
   $('#notes').replaceChildren(...(row.review?.notes || []).map((text) => node('li', display(text))));
-  $('#approval').textContent = `${String(row.review?.visualFit || '').startsWith('failed') ? 'Écart visuel constaté : cette proposition doit être reprise. ' : ''}Fidélité canonique approuvée : ${row.canonicalFidelityApproved === true ? 'oui' : 'non'}. Intégration dans le jeu : ${row.runtimeIntegrated === true ? 'oui' : 'non'}. ${row.generation.status === 'blocked' ? `Refus : ${row.generation.reason || 'voir le journal de génération'}` : ''}`;
+  $('#approval').textContent = `${String(row.review?.visualFit || '').startsWith('failed') ? 'Écart visuel constaté : cette proposition n’est pas retenue. ' : ''}Fidélité canonique approuvée : ${row.canonicalFidelityApproved === true ? 'oui' : 'non'}. Intégration dans le jeu : ${row.runtimeIntegrated === true ? 'oui' : 'non'}. ${row.generation.status === 'blocked' ? `Refus : ${row.generation.reason || 'voir le journal de génération'}` : ''}`;
   const { prompt, ...generation } = row.generation; $('#generation').textContent = JSON.stringify({ ...generation, events: row.generationEvents, sourceCommit: row.sourceCommit || state.data.sourceCommit, actorId: row.actorId, stageId: row.stageId, classification: row.classification }, null, 2);
   $('#prompt').textContent = typeof prompt === 'string' ? prompt : display(prompt || 'Aucune consigne enregistrée.'); $('#technical').textContent = display(row.technical || {});
   $('#downloads').replaceChildren(); download(row.old, 'Ancien fichier original ↓'); download(row.candidate, 'PNG généré original ↓');
@@ -190,6 +197,40 @@ $('#roster-panel').addEventListener('toggle', async () => {
 });
 for (const selector of ['#roster-search', '#roster-issue']) $(selector).addEventListener(selector === '#roster-search' ? 'input' : 'change', () => { rosterState.page = 1; renderRoster(); });
 for (const [selector, delta] of [['#roster-previous', -1], ['#roster-next', 1]]) $(selector).addEventListener('click', () => { rosterState.page += delta; renderRoster(); });
+const retryState = { data: null, page: 1, loading: false };
+function renderRetries() {
+  if (!retryState.data) return;
+  const batch = $('#batch').value;
+  const scoped = retryState.data.entries.filter((row) => !batch || row.batch === batch || row.retries.some((item) => item.batch === batch) || (row.referenceDeferral && retryState.data.batch === batch));
+  const category = $('#retry-category').value;
+  const rows = scoped.filter((row) => category === 'all' || row.category === category);
+  retryState.page = Math.min(retryState.page, Math.max(1, Math.ceil(rows.length / 25)));
+  const current = rows.flatMap((row) => row.retries).filter((item) => !batch || item.batch === batch);
+  const progress = current.length ? `${current.filter((item) => item.status === 'generated').length}/${current.length} reprises liées avec une nouvelle proposition.` : 'Aucune nouvelle proposition liée à ces dossiers.';
+  $('#retry-summary').textContent = `${rows.length} dossiers pour cette cause · ${progress} Chaque proposition attend sa revue ; aucun défaut n’est déclaré résolu par sa seule production.`;
+  $('#retry-rows').replaceChildren(...rows.slice((retryState.page - 1) * 25, retryState.page * 25).map((row) => {
+    const tr = node('tr'); tr.dataset.id = row.entryId;
+    const identity = node('td'); const original = node('a', `${row.title} · ${row.batch}`); original.href = `./bulk-review.html?item=${encodeURIComponent(row.entryId)}`; identity.append(original, node('small', row.reason));
+    const action = node('td', row.category === 'provider-refused' || row.closedByLaterRefusal?.length ? 'Refus conservé · aucune relance de cette identité' : row.category === 'technical-rendering-issue' ? 'Mesure d’alpha avant importation · aucun verdict d’identité' : row.retries.length ? 'Nouvel essai lié · revue requise' : 'Références à compléter avant reprise');
+    if (row.referenceDeferral) action.append(node('small', 'Source détaillée encore non qualifiée · voir le suivi téléchargeable.'));
+    for (const event of row.refusedEvents) { const generation = event.generation || event; if (generation.requestId) action.append(node('small', `Reçu : ${generation.requestId}`)); }
+    const proposals = node('td');
+    for (const item of row.retries) { const paragraph = node('p'); const link = node('a', `${item.batch} · ${statusNames[item.status] || item.status} ↗`); link.href = `./bulk-review.html?item=${encodeURIComponent(item.entryId)}`; paragraph.append(link); proposals.append(paragraph); }
+    if (!row.retries.length) proposals.textContent = 'Aucun nouvel essai lié';
+    tr.append(identity, action, proposals); return tr;
+  }));
+  $('#retry-page').textContent = `Page ${retryState.page} / ${Math.max(1, Math.ceil(rows.length / 25))}`;
+  $('#retry-previous').disabled = retryState.page <= 1; $('#retry-next').disabled = retryState.page * 25 >= rows.length;
+}
+$('#retry-panel').addEventListener('toggle', async () => {
+  if (!$('#retry-panel').open || retryState.data || retryState.loading) return;
+  retryState.loading = true;
+  try { const response = await fetch(srcUrl(state.data.retryAudit.src)); if (!response.ok) throw new Error('Suivi indisponible'); retryState.data = await response.json(); $('#retry-download').href = srcUrl(state.data.retryAudit.src); renderRetries(); }
+  catch { $('#retry-summary').textContent = 'Impossible de charger le suivi. Refermer puis ouvrir ce panneau pour réessayer.'; }
+  finally { retryState.loading = false; }
+});
+$('#retry-category').addEventListener('change', () => { retryState.page = 1; renderRetries(); });
+for (const [selector, delta] of [['#retry-previous', -1], ['#retry-next', 1]]) $(selector).addEventListener('click', () => { retryState.page += delta; renderRetries(); });
 try {
   const response = await fetch('./bulk-production.json'); if (!response.ok) throw new Error('Registre introuvable'); state.data = await response.json();
   options('#batch', state.data.batches.map((batch) => batch.id), Object.fromEntries(state.data.batches.map((batch) => [batch.id, batch.title])));

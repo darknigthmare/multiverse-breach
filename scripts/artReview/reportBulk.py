@@ -39,6 +39,10 @@ def report(root, batch, baseline_file, browser_dir):
     stages = json.loads((gallery / 'bulk' / batch / 'stage-global-audit.json').read_text())
     aliases = json.loads((gallery / 'bulk' / batch / 'alias-triage.json').read_text())
     margin_summary = json.loads((gallery / 'bulk' / batch / 'missing-qa.json').read_text()).get('summary', {})
+    margin_generated = margin_summary.get('generatedTargets', margin_summary.get('generated'))
+    missing_count = next(lane['totals']['generated'] for lane in selected['lanes'] if lane['id'] == 'missing-characters')
+    if margin_generated != missing_count:
+        raise ValueError('Le dénominateur de la QA des sprites absents ne correspond pas au lot final.')
     verification = gallery / 'verification' / ('bulk-' + batch)
     verification.mkdir(parents=True, exist_ok=True)
     for path in browser_dir.iterdir():
@@ -58,11 +62,15 @@ def report(root, batch, baseline_file, browser_dir):
               'scope': 'Static candidate production and development review. No new gameplay, animation, canonical approval or runtime integration is inferred from file checks.'}
     corrections = [row for row in entries if row['generation'].get('attempts', 0) > 1]
     result['targetedCorrections'] = [{'id': row['id'], 'current': row.get('candidate'), 'previous': row.get('attempts', []), 'notes': row.get('review', {}).get('notes', [])} for row in corrections]
+    retry = json.loads((gallery / data['retryAudit']['src']).read_text())
+    if sha(gallery / data['retryAudit']['src']) != data['retryAudit']['sha256']:
+        raise ValueError('Le suivi des reprises ne correspond pas au registre testé.')
+    result['qualityRetries'] = {'audit': data['retryAudit'], 'entries': [row for row in entries if row.get('retryOf')]}
     correction_notes = []
     for row in corrections:
         events = row.get('generationEvents', [])
         rejected = any((event.get('generation') or event).get('status') == 'blocked' for event in events[1:])
-        correction_notes.append(f"{row['title']} : correction refusée, essai actuel non retenu" if rejected else f"{row['title']} : sortie corrigée produite, version initiale conservée")
+        correction_notes.append(f"{row['title']} : correction refusée, essai actuel non retenu" if rejected else f"{row['title']} : nouvel essai produit, version initiale conservée et détails à relire")
     review_path = gallery / 'reviews' / ('bulk-' + batch + '.json')
     review_path.parent.mkdir(exist_ok=True)
     review_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
@@ -87,7 +95,7 @@ def report(root, batch, baseline_file, browser_dir):
               '- Les cibles non qualifiées et leurs substitutions avant appel sont documentées dans les registres. Les acteurs remplacés dans le lot ne sont pas déclarés terminés.',
               '- Les demandes refusées ne sont pas relancées. Les prompts et hashes réellement exécutés restent inchangés après revue.',
               '- Les PNG natifs sont conservés sans nettoyage ni modification. Tout défaut de marge, alpha, proportions, costume ou lieu reste dans les observations.', '',
-              f"Marge du corps opaque (alpha≥128) d’au moins8 % : **{margin_summary.get('eightPercentCoreMarginAt128', 0)}/{margin_summary.get('generatedTargets', 0)}** sprites du lot des chemins absents. Certification sans halo : **{margin_summary.get('haloFreeCertified', 0)}** ; les faibles résidus alpha restent distincts de cette mesure du corps.", '',
+              f"Marge du corps opaque (alpha≥128) d’au moins8 % : **{margin_summary.get('eightPercentCoreMarginAt128', 0)}/{margin_generated}** sprites du lot des chemins absents. Certification sans halo : **{margin_summary.get('haloFreeCertified', 0)}** ; les faibles résidus alpha restent distincts de cette mesure du corps.", '',
               *([f"Bilan des corrections : {' ; '.join(correction_notes)}. Les anciennes sorties et leurs reçus restent conservés ; cela ne relance aucune demande refusée.", ''] if corrections else []),
               '## Audit technique du reliquat', '',
               f"- **{actors['audit']['summary']['actors']} acteurs actifs**, **{actors['audit']['resolvedRasterMissingActors']} acteurs avec chemin de raster absent** et **{actors['audit']['summary']['actorsWithQuarantinedRaster']} quarantaines**. L’absence d’un chemin ne prouve pas l’absence de toute image de l’identité.",
@@ -106,6 +114,17 @@ def report(root, batch, baseline_file, browser_dir):
               'Les nouveaux sprites restent des poses statiques. Les images de lieux ne créent pas de carte jouable : plans séparés, sols, objets, accès, collisions et test par moteur restent nécessaires.', '']
     if failures:
         lines += ['Rejets visuels explicites de cette vague :', ''] + [f"- `{row['id']}` : `{row['visualFit']}`." for row in failures] + ['']
+    retry_counts = retry['counts']
+    lines += ['## Reprises des essais antérieurs', '',
+              f"**{fraction(retry_counts['priorIssuesWithNewProposalThisBatch'], retry_counts['eligiblePriorQualityIssues'])} écarts antérieurs admissibles à l’ouverture de la vague ont une nouvelle proposition dans cette vague.** Ce taux mesure les reprises produites ; il ne signifie pas que les défauts sont résolus ni que les images sont approuvées1:1.", '',
+              '| Ancien essai | Nouvelle proposition | Résultat consigné |', '| --- | --- | --- |']
+    for row in entries:
+        if row.get('retryOf'):
+            link = row['retryOf']
+            lines.append(f"| [{link['entryId']}](bulk-review.html?item={link['entryId']}) | [{row['title']}](bulk-review.html?item={row['id']}) | {row['generation']['status']} ; {row.get('review', {}).get('visualFit', 'revue limitée, sans approbation')} |")
+    unresolved = [row for row in retry['entries'] if row['batch'] < batch and row['retryEligible'] and not any(item['batch'] == batch for item in row['retries'])]
+    lines += ['', *[f"- {row['title']} : {row['reason']}. Pas de nouveau PNG revendiqué pour cet écart." for row in unresolved], '',
+              f"[Causes, refus et liens exacts entre essais]({data['retryAudit']['src']}). Les refus restent clos ; les mesures d’alpha restent distinctes des erreurs d’identité, de costume, de lieu ou de pose.", '']
     lines += ['Suites prioritaires :', '',
               '1. Terminer les références et détails encore non qualifiés avant de retenir les modèles.',
               '2. Examiner les treize pistes d’assets existants avant toute réparation de liaison.',

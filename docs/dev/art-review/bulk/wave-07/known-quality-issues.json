@@ -1,0 +1,60 @@
+{
+  "scope": "Documented visual/pose mismatches in previous reviews, including cases without a formal failed visualFit. No canonical review is inferred.",
+  "entries": [
+    {
+      "batch": "wave-05",
+      "entryId": "repair-rayman_barbara",
+      "reason": "casque avec bois au lieu des ailes du modele source",
+      "evidence": [
+        "Costume et hache demandent modèle completsource; caractère de jeu nonsexualisé.",
+        "Pose statique de développement, aucun état de jeu remplacé.",
+        "Inspection de la sortie native puis planche 72px/220px sur fonds blanc et sombre; silhouette reconnaissable ne vaut pas validation canonique ni animation.",
+        "Écart visible restant: casque évoque des bois/pointes ramifiées plutôt que les ailes du modèle source; densité et proportions des détails interprétées. Ne pas valider1:1 ni remplacer automatiquement."
+      ]
+    },
+    {
+      "batch": "wave-06",
+      "entryId": "w06-repair-rin",
+      "reason": "jambe pliee au lieu du repos demande",
+      "evidence": [
+        "Official whole-character and costume references inspected; source proportion and costume correction target fixed beforegeneration.",
+        "One static proposal only; full animation and runtime approval outside scope.",
+        "Sortie native conservée sans retouche. Marge transparente stricte de8% non atteinte et/ou bruit de détourage/halo présent; aucune importation automatique.",
+        "La sortie reprend une jambe pliée proche du dessin de référence: neutralité du repos non garantie. CostumeV2 lisible; marques et panneaux exigent une revuefine."
+      ]
+    },
+    {
+      "batch": "wave-06",
+      "entryId": "w06-repair-luka",
+      "reason": "bras croises au lieu de bras detendus",
+      "evidence": [
+        "Oldchibi atlas compresses the highcollar gold construction, long skirt and laceup boots; source-proportion conversion remains to review.",
+        "Fullbody reference inspected before call; output remains a static candidate without animation or automatic1:1approval.",
+        "Sortie native conservée sans retouche. Marge transparente stricte de8% non atteinte et/ou bruit de détourage/halo présent; aucune importation automatique.",
+        "La sortie reprend les bras croisés du dessin source: la pose demandée détendue n’est pas entièrement obtenue. Pièces dorées lisibles mais non certifiées1:1."
+      ]
+    },
+    {
+      "batch": "wave-06",
+      "entryId": "w06-repair-nyra_vale",
+      "reason": "tete orientee a gauche au lieu de droite",
+      "evidence": [
+        "Source-native templeimplants and cyberdeck geometry are compressed inoldsmallatlas; detail/proportion study remains bounded, not wholeidentityrejection.",
+        "InternalOC references(if applicable) are current projectdesign authority only; no externalofficialsource claimed. One neutral pose and no runtimeapproval.",
+        "Sortie native conservée sans retouche. Marge transparente stricte de8% non atteinte et/ou bruit de détourage/halo présent; aucune importation automatique.",
+        "Canon interneV2 reconnaissable; la tête regarde à gauche malgré le cadrage demandé vers la droite. Implant et accessoires asymétriques à vérifier, pas de validation auto."
+      ]
+    },
+    {
+      "batch": "wave-06",
+      "entryId": "w06-repair-seraphine_meridius",
+      "reason": "garde active et tete a gauche au lieu du repos a droite",
+      "evidence": [
+        "Clear source-native equipment/clock construction and neutralpose study; tiny sourceatlas doesnot itself prove every detail is wrong.",
+        "Internalproject V2portrait is authoredcanonicaldesign authority; not independentthirdparty source. One pose, hiddengeometry and final1:1require review.",
+        "Sortie native conservée sans retouche. Marge transparente stricte de8% non atteinte et/ou bruit de détourage/halo présent; aucune importation automatique.",
+        "Canon interneV2 conservé globalement; la pose est encore en garde plutôt qu’au repos, tête tournée à gauche. Horloges/rapière et asymétries à revoir."
+      ]
+    }
+  ]
+}

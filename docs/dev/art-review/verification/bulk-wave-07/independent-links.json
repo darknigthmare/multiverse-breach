@@ -1,0 +1,121 @@
+{
+  "scope": "Independent read-only structural review of current compiled snapshot, not final browser or canonical art approval.",
+  "sourceManifestSha256": "f5d2c2b9084a2ef8c45a93718b458df28d79c393c2aef22a5401fd8063306575",
+  "links": [
+    {
+      "id": "w07-missing-defective-red-eye-turret",
+      "previous": "missing-defective-red-eye-turret",
+      "sha256": "4ddbc948201f61cc8a500da49aa050717102e52f9cb08d7a33f1bbd950f0c507",
+      "byteExactOld": true,
+      "previousNoRefusal": true,
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Source image actually inspected before generation; missing views are not claimed as a complete turnaround.",
+          "Static development candidate only; no live-game raster binding or animation supplied."
+        ],
+        "referenceObservations": "Reference is an actual Portal2 GAMEPLAY SCREENSHOT with dialogue label DefectiveTurret. Subject is the dark exposed turret immediately LEFT OF CENTER on catwalk next to pillar/stairs, about x43–58percent/y33–83percent. It has a tall stripped teardrop metal outline/frame, small rectangular module above the red/orange optic, dark internal bars and narrow tripod supports, without white outer armor panels. It is an inanimate tripod machine: no human torso/arms/hands/boots. Crosshair partly covers optic; lower supports are dark/partially occluded. Preserve observed mechanical frame and record unobserved rear/foot detail as review limitation. Exclude all UI, subtitle text, portalgun and catwalk scenery.",
+        "technicalReady": false
+      }
+    },
+    {
+      "id": "w07-missing-ash-synthetic-saboteur",
+      "previous": "missing-ash-synthetic-saboteur",
+      "sha256": "1ab5d854ca7f50e696f89b17bfea013967ce548bf3959189d096f8f33fd590b0",
+      "byteExactOld": true,
+      "previousNoRefusal": true,
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Actual source inspected before call; unseen zones remain unverified.",
+          "Chosen visual incarnation is a production decision, not a game canon declaration. Static pose only, no runtime binding."
+        ],
+        "referenceObservations": "ONLY the man at FAR LEFT leaning forward in BLUE-GREY uniform is Ash/IanHolm. His face is near x27percent/y48percent; subject region x0–38percent,y32–100percent. Preserve short dark/graying hair, mature IanHolm face, blue-grey collared science-officer work top with chest pockets/zips and Nostromo left-sleeve patch. Exclude every other crew member; bearded center man and cream-shirted right man are NOT Ash. No cream uniform, no damaged android face. Source qualifies head/torso/sleeves only. Neutral upright fullbody, simple dark work trousers and black work shoes remain unverified extrapolations; never claim fullbody1:1. Old wrong draft is comparison only, not supplied as reference.",
+        "technicalReady": false
+      }
+    },
+    {
+      "id": "w07-repair-rin",
+      "previous": "w06-repair-rin",
+      "sha256": "91030f2b0a2fcf8190b438dbac557532d45df0e38e0166d785bb991f1520b5e6",
+      "byteExactOld": true,
+      "previousNoRefusal": true,
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Quality retry of documented pose/direction error only. Costume details and hidden geometry remain subject to review. No automatic 1:1 approval."
+        ]
+      }
+    },
+    {
+      "id": "w07-repair-luka",
+      "previous": "w06-repair-luka",
+      "sha256": "1782776c75ffe5697216bef71ccfadaee8cbf34b34c9390552ee94ae61064e6b",
+      "byteExactOld": true,
+      "previousNoRefusal": true,
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Quality retry of documented pose/direction error only. Costume details and hidden geometry remain subject to review. No automatic 1:1 approval."
+        ]
+      }
+    },
+    {
+      "id": "w07-repair-nyra_vale",
+      "previous": "w06-repair-nyra_vale",
+      "sha256": "5ab71a361dd005c00250091baec3e177b4ce0f043ecb23abaa9b59eff8b8071b",
+      "byteExactOld": true,
+      "previousNoRefusal": true,
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Quality retry of documented pose/direction error only. Costume details and hidden geometry remain subject to review. No automatic 1:1 approval."
+        ]
+      }
+    },
+    {
+      "id": "w07-repair-seraphine_meridius",
+      "previous": "w06-repair-seraphine_meridius",
+      "sha256": "e2e8499eb2b5c5adc73280bec77215a50cf00798210a8adcf5f2be43d0618191",
+      "byteExactOld": true,
+      "previousNoRefusal": true,
+      "review": {
+        "status": "review-required",
+        "notes": [
+          "Quality retry of documented pose/direction error only. Costume details and hidden geometry remain subject to review. No automatic 1:1 approval."
+        ]
+      }
+    },
+    {
+      "id": "w07-stage-cell-games-retake",
+      "previous": "dragonball-cell",
+      "sha256": "df40308dcff1be3bc9553a0414566cad8a5e2d0a10f5fb1a7996318d079564ea",
+      "byteExactOld": true,
+      "previousNoRefusal": true,
+      "review": {
+        "status": "reviewed-with-limits",
+        "notes": [
+          "No canonical1:1 approval, no gameplay map or collision integration.",
+          "Scene is constrained by supplied view; off-camera topology is not established.",
+          "Correction majeure de l’échecv05 observée : aucune salle duTemps, palais ou sablier. Dalle carrée, grille, chemin et falaises suivent le vrai panneau officiel; les tons lilas/vert/ocre viennent de l’anime qualifié.",
+          "Dimensions métriques, nombre exact de carreaux et distances non certifiés. Le recadrage horizontal réinterprète un panneau manga vertical. Mauvais lieu corrigé, sans approbation canonique absolue."
+        ],
+        "visualFit": "observed-with-limits",
+        "nativeViewed": true,
+        "floorVisible": true,
+        "viewer": "/root/wave07_stages",
+        "sourceComparisonScope": "Read-only native image plus old/reference/new comparison. No in-game playthrough, world topology or canonical1:1 certification.",
+        "retryAssessment": {
+          "previousFailure": "wrong-location-palace-and-hourglasses",
+          "observedCorrection": "standalone-square-arena-without-palace-or-hourglass",
+          "result": "observed-corrected-with-limits",
+          "priorPngPreserved": true,
+          "canonicalApproval": false
+        }
+      }
+    }
+  ],
+  "allByteExact": true,
+  "allOriginalsWithoutRefusal": true,
+  "noApprovalsInferred": true
+}

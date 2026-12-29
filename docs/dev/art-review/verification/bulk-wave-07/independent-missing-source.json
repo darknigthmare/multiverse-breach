@@ -1,0 +1,556 @@
+{
+  "reviewedAtUtc": "2026-12-29T11:56:51Z",
+  "reviewer": "/root/wave07_stages",
+  "scope": "Independent read-only review of three Squid source images and the seven produced missing-lane candidates available in this snapshot. No generation, art edit, registry mutation, game integration or canonical approval. Remaining in-flight/unproduced targets are not reviewed.",
+  "registrySnapshot": {
+    "path": "/tmp/MB-art/docs/dev/art-review/bulk/wave-07/missing-characters.json",
+    "sha256": "528e28c972d5d9047df7df268309ba9c6456830d5887b584299472189c6b757a",
+    "entries": 16,
+    "generatedReviewed": 7,
+    "finalLaneSnapshot": false
+  },
+  "squidSourceAudit": {
+    "manifest": "/tmp/MB-art-wave07-squid-research/qualified-sources.json",
+    "sha256": "f9fe87500fbe8e3ecc49ee68d323e78e3ea37137c2117859d9830afa8a896512",
+    "inspectedNativeImages": [
+      "/tmp/MB-art-wave07-squid-research/37-2197760.jpg",
+      "/tmp/MB-art-wave07-squid-research/31-0875580.jpg",
+      "/tmp/MB-art-wave07-squid-research/29-87ea8dcb6af94ae440773aa1582a5d66.jpg"
+    ],
+    "identityAttributionsCorrect": true,
+    "findings": [
+      "Poster31: JangDeok-su/Player101 is left of/behind Player218; green zipped101 tracksuit, cream sleeve stripes, feet occluded.",
+      "Photo37: JangDeok-su is foreground RIGHT, HanMi-nyeo behind LEFT; upper body only.",
+      "Young-hee in poster31 has yellow blouse/orange pinafore, dark pigtails; lower legs/feet hidden. Poster29 shows corresponding collar/pinafore and a purple hair tie, but only promotional detail.",
+      "Poster29 hosting label says season2 while text says RewatchSeason1. Preserve ambiguity: not a certified season1 episode frame."
+    ],
+    "misattributionsFound": []
+  },
+  "candidateReviews": [
+    {
+      "entryId": "w07-missing-defective-red-eye-turret",
+      "candidate": "assets/bulk-wave-07/missing/defective-red-eye-turret-candidate.png",
+      "candidateSha256": "123309e51081e4cd12250c796854aceb9b304646c79cf3ddca3a26701011abb4",
+      "references": [
+        {
+          "src": "assets/bulk-wave-07/missing/references/defective-turret-gameplay2011.jpg",
+          "sha256": "df9ad274a368b9e62ffbdc8ef2c10407ad40372b1c861dafb2954710da168b75"
+        }
+      ],
+      "inspectedNative": true,
+      "conclusion": "target-identity-corrected-support-topology-failed",
+      "findings": [
+        "The former white co-op-style robot is replaced by the correct dark stripped sentry frame, red optic and upper rectangular module.",
+        "FOUR distinct support extremities visible in the new native PNG: rear-left around(390,960), front-left(475,1150), central-rear(615,995), front-right(935,1120). The source contract/prompt explicitly describes a tripod.",
+        "Gameplay source partially occludes lower supports, so this single view is insufficient for precise leg joints; it does not validate the extra support."
+      ],
+      "unqualifiedZones": [
+        "Rear frame and exact lower support shape."
+      ],
+      "recommendation": "Record failed support topology explicitly. Do not count this retry as fully resolved or approved; preserve PNG and actual generation receipt. No new generation requested by this review.",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "w07-missing-ash-synthetic-saboteur",
+      "candidate": "assets/bulk-wave-07/missing/ash-synthetic-saboteur-candidate.png",
+      "candidateSha256": "634f688da4797cbc4c30a6bd0ec72c3cc3bf08826e86cbd8b92216843cea8065",
+      "references": [
+        {
+          "src": "assets/bulk-wave-07/missing/references/ash-ianholm-intact-1979-source.jpg",
+          "sha256": "fc9b62883d368aecf7fa1e563926f07a90f694cd6fabd4476754ed0f0b8ad2b3"
+        }
+      ],
+      "inspectedNative": true,
+      "conclusion": "source-attribution-correct-upper-costume-observed-with-limits",
+      "findings": [
+        "Correct source subject is the far-left leaning man, IanHolm/Ash; cream-shirted man at right is not target.",
+        "Candidate changes the wrong former cream uniform to blue-grey science-officer work top and left-sleeve patch.",
+        "Dark trousers, belt, upright posture, shoes and hidden hem are extrapolated; source does not establish a complete outfit or foot shape."
+      ],
+      "unqualifiedZones": [
+        "Waist below visible crop, belt/trousers/shoes, full upright proportions."
+      ],
+      "recommendation": "Retain candidate with explicit source limits; no canonical approval or runtime integration.",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "w07-missing-alien-queen",
+      "candidate": "assets/bulk-wave-07/missing/alien-queen-candidate.png",
+      "candidateSha256": "b62a2d520bcbbbefd838ca10f14d2ba7028e80d3f780c2e4d3742db12a76428e",
+      "references": [
+        {
+          "src": "assets/bulk-wave-07/missing/references/queen-licensed-neca-source.jpg",
+          "sha256": "0b1f9a984b1b449ec2a156cf0936e8943bef73524526f1abf1416a75f1516d65"
+        }
+      ],
+      "inspectedNative": true,
+      "conclusion": "licensed-upper-model-only-fullbody-unqualified",
+      "findings": [
+        "Actual tool reference is the NECA licensed figure promotional bust/upper-body view, not a complete film still or turnaround.",
+        "Candidate retains broad crown, elongated jaws, blue-black biomechanical neck and small inner arms.",
+        "Hind legs, foot/claw arrangement, complete tail length/loop and whole-body stance are outside the qualified input. The large grounded forward limb and apparent weight-bearing stance require a true complete film/model comparison before any anatomical approval.",
+        "No eggsac is shown, as requested, but absence of eggsac does not establish full-body film fidelity."
+      ],
+      "unqualifiedZones": [
+        "Complete lower body and all weight-bearing contacts, full tail, absolute scale, rear view, precise limb proportions."
+      ],
+      "recommendation": "Retain candidate with explicit source limits; no canonical approval or runtime integration.",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "w07-missing-handsome-jack-echo",
+      "candidate": "assets/bulk-wave-07/missing/handsome-jack-echo-candidate.png",
+      "candidateSha256": "362843cfbe64224858b1ecb3a9a4c8d825588dd118205cb62fd3fe8d767caa49",
+      "references": [
+        {
+          "src": "assets/bulk-wave-07/missing/references/handsome-jack-echo-source.png",
+          "sha256": "24acae5a31bab3cdd19cfe6246fbd535f0d8feee79e4631048869ba7aef513e2"
+        }
+      ],
+      "inspectedNative": true,
+      "conclusion": "complete-source-identity-observed-with-limits",
+      "findings": [
+        "Source is a complete Borderlands2 render. Mask seams, asymmetrical hair, long jacket, orange vest, yellow undershirt, holster and strapped shoes are carried over.",
+        "Folded-arm pose is retained from the actual source; this is a static pose, not a motion set. Echo encounter label is not rendered as an invented hologram."
+      ],
+      "unqualifiedZones": [
+        "Mask fasteners, eye asymmetry, tiny fabric/strap detail at native gameplay scale still need final art review."
+      ],
+      "recommendation": "Retain candidate with explicit source limits; no canonical approval or runtime integration.",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "w07-missing-kayako-saeki-onryo",
+      "candidate": "assets/bulk-wave-07/missing/kayako-saeki-onryo-candidate.png",
+      "candidateSha256": "66dd891aed94d4c288e893c489453defa13caee637c8ddc5fa60027dfa278b97",
+      "references": [
+        {
+          "src": "assets/bulk-wave-07/missing/references/kayako-saeki-onryo-source.jpg",
+          "sha256": "dcc44ceafd03a844bb3ed4517f29dc45ccc9f123848913cf56a77c867c9380a0"
+        }
+      ],
+      "inspectedNative": true,
+      "conclusion": "portrait-identity-observed-body-extrapolated",
+      "findings": [
+        "Source qualifies TakakoFuji/Kayako face, dark eye, long black hair and sleeveless white upper nightdress.",
+        "Candidate follows these identity cues; no visible switch to a different Samara/Sadako model.",
+        "Full hem length, bare feet, complete arms and full standing silhouette are not established by the bust crop."
+      ],
+      "unqualifiedZones": [
+        "Hem/feet, exact overall body proportions and unseen nightdress construction."
+      ],
+      "recommendation": "Retain candidate with explicit source limits; no canonical approval or runtime integration.",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "w07-missing-hannibal-lecter-escape-pattern",
+      "candidate": "assets/bulk-wave-07/missing/hannibal-lecter-escape-pattern-candidate.png",
+      "candidateSha256": "f12c13c4169b2b1ecedf4c6e8513a1573fdc3d3060bcb2f0e6598faac24468b4",
+      "references": [
+        {
+          "src": "assets/bulk-wave-07/missing/references/hannibal-lecter-escape-pattern-source.jpg",
+          "sha256": "1dcea548287047279d82b002fb136786e2fc7e079cbd0e797f0c8dfd17b7d337"
+        }
+      ],
+      "inspectedNative": true,
+      "conclusion": "portrait-muzzle-observed-body-extrapolated",
+      "findings": [
+        "Source qualifies AnthonyHopkins face, receding hair, tan muzzle and grey-beige upper garment with orange collar.",
+        "Candidate retains those cues while extrapolating a simple standing prison outfit. Muzzle hole/bar count and side-fastener details remain interpreted.",
+        "Hands unrestrained, standing transport state, trousers and shoes are not established by the portrait and must not be presented as a verified film costume state."
+      ],
+      "unqualifiedZones": [
+        "Body/transport restraints, sleeves/hands, trousers/shoes, exact muzzle hardware."
+      ],
+      "recommendation": "Retain candidate with explicit source limits; no canonical approval or runtime integration.",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    },
+    {
+      "entryId": "w07-missing-gus-fring-operation",
+      "candidate": "assets/bulk-wave-07/missing/gus-fring-operation-candidate.png",
+      "candidateSha256": "5e0e314826c9599194928cd23ae11f07403f67ecef5debe831b35f2548893e5c",
+      "references": [
+        {
+          "src": "assets/bulk-wave-07/missing/references/gus-fring-operation-source.png",
+          "sha256": "e432a51948a69a4455c7e6949670e84fdca04d2c77329dcf8d4b360db803f742"
+        }
+      ],
+      "inspectedNative": true,
+      "conclusion": "prequel-source-correct-body-extrapolated",
+      "findings": [
+        "Source is BetterCallSaul season3 image, not a falsely dated BreakingBad episode.",
+        "Short hair, thin glasses, pale yellow shirt and black tie are carried over.",
+        "Business trousers, belt and shoes are extrapolated from an upper-body portrait."
+      ],
+      "unqualifiedZones": [
+        "Lower body, full costume proportions and rear view."
+      ],
+      "recommendation": "Retain candidate with explicit source limits; no canonical approval or runtime integration.",
+      "canonicalFidelityApproved": false,
+      "runtimeIntegrated": false
+    }
+  ],
+  "technicalMeasurements": [
+    {
+      "id": "w07-missing-defective-red-eye-turret",
+      "candidate": "assets/bulk-wave-07/missing/defective-red-eye-turret-candidate.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "coreBounds": [
+        380,
+        127,
+        944,
+        1157
+      ],
+      "coreMargins": [
+        380,
+        127,
+        310,
+        97
+      ],
+      "coreEightPercent": false,
+      "allNonzeroBounds": [
+        41,
+        124,
+        1164,
+        1214
+      ],
+      "allNonzeroMargins": [
+        41,
+        124,
+        90,
+        40
+      ],
+      "allNonzeroEightPercent": false
+    },
+    {
+      "id": "w07-missing-handsome-jack-echo",
+      "candidate": "assets/bulk-wave-07/missing/handsome-jack-echo-candidate.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "coreBounds": [
+        408,
+        81,
+        800,
+        1176
+      ],
+      "coreMargins": [
+        408,
+        81,
+        454,
+        78
+      ],
+      "coreEightPercent": false,
+      "allNonzeroBounds": [
+        33,
+        30,
+        1166,
+        1179
+      ],
+      "allNonzeroMargins": [
+        33,
+        30,
+        88,
+        75
+      ],
+      "allNonzeroEightPercent": false
+    },
+    {
+      "id": "w07-missing-kayako-saeki-onryo",
+      "candidate": "assets/bulk-wave-07/missing/kayako-saeki-onryo-candidate.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "coreBounds": [
+        498,
+        81,
+        741,
+        1189
+      ],
+      "coreMargins": [
+        498,
+        81,
+        513,
+        65
+      ],
+      "coreEightPercent": false,
+      "allNonzeroBounds": [
+        31,
+        17,
+        1236,
+        1228
+      ],
+      "allNonzeroMargins": [
+        31,
+        17,
+        18,
+        26
+      ],
+      "allNonzeroEightPercent": false
+    },
+    {
+      "id": "w07-missing-ash-synthetic-saboteur",
+      "candidate": "assets/bulk-wave-07/missing/ash-synthetic-saboteur-candidate.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "coreBounds": [
+        479,
+        110,
+        741,
+        1165
+      ],
+      "coreMargins": [
+        479,
+        110,
+        513,
+        89
+      ],
+      "coreEightPercent": false,
+      "allNonzeroBounds": [
+        0,
+        64,
+        1208,
+        1236
+      ],
+      "allNonzeroMargins": [
+        0,
+        64,
+        46,
+        18
+      ],
+      "allNonzeroEightPercent": false
+    },
+    {
+      "id": "w07-missing-hannibal-lecter-escape-pattern",
+      "candidate": "assets/bulk-wave-07/missing/hannibal-lecter-escape-pattern-candidate.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "coreBounds": [
+        456,
+        90,
+        761,
+        1162
+      ],
+      "coreMargins": [
+        456,
+        90,
+        493,
+        92
+      ],
+      "coreEightPercent": false,
+      "allNonzeroBounds": [
+        0,
+        31,
+        1232,
+        1204
+      ],
+      "allNonzeroMargins": [
+        0,
+        31,
+        22,
+        50
+      ],
+      "allNonzeroEightPercent": false
+    },
+    {
+      "id": "w07-missing-gus-fring-operation",
+      "candidate": "assets/bulk-wave-07/missing/gus-fring-operation-candidate.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "coreBounds": [
+        477,
+        71,
+        761,
+        1179
+      ],
+      "coreMargins": [
+        477,
+        71,
+        493,
+        75
+      ],
+      "coreEightPercent": false,
+      "allNonzeroBounds": [
+        27,
+        37,
+        1168,
+        1202
+      ],
+      "allNonzeroMargins": [
+        27,
+        37,
+        86,
+        52
+      ],
+      "allNonzeroEightPercent": false
+    },
+    {
+      "id": "w07-missing-alien-queen",
+      "candidate": "assets/bulk-wave-07/missing/alien-queen-candidate.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "coreBounds": [
+        75,
+        201,
+        1153,
+        1056
+      ],
+      "coreMargins": [
+        75,
+        201,
+        101,
+        198
+      ],
+      "coreEightPercent": false,
+      "allNonzeroBounds": [
+        0,
+        19,
+        1234,
+        1228
+      ],
+      "allNonzeroMargins": [
+        0,
+        19,
+        20,
+        26
+      ],
+      "allNonzeroEightPercent": false
+    }
+  ],
+  "technicalSummary": {
+    "generatedMeasured": 7,
+    "coreEightPercentPass": 0,
+    "allNonzeroEightPercentPass": 0,
+    "haloFreeCertified": 0,
+    "notes": "Native8percent margin is distinct from identity and file-decode checks. All seven measured candidates fail at least one core-alpha128 margin; no cropping or cleanup performed."
+  },
+  "hashChecks": [
+    {
+      "src": "assets/bulk-wave-07/missing/defective-red-eye-turret-candidate.png",
+      "sha256": "123309e51081e4cd12250c796854aceb9b304646c79cf3ddca3a26701011abb4",
+      "matches": true
+    },
+    {
+      "src": "assets/bulk-wave-07/missing/references/defective-turret-gameplay2011.jpg",
+      "sha256": "df9ad274a368b9e62ffbdc8ef2c10407ad40372b1c861dafb2954710da168b75",
+      "matches": true
+    },
+    {
+      "src": "assets/bulk-wave-07/missing/handsome-jack-echo-candidate.png",
+      "sha256": "362843cfbe64224858b1ecb3a9a4c8d825588dd118205cb62fd3fe8d767caa49",
+      "matches": true
+    },
+    {
+      "src": "assets/bulk-wave-07/missing/references/handsome-jack-echo-source.png",
+      "sha256": "24acae5a31bab3cdd19cfe6246fbd535f0d8feee79e4631048869ba7aef513e2",
+      "matches": true
+    },
+    {
+      "src": "assets/bulk-wave-07/missing/kayako-saeki-onryo-candidate.png",
+      "sha256": "66dd891aed94d4c288e893c489453defa13caee637c8ddc5fa60027dfa278b97",
+      "matches": true
+    },
+    {
+      "src": "assets/bulk-wave-07/missing/references/kayako-saeki-onryo-source.jpg",
+      "sha256": "dcc44ceafd03a844bb3ed4517f29dc45ccc9f123848913cf56a77c867c9380a0",
+      "matches": true
+    },
+    {
+      "src": "assets/bulk-wave-07/missing/ash-synthetic-saboteur-candidate.png",
+      "sha256": "634f688da4797cbc4c30a6bd0ec72c3cc3bf08826e86cbd8b92216843cea8065",
+      "matches": true
+    },
+    {
+      "src": "assets/bulk-wave-07/missing/references/ash-ianholm-intact-1979-source.jpg",
+      "sha256": "fc9b62883d368aecf7fa1e563926f07a90f694cd6fabd4476754ed0f0b8ad2b3",
+      "matches": true
+    },
+    {
+      "src": "assets/bulk-wave-07/missing/hannibal-lecter-escape-pattern-candidate.png",
+      "sha256": "f12c13c4169b2b1ecedf4c6e8513a1573fdc3d3060bcb2f0e6598faac24468b4",
+      "matches": true
+    },
+    {
+      "src": "assets/bulk-wave-07/missing/references/hannibal-lecter-escape-pattern-source.jpg",
+      "sha256": "1dcea548287047279d82b002fb136786e2fc7e079cbd0e797f0c8dfd17b7d337",
+      "matches": true
+    },
+    {
+      "src": "assets/bulk-wave-07/missing/gus-fring-operation-candidate.png",
+      "sha256": "5e0e314826c9599194928cd23ae11f07403f67ecef5debe831b35f2548893e5c",
+      "matches": true
+    },
+    {
+      "src": "assets/bulk-wave-07/missing/references/gus-fring-operation-source.png",
+      "sha256": "e432a51948a69a4455c7e6949670e84fdca04d2c77329dcf8d4b360db803f742",
+      "matches": true
+    },
+    {
+      "src": "assets/bulk-wave-07/missing/alien-queen-candidate.png",
+      "sha256": "b62a2d520bcbbbefd838ca10f14d2ba7028e80d3f780c2e4d3742db12a76428e",
+      "matches": true
+    },
+    {
+      "src": "assets/bulk-wave-07/missing/references/queen-licensed-neca-source.jpg",
+      "sha256": "0b1f9a984b1b449ec2a156cf0936e8943bef73524526f1abf1416a75f1516d65",
+      "matches": true
+    },
+    {
+      "src": "/tmp/MB-art-wave07-squid-research/37-2197760.jpg",
+      "sha256": "0985ea08838010197efa8d8d45e1e3f2e6074f136256ccec582b92dffc83d429",
+      "matches": true
+    },
+    {
+      "src": "/tmp/MB-art-wave07-squid-research/photo-21854724.source.txt",
+      "sha256": "c9fc895e9fedab42113c1571ba6bbf9f3cb7755c1764244ad9ca72cc89e92de5",
+      "matches": true
+    },
+    {
+      "src": "/tmp/MB-art-wave07-squid-research/31-0875580.jpg",
+      "sha256": "2dfabfef10396cfaf556daef8da971ba64e08284dfb784bb51f1ffb4478e4aa2",
+      "matches": true
+    },
+    {
+      "src": "/tmp/MB-art-wave07-squid-research/photo-21853131.source.txt",
+      "sha256": "77d84af4ae41e66a0389be5ddd6cbb133e08dda91e02bea3f1b3807a991b95e0",
+      "matches": true
+    },
+    {
+      "src": "/tmp/MB-art-wave07-squid-research/29-87ea8dcb6af94ae440773aa1582a5d66.jpg",
+      "sha256": "a33c1d2da8aece9a6955a7aee91cc7d261669bb637ffa2c75f2b0c0949a693f3",
+      "matches": true
+    },
+    {
+      "src": "/tmp/MB-art-wave07-squid-research/photo-1000391691.source.txt",
+      "sha256": "7904f70b0123bbdb369995018505ecd2b3a0af1095a32c8411b2274a71cb71a2",
+      "matches": true
+    }
+  ],
+  "communication": {
+    "defectiveFourSupportsReportedToBulkMissing": true,
+    "sourceAndBodyLimitsReportedToRoot": true
+  },
+  "approval": {
+    "canonicalApproved": 0,
+    "runtimeIntegrated": 0
+  }
+}

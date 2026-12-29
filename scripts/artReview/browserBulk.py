@@ -75,6 +75,28 @@ def run(args):
                 page.locator('#roster-search').fill('')
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width, 'roster overflow')
                 page.locator('#roster-panel > summary').click()
+                # Setbacks remain traceable across waves, including a refused correction.
+                retry = json.loads((gallery / data['retryAudit']['src']).read_text())
+                page.locator('#batch').select_option('')
+                page.locator('#retry-panel > summary').click()
+                for category in ['quality-failed', 'provider-refused', 'technical-rendering-issue', 'all']:
+                    page.locator('#retry-category').select_option(category)
+                    expected = [row for row in retry['entries'] if category == 'all' or row['category'] == category]
+                    expect(page.locator('#retry-rows tr')).to_have_count(min(25, len(expected)))
+                    expect(page.locator('#retry-summary')).to_contain_text(f'{len(expected)} dossiers')
+                    if category == 'provider-refused' and expected:
+                        expect(page.locator('#retry-rows tr').first.locator('td').first.locator('small')).to_have_text(expected[0]['reason'])
+                    linked = [item for row in expected for item in row['retries']]
+                    if not linked:
+                        expect(page.locator('#retry-summary')).to_contain_text('Aucune nouvelle proposition liée à ces dossiers.')
+                    if len(expected) > 25:
+                        page.locator('#retry-next').click()
+                        expect(page.locator('#retry-page')).to_have_text(f'Page 2 / {(len(expected) + 24) // 25}')
+                        page.locator('#retry-previous').click()
+                assert context.request.get(page.locator('#retry-download').get_attribute('href')).ok
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width, 'retry table overflow')
+                page.locator('#retry-panel > summary').click()
+                page.locator('#batch').select_option(data['defaultBatch'])
                 # Each wave restores its own counts, reports, cards and URL state.
                 for batch in data['batches']:
                     page.locator('#batch').select_option(batch['id'])
@@ -175,7 +197,7 @@ def run(args):
                         page.screenshot(path=str(args.output / f'comparison-{index}-{width}.png'))
                     page.keyboard.press('Escape')
                 # Corrections keep their old image and refusals without becoming extra targets.
-                corrections = [row for row in entries if row.get('generationEvents') and row['generation'].get('attempts', 0) > 1]
+                corrections = [row for row in all_entries if row.get('generationEvents') and row['generation'].get('attempts', 0) > 1]
                 for row in corrections:
                     page.goto(base + 'bulk-review.html?item=' + row['id'], wait_until='networkidle')
                     expect(page.locator('#review')).to_be_visible()
@@ -190,9 +212,25 @@ def run(args):
                             assert record.get('requestId') in log, row['id']
                     page.keyboard.press('Escape')
                 # Decode the actual candidates and reference images without consulting remote sites.
+                retries = [row for row in entries if row.get('retryOf')]
+                page.goto(base + 'bulk-review.html?status=retry', wait_until='networkidle')
+                expect(page.locator('.card')).to_have_count(min(12, len(retries)))
+                for row in retries:
+                    page.goto(base + 'bulk-review.html?item=' + row['id'], wait_until='networkidle')
+                    expect(page.locator('#review')).to_be_visible()
+                    old_id = row['retryOf']['entryId']
+                    link = page.locator('#retry-links a').first
+                    assert link.get_attribute('href').endswith(old_id)
+                    link.click()
+                    expect(page.locator('#review')).to_be_visible()
+                    old = next(item for item in all_entries if item['id'] == old_id)
+                    expect(page.locator('#batch')).to_have_value(old['batch'])
+                    expect(page.locator('#review-title')).to_have_text(old['title'])
+                    assert page.locator('#retry-links a').first.get_attribute('href').endswith(row['id'])
+                    page.keyboard.press('Escape')
                 assets = {}
                 for row in all_entries:
-                    for asset in [row.get('old'), row.get('candidate'), *row.get('references', [])]:
+                    for asset in [row.get('old'), row.get('candidate'), *row.get('references', []), *row.get('attempts', [])]:
                         if asset and asset.get('src') and asset.get('width'):
                             assets[asset['src']] = {key: asset[key] for key in ['src', 'width', 'height']}
                 decoded = page.evaluate('''async rows => await Promise.all(rows.map(row => new Promise((resolve,reject) => {const image=new Image();image.onload=()=>resolve({src:row.src,width:image.naturalWidth,height:image.naturalHeight});image.onerror=()=>reject(Error(row.src));image.src=row.src})))''', list(assets.values()))
@@ -201,7 +239,7 @@ def run(args):
                 assert not errors, errors
                 assert not bad, bad
                 assert not external, external
-                results.append({'viewport': [width, height], 'decodedImages': len(decoded), 'comparisons': len(chosen), 'correctionHistories': len(corrections), 'javascriptErrors': errors, 'httpErrors': bad, 'externalRequests': external, 'passed': True})
+                results.append({'viewport': [width, height], 'decodedImages': len(decoded), 'comparisons': len(chosen), 'correctionHistories': len(corrections), 'linkedQualityRetries': len(retries), 'retryCategoriesChecked': 4, 'javascriptErrors': errors, 'httpErrors': bad, 'externalRequests': external, 'passed': True})
                 context.close()
             browser.close()
         assert (gallery / 'bulk-production.json').read_bytes() == snapshot, 'Manifest mutated during browser verification'

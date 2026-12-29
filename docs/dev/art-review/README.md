@@ -1,17 +1,26 @@
 # Atelier visuel de développement
 
-Les [grands lots](bulk-review.html) conservent les vagues 05 et 06. Chaque vague
+Les [grands lots](bulk-review.html) conservent les vagues 05 à 07. Chaque vague
 répartit 64 cibles entre trois agents : 24 sprites dont le chemin résolu est
 absent, 24 personnages à reprendre et 16 études de décors. Le sélecteur conserve
 les compteurs par vague et permet de consulter leur cumul. Cette page possède
 ses filtres, comparaisons d’anciens atlas et aperçus de silhouettes à 72 px.
 Le panneau des acteurs charge à la demande les 4 937 identités actives ; il
 filtre les chemins absents, les quarantaines et les candidats du lot courant.
-Le [registre fusionné](bulk-production.json), la [bible récente](bible-wave-06.md)
-et le [bilan récent](integration-wave-06.md) conservent les sources, les limites des
+Le [registre fusionné](bulk-production.json), la [bible récente](bible-wave-07.md)
+et le [bilan récent](integration-wave-07.md) conservent les sources, les limites des
 références, les refus et les écarts visuels. Les anciennes collections restent
 inchangées. Ce lot ne transforme pas automatiquement ses poses en animations,
 ses images en cartes jouables ou ses fichiers en assets approuvés pour le jeu.
+
+Le panneau « Échecs et reprises » distingue les écarts de modèle, de lieu ou de
+pose des mesures techniques d’alpha et des refus du fournisseur. Les corrections
+possèdent un lien `retryOf` vérifié vers le PNG antérieur exact. Le [suivi des
+reprises](bulk/wave-07/retry-audit.json) conserve ces liens ; une nouvelle
+proposition ne déclare pas le défaut résolu. Les refus connus restent clos.
+Les marges natives du corps opaque (alpha≥128) et de tout pixel non nul sont
+mesurées séparément. Le centre inférieur mesuré est provisoire : il ne valide
+ni les pieds, ni une collision, ni un ancrage dans le moteur.
 
 Le [laboratoire jouable](workshop.html) assemble quatre univers avec plans de
 parallaxe, collisions et palettes locales. Le
@@ -44,11 +53,12 @@ Dans ce cas, ouvrir `http://127.0.0.1:49665/`. La page n’appelle aucun CDN et
 n’utilise aucune police distante. Les catalogues JSON se téléchargent localement.
 Les outils de régénération et de contrôle navigateur s’exécutent depuis le dépôt.
 
-Les registres des vagues se trouvent dans `bulk/wave-05/` et `bulk/wave-06/`.
+Les registres des vagues se trouvent dans `bulk/wave-05/`, `bulk/wave-06/` et `bulk/wave-07/`.
 Après leur mise à jour, les commandes suivantes reconstruisent le catalogue,
 la bible et le registre des acteurs, puis vérifient leur reproductibilité.
 
 ```bash
+python3 scripts/artReview/testRetryBulk.py
 python3 scripts/artReview/buildBulk.py
 python3 scripts/artReview/buildBulk.py --check
 python3 scripts/artReview/browserBulk.py --output /tmp/MB-art-bulk-browser --chromium /usr/bin/chromium
@@ -82,7 +92,7 @@ Pour exporter la collection complète avec ses références et ses rapports,
 exécuter depuis la racine du dépôt la commande suivante.
 
 ```bash
-python3 scripts/artReview/packageGallery.py --output /tmp/Multiverse-Breach-grands-lots-vague-06.zip
+python3 scripts/artReview/packageGallery.py --output /tmp/Multiverse-Breach-grands-lots-vague-07.zip
 ```
 
 L’export vérifie les empreintes des fichiers et relit l’archive produite. Son
