@@ -1,0 +1,968 @@
+{
+  "scope": "Native byte verification, alpha/core measurements and read-only QA composites; visual match and runtime are separate reviews. No creative pixel change.",
+  "candidates": 40,
+  "files": [
+    {
+      "src": "assets/continuous/oc-props/qa/props-0040-7395733f4a99-00.png",
+      "sha256": "68c7369258a5fc5696d67191742e4b808104db4cc263e6e7e7d387a0d93427e2"
+    },
+    {
+      "src": "assets/continuous/oc-props/qa/props-0040-7395733f4a99-01.png",
+      "sha256": "139c0b06fd26e086a00fcb0ac9351245b59deed5d5b904211c2a67dbff370b56"
+    },
+    {
+      "src": "assets/continuous/oc-props/qa/props-0040-7395733f4a99-02.png",
+      "sha256": "af1acaf4770b85679784d3d2e3437c7dd01b0c9712fd8ec7f1c3f5e34dd4664b"
+    },
+    {
+      "src": "assets/continuous/oc-props/qa/props-0040-7395733f4a99-03.png",
+      "sha256": "c28eb6ada813d1208b63b74159950a51a9f34096aacaab22d4f1fd7e9f2bbf41"
+    },
+    {
+      "src": "assets/continuous/oc-props/qa/props-0040-7395733f4a99-04.png",
+      "sha256": "994bcc84c0d93d6af6341ba956410d91a89fda5be8cd6777582834913b3d5a24"
+    },
+    {
+      "src": "assets/continuous/oc-props/qa/props-0040-7395733f4a99-05.png",
+      "sha256": "3b888e97fbbdb5670794c26a320c556ce76f15f9614140ebc922b8ec9df239e7"
+    },
+    {
+      "src": "assets/continuous/oc-props/qa/props-0040-7395733f4a99-06.png",
+      "sha256": "da67b7284154371056f99fcce4e622adf3c4f64e5ba575188b885e1a9544260b"
+    },
+    {
+      "src": "assets/continuous/oc-props/qa/props-0040-7395733f4a99-07.png",
+      "sha256": "2c78c7dbe77b28596c273a6d171d6013a6446e5ccce928b1c191a31d2789a973"
+    },
+    {
+      "src": "assets/continuous/oc-props/qa/props-0040-7395733f4a99-08.png",
+      "sha256": "72a28a29862d1eeb083f2d8116d421a19d6cb3693c9936efe9d81a701787d395"
+    },
+    {
+      "src": "assets/continuous/oc-props/qa/props-0040-7395733f4a99-09.png",
+      "sha256": "51bf38064dfc617e2ba5c5b280699f8945b005c7f50516c470375712d26a145e"
+    }
+  ],
+  "measurements": [
+    {
+      "id": "oc-prop-neon_ghostline_deck",
+      "candidateSha256": "e169d6ea959e476adcdd88a833c484957f7ab138f71fa2a411fb9561a8f6e8ac",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 966531,
+      "coreBounds": [
+        114,
+        176,
+        1139,
+        1101
+      ],
+      "corePaddingRatios": [
+        0.09090909090909091,
+        0.14035087719298245,
+        0.09170653907496018,
+        0.12200956937799046
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-neon_monofilament_halo",
+      "candidateSha256": "5cbc27b5cdb6eb419fc298a86e9d0154d0aa8ddff2e28571e4754adfd491c271",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1081812,
+      "coreBounds": [
+        123,
+        159,
+        1137,
+        1084
+      ],
+      "corePaddingRatios": [
+        0.09808612440191387,
+        0.12679425837320574,
+        0.09330143540669855,
+        0.1355661881977671
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-neon_quantum_blood_pump",
+      "candidateSha256": "9c8d9c4aa402c92675e6517f7f8ba8cbb4e2864749cc28b4c50e847b1a4daee5",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 883535,
+      "coreBounds": [
+        207,
+        102,
+        1089,
+        1141
+      ],
+      "corePaddingRatios": [
+        0.16507177033492823,
+        0.08133971291866028,
+        0.13157894736842102,
+        0.0901116427432217
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-neon_nullchip",
+      "candidateSha256": "7a001bc1994d208b5bb20b7361012e07860f3583fe11f3f40d5de18f753b45fc",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 956628,
+      "coreBounds": [
+        141,
+        168,
+        1114,
+        1106
+      ],
+      "corePaddingRatios": [
+        0.11244019138755981,
+        0.1339712918660287,
+        0.11164274322169054,
+        0.11802232854864436
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-neon_trauma_gel",
+      "candidateSha256": "d5dae66ff1c88500e5e22bc42f09258732016ab7da0194c0ed4bd5bba446b2b8",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 955105,
+      "coreBounds": [
+        199,
+        122,
+        1117,
+        1169
+      ],
+      "corePaddingRatios": [
+        0.15869218500797447,
+        0.09728867623604466,
+        0.10925039872408293,
+        0.06778309409888361
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-neon_emp_capsule",
+      "candidateSha256": "8123171b758dc63d084b1fe1ed040fbfee0ff24a541f1ac82f1a0cbe119d4674",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1067160,
+      "coreBounds": [
+        134,
+        207,
+        1171,
+        1105
+      ],
+      "corePaddingRatios": [
+        0.10685805422647528,
+        0.16507177033492823,
+        0.06618819776714513,
+        0.1188197767145136
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-aether_compass",
+      "candidateSha256": "f887cfb9dbbc240682038ea57666138db79e7bc365f996e5dab675db54dccca5",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 969755,
+      "coreBounds": [
+        163,
+        81,
+        1095,
+        1189
+      ],
+      "corePaddingRatios": [
+        0.12998405103668262,
+        0.0645933014354067,
+        0.1267942583732058,
+        0.05183413078149923
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-aether_pressureplate_corslet",
+      "candidateSha256": "077cdd9cd7d13430f3c4c9723a7ea23e672c19679466cf12182e52c14e97ef01",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 832140,
+      "coreBounds": [
+        207,
+        81,
+        1058,
+        1144
+      ],
+      "corePaddingRatios": [
+        0.16507177033492823,
+        0.0645933014354067,
+        0.15629984051036683,
+        0.08771929824561409
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-aether_brasswing_pack",
+      "candidateSha256": "cd3f02170be5121f76694e7bee198e9bb6e6ae14517d27c551c0f4760adbfb49",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 843498,
+      "coreBounds": [
+        45,
+        130,
+        1208,
+        1090
+      ],
+      "corePaddingRatios": [
+        0.03588516746411483,
+        0.10366826156299841,
+        0.036682615629984094,
+        0.1307814992025519
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-aether_steam_tonic",
+      "candidateSha256": "1a589c4e96a9fb314b362e1e3986de32ad0dfb175605798b45ba3c3b7620e784",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1162643,
+      "coreBounds": [
+        340,
+        157,
+        927,
+        1092
+      ],
+      "corePaddingRatios": [
+        0.2711323763955343,
+        0.1251993620414673,
+        0.2607655502392344,
+        0.1291866028708134
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-aether_gear_grenade",
+      "candidateSha256": "caceafda964e39ab205ed7fb8b58288aaac89e0651ffc79957a27b167212043d",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 898539,
+      "coreBounds": [
+        111,
+        91,
+        1101,
+        1168
+      ],
+      "corePaddingRatios": [
+        0.08851674641148326,
+        0.07256778309409888,
+        0.12200956937799046,
+        0.06858054226475274
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-aether_cell",
+      "candidateSha256": "8007b4f2e50f98e06f6f478e94e86d41c63bac84535e8b6618b9fd00afa30874",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1078105,
+      "coreBounds": [
+        309,
+        96,
+        941,
+        1144
+      ],
+      "corePaddingRatios": [
+        0.24641148325358853,
+        0.07655502392344497,
+        0.24960127591706538,
+        0.08771929824561409
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-meridian_differential_bracer",
+      "candidateSha256": "5be0f96057c3614641007a78e49beee498bf99ccb964a479983400f3ff151043",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 922363,
+      "coreBounds": [
+        127,
+        77,
+        1144,
+        1119
+      ],
+      "corePaddingRatios": [
+        0.10127591706539076,
+        0.06140350877192982,
+        0.08771929824561409,
+        0.10765550239234445
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-meridian_astrolabe_lens",
+      "candidateSha256": "8279388dc2e4a140758be03bbb944be33590739e1d74f5ff8b4ceb231d477dfd",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1059883,
+      "coreBounds": [
+        238,
+        59,
+        980,
+        1202
+      ],
+      "corePaddingRatios": [
+        0.189792663476874,
+        0.04704944178628389,
+        0.21850079744816586,
+        0.04146730462519932
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-meridian_wound_spring_heart",
+      "candidateSha256": "afada2e942c4c626b187487fe07931ad6819eb5eb169838ff4b927f494842a33",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1117036,
+      "coreBounds": [
+        217,
+        104,
+        1013,
+        1128
+      ],
+      "corePaddingRatios": [
+        0.17304625199362042,
+        0.08293460925039872,
+        0.19218500797448168,
+        0.1004784688995215
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-meridian_reserve_spring",
+      "candidateSha256": "7b2efe5f97c7243b36d7622df2b3dbcdfb67060aae8c981601a38ae88126bfdf",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1146286,
+      "coreBounds": [
+        297,
+        113,
+        957,
+        1143
+      ],
+      "corePaddingRatios": [
+        0.23684210526315788,
+        0.09011164274322168,
+        0.23684210526315785,
+        0.08851674641148322
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-meridian_counterweight_bomb",
+      "candidateSha256": "f3591fbc99a55d52472714ef413ce3095b4d9b5b94f7e5be05a3bcda10d2839e",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1070455,
+      "coreBounds": [
+        198,
+        153,
+        1075,
+        1048
+      ],
+      "corePaddingRatios": [
+        0.15789473684210525,
+        0.12200956937799043,
+        0.14274322169059006,
+        0.16427432216905902
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-meridian_master_oil",
+      "candidateSha256": "4fa8e6e1fb3206872089bcddfd076ab79461ae912e395609c70574a33ec0ff1b",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1110211,
+      "coreBounds": [
+        290,
+        140,
+        1020,
+        1091
+      ],
+      "corePaddingRatios": [
+        0.23125996810207336,
+        0.11164274322169059,
+        0.1866028708133971,
+        0.12998405103668265
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-iron_cipher_radio",
+      "candidateSha256": "3fc7b6ec8757347f1749aafc9760a5a8b7b7d9ddc22e3b65f56eb6f49cc8e766",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1141692,
+      "coreBounds": [
+        268,
+        147,
+        969,
+        1063
+      ],
+      "corePaddingRatios": [
+        0.21371610845295055,
+        0.11722488038277512,
+        0.2272727272727273,
+        0.15231259968102073
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-iron_propeller_blade",
+      "candidateSha256": "0c539f75fb8b66cb23032932cf28ffe10b9aac1948cd9b30e33dfc8aae7ddf6d",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1401662,
+      "coreBounds": [
+        267,
+        296,
+        1003,
+        1031
+      ],
+      "corePaddingRatios": [
+        0.21291866028708134,
+        0.23604465709728867,
+        0.20015948963317387,
+        0.17783094098883567
+      ],
+      "initial16PercentPaddingPassed": true,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-iron_field_injector",
+      "candidateSha256": "0bc96c9408173900d5b383f9f49130692b305dc461ae5837990456ad4274348e",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1279344,
+      "coreBounds": [
+        328,
+        254,
+        915,
+        1030
+      ],
+      "corePaddingRatios": [
+        0.26156299840510366,
+        0.2025518341307815,
+        0.2703349282296651,
+        0.17862838915470491
+      ],
+      "initial16PercentPaddingPassed": true,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-iron_smoke_canister",
+      "candidateSha256": "73886145c9800949f92ea306366fcd6104971968ba6523e52195a1cdb3f849e8",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1221245,
+      "coreBounds": [
+        405,
+        182,
+        867,
+        1046
+      ],
+      "corePaddingRatios": [
+        0.3229665071770335,
+        0.14513556618819776,
+        0.30861244019138756,
+        0.1658692185007975
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-helios_rad_safe_bubble_suit",
+      "candidateSha256": "fe9d0229bb2e179b35e08aab9e539df4ab37c78cd75e457dae599832c7702f49",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1152155,
+      "coreBounds": [
+        341,
+        42,
+        886,
+        1164
+      ],
+      "corePaddingRatios": [
+        0.2719298245614035,
+        0.03349282296650718,
+        0.2934609250398724,
+        0.0717703349282297
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-helios_raygun_mk6",
+      "candidateSha256": "b558bb398cac94248dc01b1161a95b44149f9c28c8c791a827013df1ad8e42e4",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1141568,
+      "coreBounds": [
+        62,
+        243,
+        1190,
+        1028
+      ],
+      "corePaddingRatios": [
+        0.049441786283891544,
+        0.1937799043062201,
+        0.05103668261562999,
+        0.1802232854864434
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-helios_atomic_heart_capacitor",
+      "candidateSha256": "84eb4caad3bb8f6800c1f841ad9f489e2762b1f1f11c2048923a6b67be41504c",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 860139,
+      "coreBounds": [
+        159,
+        74,
+        1105,
+        1172
+      ],
+      "corePaddingRatios": [
+        0.12679425837320574,
+        0.05901116427432217,
+        0.1188197767145136,
+        0.06539074960127589
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-helios_chelate_serum",
+      "candidateSha256": "74bff7e894b8104929cdd0d1026cad65f54d05dc61715a059623e48f59f4d742",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1142201,
+      "coreBounds": [
+        295,
+        121,
+        957,
+        1095
+      ],
+      "corePaddingRatios": [
+        0.23524720893141945,
+        0.09649122807017543,
+        0.23684210526315785,
+        0.1267942583732058
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-helios_pocket_reactor",
+      "candidateSha256": "6d437a10b052019c3eaa8531914dbdabaf692a2b3311188d6bba120bcd06a37b",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 929627,
+      "coreBounds": [
+        209,
+        144,
+        1020,
+        1123
+      ],
+      "corePaddingRatios": [
+        0.16666666666666666,
+        0.11483253588516747,
+        0.1866028708133971,
+        0.1044657097288676
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-helios_stasis_bubble",
+      "candidateSha256": "0aa906ee9987f4f468576ecc09225eeb49a839c379eb31682706ad4850fb935e",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 629348,
+      "coreBounds": [
+        77,
+        73,
+        1177,
+        1195
+      ],
+      "corePaddingRatios": [
+        0.06140350877192982,
+        0.058213716108452954,
+        0.06140350877192979,
+        0.047049441786283897
+      ],
+      "initial16PercentPaddingPassed": false,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-kemet_feather_maat",
+      "candidateSha256": "22cfc196e4af7a6d62f2a3a6c54b7781c7b03a12945fb28262a5d539922c7e4e",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1489408,
+      "coreBounds": [
+        398,
+        342,
+        864,
+        951
+      ],
+      "corePaddingRatios": [
+        0.31738437001594894,
+        0.2727272727272727,
+        0.3110047846889952,
+        0.2416267942583732
+      ],
+      "initial16PercentPaddingPassed": true,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-kemet_solar_scarab",
+      "candidateSha256": "88f306ccab284b664d3e35d72aa843254310449c020a2db78856637998f244bc",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1270539,
+      "coreBounds": [
+        270,
+        219,
+        938,
+        1028
+      ],
+      "corePaddingRatios": [
+        0.215311004784689,
+        0.17464114832535885,
+        0.251993620414673,
+        0.1802232854864434
+      ],
+      "initial16PercentPaddingPassed": true,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-kemet_ceremonial_khopesh",
+      "candidateSha256": "76c6f469f48e548a7d67ad590a23add42b0d3b88696ba420ffade4e2e929d9c4",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1494421,
+      "coreBounds": [
+        380,
+        310,
+        960,
+        995
+      ],
+      "corePaddingRatios": [
+        0.30303030303030304,
+        0.24720893141945774,
+        0.23444976076555024,
+        0.20653907496012758
+      ],
+      "initial16PercentPaddingPassed": true,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-kemet_heart_scarab",
+      "candidateSha256": "1c2340fda700bec224df8c5313fb77cc422b107e50358d8c2fb5b4c3c19fe4fc",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1330083,
+      "coreBounds": [
+        382,
+        323,
+        852,
+        968
+      ],
+      "corePaddingRatios": [
+        0.30462519936204147,
+        0.25757575757575757,
+        0.32057416267942584,
+        0.22807017543859653
+      ],
+      "initial16PercentPaddingPassed": true,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-kemet_natrum_vial",
+      "candidateSha256": "25e5bb299d62baa071e9e38255be3b20df8761d73442440f10e9901d8c60239e",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1316229,
+      "coreBounds": [
+        398,
+        279,
+        891,
+        1045
+      ],
+      "corePaddingRatios": [
+        0.31738437001594894,
+        0.22248803827751196,
+        0.2894736842105263,
+        0.16666666666666663
+      ],
+      "initial16PercentPaddingPassed": true,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-kemet_sun_disk",
+      "candidateSha256": "18c4d3fc0be2ef43d72e8e4efa2aa6c22f7db9b00f785b8dcf6ed493f017eabb",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1311436,
+      "coreBounds": [
+        384,
+        295,
+        867,
+        962
+      ],
+      "corePaddingRatios": [
+        0.3062200956937799,
+        0.23524720893141945,
+        0.30861244019138756,
+        0.23285486443381176
+      ],
+      "initial16PercentPaddingPassed": true,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-roman_vestal_lamp",
+      "candidateSha256": "96c7d44e79f3ca489a71c5bda40b07aed95213ca101f8dbd3d179280d1e72d88",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1327691,
+      "coreBounds": [
+        350,
+        244,
+        907,
+        1013
+      ],
+      "corePaddingRatios": [
+        0.27910685805422647,
+        0.19457735247208932,
+        0.2767145135566188,
+        0.19218500797448168
+      ],
+      "initial16PercentPaddingPassed": true,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-roman_aquila_standard",
+      "candidateSha256": "d210f63f9498a0e54fcf03c5ba035c2525f064cd8867ae86e0537e858e590d27",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1315359,
+      "coreBounds": [
+        384,
+        213,
+        869,
+        1051
+      ],
+      "corePaddingRatios": [
+        0.3062200956937799,
+        0.16985645933014354,
+        0.3070175438596491,
+        0.1618819776714514
+      ],
+      "initial16PercentPaddingPassed": true,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-roman_augur_tablet",
+      "candidateSha256": "0b09584b0483beeebe25fef18c1901cbc06f6f2d9c71dd1c750f8017aa88b207",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1314143,
+      "coreBounds": [
+        377,
+        270,
+        889,
+        996
+      ],
+      "corePaddingRatios": [
+        0.30063795853269537,
+        0.215311004784689,
+        0.2910685805422647,
+        0.20574162679425834
+      ],
+      "initial16PercentPaddingPassed": true,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-roman_sacred_salt",
+      "candidateSha256": "01cf94e54126c587e5dc4455b3f47e36cfd506e3dd5d67db174c545ea98053c3",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1346031,
+      "coreBounds": [
+        306,
+        410,
+        966,
+        925
+      ],
+      "corePaddingRatios": [
+        0.24401913875598086,
+        0.3269537480063796,
+        0.2296650717703349,
+        0.2623604465709729
+      ],
+      "initial16PercentPaddingPassed": true,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-roman_pilum_bundle",
+      "candidateSha256": "e5b631af6e8e4f0ad5d596a05ac96276cd245ba7657134832f3d5af37dcdf18a",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1318394,
+      "coreBounds": [
+        296,
+        269,
+        962,
+        986
+      ],
+      "corePaddingRatios": [
+        0.23604465709728867,
+        0.21451355661881977,
+        0.23285486443381176,
+        0.21371610845295053
+      ],
+      "initial16PercentPaddingPassed": true,
+      "canonicalFidelityApproved": false
+    },
+    {
+      "id": "oc-prop-roman_fortune_token",
+      "candidateSha256": "e5c34c66db897907f5587a44929831a09ed8ddaa172a88a571e1ed9530615f9b",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1235374,
+      "coreBounds": [
+        306,
+        292,
+        939,
+        943
+      ],
+      "corePaddingRatios": [
+        0.24401913875598086,
+        0.23285486443381181,
+        0.25119617224880386,
+        0.248006379585327
+      ],
+      "initial16PercentPaddingPassed": true,
+      "canonicalFidelityApproved": false
+    }
+  ]
+}

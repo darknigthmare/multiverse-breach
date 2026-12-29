@@ -1,0 +1,54 @@
+{
+  "state": "paused-by-user",
+  "userRequest": "commit et arrete toi pour le moment",
+  "recordedAtUtc": "2026-12-29T17:49:21.669086+00:00",
+  "checkpoint": "checkpoint-0009",
+  "activeImagegenCalls": 0,
+  "rawReturnedResultsUnsaved": 0,
+  "workerAgentsStopped": [
+    "bulk_characters",
+    "bulk_missing",
+    "wave07_stages"
+  ],
+  "newGenerationRequiresNewUserInstruction": true,
+  "totals": {
+    "plannedOutputs": 990,
+    "currentCandidates": 598,
+    "callsStarted": 666,
+    "successfulCalls": 647,
+    "distinctRawOutputs": 647,
+    "refusedCalls": 17,
+    "technicalFailedCalls": 2,
+    "inFlightCalls": 0,
+    "refusedTargets": 17,
+    "refusedSubjects": 16,
+    "closedTargetsWithoutCall": 4,
+    "visualFailures": 0,
+    "technicalFailures": 0,
+    "sourceReviewedCandidates": 359,
+    "canonicalApproved": 0,
+    "runtimeIntegrated": 3
+  },
+  "frozenJournals": {
+    "missing-actors": {
+      "path": "docs/dev/art-review/continuous/missing-actors.json",
+      "sha256": "1b12517eb095eeceeef491186f016b9d3120958d2f60241aa3e9692cbae4f138"
+    },
+    "combat-families": {
+      "path": "docs/dev/art-review/continuous/combat-families.json",
+      "sha256": "844368e77f30b52822348d8d20897c60a69b22c6a5f5802efc1f07191314f876"
+    },
+    "stages": {
+      "path": "docs/dev/art-review/continuous/stages.json",
+      "sha256": "95dba232d69a32b40d598e149aec035824ea5ce209c642990d67400057284091"
+    },
+    "procedural-actors": {
+      "path": "docs/dev/art-review/continuous/procedural-actors.json",
+      "sha256": "6c2b0f9a508e3422d5c36eba4f3f3e8ff2293add46bde27462276a43f24812b1"
+    },
+    "oc-props": {
+      "path": "docs/dev/art-review/continuous/oc-props.json",
+      "sha256": "83593ab15bb6069fdd24966a0af65ace802a2aef4baa20cc9c860222aaba810f"
+    }
+  }
+}

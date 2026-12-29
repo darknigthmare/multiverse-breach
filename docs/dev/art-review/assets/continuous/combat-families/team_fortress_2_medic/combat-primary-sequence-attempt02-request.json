@@ -1,0 +1,18 @@
+{
+  "entryId": "ccf-team_fortress_2_medic-primary-sequence",
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "tool": "image_gen.imagegen",
+  "startedAt": "2026-12-29T15:38:27.211428+00:00",
+  "transparent_background": true,
+  "prompt": "Bounded technical/anatomy edit of FIRST supplied existing four-phase Medic game sheet. SECOND supplied official Valve class render is anatomy and MediGun design authority. The active phase BOTTOM LEFT has an erroneous THIRD red-gloved arm: remove the raised pointing arm entirely, retaining exactly TWO normal attached arms and TWO hands holding the actual MediGun controls, one on top handle and one below. No third glove, forearm, duplicated shoulder, floating hand or detached body fragment in any cell. Preserve the4consecutive poses, identity, default RED costume, backpack/hose, proportions, equipment and existing2x2positions as closely as possible; otherthree poses already have two arms. Also remove every painted grey/white panel, haze and separator line surrounding figures, replacing background with true empty alpha0. Grid means positions only, NO panels or dividers. Do not invent beam, enemy, scenery or new action. Complete native transparent PNG, all weapon tips contained. Candidate still requires source/anatomy/movement QA.",
+  "inputs": [
+    {
+      "src": "assets/continuous/combat-families/team_fortress_2_medic/combat-primary-sequence.png",
+      "sha256": "c0ad127374cfd5971905dd827e8575301424819ab165f59cefcd4cdb5b264371"
+    },
+    {
+      "src": "assets/continuous/combat-families/team_fortress_2_medic/reference-canon-1.png",
+      "sha256": "6117513b32b22dcecb06e9de713b254f1837d5db7055dd4a5acef0eb8ceddcad"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "entryId": "ccf-cassian_varro-primary-sequence-attempt02",
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "tool": "image_gen.imagegen",
+  "startedAt": "2026-12-29T13:25:52.238255+00:00",
+  "transparent_background": true,
+  "prompt": "Edit the FIRST supplied image, an initial FOUR-frame horizontal combat strip. Remove the painted white/grey background and all background shadow/texture to genuinely transparent alpha0. Preserve the four complete figures, exact poses, identity, clothing, equipment and existing pixel-art style as closely as possible. Do not replace backdrop with black, white, smoky colour or checkerboard. Keep all four poses as one coherent sequence; do not generate a different design. Uniformly adjust framing only as needed for clear10percent empty margins and complete weapon containment. Other references identify the existing original-project character and seed, not new scenery. Output one native transparent PNG, FOUR equal cells in ONE horizontal row, same common scale and ground anchor, no text, labels, frame lines, numbers, scene, floor or extra person. The first input is an existing generated image requiring a bounded technical correction. This will be a new candidate requiring QA.",
+  "inputs": [
+    {
+      "src": "assets/continuous/combat-families/cassian_varro/combat-primary-sequence.png",
+      "sha256": "88a21f76fcfbe9a5419126a3c9b82277179bd5617f9cc0d9278ae3b17a2d05e6"
+    },
+    {
+      "src": "assets/continuous/combat-families/cassian_varro/reference-canon.png",
+      "sha256": "b8462b7fe0f131445ffb6fe1bb18d8f2302f06840dbe47969ecfd0a9ea45dbca"
+    },
+    {
+      "src": "assets/continuous/combat-families/cassian_varro/reference-seed.png",
+      "sha256": "c7e14a06be46bfc893298b0f748300c19ad81928d87b5b1fe2cd517eaf005c49"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "entryId": "ccf-bram_quill-primary-sequence",
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "tool": "image_gen.imagegen",
+  "startedAt": "2026-12-29T14:07:19.068301+00:00",
+  "transparent_background": true,
+  "prompt": "Edit the FIRST supplied existing four-frame combat sequence. Preserve the same original-project character identity, four consecutive poses, costume, weapon geometry, colours and pixel-art style, using second canonical portrait solely to restore any previously cropped weapon end. Reflow it into TWO columns by TWO rows on a landscape1536x1024 PNG, row-major guard/anticipation/active/recovery. Uniformly zoom out ALL four figures so WHOLE long weapon, cloth and hair stay inside each own cell with at least12percent clear empty margin; no tip crosses any cell, no detached fragment in adjacent frame. Same scale and ground anchor in every cell. Do not invent extra pose, shorten weapon, hide a clipped portion, add effects or change anatomy. Genuine transparent alpha0 background with no painted white/grey/dark haze, floor, shadow, checkerboard, gridlines, text, frame labels or scenery. This is one bounded technical reflow/containment correction, still unvalidated animation.",
+  "inputs": [
+    {
+      "src": "assets/continuous/combat-families/bram_quill/combat-primary-sequence.png",
+      "sha256": "dea64b7882a95c350f89a0b3604c5c251b1a0e000984ceff956d54bed4423033"
+    },
+    {
+      "src": "assets/continuous/combat-families/bram_quill/reference-canon.png",
+      "sha256": "10c13af2db62e5a24528f979eb0a8e2bb1c0c5adbefcb5db51e0af76d3cf6d52"
+    }
+  ]
+}

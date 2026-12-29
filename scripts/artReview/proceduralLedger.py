@@ -69,9 +69,15 @@ def update(identity,action,path=None):
             receipt=Path(path);raw=receipt.read_bytes();payload=json.loads(raw)
             r['refusalReceipt']={'src':str(receipt.resolve().relative_to(GALLERY)),'sha256':sha(raw)}
             g['providerResponse']=payload
+    elif action=='technical-failure':
+        g.update(status='technical-failure',completedAtUtc=now(),providerRefusal=False)
+        if path:
+            receipt=Path(path);raw=receipt.read_bytes()
+            g['technicalResponse']=json.loads(raw)
+            r.setdefault('technicalFailureReceipts',[]).append({'src':str(receipt.resolve().relative_to(GALLERY)),'sha256':sha(raw)})
     save(d);print(json.dumps({'id':identity,'status':g['status']}))
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['init','start','success','recover','refused','correct']);p.add_argument('identity',nargs='?');p.add_argument('path',nargs='?');p.add_argument('--lane',choices=['procedural-actors','oc-props'],default='procedural-actors');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['init','start','success','recover','refused','technical-failure','correct']);p.add_argument('identity',nargs='?');p.add_argument('path',nargs='?');p.add_argument('--lane',choices=['procedural-actors','oc-props'],default='procedural-actors');a=p.parse_args()
     JOURNAL=GALLERY/f'continuous/{a.lane}.json'
     ASSET_SUBDIR='oc-props' if a.lane=='oc-props' else 'procedural'
     if a.action=='init' and a.lane=='oc-props':raise ValueError('Prepare this lane from its original item inventory, not from creature captures.')

@@ -1,0 +1,14 @@
+{
+  "entryId": "ccf-azael_vorn-primary-sequence",
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "tool": "image_gen.imagegen",
+  "startedAt": "2026-12-29T14:33:53.048367+00:00",
+  "transparent_background": true,
+  "prompt": "Edit ONLY the FIRST supplied existing four-frame character strip. Remove ONLY the painted white/grey/dark background, haze and scene shadow to actual fully transparent alpha0. Preserve all four complete figures, poses, costume details, weapons, colours and the existing grid as closely as possible. Do not redraw a studio background or replace it with black, white, smoky gradient or checkerboard. NO new scenery, body parts, effects, text or labels. This is a bounded background-removal edit of an existing generated original-project game sprite sequence. Native transparent PNG output with exactly the same four-frame layout and full figure containment. Keep edges clean without invented effects. No cropping or masking of weapon/body. The next output remains a technical candidate until RGBA and movement QA.",
+  "inputs": [
+    {
+      "src": "assets/continuous/combat-families/azael_vorn/combat-primary-sequence.png",
+      "sha256": "f6eb45f61e5dcce4a18e0b1ee66aa841639c91eb01a08ebc2c9d58d7c368536b"
+    }
+  ]
+}

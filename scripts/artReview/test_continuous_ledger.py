@@ -19,6 +19,14 @@ class ProductionLedger(unittest.TestCase):
         self.assertEqual((report['callsStarted'],report['successfulCalls'],report['technicalFailedCalls'],report['refusedCalls'],report['inFlightCalls']),(2,1,1,0,0))
         self.assertEqual((report['currentCandidates'],report['distinctRawOutputs']),(1,1))
 
+    def test_real_archived_stage_input_failure_is_finished_after_exact_retry(self):
+        p=Path(__file__).resolve().parents[2]/'docs/dev/art-review/continuous/checkpoints/checkpoint-0008/stages.json'
+        row=next(r for r in json.loads(p.read_text())['entries'] if r['id']=='continuous-oc-stage-roman_forum_four_eras-architecture')
+        report=totals([row])
+        self.assertEqual((report['callsStarted'],report['successfulCalls'],report['technicalFailedCalls'],report['refusedCalls'],report['inFlightCalls']),(2,1,1,0,0))
+        row['generationEvents']=events(row)
+        self.assertEqual(totals([row])['technicalFailedCalls'],1,'A second history alias must not double-count the same failed call.')
+
     def test_refused_equipment_closes_later_body_variant_of_same_actor(self):
         prop={'id':'equipment','actorKey':'same-actor','generation':{'status':'blocked','startedAt':'2026-01-01T10:00:00Z','completedAt':'2026-01-01T10:01:00Z'}}
         body={'id':'body','actorKey':'same-actor','generation':{'status':'generated','startedAt':'2026-01-01T09:00:00Z'}}

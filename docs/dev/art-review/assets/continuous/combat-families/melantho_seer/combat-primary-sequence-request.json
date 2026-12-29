@@ -1,0 +1,18 @@
+{
+  "entryId": "ccf-melantho_seer-primary-sequence",
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "tool": "image_gen.imagegen",
+  "startedAt": "2026-12-29T13:20:44.667763+00:00",
+  "transparent_background": true,
+  "prompt": "Production2D battle sprite sequence of Melantho the Seer, Aegea: War of the Moirai, current V2 internal canon. ONE wide landscape image with FOUR equal cells in ONE HORIZONTAL ROW: exactly4consecutive frames of the same single attack and same character. Requested2048x512 canvas, transparent alpha. Exact internal-project V2 design: adult dark-haired Greek seer woman, purple and cream layered robes with gold borders, gold belts and arm jewellery, purple fabric and long skirt, gold and purple ornate circular staff head with central violet gem, sandals. First reference is canonical identity/costume authority; second if present is the prior static family seed. ACTION left-to-right: One oracle casting gesture: frame1 defensive ready stance with staff upright and free hand poised at waist, frame2 free hand coils gently inward and knees flex, frame3 free palm extends toward right while staff gem points upward, frame4 hand retracts toward guard. No portals, apparition, floating scene or large spell effects. CRITICAL FRAMING: zoom OUT: body from feet to head should occupy only55percent of cell height, not fill the cell. Head near30percent height, ground baseline85percent, fixed rear foot around40percent cell width. Leave wide transparent breathing room around all weapons/hair/cloth so NOTHING enters another cell; active weapon tip must stop before90percent of its own cell width. Same scale, face, costume, palette, materials and orthographic three-quarter side camera facingRIGHT for allframes. Same bottom ground anchor and planted rear foot; no independent recentering. Crisp detailed2D pixel-art illustration matching reference seed and readable at72px; not photographic or3D. First frame must be a clear playable combat guard, not a relaxed portrait. Each figure, equipment and all antialias pixels isolated on genuinely empty transparent alpha; do NOT draw white, grey, textured, smoky, gradient or checkerboard backdrop; no ground shadow, floor, frame borders, numbers, text, UI, enemy or scene. Keep actual primary equipment attached; independent prop exported separately. Animation is a candidate until frame stability and real motion are reviewed.",
+  "inputs": [
+    {
+      "src": "assets/continuous/combat-families/melantho_seer/reference-canon.png",
+      "sha256": "b326cf0f9f774fc0de73f4679ad108d4d48e3f67f739f2fafed095fd61213e3d"
+    },
+    {
+      "src": "assets/continuous/combat-families/melantho_seer/reference-seed.png",
+      "sha256": "de7e7319e3adf8a4a494ff867aa085c705782e450944b189fb5559e5a09670c4"
+    }
+  ]
+}

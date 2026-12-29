@@ -1,0 +1,18 @@
+{
+  "entryId": "ccf-nyra_vale-primary-sequence",
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "tool": "image_gen.imagegen",
+  "startedAt": "2026-12-29T13:11:23.877436+00:00",
+  "transparent_background": true,
+  "prompt": "Production2D combat sprite sequence for Nyra Vale, Neon Requiem V2. Create ONE WIDE HORIZONTAL strip, exactly FOUR equal square cells in ONE ROW, overall4:1 landscape canvas, requested2048x512. Each cell is ONE consecutive frame of the SAME character performing ONE brief attack, not4different designs or four illustrations. Canonical costume locks: medium brown skin, turquoise side-swept long hair with shaved temple and cyan/magenta implants, black highcollared coat with cyan trim and magenta lining, dark cropped tactical top, black utility trousers and straps, cyan-soled black boots, compact black/cyan cyberdeck. Use first supplied image as exact original-project identity/costume authority and second, when present, as family style/proportion seed. Action choreography left-to-right: Aiguille Fantôme: a small precise cyberdeck pulse gesture. Frame1: low ready crouch, cyberdeck supported near abdomen, other hand poised above its controls. Frame2: weight settles over planted rear foot as fingers pull back. Frame3: forward hand presses deck and extends a short palm gesture toward right, torso tilts slightly; no projectile or explosion baked in. Frame4: hand and torso settle back toward the initial guard. Keep device size constant. Camera is fixed orthographic three-quarter side view facing RIGHT in every frame. Equal scale, same face, costume, weapon, light and silhouette volume in all4frames. Ground baseline at86percent of cell height and rear foot anchor at45percent of cell width in each frame. Full head, feet, hair, cloth and whole weapon stay within each cell with safe8percent empty margin. All four frames share the SAME world scale and anchor; never recenter each pose independently. Detailed crisp2D pixel-art illustration matching reference seed, readable at72px height; clean controlled clusters and outline, no photo/3D toy style. Real transparent background through entire strip; no floor, cast-shadow plane, gridlines, text, frame numbers, labels, UI, scenery, enemy or extra figure. Keep equipment attached to natural hands in these poses; separate equipment export will be a different asset. The first frame must clearly be a playable battle guard rather than a relaxed portrait stance. Sequential frames should support guard→anticipation→active→recovery looping review; animation approval will require inspection.",
+  "inputs": [
+    {
+      "src": "assets/continuous/combat-families/nyra_vale/reference-canon.png",
+      "sha256": "8f14ea6f6daa0bd8dcb8dda860ac72549356fb520387ab970351781f7ce5255f"
+    },
+    {
+      "src": "assets/continuous/combat-families/nyra_vale/reference-seed.png",
+      "sha256": "05f530869de07e0c6035d5ce54f2d2fa1d1550a52dd49c0ccb6505dd38e0f47e"
+    }
+  ]
+}

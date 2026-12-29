@@ -1,0 +1,14 @@
+{
+  "entryId": "ccf-seraphine_meridius-primary-sequence",
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "tool": "image_gen.imagegen",
+  "startedAt": "2026-12-29T14:07:19.348287+00:00",
+  "transparent_background": true,
+  "prompt": "Edit ONLY the FIRST supplied existing four-frame character strip. Remove ONLY the painted white/grey/dark background, haze and scene shadow to actual fully transparent alpha0. Preserve all four complete figures, poses, costume details, weapons, colours and the existing grid as closely as possible. Do not redraw a studio background or replace it with black, white, smoky gradient or checkerboard. NO new scenery, body parts, effects, text or labels. This is a bounded background-removal edit of an existing generated original-project game sprite sequence. Native transparent PNG output with exactly the same four-frame layout and full figure containment. Keep edges clean without invented effects. No cropping or masking of weapon/body. The next output remains a technical candidate until RGBA and movement QA.",
+  "inputs": [
+    {
+      "src": "assets/continuous/combat-families/seraphine_meridius/combat-primary-sequence-attempt02.png",
+      "sha256": "976e22acd88b6be2d46dd6b5ce9f06a390e2328d1924e76f5fca0ef5cf2b680f"
+    }
+  ]
+}

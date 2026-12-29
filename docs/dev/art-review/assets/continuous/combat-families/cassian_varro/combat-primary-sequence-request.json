@@ -1,0 +1,18 @@
+{
+  "entryId": "ccf-cassian_varro-primary-sequence",
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "tool": "image_gen.imagegen",
+  "startedAt": "2026-12-29T13:11:23.753221+00:00",
+  "transparent_background": true,
+  "prompt": "Production2D combat sprite sequence for Cassian Varro, Imperium Aeternum V2. Create ONE WIDE HORIZONTAL strip, exactly FOUR equal square cells in ONE ROW, overall4:1 landscape canvas, requested2048x512. Each cell is ONE consecutive frame of the SAME character performing ONE brief attack, not4different designs or four illustrations. Canonical costume locks: short black hair and stubble, dark segmented Roman armour, ragged red cape and scarf, brown/gold belt and leather segmented skirt, dark bronze greaves and strapped sandals, short gladius and tall worn red curved scutum with gold rim and round boss. Use first supplied image as exact original-project identity/costume authority and second, when present, as family style/proportion seed. Action choreography left-to-right: Gladius de Ligne: one short guarded sword thrust. Frame1: grounded compact battle guard, scutum forward on left arm and gladius near right hip. Frame2: gladius draws back slightly behind shield while knees compress. Frame3: gladius thrusts toward right past shield edge, rear foot remains planted and shield does not change size. Frame4: gladius retracts and body returns toward guard. No foe, injury scene or large slash effect. Camera is fixed orthographic three-quarter side view facing RIGHT in every frame. Equal scale, same face, costume, weapon, light and silhouette volume in all4frames. Ground baseline at86percent of cell height and rear foot anchor at45percent of cell width in each frame. Full head, feet, hair, cloth and whole weapon stay within each cell with safe8percent empty margin. All four frames share the SAME world scale and anchor; never recenter each pose independently. Detailed crisp2D pixel-art illustration matching reference seed, readable at72px height; clean controlled clusters and outline, no photo/3D toy style. Real transparent background through entire strip; no floor, cast-shadow plane, gridlines, text, frame numbers, labels, UI, scenery, enemy or extra figure. Keep equipment attached to natural hands in these poses; separate equipment export will be a different asset. The first frame must clearly be a playable battle guard rather than a relaxed portrait stance. Sequential frames should support guard→anticipation→active→recovery looping review; animation approval will require inspection.",
+  "inputs": [
+    {
+      "src": "assets/continuous/combat-families/cassian_varro/reference-canon.png",
+      "sha256": "b8462b7fe0f131445ffb6fe1bb18d8f2302f06840dbe47969ecfd0a9ea45dbca"
+    },
+    {
+      "src": "assets/continuous/combat-families/cassian_varro/reference-seed.png",
+      "sha256": "c7e14a06be46bfc893298b0f748300c19ad81928d87b5b1fe2cd517eaf005c49"
+    }
+  ]
+}

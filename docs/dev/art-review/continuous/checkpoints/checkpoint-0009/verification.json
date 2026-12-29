@@ -1,0 +1,22 @@
+{
+  "scope": "Stopped production checkpoint integrity and ledger verification. No new gameplay integration, whole-game playthrough or automatic1:1 approval.",
+  "productionSha256": "e9c19186d431d66b28464ae10a58c5a6b479f3d05bbc2e630c14876c309eeed2",
+  "assetIntegrity": {
+    "filesVerified": 2213,
+    "gitCopiesVerified": 1012,
+    "lfsCopiesVerified": 438
+  },
+  "ledgerTests": {
+    "command": "python3 scripts/artReview/test_continuous_ledger.py",
+    "passed": 7,
+    "failed": 0
+  },
+  "primaryAndDefenseRatesChecked": true,
+  "currentBrowserRun": false,
+  "previousBrowserProof": "verification/continuous-checkpoint-0007/continuous-browser.json",
+  "mainGameFilesChangedInThisCheckpoint": false,
+  "preparedPickupHelper": "Dry-run only, three previously integrated items; no --write invocation.",
+  "fullPrebuildRunForThisCheckpoint": false,
+  "allWorkersAndGeneratorsStopped": true,
+  "sourceJournalsMatchFrozenCopies": true
+}

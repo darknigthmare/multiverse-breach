@@ -1,0 +1,22 @@
+{
+  "entryId": "ccf-noble_six-primary-sequence",
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "tool": "image_gen.imagegen",
+  "startedAt": "2026-12-29T16:04:12.728411+00:00",
+  "transparent_background": true,
+  "prompt": "Bounded SOURCE-GEOMETRY correction of FIRST existing four-phase NobleSix combat sheet. SECOND is original Reach armored character model; THIRD is newly qualified complete official Bungie M392DMR weapon render. Keep exactly same character, helmet, armor, palette, FOUR poses,2x2positions and body scale; change ONLY incorrect generic rifle in allfour cells into exact M392DMR shown in THIRD source. Exact THIRD source is Bungie HaloReach M392DMR press-kit render: bullpup rear box receiver and magazine BEHIND pistol grip, enclosed rectangular trigger-guard loop, thick angular rear housing without separate conventional rifle stock, compact optical scope above rear receiver, long vented foregrip/front housing, thin forward barrel with raised front sight and paired small lamp cylinders below front. Dark gunmetal and tiny source red accents only. No conventional magazine in front of grip, AR15 stock, invented ammunition or mechanism cutaway. Weapon faces RIGHT naturally with character, both gloved hands correctly attached to actual grip/foregrip in each phase. Do not change body pose or add a new action. Complete native transparent PNG, truly alpha0 empty outside existing figures, no backdrop/panels/gridlines/shadow, no projectile or flash. Whole weapon contained within each own cell. Old source and tool receipt preserved; corrected proposal still requires source/motion QA.",
+  "inputs": [
+    {
+      "src": "assets/continuous/combat-families/noble_six/combat-primary-sequence.png",
+      "sha256": "2644af7669af3b0a12546dffb0e7f138025e43923f82d610317dba898e48fc87"
+    },
+    {
+      "src": "assets/continuous/combat-families/noble_six/reference-canon-1.png",
+      "sha256": "32eb0f666f21192e31e5b86cc36b9a90f5ef2788d0e410c925b3c159fa593e02"
+    },
+    {
+      "src": "assets/continuous/combat-families/noble_six/reference-dmr-official-press-render.png",
+      "sha256": "614f1aa6d4b33d66aa292155e3e87a9ea81be03714774fb28d503d63b135e125"
+    }
+  ]
+}

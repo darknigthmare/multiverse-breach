@@ -1,0 +1,578 @@
+{
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "updatedAtUtc": "2026-12-29T16:13:44.689187+00:00",
+  "scope": "Limited actual source research, not a claim that no image exists elsewhere. HTTP barriers are source-access results, not provider image refusals. No protected audio/video fetched.",
+  "cases": [
+    {
+      "universe": "Soul Calibur",
+      "subjects": [
+        "Nightmare Soulcalibur"
+      ],
+      "matchedActorKeys": [
+        "[\"Soul Calibur\",\"name:Nightmare Soulcalibur\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Edition conflict: article calls depicted model SoulcaliburIII, while original image File provenance links IMDbtt1273234, independently mapped to SoulcaliburIV. No exact-edition qualification or generation.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-nightmare.source.txt",
+          "sha256": "afb49ee9f44563614d72ba9e46a81494db88e0eb14bc1db70649b182072be088",
+          "bytes": 165339,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Nightmare_(Soulcalibur)"
+        },
+        {
+          "src": "assets/continuous/missing/source-research/deferred-nightmare-provenance.source.txt",
+          "sha256": "c08d0968649b8f45e92047205f780693ba5eadbdb6e2e971bf7886348314f21a",
+          "bytes": 76126,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/File:SiegfriedNightmare.png"
+        },
+        {
+          "src": "assets/continuous/missing/source-research/deferred-sc2.source.txt",
+          "sha256": "1cd12e5df1af478a1e662ced429295f840934c2950fd15300ed9269b005b093a",
+          "bytes": 378489,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Soulcalibur_II"
+        },
+        {
+          "src": "assets/continuous/missing/source-research/deferred-sc3.source.txt",
+          "sha256": "5f0a23947ff050b08e283656b7938283cb9c3d9bf2d99e01fdd1049e8f9f9745",
+          "bytes": 186497,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Soulcalibur_III"
+        },
+        {
+          "src": "assets/continuous/missing/source-research/deferred-sc4.source.txt",
+          "sha256": "284469f7087b13dd2200b2902a6d0e4d5c566e6df4ba62b159e8414b0353f026",
+          "bytes": 256762,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Soulcalibur_IV"
+        },
+        {
+          "src": "assets/continuous/missing/source-research/deferred-nightmare-source.png",
+          "sha256": "ca8f64372c41a3376e75ad949cd4aec141b028ae0d9f98681d8dcd08cb42ae26",
+          "bytes": 139337,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": null,
+          "pageUrl": "https://en.wikipedia.org/wiki/File:SiegfriedNightmare.png",
+          "originLimit": "Exact downloaded image URL not retained in original fetch record; do not infer URL from File title. Not a generation input."
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "The Lord of the Rings",
+      "subjects": [
+        "Balrog of Moria"
+      ],
+      "matchedActorKeys": [
+        "[\"The Lord of the Rings\",\"name:Balrog of Moria\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Actual PeterJackson2001 movie image shows head only, no full body. Separate DurinsBane.jpg is MarkusRoncke fan art, NOT an official film statue: local filename balrog-statue-source.jpg is misleading historical download label and conveys no authority. Fan art rejected as film body source.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-balrog.source.txt",
+          "sha256": "255d5f54c671d1a35e5e02ba705885650713b1664b18b8b6608dd4bc86023aec",
+          "bytes": 411818,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Balrog"
+        },
+        {
+          "src": "assets/continuous/missing/source-research/deferred-balrog-film-source.png",
+          "sha256": "e3b97e7c6da598b57885a1abe254146e559bce8398cce5821c087a0b206ea817",
+          "bytes": 131573,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://upload.wikimedia.org/wikipedia/en/7/7f/Balrog500ppx.png"
+        },
+        {
+          "src": "assets/continuous/missing/source-research/deferred-balrog-statue-source.jpg",
+          "sha256": "5c61a44e56ccc7ab0babe56ce04634bcf3cbe2354502fde2b24bfad997faa64e",
+          "bytes": 283496,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Durin%27s_Bane.jpg"
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "Cyberpunk",
+      "subjects": [
+        "Adam Smasher"
+      ],
+      "matchedActorKeys": [
+        "[\"Cyberpunk\",\"name:Adam Smasher\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Retrieved Cyberpunk2077 article depicts V/box art and scenes, no independently named Smasher body.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-adam.source.txt",
+          "sha256": "504db1a1cc8d16a121c9d9cb432c2b53bf349824c40a6e7a7522f3659de37f23",
+          "bytes": 1762474,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Cyberpunk_2077"
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "Breaking Bad",
+      "subjects": [
+        "Tuco Salamanca"
+      ],
+      "matchedActorKeys": [
+        "[\"Breaking Bad\",\"name:Tuco Salamanca\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Retrieved character list contains real-event portrait of actor RaymondCruz, not Tuco in costume; rejected as costume source.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-tuco.source.txt",
+          "sha256": "310fc9d4278a701e67178f90e68e993c45a46053b6e0d6cea22688384a4fdab2",
+          "bytes": 1325191,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/List_of_characters_in_the_Breaking_Bad_franchise#Tuco_Salamanca"
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "Metal Gear",
+      "subjects": [
+        "Vamp Immortal Striker"
+      ],
+      "matchedActorKeys": [
+        "[\"Metal Gear\",\"name:Vamp Immortal Striker\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Retrieved character page/list has cast composition, no independently qualified full Vamp model/version.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-vamp.source.txt",
+          "sha256": "7280a39fa4dc2c475e6741391d42441533ed53da26c4e3f3e03e491fc4e29cb6",
+          "bytes": 1114871,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Characters_of_the_Metal_Gear_series#Vamp"
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "Fallout",
+      "subjects": [
+        "Liberty Prime Malfunction",
+        "Rogue Liberty Prime Mech"
+      ],
+      "matchedActorKeys": [
+        "[\"Fallout\",\"name:Liberty Prime Malfunction\"]",
+        "[\"Fallout\",\"name:Rogue Liberty Prime Mech\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Fallout3 article has no qualified image of named robot. Malfunction/Rogue are encounter labels, not documented canonical visual variants.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-libertyprime.source.txt",
+          "sha256": "958c98be80033f0dd178931cf92bc595f9d3b39ac3fa60b19f26f88a43e33520",
+          "bytes": 658479,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Fallout_3"
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "Fallout",
+      "subjects": [
+        "Deathclaw Matriarch",
+        "Alpha Deathclaw Beast"
+      ],
+      "matchedActorKeys": [
+        "[\"Fallout\",\"name:Deathclaw Matriarch\"]",
+        "[\"Fallout\",\"name:Alpha Deathclaw Beast\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Base Fallout4 Deathclaw image is not evidence for Alpha/Matriarch variants. Variant-specific source not qualified; no image request.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-deathclaw.source.txt",
+          "sha256": "fe0834426886caa2eea6cd9ebbcce00be29051b8fba8a4f419114a14221520a4",
+          "bytes": 177269,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Deathclaw"
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "Guilty Gear",
+      "subjects": [
+        "Justice (Slayer Gear)",
+        "Justice Gear Core"
+      ],
+      "matchedActorKeys": [
+        "[\"Guilty Gear\",\"name:Justice (Slayer Gear)\"]",
+        "[\"Guilty Gear\",\"name:Justice Gear Core\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Retrieved character-list page has no individual version-qualified Justice depiction.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-justice.source.txt",
+          "sha256": "0f52e6c4d545f0c962e19c5f8a66f7744eb4885225e56f28623bfdfb41895e58",
+          "bytes": 527320,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/List_of_Guilty_Gear_characters#Justice"
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "BlazBlue",
+      "subjects": [
+        "Hazama Evil Agent"
+      ],
+      "matchedActorKeys": [
+        "[\"BlazBlue\",\"name:Hazama Evil Agent\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Retrieved Hazama name/disambiguation page does not qualify game-character model.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-hazama.source.txt",
+          "sha256": "82b367386e1472d7626910e4e3762d5d2ef9af688c3421e48b6ef948836ad27b",
+          "bytes": 61831,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Hazama"
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "BlazBlue",
+      "subjects": [
+        "Terumi Azure Ghost"
+      ],
+      "matchedActorKeys": [
+        "[\"BlazBlue\",\"name:Terumi Azure Ghost\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Retrieved cast collage does not qualify individual Terumi model or AzureGhost encounter appearance.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-terumi.source.txt",
+          "sha256": "674a6e330138064f3ac0b0713f77d851c7ee66f7b57e840201f4a3946c450444",
+          "bytes": 493304,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/List_of_BlazBlue_characters#Yuuki_Terumi"
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "Ben 10",
+      "subjects": [
+        "Vilgax",
+        "Vilgax Omnitrix Override"
+      ],
+      "matchedActorKeys": [
+        "[\"Ben 10\",\"name:Vilgax\"]",
+        "[\"Ben 10\",\"name:Vilgax Omnitrix Override\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Retrieved character-list page has no qualified individual Vilgax depiction/version.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-vilgax.source.txt",
+          "sha256": "1642213e9c29d894900882b95c60e00232c21899fa568fb406c04c287e2db24c",
+          "bytes": 260117,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/List_of_Ben_10_characters#Vilgax"
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "Blade Runner",
+      "subjects": [
+        "Roy Batty"
+      ],
+      "matchedActorKeys": [
+        "[\"Blade Runner\",\"name:Roy Batty\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Retrieved film-character list has no individual in-costume named Batty model.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-roybatty.source.txt",
+          "sha256": "82b81a81d8197a2b0adfd380d0050d10db667aa8c44732ef18712622e00db57c",
+          "bytes": 275845,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/List_of_Blade_Runner_characters#Roy_Batty"
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "Twisted Metal",
+      "subjects": [
+        "Calypso"
+      ],
+      "matchedActorKeys": [
+        "[\"Twisted Metal\",\"name:Calypso\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Retrieved game page has logo/other imagery, no qualified Calypso body/model.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-calypso.source.txt",
+          "sha256": "958e13c85296bd8a225d95a65edcb1cdd5bc7c71208c7eb7942c7fac3ec57e1e",
+          "bytes": 243983,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Twisted_Metal#Calypso"
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "Soul Calibur",
+      "subjects": [
+        "Inferno",
+        "Inferno Soul Edge Avatar"
+      ],
+      "matchedActorKeys": [
+        "[\"Soul Calibur\",\"name:Inferno\"]",
+        "[\"Soul Calibur\",\"name:Inferno Soul Edge Avatar\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Retrieved cast collage has no independent edition-qualified Inferno model.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-inferno.source.txt",
+          "sha256": "4d61801902a442da85fd569451df55de28b2290fac7105b206b3e2daeaf2c528",
+          "bytes": 1220297,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Characters_of_the_Soulcalibur_series#Inferno"
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "Star Wars",
+      "subjects": [
+        "Stormtrooper Patrol",
+        "Stormtrooper Squad",
+        "Stormtrooper Fireteam"
+      ],
+      "matchedActorKeys": [
+        "[\"Star Wars\",\"name:Stormtrooper Patrol\"]",
+        "[\"Star Wars\",\"name:Stormtrooper Squad\"]",
+        "[\"Star Wars\",\"name:Stormtrooper Fireteam\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Article images depict FirstOrder park costumes/cosplayers, not a classic Imperial production model. Official databank access403; no bypass used.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-stormtrooper.source.txt",
+          "sha256": "bc736e9da3853176801b5c240f7a0ce7b60a90443001b5d9c5a4b7cd4885277b",
+          "bytes": 504121,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Stormtrooper_(Star_Wars)"
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "Harry Potter",
+      "subjects": [
+        "Dementor",
+        "Dementor Patrol"
+      ],
+      "matchedActorKeys": [
+        "[\"Harry Potter\",\"name:Dementor\"]",
+        "[\"Harry Potter\",\"name:Dementor Patrol\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Retrieved magical-creature page has no individual Dementor model.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-dementor.source.txt",
+          "sha256": "d2770f1d97461cf5d9f87e5712cd9d5d9adac50b9381952b7fbbc9647c5b10a2",
+          "bytes": 300160,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Magical_creatures_in_Harry_Potter#Dementor"
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "Doom",
+      "subjects": [
+        "Cyberdemon Lord"
+      ],
+      "matchedActorKeys": [
+        "[\"Doom\",\"name:Cyberdemon Lord\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Retrieved game article contains no Cyberdemon model; other wiki access403, no bypass.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-cyberdemon.source.txt",
+          "sha256": "a25ca91bdf641eda39dd7e3d381423784f6b1b5ce98d89ac93e3a45807123876",
+          "bytes": 853433,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Doom_(1993_video_game)"
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "Doom",
+      "subjects": [
+        "Spider Mastermind Mother",
+        "Spider Mastermind Core"
+      ],
+      "matchedActorKeys": [
+        "[\"Doom\",\"name:Spider Mastermind Mother\"]",
+        "[\"Doom\",\"name:Spider Mastermind Core\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Photographed physical prototype has three supports, not proof of final game spider geometry. Reject as exact final-body authority.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-cyberdemon.source.txt",
+          "sha256": "a25ca91bdf641eda39dd7e3d381423784f6b1b5ce98d89ac93e3a45807123876",
+          "bytes": 853433,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Doom_(1993_video_game)"
+        },
+        {
+          "src": "assets/continuous/missing/source-research/deferred-spider-mastermind-source.jpg",
+          "sha256": "7435a0f644af26c6ac76268cbfe4bbe5e61e6c35d38d9c5c2ab35674c6fa567c",
+          "bytes": 47920,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": null,
+          "pageUrl": "https://en.wikipedia.org/wiki/File:Spider_Mastermind_model.jpg",
+          "originLimit": "Exact original-vs-thumbnail image URL not retained in original fetch record. Not a generation input."
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "Tekken",
+      "subjects": [
+        "True Ogre Ancient Form"
+      ],
+      "matchedActorKeys": [
+        "[\"Tekken\",\"name:True Ogre Ancient Form\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Retrieved Ogre article contains only broad cast collage; no independently qualified individual TrueOgre model/edition.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-ogre.source.txt",
+          "sha256": "ed6231b02e83653e2a65ef01d3306b2e82aa6656cc60d32042fe315890eef9b7",
+          "bytes": 1450776,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Characters_of_the_Tekken_series#Ancient_Ogre/True_Ogre"
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "Minecraft",
+      "subjects": [
+        "Ender Dragon"
+      ],
+      "matchedActorKeys": [
+        "[\"Minecraft\",\"name:Ender Dragon\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Wikipedia page retrieved lacks actual dragon model. Official Minecraft article source request403; no alias/proxy/DNS bypass attempted.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-ender-dragon.source.txt",
+          "sha256": "7fab03a662fc7487185bc2bbfc1e0849ac7631ac1e3357e1933876e86d87b95e",
+          "bytes": 1940560,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": "https://en.wikipedia.org/wiki/Minecraft#Dimensions"
+        },
+        {
+          "src": "assets/continuous/missing/source-research/deferred-new-ygo-minecraft-fetch.json",
+          "sha256": "c9abec4ccb9998884006568cce38c1354d9587bcc5d98e5767a972eae084f672",
+          "bytes": 4945,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": null,
+          "scope": "Research request log includes actual source URLs and HTTP errors; no external image falsely claimed downloaded."
+        }
+      ],
+      "imageGenerationAttempted": false
+    },
+    {
+      "universe": "Yu-Gi-Oh",
+      "subjects": [
+        "Summoned Skull",
+        "Celtic Guardian Warrior",
+        "Obelisk The Tormentor God",
+        "Harpie Lady Trio"
+      ],
+      "matchedActorKeys": [
+        "[\"Yu-Gi-Oh\",\"name:Celtic Guardian Warrior\"]",
+        "[\"Yu-Gi-Oh\",\"name:Summoned Skull\"]",
+        "[\"Yu-Gi-Oh\",\"name:Harpie Lady Trio\"]",
+        "[\"Yu-Gi-Oh\",\"name:Obelisk The Tormentor God\"]"
+      ],
+      "status": "deferred-source-unqualified",
+      "reason": "Official named card pages accessible, but their actual card-image CDN403 and independent public card-data API403. Text/title alone is not visual qualification. HarpieLadySisters is possible canonical mapping for Trio, not silently certified.",
+      "evidence": [
+        {
+          "src": "assets/continuous/missing/source-research/deferred-summoned-skull.source.txt",
+          "sha256": "e55a65e8a9279843d95375f03f71748b734b97a5b97b9c673e8336ebc3552db5",
+          "bytes": 32466,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": null
+        },
+        {
+          "src": "assets/continuous/missing/source-research/deferred-celtic-guardian.source.txt",
+          "sha256": "b384ec1875d9f88d6eae88251a289212520cdf9dde3131cf9111eebf8fd3ac49",
+          "bytes": 30213,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": null
+        },
+        {
+          "src": "assets/continuous/missing/source-research/deferred-obelisk.source.txt",
+          "sha256": "cf6a0cdc82b88be08bc4acd1ea695a134c765f6d7512a536822b2ccbf9b55820",
+          "bytes": 33584,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": null
+        },
+        {
+          "src": "assets/continuous/missing/source-research/deferred-harpie-lady-sisters.source.txt",
+          "sha256": "fa77a03c693b0380a1b81d969714d4f6a7abea5f8ff7dd8b5715b75562a96d70",
+          "bytes": 27570,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": null
+        },
+        {
+          "src": "assets/continuous/missing/source-research/deferred-ygo-official-images.json",
+          "sha256": "794ae90068f2da8067561fdc38d186fe8ce1764b3e459f970e47111d3bf31b4b",
+          "bytes": 601,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": null,
+          "scope": "Research request log includes actual source URLs and HTTP errors; no external image falsely claimed downloaded."
+        },
+        {
+          "src": "assets/continuous/missing/source-research/deferred-ygopro-evidence.json",
+          "sha256": "6f8f3b7f4bfa7904695701d3f248cffed348be253d031ae24297949596c3a832",
+          "bytes": 800,
+          "provenance": "External research raw bytes, no Git-origin claim.",
+          "url": null,
+          "scope": "Research request log includes actual source URLs and HTTP errors; no external image falsely claimed downloaded."
+        }
+      ],
+      "imageGenerationAttempted": false
+    }
+  ],
+  "matchedDeferredTargets": 33
+}

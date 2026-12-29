@@ -1,0 +1,14 @@
+{
+  "id": "oc-prop-pirate_leviathan_hook",
+  "tool": "image_gen.imagegen",
+  "toolInput": {
+    "prompt": "Create ONE isolated2D game pickup/equipment sprite of Crochet de tendon du Léviathan from The Crownless Sea. The supplied exact projectV2 illustration is the authority for this existing object. One complete bone/red curved hook with serrated inner edge, dark wrapped handle, blue inset, lower metal ring and attached dangling chains/charms and red fabric. Preserve whole hook tip and handle. Remove separate wooden display planks, ocean and ships. Keep the original crisp pixel-art clusters, thin dark contours, palette and near-orthographic source angle. Remove external background, distant scenery, cast shadow and ONLY display/floor elements explicitly excluded above; retain any integral object base, ring, cradle or container specified above. Render ONLY the named complete object; do not remove integral handles, cables, glass or connectors. Do not copy scenery or invent hidden back surfaces. No wearer, hand, mannequin, character, duplicate, added caption, label, border or UI. Keep existing in-object engraved/printed patterns as viewed, without new writing. Whole object must be a small centered sprite: longest dimension at most60percent of the canvas, with at least20percent completely empty zero-alpha margin on every side. Do not zoom to fill the canvas or auto-crop the transparent border. Genuine transparentPNG1024x1024. This is a separate prop proposal, not a new character, new illustration scene or functional engineering diagram.",
+    "referenced_image_paths": [
+      "/tmp/MB-art/docs/dev/art-review/assets/continuous/oc-props/sources/crownless_sea/pirate_leviathan_hook.png"
+    ],
+    "transparent_background": true
+  },
+  "response": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID c1cc7f3c-8cb7-4e58-ac25-c55423694451. safety_violations=[illicit].\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"illicit\\\"\\n      ]\\n    }\\n  }\\n}\")",
+  "classification": "provider-refusal-no-retry",
+  "providerRefusal": true
+}

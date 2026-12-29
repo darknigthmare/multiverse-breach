@@ -1,0 +1,18 @@
+{
+  "entryId": "ccf-aurelia_marcellina-primary-sequence",
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "tool": "image_gen.imagegen",
+  "startedAt": "2026-12-29T13:11:23.905605+00:00",
+  "transparent_background": true,
+  "prompt": "Production2D combat sprite sequence for Aurelia Marcellina, Imperium Aeternum V2. Create ONE WIDE HORIZONTAL strip, exactly FOUR equal square cells in ONE ROW, overall4:1 landscape canvas, requested2048x512. Each cell is ONE consecutive frame of the SAME character performing ONE brief attack, not4different designs or four illustrations. Canonical costume locks: ivory veil and flowing layered robe with narrow red/gold borders, brown hair and gold headpiece, red sash and ornate gold belt, strapped sandals, tall gold-tipped ritual spear with red ribbons and shallow bronze flame bowl. Use first supplied image as exact original-project identity/costume authority and second, when present, as family style/proportion seed. Action choreography left-to-right: Lance du Foyer: one restrained spear thrust while protecting the ritual bowl. Frame1: compact defensive stance, knees softly flexed, bowl kept level near torso and spear held ready. Frame2: spear hand and shoulder draw back slightly while bowl remains stable. Frame3: spear projects toward right in a clear short thrust with front-foot extension, rear foot fixed. Frame4: spear returns toward guard and cloth settles. Keep small bowl flame calm, no fireball or full scene. Camera is fixed orthographic three-quarter side view facing RIGHT in every frame. Equal scale, same face, costume, weapon, light and silhouette volume in all4frames. Ground baseline at86percent of cell height and rear foot anchor at45percent of cell width in each frame. Full head, feet, hair, cloth and whole weapon stay within each cell with safe8percent empty margin. All four frames share the SAME world scale and anchor; never recenter each pose independently. Detailed crisp2D pixel-art illustration matching reference seed, readable at72px height; clean controlled clusters and outline, no photo/3D toy style. Real transparent background through entire strip; no floor, cast-shadow plane, gridlines, text, frame numbers, labels, UI, scenery, enemy or extra figure. Keep equipment attached to natural hands in these poses; separate equipment export will be a different asset. The first frame must clearly be a playable battle guard rather than a relaxed portrait stance. Sequential frames should support guard→anticipation→active→recovery looping review; animation approval will require inspection.",
+  "inputs": [
+    {
+      "src": "assets/continuous/combat-families/aurelia_marcellina/reference-canon.png",
+      "sha256": "49ecbbb631fc3b3e12a093f2d744b1bab88aa7369525779bd9b68a5cff328824"
+    },
+    {
+      "src": "assets/continuous/combat-families/aurelia_marcellina/reference-seed.png",
+      "sha256": "920b38ff36bbdfe9bdb62b3e1e46270caed7280571c5bcbb368757c2fa659ac6"
+    }
+  ]
+}

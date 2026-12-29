@@ -46,11 +46,23 @@ def read_live(path):
 def events(row):
     history = row.get('generationEvents') or row.get('attempts') or row['generation'].get('events') or []
     if history:
-        return history
+        receipts = list(history)
     # Stage journals retain prior native attempts separately from the current one.
-    if row.get('candidateHistory'):
-        return [*row['candidateHistory'], {'generation': row['generation'], 'candidate': row.get('candidate')}]
-    return [{'generation': row['generation'], 'candidate': row.get('candidate')}]
+    elif row.get('candidateHistory'):
+        receipts = [*row['candidateHistory'], {'generation': row['generation'], 'candidate': row.get('candidate')}]
+    else:
+        receipts = [{'generation': row['generation'], 'candidate': row.get('candidate')}]
+    # Input-read failures have their own stage history and produce no PNG.
+    # Count them as finished calls even when an exact technical retry succeeds.
+    def key(event):
+        g = event.get('generation') or event
+        return (g.get('status'), g.get('startedAtUtc') or g.get('startedAt'), g.get('completedAtUtc') or g.get('completedAt'))
+    seen = {key(event) for event in receipts}
+    for event in row.get('technicalAttemptHistory', []):
+        if key(event) not in seen:
+            receipts.append(event)
+            seen.add(key(event))
+    return receipts
 
 
 def generation(event):

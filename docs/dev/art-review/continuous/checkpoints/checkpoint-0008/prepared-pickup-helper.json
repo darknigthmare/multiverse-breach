@@ -1,0 +1,53 @@
+{
+  "mode": "dry-run",
+  "pickups": 3,
+  "output": "/tmp/MB-art/src/game/originalPickupSprites.generated.json",
+  "sha256": "fe25f861702fa2339de44e54d580b3cd574852633be007adece2b9a57fd5efe0",
+  "scope": "Review-gated candidate registration, source-rect runtime framing only; no1:1 approval, native files unchanged.",
+  "assets": {
+    "neon_nullchip": {
+      "universe": "Neon Requiem",
+      "illustration": "/images/oc-worlds/v2/neon_requiem/items/neon_nullchip.png",
+      "sprite": "/sprites/original-items/v2/neon-requiem/neon_nullchip.png",
+      "sha256": "7a001bc1994d208b5bb20b7361012e07860f3583fe11f3f40d5de18f753b45fc",
+      "sourceRect": {
+        "x": 63,
+        "y": 90,
+        "width": 1129,
+        "height": 1094
+      },
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    "neon_trauma_gel": {
+      "universe": "Neon Requiem",
+      "illustration": "/images/oc-worlds/v2/neon_requiem/items/neon_trauma_gel.png",
+      "sprite": "/sprites/original-items/v2/neon-requiem/neon_trauma_gel.png",
+      "sha256": "d5dae66ff1c88500e5e22bc42f09258732016ab7da0194c0ed4bd5bba446b2b8",
+      "sourceRect": {
+        "x": 115,
+        "y": 38,
+        "width": 1086,
+        "height": 1215
+      },
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    },
+    "neon_emp_capsule": {
+      "universe": "Neon Requiem",
+      "illustration": "/images/oc-worlds/v2/neon_requiem/items/neon_emp_capsule.png",
+      "sprite": "/sprites/original-items/v2/neon-requiem/neon_emp_capsule.png",
+      "sha256": "8123171b758dc63d084b1fe1ed040fbfee0ff24a541f1ac82f1a0cbe119d4674",
+      "sourceRect": {
+        "x": 51,
+        "y": 124,
+        "width": 1203,
+        "height": 1064
+      },
+      "sourceWidth": 1254,
+      "sourceHeight": 1254
+    }
+  },
+  "verificationScope": "Dry-run of the previously prepared helper with the three already-reviewed pickups. No --write invocation; no new game integration.",
+  "helperSha256": "9901fa2e9e3601299131151234b93c746acda9dad4b2224ee18371971f4ce4ac"
+}

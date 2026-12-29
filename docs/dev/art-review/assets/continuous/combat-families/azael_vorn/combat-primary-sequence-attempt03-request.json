@@ -1,0 +1,14 @@
+{
+  "entryId": "ccf-azael_vorn-primary-sequence",
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "tool": "image_gen.imagegen",
+  "startedAt": "2026-12-29T15:05:48.029416+00:00",
+  "transparent_background": true,
+  "prompt": "Background removal edit of supplied ORIGINAL PROJECT four-figure combat sheet. Keep exactly the four existing red-skinned horned Azael figures and their swords, their pixel positions and pose order. Delete every white rectangular panel, pale checker pattern, grey separator line and haze surrounding those figures. Those panels are BACKGROUND to remove, not part of any sprite or required grid. Return only the four complete figures floating in true empty transparent alpha0 canvas; the2x2arrangement means positions only, with NO panel or divider. Preserve clean opaque/semitransparent figure edge pixels but no grey or white rectangular backdrop. Do not add a floor, shadow, black canvas, checkerboard or new drawing. This is a technical transparency correction of a non-refused existing sprite proposal, not new content or new action. Complete native transparent PNG, same four poses and full sword tips.",
+  "inputs": [
+    {
+      "src": "assets/continuous/combat-families/azael_vorn/combat-primary-sequence-attempt02.png",
+      "sha256": "6f30ec007e5959ffe8c76bf45dfba07f3779f8b41b3bc4e73dfd39dc680ae533"
+    }
+  ]
+}

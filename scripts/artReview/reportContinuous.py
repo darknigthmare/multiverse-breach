@@ -14,7 +14,8 @@ def run(identity,bible_only=False):
     original=[r for r in available if r.get('classification')=='existing-raster-combat-pose-study']
     original_plan=json.loads((GALLERY/'continuous/checkpoints/checkpoint-0001/combat-families.json').read_text())
     original_ids={r['actorId'] for r in original_plan['entries']}
-    sequences=[r for r in available if r['lane']=='combat-families' and r['category']=='sprite' and r.get('actorId') in original_ids]
+    sequences=[r for r in available if r['lane']=='combat-families' and r['category']=='sprite' and r.get('actorId') in original_ids and r['id'].endswith('-primary-sequence')]
+    defenses={r['actorId'] for r in available if r['lane']=='combat-families' and r.get('actorId') in original_ids and r['id'].endswith('-defense-sequence')}
     props=[r for r in available if r['lane']=='combat-families' and r['category']=='prop' and r.get('actorId') in original_ids]
     pairs=len({r['actorId'] for r in sequences}&{r['actorId'] for r in props if r['id'].endswith('-primary-equipment')})
     stage=[r for r in available if r['lane']=='stages']
@@ -22,6 +23,7 @@ def run(identity,bible_only=False):
     technical=[r for r in available if r.get('technical',{}).get('trueAlphaPassed') is False]
     stats=[('Registre des acteurs runtime',4937,4937),('Registre des quartiers',525,525),('Gardes candidates pour les rasters absents',len(missing),1469),('Menaces originales avec nouvelle garde',len(original),180),('Héros originaux avec séquence primaire candidate',len(sequences),60),('Équipements séparés produits',len(props),sum(r['lane']=='combat-families' and r['category']=='prop' and r.get('actorId') in original_ids for r in rows)),('Couches candidates des familles en file',len(stage),sum(r['lane']=='stages' for r in rows)),('Quartiers avec fidélité entière approuvée',0,525)]
     stats.insert(5,('Héros originaux avec planche et équipement primaire',pairs,60))
+    stats.insert(6,('Héros originaux avec séquence de défense candidate',len(defenses),60))
     stats[-1]=('Quartiers entiers approuvés dans ce chantier',0,525)
     props_plan=[r for r in rows if r['lane']=='oc-props']
     if props_plan:

@@ -1,0 +1,28 @@
+{
+  "reason": "The generated form2 has copied form1 and omitted the TWO broad mint/light-green crest blades on the forehead.",
+  "prompt": "Bounded quality correction of the successful original-project2D sprite in attachment1. Attachment2 is the exact authoritative project Canvas reference for this form. Add exactly the TWO broad pointed mint crest plates visible on the forehead in reference2, in addition to the existing two thin antenna rods. These are form2 plates, not an extra antenna pair. Match the shape and placement of those two crest plates in the exact engine reference. Retain all four wings, four wing roundels, one central orange eye, original metal colors, same pose and proportions. No gold halo in form2. Preserve crisp2D game shading and the entire current figure centrally framed. True transparent zero-alpha background and16percent padding, no floor, ellipse, text, scenery, spray or opaque matte. Preserve all unrelated details. This is a material/model-detail correction, not a new character, new pose or animation.",
+  "references": [
+    {
+      "src": "assets/continuous/procedural/procedural-hunt-signal-phase2-candidate.png",
+      "sha256": "297c6271800f871902cecfa250ade8c32b08130698ab6ee1e80adf889a28c19e",
+      "bytes": 692296,
+      "width": 1254,
+      "height": 1254,
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1273288,
+      "originalToolPngPreserved": true,
+      "role": "successful-output-quality-edit-target"
+    },
+    {
+      "src": "assets/continuous/procedural/hunt-signal-phase2-renderer-reference.png",
+      "sha256": "a4e10092364d26f598dc737553d8ae405ab94017e4e969d510feadb353adc01d",
+      "width": 1024,
+      "height": 1024,
+      "method": "Exact existing Canvas renderer at time0, tier0, neutral state; QA reference only.",
+      "role": "exact-engine-source-authority"
+    }
+  ]
+}

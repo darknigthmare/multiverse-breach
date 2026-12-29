@@ -1,0 +1,18 @@
+{
+  "entryId": "ccf-cassian_varro-primary-sequence",
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "tool": "image_gen.imagegen",
+  "startedAt": "2026-12-29T14:33:52.929582+00:00",
+  "transparent_background": true,
+  "prompt": "Edit the FIRST supplied existing four-frame combat sequence. Preserve the same original-project character identity, four consecutive poses, costume, weapon geometry, colours and pixel-art style, using second canonical portrait solely to restore any previously cropped weapon end. Reflow it into TWO columns by TWO rows on a landscape1536x1024 PNG, row-major guard/anticipation/active/recovery. Uniformly zoom out ALL four figures so WHOLE long weapon, cloth and hair stay inside each own cell with at least12percent clear empty margin; no tip crosses any cell, no detached fragment in adjacent frame. Same scale and ground anchor in every cell. Do not invent extra pose, shorten weapon, hide a clipped portion, add effects or change anatomy. Genuine transparent alpha0 background with no painted white/grey/dark haze, floor, shadow, checkerboard, gridlines, text, frame labels or scenery. This is one bounded technical reflow/containment correction, still unvalidated animation.",
+  "inputs": [
+    {
+      "src": "assets/continuous/combat-families/cassian_varro/combat-primary-sequence-attempt02.png",
+      "sha256": "d6afa6c4e3ad53ca9b2bcc774f598c10b88f992d5c364d05848acda88e5d3a35"
+    },
+    {
+      "src": "assets/continuous/combat-families/cassian_varro/reference-canon.png",
+      "sha256": "b8462b7fe0f131445ffb6fe1bb18d8f2302f06840dbe47969ecfd0a9ea45dbca"
+    }
+  ]
+}

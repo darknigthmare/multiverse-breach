@@ -1,0 +1,14 @@
+{
+  "supersededBy": "checkpoint-0009",
+  "scope": "Call accounting only; native images and source journals remain unchanged.",
+  "reason": "The separate technicalAttemptHistory for the RomanForum input-read error was omitted by the original event reducer. It is a finished technical failure, not an active image request.",
+  "before": {
+    "technicalFailedCalls": 1,
+    "inFlightCalls": 1
+  },
+  "corrected": {
+    "technicalFailedCalls": 2,
+    "inFlightCalls": 0
+  },
+  "newArtGeneratedForCorrection": false
+}

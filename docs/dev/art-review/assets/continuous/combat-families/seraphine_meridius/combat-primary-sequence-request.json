@@ -1,0 +1,18 @@
+{
+  "entryId": "ccf-seraphine_meridius-primary-sequence",
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "tool": "image_gen.imagegen",
+  "startedAt": "2026-12-29T13:11:23.824138+00:00",
+  "transparent_background": true,
+  "prompt": "Production2D combat sprite sequence for Seraphine Meridius, Meridian Clockwork V2. Create ONE WIDE HORIZONTAL strip, exactly FOUR equal square cells in ONE ROW, overall4:1 landscape canvas, requested2048x512. Each cell is ONE consecutive frame of the SAME character performing ONE brief attack, not4different designs or four illustrations. Canonical costume locks: brown hair in ornate gear bun with blue ribbons, blue and gold split long coat, white ruffled jabot, cream trousers, clock belt and pouches, black blue gold shin armour, brass clockwork rapier with ornate cage guard. Use first supplied image as exact original-project identity/costume authority and second, when present, as family style/proportion seed. Action choreography left-to-right: Estoc d’Échappement: one controlled fencing thrust. Frame1: stable three-quarter right-facing fencing guard, knees flexed, rapier near hip aimed right. Frame2: small shoulder/arm draw-back, rear foot planted. Frame3: rapier thrusts straight right at chest height with short front-foot extension, not a long travelling lunge. Frame4: arm retracts and feet return toward guard. Rapier blade, basket and coat remain exactly the same. Camera is fixed orthographic three-quarter side view facing RIGHT in every frame. Equal scale, same face, costume, weapon, light and silhouette volume in all4frames. Ground baseline at86percent of cell height and rear foot anchor at45percent of cell width in each frame. Full head, feet, hair, cloth and whole weapon stay within each cell with safe8percent empty margin. All four frames share the SAME world scale and anchor; never recenter each pose independently. Detailed crisp2D pixel-art illustration matching reference seed, readable at72px height; clean controlled clusters and outline, no photo/3D toy style. Real transparent background through entire strip; no floor, cast-shadow plane, gridlines, text, frame numbers, labels, UI, scenery, enemy or extra figure. Keep equipment attached to natural hands in these poses; separate equipment export will be a different asset. The first frame must clearly be a playable battle guard rather than a relaxed portrait stance. Sequential frames should support guard→anticipation→active→recovery looping review; animation approval will require inspection.",
+  "inputs": [
+    {
+      "src": "assets/continuous/combat-families/seraphine_meridius/reference-canon.png",
+      "sha256": "a3a472b064794a32d6c998428f22b8d1420f57fc1e59dbec5033b999e27ccf68"
+    },
+    {
+      "src": "assets/continuous/combat-families/seraphine_meridius/reference-seed.png",
+      "sha256": "05a6d4eddd9cafbc4e9a27974114e75497a4793bf301023dee2c27b279eec098"
+    }
+  ]
+}

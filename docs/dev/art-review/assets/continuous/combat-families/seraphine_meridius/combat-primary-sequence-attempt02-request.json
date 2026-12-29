@@ -1,0 +1,22 @@
+{
+  "entryId": "ccf-seraphine_meridius-primary-sequence-attempt02",
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "tool": "image_gen.imagegen",
+  "startedAt": "2026-12-29T13:25:52.482481+00:00",
+  "transparent_background": true,
+  "prompt": "Edit the FIRST supplied image, an initial FOUR-frame horizontal combat strip. Correct ONLY cell framing and weapon containment. Preserve the4existing consecutive battle poses, identity, costume, rapier geometry and pixel-art style. Uniformly zoom out the same amount in ALL4cells, leaving enough transparent side room that the COMPLETE rapier in active cell3 stays inside cell3, and recovery cell4 has NO detached sword fragment at its left edge. Whole blade should stop before90percent of its own cell width. Do not mask or crop blade, do not add a fifth frame, do not change posture into a portrait. Other references identify the existing original-project character and seed, not new scenery. Output one native transparent PNG, FOUR equal cells in ONE horizontal row, same common scale and ground anchor, no text, labels, frame lines, numbers, scene, floor or extra person. The first input is an existing generated image requiring a bounded technical correction. This will be a new candidate requiring QA.",
+  "inputs": [
+    {
+      "src": "assets/continuous/combat-families/seraphine_meridius/combat-primary-sequence.png",
+      "sha256": "7edde1c81a6bd4f02df02a6cf3eafaf4e53de7e588cd925117f936ea4505b26c"
+    },
+    {
+      "src": "assets/continuous/combat-families/seraphine_meridius/reference-canon.png",
+      "sha256": "a3a472b064794a32d6c998428f22b8d1420f57fc1e59dbec5033b999e27ccf68"
+    },
+    {
+      "src": "assets/continuous/combat-families/seraphine_meridius/reference-seed.png",
+      "sha256": "05a6d4eddd9cafbc4e9a27974114e75497a4793bf301023dee2c27b279eec098"
+    }
+  ]
+}

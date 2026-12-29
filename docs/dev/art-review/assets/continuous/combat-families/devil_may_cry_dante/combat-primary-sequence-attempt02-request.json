@@ -1,0 +1,14 @@
+{
+  "entryId": "ccf-devil_may_cry_dante-primary-sequence",
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "tool": "image_gen.imagegen",
+  "startedAt": "2026-12-29T16:11:38.410611+00:00",
+  "transparent_background": true,
+  "prompt": "Background removal edit of FIRST supplied existing game asset of Dante. Keep exactly all existing figures/equipment and their pixel positions and pose order. Delete every white/grey rectangular panel, painted haze, checker pattern and separator/border line around the figure or object. Panels and divider lines are BACKGROUND, not part of any sprite or required layout. Return only complete figures/equipment in true empty transparent alpha0 canvas; the existing layout means positions only, NO panels or dividers. Preserve clean opaque/semitransparent object edge pixels and intrinsic material lights, but no grey or white rectangular backdrop. Do not add a floor, shadow, black canvas, checkerboard or new drawing. Technical transparency correction of an existing non-refused game-art proposal, not new content or new action. Complete native transparent PNG, same poses and full equipment tips.",
+  "inputs": [
+    {
+      "src": "assets/continuous/combat-families/devil_may_cry_dante/combat-primary-sequence.png",
+      "sha256": "42515b7a66b618e428342f3cbbb26daaa3e483a7f669120f21875f107cc084b1"
+    }
+  ]
+}

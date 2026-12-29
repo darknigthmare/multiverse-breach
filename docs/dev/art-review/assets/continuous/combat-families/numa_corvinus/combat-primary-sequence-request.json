@@ -1,0 +1,18 @@
+{
+  "entryId": "ccf-numa_corvinus-primary-sequence",
+  "sourceCommit": "35f844eef91e562e0f9024e00399cb492e081e6f",
+  "tool": "image_gen.imagegen",
+  "startedAt": "2026-12-29T13:20:44.820918+00:00",
+  "transparent_background": true,
+  "prompt": "Production2D battle sprite sequence of Numa Corvinus, Imperium Aeternum, current V2 internal canon. ONE wide landscape image with FOUR equal cells in ONE HORIZONTAL ROW: exactly4consecutive frames of the same single attack and same character. Requested2048x512 canvas, transparent alpha. Exact internal-project V2 design: adult olive-skinned man with short dark curly hair, deep navy blue layered robes with ornate gold borders and chains, grey inner tunic, gold waist pieces and bracelets, strapped sandals, tall staff with golden armillary circular head and tiny balance pans, black raven perched at shoulder. First reference is canonical identity/costume authority; second if present is the prior static family seed. ACTION left-to-right: One augur staff invocation for Signe du Corbeau: frame1 battle-ready staff held near body with free hand poised, frame2 free palm draws toward chest, frame3 palm extends toward right while staff tilts slightly and small shoulder raven remains perched, frame4 returns toward initial guard. No launched bird or projectile baked into strip. CRITICAL FRAMING: zoom OUT: body from feet to head should occupy only55percent of cell height, not fill the cell. Head near30percent height, ground baseline85percent, fixed rear foot around40percent cell width. Leave wide transparent breathing room around all weapons/hair/cloth so NOTHING enters another cell; active weapon tip must stop before90percent of its own cell width. Same scale, face, costume, palette, materials and orthographic three-quarter side camera facingRIGHT for allframes. Same bottom ground anchor and planted rear foot; no independent recentering. Crisp detailed2D pixel-art illustration matching reference seed and readable at72px; not photographic or3D. First frame must be a clear playable combat guard, not a relaxed portrait. Each figure, equipment and all antialias pixels isolated on genuinely empty transparent alpha; do NOT draw white, grey, textured, smoky, gradient or checkerboard backdrop; no ground shadow, floor, frame borders, numbers, text, UI, enemy or scene. Keep actual primary equipment attached; independent prop exported separately. Animation is a candidate until frame stability and real motion are reviewed.",
+  "inputs": [
+    {
+      "src": "assets/continuous/combat-families/numa_corvinus/reference-canon.png",
+      "sha256": "2da35bbde58602e0e81f878e2b75d2e0d4516696c6ae6357c5506aa06ac08b2b"
+    },
+    {
+      "src": "assets/continuous/combat-families/numa_corvinus/reference-seed.png",
+      "sha256": "552810c0f7fb1e10886c71df4df75dcd596df9eee1d45e33a2e6d5e8ebc252e5"
+    }
+  ]
+}
